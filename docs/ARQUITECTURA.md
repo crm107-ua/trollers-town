@@ -1,6 +1,6 @@
 # Arquitectura de Trollers Town
 
-El prototipo de Unity ofrece una noche para un jugador con tres encargos, 18 personajes intercambiables un paseo por Ibi y un combate opcional. El catálogo de misiones del diseño, el cooperativo y los vehículos quedan fuera de esta versión. Los encargos actuales se programan en C# y comparten una ciudad preparada en el editor.
+El prototipo de Unity ofrece una noche para un jugador con tres encargos, 18 personajes intercambiables, un paseo por Ibi, un combate opcional y salas competitivas y cooperativas. El modo cooperativo cubre Zombis. Quedan fuera el catálogo completo de misiones del diseño y los vehículos. Los encargos actuales se programan en C# y comparten una ciudad preparada en el editor.
 
 ## Arranque y ciclo de juego
 
@@ -10,6 +10,26 @@ El prototipo de Unity ofrece una noche para un jugador con tres encargos, 18 per
 - [CascoAntiguo](../Trollers%20Town/Assets/Scenes/CascoAntiguo.unity) tiene `oldTown` activado y entra directamente al paseo. Este modo omite el avance del reloj, los encargos y las amenazas.
 
 En partida, el reloj arranca al salir del radio de 8,5 m de la sede. `Friday.Update` evalúa primero el estado de la noche. Si vence el plazo, cierra la partida antes de procesar entregas. Después actualiza movimiento, cámara, servicios, encargos, amenazas y ruta. `FixedUpdate` mueve la carga física mediante `Cargo.FixedTick`. El móvil bloquea el control del personaje mientras el reloj y las amenazas siguen activos. La pausa y la elección de cartas detienen la simulación.
+
+## Partidas en red
+
+[Salas.cs](../Trollers%20Town/Assets/Trollers/Runtime/Salas.cs) ofrece los tres huecos de sala. Al recibir el primer estado construye la misma plaza con el personaje elegido. Cada jugador tiene un identificador de sesión y un número de vida. La cámara responde localmente, el servidor valida las órdenes y el cliente interpola a los rivales. Al abrir el menú, el servidor continúa y `RoomPump` sigue leyendo estados. Se desactiva el grupo de peatones locales en este modo para no confundirlos con contrincantes.
+
+[RoomLink.cs](../Trollers%20Town/Assets/Trollers/Runtime/RoomLink.cs) implementa WebSocket nativo y [TTBridge.jslib](../Trollers%20Town/Assets/Plugins/WebGL/TTBridge.jslib) utiliza la conexión del navegador. La ruta es `/v1`. El [servidor Go](../server/README.md) conserva las salas en memoria y publica los archivos de WebGL en el mismo puerto.
+
+[Suministros.cs](../Trollers%20Town/Assets/Trollers/Runtime/Suministros.cs) conserva el catálogo de puntos y materializa solo las cajas a menos de 42 m. El [radar](RADAR.md) comparte posiciones con ese catálogo. [Combate.cs](../Trollers%20Town/Assets/Trollers/Runtime/Combate.cs) lee los controles y presenta las [armas](ARMAS.md). Solo la partida individual usa los impactos locales contra rivales ficticios. El cliente de red envía posición y dirección al servidor, que comprueba el inventario, la cadencia y los obstáculos.
+
+### Cooperativo y exclusividad
+
+Al crear una sala se fija su modo. Las aperturas y cambios de personaje se resuelven bajo el mismo bloqueo del servidor. `Taken` es una máscara de 18 bits por sala que usa los índices de `Cabinet`. El cliente previsualiza alternativas con **P** y solo aplica el cambio definitivo al recibir el estado autorizado. El movimiento nunca reasigna el personaje.
+
+[Oleadas.cs](../Trollers%20Town/Assets/Trollers/Runtime/Oleadas.cs) interpola cada amenaza por identificador y muestra salud, descanso, rondas y resultado del equipo. [Infectado.cs](../Trollers%20Town/Assets/Trollers/Runtime/Infectado.cs) mueve el esqueleto y [Voces.cs](../Trollers%20Town/Assets/Trollers/Runtime/Voces.cs) genera voces por síntesis y las sitúa en el espacio. [zombies.go](../server/zombies.go) administra rondas, bajas, reapariciones y suministros. [zombies_nav.go](../server/zombies_nav.go) resuelve la persecución. Las reglas de energía y disparo están en [game.go](../server/game.go).
+
+[Vestibulo.cs](../Trollers%20Town/Assets/Trollers/Runtime/Vestibulo.cs) presenta el apodo, los niveles, la lista de jugadores y el acceso a la sala invitada. [Invitar.cs](../Trollers%20Town/Assets/Trollers/Runtime/Invitar.cs) compone y lee el enlace. El servidor verifica `Seed` al entrar y fija `Difficulty` al crear la partida. El número de partida es público. El enlace facilita el acceso a una sala pública y no concede privilegios.
+
+[Rescate.cs](../Trollers%20Town/Assets/Trollers/Runtime/Rescate.cs) dibuja el botiquín, señala al aliado y propone el objetivo. [zombies_aid.go](../server/zombies_aid.go) valida distancia, obstáculos, inventario y estado de ambos participantes antes de aplicar la reanimación.
+
+[Camara.cs](../Trollers%20Town/Assets/Trollers/Runtime/Camara.cs) conserva la vista elegida, adapta el campo visual y compone la mira sobre una sola cámara. [Partitura.cs](../Trollers%20Town/Assets/Trollers/Runtime/Partitura.cs) sintetiza las capas musicales. [Soundtrack.cs](../Trollers%20Town/Assets/Trollers/Runtime/Soundtrack.cs) ajusta su mezcla a la presión que calcula `Friday.NearbyThreat` y a las fases de la ronda.
 
 ## Mapa del código
 

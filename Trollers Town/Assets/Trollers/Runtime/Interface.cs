@@ -54,7 +54,8 @@ namespace TT
             var old=GUI.matrix;GUI.matrix=Matrix4x4.TRS(new Vector3(dx*scale,dy*scale,0),Quaternion.identity,Vector3.one*scale);
             if(mode==ScreenMode.Roster)RosterPanel(dx,dy);
             else if(mode==ScreenMode.Title)Cover(dx,dy);
-            else if(live){if(encounter!=null)CombatHUD();else HUD();if(phone){Box(-dx,-dy,1280+dx*2,720+dy*2,Alpha(Ink,.68f));Phone();}}
+            else if(mode==ScreenMode.Lobby)LobbyPanel(dx,dy);
+            else if(live){if(!phone)LensOverlay(dx,dy);if(!phone)radar?.Draw(24,coOp?440:walk?506:390);if(encounter!=null){CombatHUD();if(myState!=null&&!endOfWaves&&Held(Key.Tab))RoomPlayers();}else HUD();if(phone){Box(-dx,-dy,1280+dx*2,720+dy*2,Alpha(Ink,.68f));Phone();}}
             else{
                 Box(-dx,-dy,1280+dx*2,720+dy*2,Alpha(Ink,.81f));
                 if(mode==ScreenMode.Cards)Rewards();else Panel();
@@ -91,16 +92,20 @@ namespace TT
         {
             float x=324,w=632;
             Box(287,68,706,584,Ink);Box(287,68,706,6,Orange);
-            Text(x,93,w,30,"THE TROLLERS      /      "+(n==null?"IBI":n.clock+"      /      SEMILLA "+n.seed),15,Mint);
+            Text(x,93,w,30,roomNumber>0?"SALA  0"+roomNumber+"     /     "+(coOp?"ZOMBIS   ·   "+Level(roomDifficulty).ToUpperInvariant():"TODOS CONTRA TODOS"):
+                "THE TROLLERS      /      "+(n==null?"IBI":n.clock+"      /      SEMILLA "+n.seed),15,Mint);
             string title=mode switch{
-                ScreenMode.Pause=>"Pausa",ScreenMode.Close=>"Cierre de la sede",ScreenMode.Results=>credits>0?"Has vuelto a tiempo":n.minutes>=660?"Se ha hecho de día":n.health<=0?"El Pato te ha pillado":"Se acabó el viernes",
+                ScreenMode.Pause=>roomNumber>0?"La sala sigue en juego":"Pausa",ScreenMode.Close=>"Cierre de la sede",ScreenMode.Results=>credits>0?"Has vuelto a tiempo":n.minutes>=660?"Se ha hecho de día":n.health<=0?"El Pato te ha pillado":"Se acabó el viernes",
                 ScreenMode.Decree=>"Boletín oficial",ScreenMode.Album=>"Álbum de recibos",ScreenMode.QuitRun=>"¿Abandonar la noche?",ScreenMode.Settings=>"Ajustes",_=>"Cómo jugar"};
             Text(x,132,w,63,title,39,Peach);
             switch(mode){
                 case ScreenMode.Pause:
                     if(Button(x,592,309,42,"Y   Clima · "+WeatherName))NextWeather();
                     if(Button(x+323,592,309,42,"U   Luz · "+LightName))NextLight();
-                    if(Button(x,232,w,56,"Continuar",true))Resume();
+                    if(roomNumber>0){
+                        if(Button(x,232,305,56,"Continuar",true))Resume();
+                        if(Button(x+320,232,312,56,ShareLabel()))ShareRoom();
+                    }else if(Button(x,232,w,56,"Continuar",true))Resume();
                     if(Button(x,305,w,56,"Cambiar personaje    /    P"))OpenRoster();
                     if(Button(x,524,w,56,"Cómo jugar"))Open(ScreenMode.Instructions);
                     if(Button(x,378,w,56,"Ajustes"))Open(ScreenMode.Settings);
@@ -151,12 +156,19 @@ namespace TT
                     }
                     if(Button(x,553,w,52,"Volver",true))Title();break;
                 default:
-                    string[] help={
+                    string[] help=encounter!=null?new[]{
+                        "WASD    /    Mayús","Avanza o corre. Mira con ratón o flechas.",
+                        "V    /    Clic derecho","Alterna tercera, primera y mira. Mantén para apuntar.",
+                        "Clic izquierdo    /    R","Dispara y recarga el arma equipada.",
+                        "E    /    G    /    1 – 5","Recoge cajas, cambia de arma o elige una ranura.",
+                        "P    /    L","Cambia de personaje o enciende la linterna.",
+                        "I    /    Tab","En línea, copia la invitación o consulta los jugadores.",
+                        "F    /    Zombis","Usa un botiquín junto a un aliado caído. Puedes llevar dos."}:new[]{
                         "WASD    /    Ratón","Camina y mira. Mayús corre. Espacio salta sin carga.",
                         "E    /    Clic","Usa el puesto o coge y suelta piezas. Mantén E si indica tiempo.",
                         "F    /    1 · 2 · 3","Guarda o saca el objeto del hueco seleccionado.",
-                        "Botón derecho","Gira la carga. R endereza. La rueda cambia la distancia.",
-                        "Tab  /  V  /  L  /  P","Móvil, cámara, linterna y cambio de personaje.",
+                        "Botón derecho","Apunta sin carga. Con carga gira la pieza. R la endereza.",
+                        "Tab  /  V  /  L  /  P","Móvil, cámara (tercera, primera o mira), linterna y personaje.",
                         "Q    /    C    /    B","Mantén Q para beber o C para comer. Compra con B en las máquinas.",
                         "Antes de las 07:00","Vuelve a la mesa de la sede y pulsa E para cobrar."};
                     for(int i=0;i<7;i++){

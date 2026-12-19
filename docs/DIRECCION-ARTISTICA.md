@@ -1,15 +1,27 @@
 # Dirección artística · Ibi a pie de calle
 
-**Objetivo**. Que alguien de Ibi pueda reconocer su calle al entrar por una esquina, encontrar su portal y distinguir a los miembros del grupo por la cara, la silueta y la forma de caminar. El acabado buscado es fotorrealista tanto de cerca como en movimiento. El prototipo 0.8 sigue siendo una interpretación 3D. Las alturas de pisos, los accesorios de las fachadas y los perfiles faciales requieren más referencias.
+**Objetivo**. Que alguien de Ibi pueda reconocer su calle al entrar por una esquina, encontrar su portal y distinguir a los miembros del grupo por la cara, la silueta y la forma de caminar. El acabado buscado es fotorrealista tanto de cerca como en movimiento. La versión 0.9 sigue siendo una interpretación 3D. Las alturas de pisos, los accesorios de las fachadas y los perfiles faciales requieren más referencias.
 
 ![La Palla desde la entrada sur, en Play](imagenes/Plaza2.png)
+
+## Revisión de los cinco modos en 0.9
+
+Estas imágenes de Unity en Play se tomaron con la cámara a 1920 × 1080 en Mac, sin superponer los controles ni el radar. Son capturas de la partida. Los demás jugadores pueden estar fuera de cuadro. La exposición, los materiales y las sombras de contacto se comparten entre los modos. En el [encuadre anterior](imagenes/Plaza2Antes.png) y el [revisado](imagenes/Plaza2.png) se pueden comparar las juntas del suelo, las zonas de sombra y la fachada derecha con la misma cámara.
+
+| Modo | Plano | Detalle a revisar |
+|---|---|---|
+| El viernes | [Farolas](imagenes/Farolas.png) | Luz rasante sobre el revoco, noche y legibilidad de la calle. |
+| Paseo libre | [La Palla](imagenes/Plaza2.png) y [aguacero](imagenes/Lluvia.png) | Las juntas se filtran antes de desplazar las filas y el relieve responde a la humedad. |
+| Combate en la plaza | [Encuentro](imagenes/Encuentro.png) y [primera persona](ARMAS.md) | Siluetas de los tres rivales y encuadre del arma. |
+| Todos contra todos | [Competitiva](imagenes/Competitiva.png) | Cajas, visibilidad de las salidas y cámara de seguimiento. |
+| Zombis | [Ronda en equipo](imagenes/Zombis.png) y [primer plano](imagenes/Infectados.png) | Movimiento de las amenazas, materiales de piel y tejido e identificación a distancia. |
 
 ## Referencias que guían la escena
 
 - La [plaza en Maps](https://www.google.com/maps/search/?api=1&query=Pla%C3%A7a+de+la+Palla+Ibi+Alicante) y la [vista a pie de calle](https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=38.6255236,-0.5760743&heading=12&pitch=7) sirven para cotejar escala y distribución. La panorámica revisada en el número 16 lleva fecha de noviembre de 2018. El enlace puede abrir imágenes más recientes. Se compararon losas rectangulares, bancos bajos, alcorques, el asiento alrededor del árbol, un quiosco y la alternancia de revoco, persianas, zócalos y forja. Los modelos son propios. Los comercios actuales y su rotulación quedan por contrastar.
 - [Turismo Ibi](https://turismoibi.net/visitar/plaza-de-la-palla/) y la [ficha de la fuente](https://ibi.es/wp-content/uploads/2024/08/CATLG-11.pdf) complementan la lectura de la plaza. Consultar [fachadas](FACHADAS.md) antes de modificar pendientes. El Catastro da superficies y datos de plantas. Faltan alzados medidos de cada frente.
 - En [Afterlight](https://afterlight-piscine-des-ormes.openai.chatgpt.site/) se inspeccionaron la escena y el JavaScript público distribuido al navegador. Interesan las siluetas a contraluz, el polvo dentro de los rayos, el relieve según material y la separación de planos por color. En Unity se implementan con recursos propios y URP. No se distribuye código, modelos, texturas ni capturas de esa experiencia.
-- En la portada, deja espacio a la izquierda para leer las cuatro acciones. A la derecha, el personaje conserva mirada, respiración y movimiento de hombros. La cámara deriva suavemente y otros miembros cruzan por detrás. El selector usa las mismas caras. Ver [personajes](PERSONAJES.md) para encuadres, articulaciones y procedencia.
+- En la portada, deja espacio a la izquierda para leer las seis acciones. A la derecha, el personaje conserva mirada, respiración y movimiento de hombros. La cámara deriva suavemente y otros miembros cruzan por detrás. El selector usa las mismas caras. Ver [personajes](PERSONAJES.md) para encuadres, articulaciones y procedencia.
 
 ## Planos para comparar cambios
 

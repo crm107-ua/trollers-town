@@ -4,11 +4,25 @@
 
 **Ibi, viernes, 20:00.** Recoge la cena, consigue las bebidas y monta la quedada en el Derramador. Tienes hasta las siete de la mañana para volver a la sede y cobrar. Si oyes dos chasquidos, enciende la linterna.
 
-**0.8.0** · Unity 6000.7.1f1 · Un jugador · Teclado y ratón · macOS, Windows y WebGL
+**0.9.0** · Unity 6000.7.1f1 · Individual y multijugador · Teclado y ratón · macOS, Windows y WebGL
 
 [Jugar en el navegador](docs/WEB.md) · [Descargar el juego](Builds/README.md) · [Controles y misiones](LEEME.md) · [Arquitectura](docs/ARQUITECTURA.md) · [Guía para agentes](AGENTS.md) · [Próximas tareas](docs/CONTINUIDAD.md)
 
 ![La Palla en Unity con el nuevo arbolado, quiosco y pavimento](docs/imagenes/Plaza2.png)
+
+## Jugar con amigos
+
+En **Todos contra todos** o **Zombis** elige una de las tres salas, escribe un apodo si quieres y pulsa **Crear**. La tecla **I** copia un enlace que abre esa partida en el navegador. Los invitados eligen personaje y pulsan **Unirse**. Si dejan el apodo vacío se muestra el nombre del personaje. Mantén **Tab** para consultar jugadores, salud y bajas. Cada sala admite ocho jugadores y se cierra al salir el último. Web, Mac y Windows usan el mismo servicio. La instalación pública apunta a [game.trollers.es](https://game.trollers.es/). Si la red muestra una página de verificación, consulta [la prueba local con servidor](server/README.md).
+
+En **Zombis** quien crea la sala elige **Fácil**, **Normal**, **Difícil** o **Extrema**. Si ves una cruz turquesa, recoge el botiquín con **E**. Puedes guardar dos y usar **F** junto a un aliado caído. Si todos caen, termina la partida aunque queden botiquines. Sobrevivid juntos, aprovechad el descanso entre rondas y vigilad los accesos a la plaza. Si queda alguien en pie, quienes hayan caído volverán al empezar la ronda siguiente. Los dos modos reservan un personaje distinto para cada jugador de la sala. Si aparece «Ya elegido», pulsa **P** para elegir otro.
+
+Busca armas y cartuchos en el [radar 3D](docs/RADAR.md). Recoge con **E**, cambia con **1–5**, **G** o la rueda y recarga con **R**. El servidor decide quién llega primero. En línea el mundo sigue en marcha al abrir los menús.
+
+![Bruma en primera persona, en una captura de Unity de la plaza de la Palla](docs/imagenes/Arma3.png)
+
+### La última luz
+
+[Escuchar una muestra de la banda sonora](docs/audio/La-ultima-luz.mp3) · 24 segundos. La muestra combina las pistas del juego con una transición simulada entre exploración y combate. Durante la partida, el piano, las cuerdas y la percusión responden a la cercanía de las amenazas y a los descansos entre rondas.
 
 ## Probarlo en el navegador
 
@@ -18,9 +32,9 @@ En el clon puedes abrir **Jugar en navegador.command** en Mac o **Jugar en naveg
 
 Descarga [Mac universal](https://github.com/crm107-ua/trollers-town/raw/refs/heads/main/Builds/Paquetes/Trollers-Town-Mac.zip), [Windows x64](https://github.com/crm107-ua/trollers-town/raw/refs/heads/main/Builds/Paquetes/Trollers-Town-Windows.zip) o [Windows ARM64](https://github.com/crm107-ua/trollers-town/raw/refs/heads/main/Builds/Paquetes/Trollers-Town-Windows-ARM64.zip). Extrae el ZIP completo y abre la aplicación de tu plataforma. Mac lleva firma local sin notarización. El arranque se ha probado en Apple Silicon. Quedan por validar Windows y Mac Intel en sus equipos de destino.
 
-- **Enter** inicia el viernes. **Pasear por Ibi** permite recorrer Ibi sin reloj ni enemigos.
+- **Enter** inicia el viernes. **Paseo libre** permite recorrer Ibi sin reloj ni enemigos.
 - **WASD** y ratón para moverte. **E** para interactuar. **F** para guardar o sacar objetos. **Tab** abre el mapa.
-- **P** permite cambiar entre 18 personajes sin perder la misión ni la mochila. **V** alterna la cámara. **Esc** abre la pausa.
+- **P** permite cambiar entre 18 personajes sin perder la misión ni la mochila. **V** cambia entre tercera persona, primera y mira. Mantén el botón derecho para apuntar temporalmente cuando no lleves una carga. **Esc** abre la pausa.
 - **Y** cambia el clima. **U** controla la luz. Para ver estrellas, elige sol y noche.
 - **Más opciones → Combate en la plaza** abre una partida independiente con tres rivales ficticios. El desmembramiento viene desactivado. **G** alterna armas y **R** recarga.
 
@@ -41,7 +55,7 @@ python3 scripts/setup.py --open
 
 Si prefieres usar solo Unity Hub, ejecuta `git lfs install --local` y `git lfs pull` dentro del clon antes de abrir la carpeta del proyecto. El mapa y los rostros ya están preparados. Los cuatro ZIP se [descargan por separado](Builds/README.md) para aligerar el clon.
 
-**Prueba sin interfaz** con el editor del clon cerrado, ejecuta `python3 scripts/setup.py --rules`. El resultado esperado de la versión 0.8.0 es de **758 comprobaciones correctas**. [Montaje y solución de problemas](docs/MONTAJE.md) · [Pruebas, ensayos en Play y compilaciones](docs/PRUEBAS.md)
+**Prueba sin interfaz** con el editor del clon cerrado, ejecuta `python3 scripts/setup.py --rules`. El resultado esperado de la versión 0.9.0 es de **758 comprobaciones correctas**. [Montaje y solución de problemas](docs/MONTAJE.md) · [Pruebas, ensayos en Play y compilaciones](docs/PRUEBAS.md)
 
 ## Dónde está cada cosa
 
@@ -52,11 +66,12 @@ Si prefieres usar solo Unity Hub, ejecuta `git lfs install --local` y `git lfs p
 | Misiones, objetos y amenazas | [Cargo.cs](Trollers%20Town/Assets/Trollers/Runtime/Cargo.cs) · [Shadows.cs](Trollers%20Town/Assets/Trollers/Runtime/Shadows.cs) |
 | Mapa, calles y fuentes | [Código de la ciudad](Trollers%20Town/Assets/Trollers/Runtime/GeoIbi.cs) · [Callejero](Callejero-Ibi.geojson) · [Generadores](Trollers%20Town/Tools/LEEME.md) |
 | Personajes y referencias | [Gabinete](Trollers%20Town/Assets/Trollers/Runtime/Cabinet.cs) · [18 fichas](PERSONAJES/00_PERSONAJES.md) · [Extras](PERSONAJES/Extras/00_EXTRAS.md) |
+| Salas y despliegue | [Servidor Go y PM2](server/README.md) · [Cliente](Trollers%20Town/Assets/Trollers/Runtime/Salas.cs) · [Armas](docs/ARMAS.md) · [Radar](docs/RADAR.md) |
 | Pruebas y compilador | [Herramientas de Unity](Trollers%20Town/Assets/Trollers/Editor) · [Scripts de terminal](scripts) |
 | Diseño, historia y material de origen | [Índice de diseño](Trollers_Docs/00_EMPEZAR_AQUI.md) · [Archivo del grupo](Trollers_Docs/LORE/00_LEEME.md) |
-| Qué funciona, qué falta y cómo contribuir | [Estado 0.8](ESTADO.md) · [Continuidad](docs/CONTINUIDAD.md) · [Método de trabajo](CONTRIBUTING.md) |
+| Qué funciona, qué falta y cómo contribuir | [Estado 0.9](ESTADO.md) · [Continuidad](docs/CONTINUIDAD.md) · [Método de trabajo](CONTRIBUTING.md) |
 
-El diseño original 0.5 describe propuestas como Godot, el coche y el cooperativo. La implementación actual usa **Unity y C#**. Incluye una noche individual con tres encargos, dos amenazas, cinco decretos y quince mejoras, además del paseo libre.
+El diseño original 0.5 describe propuestas como Godot, el coche y el cooperativo. La implementación actual usa **Unity y C#**. Incluye una noche individual con tres encargos, dos amenazas, cinco decretos y quince mejoras, además del paseo libre, el combate local y las salas competitivas y cooperativas.
 
 ## Imágenes del juego
 

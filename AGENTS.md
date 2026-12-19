@@ -14,7 +14,13 @@ Este archivo sirve de entrada común para asistentes que trabajan en el reposito
 
 Para cambios visuales consulta [dirección artística](docs/DIRECCION-ARTISTICA.md), [rasantes](docs/FACHADAS.md) y [avatares](docs/PERSONAJES.md). Guarda el mismo encuadre antes y después, con luz y plataforma. Registra el alcance real de la comparación. Distingue los alzados estimados de los cotejados con referencias.
 
-Conserva las tres entradas de juego y prueba [WebGL](docs/WEB.md) además de escritorio. Los vecinos y los rivales tienen poblaciones separadas. Comprueba que los ajustes del cielo no cambien los plazos del viernes. Si otra persona tiene una partida en marcha, ejecuta las pruebas de menú y recorrido en una copia limpia. Los ensayos cambian el modo y la posición.
+Conserva los tres modos individuales y las salas competitivas y cooperativas. Prueba [WebGL](docs/WEB.md) además de escritorio. Los vecinos y los rivales tienen poblaciones separadas. Comprueba que los ajustes del cielo no cambien los plazos del viernes. Si otra persona tiene una partida en marcha, ejecuta las pruebas de menú y recorrido en una copia limpia. Los ensayos cambian el modo y la posición.
+
+### Red y rendimiento
+
+Consulta [servidor y despliegue](server/README.md), [armas](docs/ARMAS.md) y [radar](docs/RADAR.md). Desde `server/` ejecuta `go test -race ./...` y `go vet ./...`. Las pruebas locales abren sockets efímeros. Para el ensayo de dos clientes, usa una instancia de pruebas en el puerto 4644 y una sala vacía.
+
+Conserva las tres salas como límite global y un único proceso del servidor. Comprueba los campos JSON en Go, el cliente nativo y el puente WebGL. Prueba la exclusividad al entrar y al cambiar de personaje, las transiciones de oleada y la derrota colectiva. Al cambiar las calles, regenera juntos los puntos de reparto y los segmentos de oclusión. Evita mezclar versiones de WebGL, datos y binario. Mantén las claves y los ficheros privados de despliegue fuera de Git y del directorio web.
 
 ## Qué información manda
 

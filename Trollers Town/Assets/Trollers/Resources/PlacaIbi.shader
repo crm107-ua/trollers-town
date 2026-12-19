@@ -29,6 +29,8 @@ Shader "Trollers/Ibi/Placa"
         TEXTURE2D(_IbiNoise); SAMPLER(sampler_IbiNoise);
         float4 _IbiWeather; // precipitation, retained water, darkness, cloud
         float4 _IbiHorizon;
+        TEXTURE2D(_IbiContacts);
+        float4 _IbiContactFrame;
         float4 _IbiLamp[8];
         float4 mineral(float2 uv){return SAMPLE_TEXTURE2D(_IbiNoise,sampler_IbiNoise,uv);}
         void WindIbi(inout float4 vertex, float2 uv)
@@ -126,7 +128,7 @@ Shader "Trollers/Ibi/Placa"
                     }
                     sheen+=float3(1,.476,.152)*sum*(.67+1.17*pool);
                 }
-                return sheen+float3(.78,.89,1)*ripple*(.21-.115*_IbiWeather.z);
+                return sheen*.74+float3(.78,.89,1)*ripple*(.18-.092*_IbiWeather.z);
             }
             void PlacaFragment(Varyings i,out half4 result:SV_Target0)
             {
@@ -174,7 +176,15 @@ Shader "Trollers/Ibi/Placa"
                     float age=(a.r-.5)*.37+(d.r-.5)*.36+(b.g-.5)*.14;
                     float pore=smoothstep(.70,.92,b.a);
                     float wet=0;
+                    float2 stoneSlope=0;
                     bool fountain=(kind==70 && i.uv.x>.1875);
+                    float3 contact=0;
+                    if(kind<64){
+                        float2 stamp=(p.xz-_IbiContactFrame.xy)*_IbiContactFrame.z;
+                        float2 edge=min(stamp,1-stamp);
+                        float fade=smoothstep(.018,.19,min(edge.x,edge.y))*_IbiContactFrame.w;
+                        contact=SAMPLE_TEXTURE2D(_IbiContacts,sampler_IbiNoise,stamp).rgb*fade;
+                    }
                     if(kind==48 || fountain)
                     {
                         float4 ripple=mineral(p.xz*.87+float2(.038,.028)*_Time.y);
@@ -201,7 +211,7 @@ Shader "Trollers/Ibi/Placa"
                         float limescale=1-smoothstep(.006,.04,abs(p.y-.676+.019*(b.g-.5)));
                         float grit=smoothstep(.32,.44,b.a)*smoothstep(.59,.82,a.g);
                         float damp=1-smoothstep(.67,.92,p.y);
-                        c*=.91+age*.91-.26*stain-.18*damp-.2*pore;
+                        c*=.994+age*.78-.20*stain-.157*damp-.165*pore;
                         c*=float3(.94,.99,1.04);
                         c*=1+.124*limescale-.24*grit;
                         height=.0045*b.g+.0027*a.g-.0008*pore-.001*grit;
@@ -228,12 +238,13 @@ Shader "Trollers/Ibi/Placa"
                             float patch=mineral(float2(p.x+p.z*.69,p.y*.64)*.39+a.g*.038).r;
                             float shadow=smoothstep(.31,.36,patch+.05*(wood.g-.5));
                             float sun=smoothstep(.64,.71,patch-.08*slit);
-                            c=lerp(float3(.095,.076,.057),float3(.266,.231,.159),shadow);
-                            c=lerp(c,float3(.409,.365,.283),sun);
+                            c=lerp(float3(.139,.111,.084),float3(.267,.254,.187),shadow);
+                            c=lerp(c,float3(.437,.396,.316),sun);
                             c*=.53+.47*smoothstep(.04,1.63,p.y-root.y);
                             height-=.008*(1-shadow);
                         }
-                        c*=1+age*.93-.38*slit;
+                        c*=1+age*.89-.31*slit;
+                        glow=c*float3(.033,.031,.023)*(1-.7*_IbiWeather.z);
                         gloss=.08; height+=.015*wood.g+.003*b.a-.008*slit;
                     }
                     else if(kind==74)
@@ -264,8 +275,12 @@ Shader "Trollers/Ibi/Placa"
                         bool palla=plaza && abs(q.x)<16 && abs(q.y)<36;
                         if(palla) q=float2(dot(q,float2(.985,.172)),dot(q,float2(-.172,.985)));
                         float2 sz=palla?float2(1.17,.515):plaza?float2(.86,.43):walk?float2(.375,.375):float2(.239,.139);
+                        // Evaluate the physical pixel footprint BEFORE staggering
+                        // rows. Derivatives across the half-block offset otherwise
+                        // remove every second pixel of the horizontal joint.
+                        float2 footprint=max(.0006,fwidth(q));
                         float2 tile=q/sz;
-                        tile.x+=walk?0:.5*frac(.5*floor(tile.y))*2;
+                        tile.x+=walk?0:frac(.5*floor(tile.y));
                         float2 cell=floor(tile);
                         float2 side=(.5-abs(frac(tile)-.5))*sz;
                         float radius=plaza?.004:walk?.007:.018;
@@ -274,14 +289,23 @@ Shader "Trollers/Ibi/Placa"
                         float key=seed2(cell), heat=seed2(cell.yx+79.08);
                         edge+=((b.g-.5)*.005+(b.a-.5)*.0015);
                         float seamWidth=plaza?.0035:walk?.0039:.006;
-                        float aa=clamp(.65*max(fwidth(q.x),fwidth(q.y)),.0008,.042);
-                        float mortar=(1-smoothstep(seamWidth-aa,seamWidth+aa,edge))*saturate(1.7*seamWidth/aa);
-                        float bevel=smoothstep(.0001,.014,edge);
-                        float fine=1-smoothstep(.23,.72,max(fwidth(tile.x),fwidth(tile.y)));
+                        float2 across=side.x<side.y?float2(1,0):float2(0,1);
+                        float aa=clamp(.58*dot(across,footprint),.0008,.075);
+                        float mortar=(1-smoothstep(seamWidth-aa,seamWidth+aa,edge))*saturate(1.77*seamWidth/aa);
+                        float bevelWidth=plaza?.014:walk?.012:.017;
+                        float ramp=smoothstep(.0003,seamWidth+aa,edge)*(1-smoothstep(seamWidth,bevelWidth+aa,edge));
+                        float2 pixelTile=footprint/sz;
+                        float fine=1-smoothstep(.21,.57,max(pixelTile.x,pixelTile.y));
+                        // Analytic edge normals retain a rounded lip even under
+                        // oblique views, without differentiating a discontinuity.
+                        float2 slope=across*sign(frac(tile)-.5);
+                        if(palla)slope=float2(.985*slope.x-.172*slope.y,.172*slope.x+.985*slope.y);
+                        stoneSlope=slope*ramp*fine*saturate(.009/aa)*(plaza?.29:.38);
                         float groove=0;
                         if(walk){
                             float2 seam=(.5-abs(frac(q*8)-.5))/8;
-                            groove=.43*reliefEdge(min(seam.x,seam.y),.0025);
+                            float width=max(.0008,.57*max(footprint.x,footprint.y));
+                            groove=.43*(1-smoothstep(.0025-width,.0025+width,min(seam.x,seam.y)))*saturate(.004/width);
                         }
                         float3 stone=plaza?float3(.48,.419,.348):walk?float3(.24,.212,.176):float3(.348,.282,.213);
                         if(palla){
@@ -297,14 +321,20 @@ Shader "Trollers/Ibi/Placa"
                             ao*=.52+.48*smoothstep(2.36,2.77,rim);
                             ao*=.72+.28*smoothstep(.9,3.85,distance(p.xz,float2(2.56,-27.91)));
                         }
-                        stone*=1+age+(key-.5)*.24*fine-.162*pore;
-                        stone*=float3(1+(heat-.5)*.093,1,1-(heat-.5)*.097);
-                        float erosion=saturate((.09-edge)*8)*(.06+.21*b.r);
-                        stone*=1-erosion;
+                        float shade=(heat-.5)*fine;
+                        stone*=1+age+(key-.5)*.265*fine-.193*pore;
+                        stone*=float3(1+shade*.104,1,1-shade*.107);
+                        // Dark deposits in the joint, pale worn aggregate on
+                        // the exposed shoulder. The noise already has mipmaps.
+                        float erosion=saturate((.073-edge)*11)*(.067+.209*b.r)*fine;
+                        float exposed=smoothstep(.54,.79,b.g+.13*(b.a-.5))*ramp*fine;
+                        stone*=1-erosion+.152*exposed;
                         float cut=saturate(mortar+groove)*fine;
-                        c=lerp(stone,stone*.421,cut)*(1-.26*wet);
-                        height=(bevel*.0024-.0025*cut)*fine+.0007*b.a+.0015*b.g-.0013*pore;
-                        gloss=.22+wet*.45+.09*key-.1*cut;
+                        float3 grout=stone*float3(.526,.507,.488)*(.89+.22*a.g);
+                        c=lerp(stone,grout,cut)*(1-.26*wet);
+                        ao*=1-.28*cut-.125*pore;
+                        height=.00083*b.a+.00195*b.g-.0013*pore;
+                        gloss=.225+wet*.45+.114*shade-.108*cut+.058*exposed;
                     }
                     else if(kind==16 || kind==23)
                     {
@@ -312,15 +342,17 @@ Shader "Trollers/Ibi/Placa"
                         float grain=(a.a-.5)*.58+(b.g-.5)*.48;
                         float crack=1-smoothstep(.002,.011,abs(a.r-.483+.064*(a.g-.5)+.018*(b.g-.5)));
                         crack*=smoothstep(.48,.77,d.g)*nearField;
-                        float3 bitumen=float3(.076,.073,.075)*(1+age*1.57+grain)+.064*fleck;
-                        bitumen*=1-.74*crack;
+                        float grit=smoothstep(.49,.81,b.g+.18*(a.a-.5))*nearField;
+                        float3 bitumen=float3(.096,.094,.093)*(1+age*1.44+grain)+.066*fleck;
+                        bitumen*=1-.69*crack+.115*grit-.091*pore;
+                        ao*=1-.34*crack-.126*pore;
                         c=bitumen*(.78+tex.r*2.9);
                         if(kind==23){
                             float wear=smoothstep(.54,.71,a.g*.48+b.a*.35+d.r*.17);
                             c=lerp(float3(.71,.675,.57)*(1+age*.46+grain*.32),bitumen,wear*.83);
                         }
-                        gloss=.20+.18*d.r-.12*crack;
-                        height=.002*a.g+.0017*b.a-.0038*crack;
+                        gloss=.20+.18*d.r-.12*crack+.054*grit;
+                        height=.002*a.g+.0017*b.a-.0038*crack+.0006*grit;
                     }
                     else
                     {
@@ -335,7 +367,47 @@ Shader "Trollers/Ibi/Placa"
                         }
                         height+=.005*b.g+.004*a.g;
                     }
+                    if(kind<64){
+                        // Concave contact at masonry, soft pooling beneath
+                        // street furniture and the variegated shade of leaves.
+                        float canopy=contact.b*(.66+.48*a.g+.22*(b.r-.5));
+                        float grit=contact.g*(.46+.47*b.r+.13*a.a);
+                        float crevice=saturate(contact.r*1.12+grit*.17);
+                        c*=1-.49*crevice-.176*canopy;
+                        ao*=1-.66*crevice-.18*canopy;
+                        if(kind>=16 && kind<=23){
+                            float fringe=smoothstep(.28,.92,grit);
+                            float road=kind==16||kind==23?1:0;
+                            float dust=fringe*road*(.84+.16*b.a);
+                            float wear=fringe*(1-road);
+                            c=lerp(c,c*float3(.69,.613,.53),.73*fringe);
+                            c+=float3(.038,.03,.021)*dust*smoothstep(.59,.86,b.a);
+                            c+=float3(.011,.010,.008)*wear;
+                            height-=.0038*fringe;
+                            // Short shadows from dry leaves settled at grilles,
+                            // drains and kerbs. Physical scale, stable under motion.
+                            float litter=max(contact.b,contact.g);
+                            if(nearField>.08 && litter>.045){
+                                float2 q=p.xz*1.95;
+                                float2 k=floor(q);
+                                float chance=seed2(k);
+                                float2 offset=float2(seed2(k+7.019),seed2(k.yx+13.19));
+                                float2 unit=normalize(offset-.5+float2(.001,.002));
+                                float2 rel=frac(q)-(.21+.58*offset);
+                                float2 leaf=float2(dot(rel,unit),dot(rel,float2(unit.y,-unit.x)));
+                                float t=saturate((leaf.x+.105)*4.76);
+                                float blade=4*t*(1-t)*(.044+.009*sin(t*19));
+                                float outside=abs(leaf.y+blade*.13)-blade;
+                                float alpha=(1-smoothstep(-.003,.009,outside))*step(chance,.51*litter);
+                                alpha*=step(.002,blade)*(1-smoothstep(6,15,dist));
+                                float3 palette=lerp(float3(.124,.056,.019),float3(.409,.213,.043),offset.y);
+                                c=lerp(c,palette*(.79+.31*t+.16*step(0,leaf.y)),alpha);
+                                height+=alpha*.0016;
+                            }
+                        }
+                    }
                     n=surfaceNormal(p,n,height*nearField);
+                    n=normalize(n+float3(stoneSlope.x,0,stoneSlope.y)*nearField);
                     if(_Parallax>.01 && !fountain)
                     {
                         float2 photoUv=uv/_Parallax;
@@ -343,13 +415,17 @@ Shader "Trollers/Ibi/Placa"
                             float slide=abs(input.normalWS.z)>.64?p.x:p.z;
                             photoUv=float2(slide,p.y)*.52;
                         }
-                        float bias=-.48*nearField;
+                        float bias=-.39*nearField;
                         float3 photo=SAMPLE_TEXTURE2D_BIAS(_IbiBase,sampler_IbiBase,photoUv,bias).rgb;
                         float3 mapped=SAMPLE_TEXTURE2D_BIAS(_IbiNormal,sampler_IbiNormal,photoUv,bias).xyz*2-1;
                         float detail=dot(photo,float3(.26,.65,.09));
-                        float average=dot(SAMPLE_TEXTURE2D_LOD(_IbiBase,sampler_IbiBase,photoUv,8).rgb,float3(.26,.65,.09));
-                        float amount=kind==16?.92:kind==23?.57:kind==70?.59:.77;
-                        float patina=clamp(detail/max(.015,average),.32,2.1);
+                        // Local contrast against a coarser mip of the same
+                        // photograph. This replaces the old global average.
+                        float average=dot(SAMPLE_TEXTURE2D_LOD(_IbiBase,sampler_IbiBase,photoUv,8-2.7*nearField).rgb,float3(.26,.65,.09));
+                        float amount=kind==16?.90:kind==23?.56:kind==70?.69:.79;
+                        float patina=clamp(1+(detail/max(.015,average)-1)*(1+.29*nearField),.37,2.13);
+                        float valley=saturate((1-patina)*1.6)*nearField;
+                        ao*=1-.197*valley;
                         float grain=1;
                         #if !defined(SHADER_API_GLES3) && !defined(SHADER_API_WEBGPU)
                         float2 grainUV=float2(dot(photoUv,float2(2.94,1.58)),dot(photoUv,float2(-1.58,2.94)));
@@ -361,8 +437,9 @@ Shader "Trollers/Ibi/Placa"
                         c*=lerp(float3(1,1,1),clamp(pigment,.65,1.35),.47);
                         float3 axis=((kind==70 || kind==76) && abs(n.y)<.8)?normalize(cross(float3(0,1,0),n)):normalize(float3(1,0,0)-n*n.x);
                         float3 bitan=normalize(cross(axis,n));
-                        n=normalize(n+(axis*mapped.x+bitan*mapped.y)*amount*1.35);
-                        gloss=saturate(gloss+.13*(patina-1));
+                        float normalScale=amount*(1.07+.45*nearField);
+                        n=normalize(n+(axis*mapped.x+bitan*mapped.y)*normalScale);
+                        gloss=saturate(gloss+.112*(patina-1)-.047*valley);
                     }
 
                     float film=_IbiWeather.y;
@@ -370,7 +447,7 @@ Shader "Trollers/Ibi/Placa"
                     bool poolWater=kind==48 || fountain;
                     if(film>.001 && (street || kind>=70 || poolWater)){
                         float level=smoothstep(.80,.995,input.normalWS.y);
-                        float basin=a.r*.58+d.g*.31+b.r*.11+(a.g-.5)*.11;
+                        float basin=a.r*.58+d.g*.31+b.r*.11+(a.g-.5)*.11+contact.g*.077;
                         float fill=smoothstep(.684,.747,basin+.179*film);
                         float pool=poolWater?1:fill*level*film*(street?1:.27);
                         if(!poolWater){

@@ -10,6 +10,23 @@ concurrency:
   group: estructura-${{ github.ref }}
   cancel-in-progress: true
 jobs:
+  servidor:
+    name: Pruebas de salas
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+          lfs: false
+        env:
+          GIT_LFS_SKIP_SMUDGE: "1"
+      - name: Validar el servidor de partidas
+        working-directory: server
+        run: |
+          go version
+          go vet -mod=readonly ./...
+          go test -mod=readonly -race ./...
   comprobar:
     name: Proyecto en ${{ matrix.os }}
     strategy:

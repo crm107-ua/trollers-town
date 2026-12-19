@@ -1,6 +1,6 @@
 # The Trollers · One More Friday
 
-**Versión 0.8.0** · Un jugador · Teclado y ratón · Unity 6000.7.1f1
+**Versión 0.9.0** · Un jugador y salas en línea · Teclado y ratón · Unity 6000.7.1f1
 
 Es viernes en Ibi. Son las 20:00. Tienes que recoger la cena, comprar bebidas y montar una quedada junto al estanque. **Vuelve a la sede y confirma el cobro antes de las 07:00** para conservar los puntos de la noche.
 
@@ -14,9 +14,31 @@ En el repositorio puedes [descargar la aplicación de tu plataforma](https://git
 
 La aplicación universal de Mac tiene firma local y carece de notarización de Apple. Los ejecutables de Windows son versiones de prueba sin firma de distribución. La primera descarga de una aplicación de prueba puede mostrar un aviso del sistema.
 
-Para explorar sin reloj, desgaste ni amenazas, selecciona **Pasear por Ibi** en el menú. Sigue las indicaciones desde la Palla hasta la plaza de la Iglesia, pasa por Los Arge y regresa a la Palla. Puedes seguir caminando después de completar el paseo. Con **Esc** abres la pausa para volver al menú.
+## Elegir una partida
 
-Para jugar el viernes, selecciona a un miembro del gabinete y pulsa **Enter**. La semilla determina la posición del pedido y los posibles atascos. Si repites las decisiones, también se repiten los decretos y las opciones de mejora.
+En la portada elige con el ratón o con las flechas y **Intro**.
+
+| Opción | Qué puedes hacer |
+|---|---|
+| **El viernes** | Cumple tres encargos y vuelve a la sede antes de las 07:00. |
+| **Todos contra todos** | Compite en línea contra los demás jugadores de la sala. |
+| **Zombis** | Sobrevive en equipo a rondas de infectados cada vez más difíciles. |
+| **Paseo libre** | Explora Ibi sin reloj, desgaste ni amenazas. |
+| **Personajes** | Elige a uno de los 18 miembros y prueba sus poses. |
+| **Más opciones** | Abre los ajustes, la ayuda o el álbum, cambia la semilla o inicia el combate sin conexión. |
+
+En **Paseo libre**, sigue las indicaciones desde la Palla hasta la plaza de la Iglesia, pasa por Los Arge y regresa a la Palla. Puedes seguir caminando después de completar el paseo. Con **Esc** abres la pausa para volver al menú.
+
+En **El viernes**, la semilla determina la posición del pedido y los posibles atascos. Si repites las decisiones, también se repiten los decretos y las opciones de mejora.
+
+## Cámara y movimiento
+
+En **El viernes**, **Paseo libre** y todos los combates empiezas en tercera persona. Usa **WASD** para caminar y el **ratón** para mirar. También puedes mantener **←** o **→** para girar y **↑** o **↓** para mirar arriba o abajo.
+
+- Pulsa **V** para pasar de **tercera persona** a **primera persona**, después a **mira** y de nuevo a tercera persona. La mira queda activa hasta que vuelvas a pulsar **V**.
+- Para apuntar solo un momento, mantén el **botón derecho** y suéltalo para recuperar la vista elegida. En el viernes, si llevas un objeto en las manos, el botón derecho sirve para girarlo.
+- En combate, el aumento depende del arma. Bruma y Trueno tienen visor circular. Durante la recarga se retira el aumento.
+- Con **L** enciendes o apagas la linterna. En el paseo y el viernes, **Tab** abre el móvil. En una sala en línea, mantén **Tab** para consultar a los jugadores.
 
 ## Probar la luz y el tiempo
 
@@ -24,21 +46,90 @@ Con **Y** pasas por automático, sol, nubes, lluvia y aguacero. Con **U** eliges
 
 En el navegador de escritorio, abre el juego con `python3 scripts/web.py --open` desde el repositorio. Usa las teclas **Y** y **U**. El navegador puede reservar F5 para recargar. Haz clic dentro del juego para activar el sonido y capturar el ratón. Consulta la [guía web](https://github.com/crm107-ua/trollers-town/blob/main/docs/WEB.md).
 
-## Combate en la plaza
+## Salas en línea
 
-Desde **Más opciones** puedes activar **Desmembramiento** antes de seleccionar **Combate en la plaza**. Está desactivado al abrir el juego. Los tres rivales ficticios llevan una barra roja. Los peatones se apartan del ruido y quedan fuera de los blancos. Es un encuentro independiente del viernes, sin recibos ni recompensas.
+**Todos contra todos** y **Zombis** comparten **3 salas de hasta 8 jugadores cada una**. Para jugar juntos, elegid el mismo modo en la portada y el mismo número de sala.
 
-- **Clic izquierdo** dispara. **Botón derecho** aproxima la vista. **R** recarga ocho unidades.
-- **G** alterna entre Ráfaga y Martillo. **4** y **5** los seleccionan directamente. Martillo consume dos unidades.
-- **P** cambia de personaje, **V** cambia de cámara y **Esc** abre la pausa. Al ganar o caer, pulsa **Intro** para repetir.
+1. Si quieres que el equipo te reconozca, escribe un **apodo opcional** de hasta 16 caracteres. Puedes usar letras, números, espacios, punto, guion y guion bajo. Si lo dejas vacío se muestra el nombre del personaje. Pulsa **Intro** para salir del campo antes de usar los atajos.
+2. En **Zombis**, elige la dificultad antes de crear la sala. Pulsa **Crear** en una sala disponible. Tus compañeros deben pulsar **Unirse** en esa sala. También puedes usar las teclas **1**, **2** o **3**. Si ves **Otro modo**, vuelve a la portada y elige el modo que aparece en la fila.
+3. Cada jugador necesita un personaje distinto en esa sala. Pulsa **Ya elegido** para abrir el selector, confirma otro personaje con **Intro** y pulsa **Unirse**. Con **P** puedes cambiar de personaje tanto en la lista de salas como durante la partida. Conservas el apodo que escribiste al entrar.
+4. En ambos modos empiezas con **Centella** y un escudo de 3 segundos. Mantén **Mayús** para correr. Si agotas la energía, suelta la tecla y camina o detente para recuperarla. La partida sigue en marcha mientras consultas el menú o eliges personaje.
+
+### Invitar a alguien
+
+En una partida en línea, pulsa **I** o abre **Esc → Copiar invitación**. Pega el enlace en el canal que uséis para comunicaros. Si el navegador bloquea la copia, pulsa **Copiar enlace** en el cuadro que aparece o copia el texto seleccionado con **Ctrl+C** o **⌘C** en Mac.
+
+El enlace abre la sala en el navegador. Elige un personaje libre, añade un apodo si quieres y pulsa **Unirse** o **Intro**. La invitación no reserva una plaza. Si aparece **Enlace caducado**, pide un enlace nuevo o pulsa **Ver todas** para elegir otra sala.
+
+Mantén **Tab** para ver el número de sala, el modo, la dificultad de Zombis y la lista de jugadores con su apodo, personaje, salud y bajas.
+
+### Todos contra todos
+
+Disparar cancela el escudo. Cada rival abatido suma una baja. Si caes, reapareces a los 4 segundos con Centella y un nuevo escudo.
+
+### Zombis
+
+La dificultad se fija al crear la sala. Si te unes a una partida, juegas con el nivel que aparece en su fila. Al subir la dificultad, los infectados se mueven más rápido, aparecen con menos intervalo y atacan con más frecuencia.
+
+La primera ronda tiene estas cifras si hay **dos jugadores al terminar la cuenta atrás inicial**.
+
+| Dificultad | Infectados | Salud por infectado | Daño por golpe |
+|---|---:|---:|---:|
+| Fácil | 4 | 42 | 10 |
+| Normal | 6 | 54 | 14 |
+| Difícil | 7 | 64 | 18 |
+| Extrema | 9 | 76 | 23 |
+
+Protege a tus compañeros y elimina a todos los infectados. **En este modo puedes disparar sin dañar al equipo ni perder el escudo.** Abajo a la izquierda, las marcas de la ronda se agrupan de cinco en cinco. Arriba a la derecha aparecen las bajas del equipo y los infectados restantes, incluidos los que todavía tienen que aparecer.
+
+1. Busca la **cruz blanca sobre turquesa** del radar. Acércate al botiquín y pulsa **E** para recogerlo. Puedes llevar **dos** a la vez.
+2. Si un compañero cae, sigue el **rombo naranja**. Acércate a **3,2 m o menos** sin paredes entre los dos. Comprueba el nombre que aparece en pantalla y pulsa **F** para reanimar al compañero más cercano. Gastas un botiquín y tu compañero vuelve donde cayó, con 65 de salud, 3 segundos de escudo y su inventario.
+3. Si te quedas en el suelo y alguien sobrevive, vuelves automáticamente al comenzar la siguiente ronda con 100 de salud y tu inventario. Esta vuelta no consume botiquines. Aprovecha la cuenta atrás para reagruparte y busca nuevas cajas al empezar la ronda.
+
+**La partida termina en cuanto cae el último jugador**, aunque queden botiquines. Pulsa **Intro** o **Esc** para volver a la portada. Si dejas el resultado abierto, la sala se libera automáticamente tras 50 segundos.
+
+### Conexión
+
+El juego intenta conectarse a `wss://game.trollers.es/v1` de forma predeterminada. Las invitaciones copiadas apuntan a `https://game.trollers.es/`, incluso si juegas en un servidor local. Las salas públicas requieren que el servicio esté disponible. Si falla la conexión, puedes seguir con **El viernes**, **Paseo libre** o **Combate en la plaza** sin conexión.
+
+Para jugar en un servidor local, abre la versión web desde [el puerto 4644](http://127.0.0.1:4644/) o pulsa **Túnel local** en la aplicación de escritorio. En ambos casos hace falta un servidor de partidas o un túnel configurado en ese puerto. Consulta la [guía del servidor](https://github.com/crm107-ua/trollers-town/blob/main/server/README.md).
+
+## Combate en la plaza · sin conexión
+
+En **Más opciones** elige **Combate en la plaza** para enfrentarte a tres rivales ficticios con barra roja. Empiezas con **Ráfaga** y **Martillo**. Los peatones se apartan del ruido y quedan fuera de los blancos. Puedes activar **Desmembramiento** antes de empezar. Está desactivado al abrir el juego. El encuentro es independiente del viernes, sin recibos ni recompensas. Al ganar o caer, pulsa **Intro** para repetir.
+
+## Controles de combate
+
+En los combates en línea y en la plaza sin conexión, busca en el radar las pistolas y los cartuchos. En la calle, las cajas turquesa tienen armas y las de color ámbar tienen munición. Acércate por un lado despejado y pulsa **E**.
+
+| Teclas | Acción |
+|---|---|
+| WASD y ratón | Caminar y mirar |
+| ← y → · ↑ y ↓ | Girar a la izquierda o a la derecha y mirar arriba o abajo |
+| Mayús y Espacio | Correr y saltar |
+| E | Recoger un arma o munición. En Zombis también recoge botiquines |
+| F | En Zombis, usar un botiquín para reanimar a un compañero a 3,2 m o menos |
+| 1–5 | Seleccionar un arma que tengas. **1** Ráfaga · **2** Martillo · **3** Centella · **4** Bruma · **5** Trueno |
+| Rueda o G | Cambiar entre las armas que llevas |
+| Clic izquierdo | Disparar |
+| Mantener el botón derecho | Apuntar temporalmente |
+| R | Recargar si queda munición de reserva |
+| V | Pasar por tercera persona, primera persona y mira |
+| L | Encender o apagar la linterna |
+| Mantener Tab | En línea, consultar jugadores, personajes, salud y bajas |
+| I | En línea, copiar la invitación |
+| P | Cambiar de personaje |
+| Esc | Abrir el menú. **En línea, la partida continúa**. En la plaza sin conexión, se pausa |
+
+La [guía del arsenal](https://github.com/crm107-ua/trollers-town/blob/main/docs/ARMAS.md) explica cómo distinguir los cinco modelos por su forma, sus acabados y sus animaciones.
 
 ## Los 18 personajes
 
-La partida empieza en tercera persona. Usa **V** para cambiar a primera persona o volver a la vista exterior. Pulsa **P** en el menú, durante el paseo o en mitad de una misión. También puedes abrir **Cambiar personaje** en la pausa.
+Pulsa **P** en la portada, en la lista de salas o durante una partida. También puedes abrir **Cambiar personaje** en la pausa.
 
 1. Elige un nombre con el ratón o con las flechas. La marca naranja indica tu personaje actual.
 2. Arrastra el modelo o pulsa **A** y **D** para girarlo. Alterna entre el primer plano y el cuerpo entero con **V**. Prueba las poses de reposo, marcha, carrera y carga.
-3. Pulsa **Enter** para confirmar o **Esc** para cancelar. El reloj se detiene mientras eliges. Conservas la misión, el estado, el pedido, lo que llevas en la mochila y la posición. La nueva habilidad actúa a partir de ese momento. La selección que confirmas se recuerda al volver a abrir el juego.
+3. Pulsa **Enter** para confirmar o **Esc** para cancelar. Durante el viernes el reloj se detiene mientras eliges. Conservas la misión, el estado, el pedido, lo que llevas en la mochila y la posición. La nueva habilidad actúa a partir de ese momento. La selección que confirmas se recuerda al volver a abrir el juego.
 
 Cada personaje tiene una ventaja distinta durante las misiones.
 
@@ -65,7 +156,9 @@ Cada personaje tiene una ventaja distinta durante las misiones.
 
 ## Orientarte por Ibi
 
-Sigue el rombo turquesa hacia el siguiente giro. La parte superior de la pantalla indica la distancia que falta y los nombres de las calles cercanas a tu posición y al destino. Pulsa **Tab** y elige **Ruta** para abrir el mapa. El norte está arriba. Tu posición aparece en rojo y el recorrido en turquesa.
+El [radar](https://github.com/crm107-ua/trollers-town/blob/main/docs/RADAR.md) gira contigo. La flecha turquesa marca tu posición y el extremo rojo de la brújula indica el norte. Busca el rombo dorado del objetivo y la línea turquesa de la ruta. En combate, los triángulos rojos invertidos señalan rivales.
+
+Durante los encargos, sigue el rombo turquesa hacia el siguiente giro. La parte superior de la pantalla indica la distancia que falta y los nombres de las calles cercanas a tu posición y al destino. Pulsa **Tab** y elige **Ruta** para abrir el mapa. El norte está arriba. Tu posición aparece en rojo y el recorrido en turquesa.
 
 | Vista | Qué muestra |
 |---|---|
@@ -86,14 +179,16 @@ El reloj arranca al salir del entorno de la sede. Un minuto del juego equivale a
 
 Si oyes dos chasquidos, busca al **Suplente** y apunta la linterna hacia él durante dos segundos. Guarda la distancia. Un graznido avisa de que **el Pato** está alerta. Usa los obstáculos para que te pierda de vista y aléjate. El altavoz pesa 9 kg y normalmente impide correr. Puedes soltarlo y volver a buscarlo.
 
-## Controles
+## Controles del viernes
 
 | Teclas | Acción |
 |---|---|
 | WASD y ratón | Caminar y mirar |
+| ← y → · ↑ y ↓ | Girar a la izquierda o a la derecha y mirar arriba o abajo |
 | Mayús y Espacio | Correr y saltar sin carga |
 | E | Interactuar. Mantén la tecla cuando lo indique la pantalla |
-| Clic izquierdo, botón derecho y rueda | Coger o soltar, girar una carga y ajustar la distancia |
+| Clic izquierdo y rueda | Coger o soltar un objeto y ajustar su distancia |
+| Mantener el botón derecho | Sin carga, acercar la vista. Con carga, girar el objeto |
 | R | Enderezar un objeto |
 | 1, 2, 3 y F | Seleccionar un hueco de la mochila y guardar o sacar la pieza |
 | Q y C | Mantener dos segundos sin moverte para beber o comer |
@@ -101,7 +196,8 @@ Si oyes dos chasquidos, busca al **Suplente** y apunta la linterna hacia él dur
 | Mantener E junto al servicio | Descansar en un banco, rellenar en la fuente o usar el aseo |
 | Mantener H o G en la mesa de la sede | Comer gratis o rellenar la cantimplora |
 | P | Abrir el panel de personajes |
-| L y V | Encender la linterna y cambiar entre primera y tercera persona |
+| L | Encender o apagar la linterna |
+| V | Pasar por tercera persona, primera persona y mira |
 | Tab y Esc | Abrir o cerrar el móvil y acceder a la pausa |
 
 En **Ajustes** puedes modificar la sensibilidad del ratón, los volúmenes, el balanceo y los destellos.

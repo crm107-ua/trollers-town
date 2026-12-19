@@ -36,6 +36,9 @@
 *BackUpThisFolder_ButDontShipItWithYourGame*
 *DoNotShip*
 
+/server/trollers-server
+/server/trollers-server.exe
+
 # IDE, sistema operativo, credenciales y datos locales
 .DS_Store
 ._*

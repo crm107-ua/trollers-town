@@ -25,7 +25,7 @@ namespace TT
         [NonSerialized] public Town town;
         [NonSerialized] public Shadows shadows;
         [NonSerialized] public bool running,busy;
-        public enum ScreenMode { Title, Play, Pause, Cards, Decree, Close, QuitRun, Results, Settings, Album, Instructions, Roster }
+        public enum ScreenMode { Title, Play, Pause, Cards, Decree, Close, QuitRun, Results, Settings, Album, Instructions, Roster, Lobby }
         ScreenMode mode,previous;
         CharacterController motor;
         Stride stride;
@@ -58,7 +58,7 @@ namespace TT
         static bool Held(Key k) => Keyboard.current!=null && Keyboard.current[k].isPressed;
         void Awake()
         {
-            Application.targetFrameRate=60;
+            Application.targetFrameRate=60;Application.runInBackground=true;
             profile=Profile.Load();
             ReadOptions();
             sky=new Material(Resources.Load<Shader>("Cielo"));
@@ -82,7 +82,7 @@ namespace TT
                 Physics.SyncTransforms();
                 Debug.Log("[TT] Ibi alineado en Play con el origen de la Palla.");
             }
-            town.Attach(city);
+            town.Attach(city);radar=new RadarIbi(this);
             int signCount=town.InstallRoadSigns(city);
             IbiFacades.Install(city,cam);
             Optics();
@@ -115,7 +115,7 @@ namespace TT
             audioKit=new Soundtrack(transform);
             BuildNetwork();
             if(oldTown)StartRun(2712,role,true,true);
-            else Title();
+            else {Title();ReadInvite();}
         }
         void ReadOptions()
         {
@@ -131,12 +131,12 @@ namespace TT
         void OnDestroy()
         {
             Time.timeScale=1; Cursor.lockState=CursorLockMode.None; Cursor.visible=true;
-            ReleaseLens();audioKit?.Dispose();breeze?.Dispose();town?.Dispose();Studio.Release(); if(sky) Destroy(sky);if(letters) Destroy(letters);if(fade)Destroy(fade);
+            DisconnectRoom();ReleaseScope();radar?.Dispose();ReleaseLens();audioKit?.Dispose();breeze?.Dispose();town?.Dispose();Studio.Release(); if(sky) Destroy(sky);if(letters) Destroy(letters);if(fade)Destroy(fade);
         }
         void ResetRun()
         {
             if(run){run.gameObject.SetActive(false);Destroy(run.gameObject);}
-            gente=null;encounter=null;stride=default;
+            ClearField();gente=null;encounter=null;stride=default;
             shadows=null; cargo=null;n=null;avatar=null;lamp.enabled=false;
             phone=started=third=back=running=busy=settled=endingBonus=false;
             service=toast=prompt="";toastTime=stepDelay=totalTime=serviceTime=floorSpeed=gait=invTimer=glitch=0;
@@ -144,11 +144,11 @@ namespace TT
         }
         public void Title()
         {
-            ResetRun();Page(false);RefreshCover();walk=false;desk.gameObject.SetActive(false);front.gameObject.SetActive(true);SetMode(ScreenMode.Title);Stage();
+            DisconnectRoom();ClearInvite();ResetRun();Page(false);RefreshCover();walk=false;desk.gameObject.SetActive(false);front.gameObject.SetActive(true);SetMode(ScreenMode.Title);Stage();
         }
         public void StartRun(int seed,int actor,bool walk=false,bool chaseCam=false)
         {
-            ResetRun(); this.walk=walk; role=actor=Mathf.Clamp(actor,0,Cabinet.Count-1); third=chaseCam;
+            ResetRun(); this.walk=walk; role=actor=Mathf.Clamp(actor,0,Cabinet.Count-1); ResetCamera(chaseCam);
             front.gameObject.SetActive(false);desk.gameObject.SetActive(true);
             run=Group(transform,walk?"Paseo · Casco antiguo":"Viernes · "+seed);
             n=new Night(seed,role);n.message=Say;
@@ -184,14 +184,14 @@ namespace TT
         public void Resume()=>SetMode(ScreenMode.Play);
         void LockCursor()
         {
-            bool locked=live && !phone;
+            bool locked=live && !phone && !endOfWaves;
             Cursor.lockState=locked?CursorLockMode.Locked:CursorLockMode.None;
             Cursor.visible=!locked;
         }
         void OnApplicationFocus(bool focus)
         {
             if(focus){skipLook=true;LockCursor();}
-            else if(live)SetMode(ScreenMode.Pause);
+            else if(live&&!endOfWaves)SetMode(ScreenMode.Pause);
         }
         public TextMesh Label(Transform parent,string text,Vector3 localPos,float height,Color color)
         {
@@ -229,13 +229,42 @@ namespace TT
             return delta.sqrMagnitude<maxDist*maxDist &&
                 Vector3.Dot(cam.transform.forward,(worldPos-cam.transform.position).normalized)>(third?.89f:.77f);
         }
+        float NearbyThreat()
+        {
+            if(n==null)return 0;
+            if(encounter==null)return shadows!=null&&shadows.chasing?1:0;
+            float closest=32*32;
+            Vector3 p=player.position;
+            if(coOp){
+                foreach(var z in swarm.Values)if(!z.falling)closest=Mathf.Min(closest,(z.last.Pos-p).sqrMagnitude);
+            }else if(encounter.online){
+                foreach(var o in opponents.Values)if(o.state.HP>0)closest=Mathf.Min(closest,(o.state.Position-p).sqrMagnitude);
+            }else{
+                foreach(var a in encounter.group)if(a!=null&&a.hp>0)closest=Mathf.Min(closest,(a.model.root.position-p).sqrMagnitude);
+            }
+            float approach=Mathf.InverseLerp(coOp?20:32,3,Mathf.Sqrt(closest));
+            return Mathf.Max(approach,invTimer>0?1:encounter.hp<=35?.68f:0);
+        }
         void Update()
         {
+            RoomPump();
+            audioKit.Score(encounter!=null&&encounter.online,coOp,NearbyThreat(),intermission,endOfWaves);
             audioKit.Tick(n==null,live && !walk && cargo.Music,live,n?.minutes??0,effectsVol,musicVol,cam.transform.position,cargo!=null && !walk?cargo.SpeakerPos:default);
             if(mode==ScreenMode.Roster){UpdateRoster();return;}
-            if((live || mode==ScreenMode.Title || mode==ScreenMode.Pause) && Down(Key.P)){OpenRoster();return;}
+            if(!endOfWaves&&(live || mode==ScreenMode.Title || mode==ScreenMode.Pause) && Down(Key.P)){OpenRoster();return;}
             if(n==null)Stage();
             if(mode==ScreenMode.Title){CoverKeys();return;}
+            if(mode==ScreenMode.Lobby){
+                if(editingNick)return;
+                if(Down(Key.Escape))Title();
+                else if(Down(Key.P)&&!joining)OpenRoster();
+                else if(inviteRoom>0&&(Down(Key.Enter)||Down(Key.NumpadEnter)))ConnectSlot(inviteRoom);
+                else if(Down(Key.Digit1))ConnectSlot(1);
+                else if(Down(Key.Digit2))ConnectSlot(2);
+                else if(Down(Key.Digit3))ConnectSlot(3);
+                return;
+            }
+            if(roomNumber>0&&!endOfWaves&&(live||mode==ScreenMode.Pause)&&Down(Key.I))ShareRoom();
             if(!live){
                 if(Down(Key.Escape)){
                     if(mode==ScreenMode.Pause || mode==ScreenMode.Close || mode==ScreenMode.Decree)Resume();
@@ -253,23 +282,30 @@ namespace TT
                 }
                 return;
             }
+            if(coOp&&endOfWaves){
+                if(Down(Key.Enter)||Down(Key.Escape)||Down(Key.NumpadEnter)){Title();return;}
+                return;
+            }
             if(Down(Key.Escape)){if(phone){phone=false;LockCursor();skipLook=true;}else SetMode(ScreenMode.Pause);return;}
             if(encounter==null && Down(Key.Tab)){phone=!phone;skipLook=true;LockCursor();}
             float dt=Time.deltaTime;
             toastTime-=dt; invTimer-=dt;glitch-=dt;
             bool moving=!phone && (Held(Key.A)||Held(Key.D)||Held(Key.W)||Held(Key.S));
-            running=moving && (Held(Key.LeftShift)||Held(Key.RightShift)) && (walk || n.CanRun(cargo.Heavy));
+            running=moving && !exhausted && (Held(Key.LeftShift)||Held(Key.RightShift)) && (walk || n.CanRun(cargo.Heavy));
             if(!phone && Down(Key.L)){lamp.enabled=!lamp.enabled;Sound("switch");}
-            if(!phone && Down(Key.V)){third=!third; avatar.root.gameObject.SetActive(third);}
+            CameraInput(dt);
             Look(dt);
             if(!Home)started=true;
             if(started && !walk)n.Tick(dt,running,moving,Home,shadows.chasing,lamp.enabled,service=="Banco" && busy);
             if(n.ended){Finish(false);return;}
             if(!live)return;
+            if(encounter!=null&&encounter.online&&encounter.hp<=0){
+                CombatTick(dt);Sky(n.minutes);RefreshRadar(dt);return;
+            }
             Move(dt);
             gente?.Tick(dt);
             TrackCamera();
-            if(encounter!=null){CombatTick(dt);Sky(n.minutes);return;}
+            if(encounter!=null){CombatTick(dt);Sky(n.minutes);RefreshRadar(dt);return;}
             if(!phone){
                 Care(dt,moving);
                 if(!walk && live)cargo.Tick(dt);
@@ -287,7 +323,7 @@ namespace TT
                 if(n.drift>=20 && glitch< -16)glitch=.2f;
                 if(n.ended){Finish(false);return;}
             }
-            UpdateRoute();Sky(n.minutes);
+            UpdateRoute();Sky(n.minutes);RefreshRadar(dt);
 #if UNITY_EDITOR
             DebugControls();
 #endif
@@ -297,27 +333,17 @@ namespace TT
         {
             var delta=Mouse.current!=null?Mouse.current.delta.ReadValue():Vector2.zero;
             if(!phone && !skipLook && (walk || !cargo.RotateHeld) && dt>0){
-                yaw+=delta.x*sensitivity; pitch=Mathf.Clamp(pitch-delta.y*sensitivity,-79,79);
+                float turnRate=120*LookScale;delta*=LookScale;
+                float horizontal=(Held(Key.RightArrow)?1:0)-(Held(Key.LeftArrow)?1:0);
+                float vertical=(Held(Key.DownArrow)?1:0)-(Held(Key.UpArrow)?1:0);
+                yaw+=delta.x*sensitivity+horizontal*turnRate*dt;
+                pitch=Mathf.Clamp(pitch-delta.y*sensitivity+vertical*turnRate*.60f*dt,-79,79);
             }
             skipLook=false;
             player.rotation=Quaternion.Euler(0,yaw,0);
             TrackCamera();
         }
-        void TrackCamera()
-        {
-            cam.fieldOfView=encounter!=null&&encounter.aim?44:third?58:68;
-            float y=1.577f+(sway?Mathf.Sin(gait)*.027f:0);
-            Vector3 eye=player.position+Vector3.up*y;
-            var rot=Quaternion.Euler(pitch,yaw,flash && glitch>0?Mathf.Sin(glitch*56)*1.3f:0);
-            if(third){
-                Vector3 offset=rot*new Vector3(.77f,-.015f,-3.55f);
-                if(Physics.SphereCast(eye,.19f,offset.normalized,out var hit,offset.magnitude,1,QueryTriggerInteraction.Ignore))
-                    offset=offset.normalized*Mathf.Max(.08f,hit.distance-.12f);
-                eye+=offset;
-                avatar.root.gameObject.SetActive(offset.magnitude>.62f);
-            }
-            cam.transform.SetPositionAndRotation(eye,rot);
-        }
+        void TrackCamera()=>PlaceCamera();
         void Move(float dt)
         {
             var axes=phone?Vector3.zero:new Vector3((Held(Key.D)?1:0)-(Held(Key.A)?1:0),0,(Held(Key.W)?1:0)-(Held(Key.S)?1:0)).normalized;

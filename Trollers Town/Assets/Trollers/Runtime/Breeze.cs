@@ -410,8 +410,12 @@ namespace TT
                 var tip=hem+across*Mathf.Sin(flap)*.255f-Up*Mathf.Cos(flap)*.255f;
                 var w=(right-left)*.25f;
                 int dye=9+i%4;
-                cloth.Quad(left,right,hem+w,hem-w,dye);
-                cloth.Quad(hem-w,hem+w,tip,tip,dye);
+                var fold=mid+across*(.047f*Mathf.Sin(phase*.79f));
+                var crease=hem+across*(.046f*Mathf.Sin(phase*.79f-.66f));
+                cloth.Quad(left,fold,crease,hem-w,dye);
+                cloth.Quad(fold,right,hem+w,crease,dye);
+                cloth.Quad(hem-w,crease,tip,tip,dye);
+                cloth.Quad(crease,hem+w,tip,tip,dye);
                 prior=point;
             }
         }
@@ -507,6 +511,7 @@ namespace TT
 
         public void Tick(float dt,Vector3 viewer,float vol,float night01)
         {
+            contacts?.Tick(viewer);
             time+=dt;
             gust=.56f+.23f*Mathf.Sin(time*.81f)+.16f*Mathf.Sin(time*1.23f+.31f)+.14f*night01;
             distance+=dt*(.31f+gust*1.58f);
@@ -536,6 +541,7 @@ namespace TT
 
         public void Dispose()
         {
+            contacts?.Release();
             if(wind) Object.Destroy(wind.clip);
             if(stream) Object.Destroy(stream.clip);
             if(root) Object.Destroy(root.gameObject);

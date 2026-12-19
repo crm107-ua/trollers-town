@@ -6,13 +6,13 @@ namespace TT
 {
     // All sounds are rendered locally. Music wraps note tails and echoes into
     // the first bar, avoiding the silence a sampled loop would otherwise leave.
-    public sealed class Soundtrack : IDisposable
+    public sealed partial class Soundtrack : IDisposable
     {
         const int Rate = 22050;
         const double Tau = Math.PI * 2;
         readonly Dictionary<string, AudioClip> clips = new Dictionary<string, AudioClip>();
         readonly Transform mixer;
-        readonly AudioSource fx, menu, party, street, dark;
+        readonly AudioSource fx, menu, party, street, dark, strings, alarm;
         readonly System.Random rng = new System.Random(2712);
         readonly float[] sine = new float[4096];
         float[] samples;
@@ -28,13 +28,14 @@ namespace TT
             mixer.SetParent(parent, false);
             for (int i = 0; i < sine.Length; i++) sine[i] = (float)Math.Sin(Tau * i / sine.Length);
             Effects();
-            Compose(false);
-            Compose(true);
             Ambience();
             samples = null;
             fx = Bus(null);
-            menu = Bus("La Palla");
-            party = Bus("Derramador");
+            menu = Bus(null);
+            strings = Bus(null);
+            alarm = Bus(null);
+            party = Bus(null);
+            printing = new Partitura(Receive).Render().GetEnumerator();
             party.spatialBlend = .85f;
             party.dopplerLevel = 0;
             party.rolloffMode = AudioRolloffMode.Linear;
@@ -79,14 +80,16 @@ namespace TT
             party.transform.position = source;
             float range = 1 - Mathf.InverseLerp(30, 47, Vector3.Distance(camera, source));
             float lights = 1 - Mathf.InverseLerp(140, 240, minutes);
-            Fade(menu, title ? musicVol : 0, 1.1f);
-            Fade(party, speaker && live ? musicVol * range : 0, 3f);
+            float audible = speaker && live && party.clip ? range : 0;
+            Ensemble(title, live, musicVol, audible);
+            if (party.clip) Fade(party, .83f * musicVol * audible, 1.24f);
             Fade(street, live ? effectsVol * lights : 0, .6f);
             Fade(dark, live ? effectsVol * (1 - lights) * (1 - Mathf.InverseLerp(505, 540, minutes)) : 0, .6f);
         }
 
         public void Dispose()
         {
+            printing?.Dispose(); printing=null;
             if (mixer) UnityEngine.Object.Destroy(mixer.gameObject);
             foreach (var clip in clips.Values) if (clip) UnityEngine.Object.Destroy(clip);
             clips.Clear();
@@ -162,6 +165,9 @@ namespace TT
             }
             Begin(.61);Air(0,.084,.78,.024,.91);Air(.034,.32,.5,.005,.14);
             Note(0,.32,210,.94,36);Note(.015,.16,1734,.22,144);Save("pulse",.69f);
+            Begin(.86); Air(0,.134,.85,.018,.96);Note(0,.43,145,.96,31);Air(.034,.449,.62,.005,.14);
+            Air(.122,.36,.15,.062,.28);Note(.024,.20,890,.23,65);Save("boom",.76f);
+            Begin(.29); Air(0,.079,.91,.14,.95);Note(0,.11,310,.69,87);Air(.04,.152,.39,.03,.18);Save("snap",.58f);
             Begin(.94); Air(0,.77,1,.05,.22,.21); Air(.42,.51,.5,.1,.38,.12); Save("breath",.27f);
             Begin(.38);
             for(int i=0;i<23;i++) Air(.013*i,.026,.55,.13,.78);
@@ -202,62 +208,76 @@ namespace TT
             Save("water",.41f);
         }
 
-        void Pluck(double at, int midi, double level, double length)
+        // Keep three phase-locked parts running at 80 bpm. Distance and the
+        // game state only affect their faders. The park has its own spatial
+        // arrangement and the same leitmotif in a different tempo.
+        IEnumerator<int> printing;
+        readonly System.Diagnostics.Stopwatch work=new System.Diagnostics.Stopwatch();
+        bool playing,cooperative,network,ended,resting;
+        float pressure,interlude,relief,returnBeat,stillness;
+        public void Score(bool online,bool coop,float danger,float pauseSeconds,bool defeat)
         {
-            double f = Hz(midi) * (.998 + .004*Rand());
-            Note(at,length,f,level,0,.005,1);
-            Note(at+.004,length*.62,f*1.004,level*.29,0,.003);
-            Air(at,.036,level*.29,.06,.53);
+            network=online;cooperative=coop;
+            pressure=Mathf.Clamp01(danger);
+            ended=defeat;
+            bool rest=coop&&pauseSeconds>0&&!ended;
+            if(resting&&!rest&&coop&&!ended)returnBeat=1;
+            if(rest||!coop||ended)returnBeat=0;
+            resting=rest;
+            interlude=rest?Mathf.Clamp01(1-pauseSeconds/4):0;
         }
 
-        void Compose(bool dance)
+        void Receive(int layer,string id,float[] pcm,int channels)
         {
-            // D minor / C6 / Bb maj7 / A7. The melody answers the lower
-            // strings on the off-beat; alternate bars change the bass line.
-            int[][] voicings = {
-                new[]{38,50,57,62,65,69}, new[]{36,48,55,60,64,69},
-                new[]{34,46,53,57,62,65}, new[]{33,45,52,55,61,64}
-            };
-            int[][] tunes = {
-                new[]{81,79,77,76,74,72,74,76}, new[]{72,74,76,79,81,77,76,73},
-                new[]{69,72,74,76,77,76,74,73}, new[]{81,77,76,74,72,76,73,69}
-            };
-            double beat=60.0/(dance ? 103 : 76);
-            int bars=dance ? 16 : 8;
-            Begin(4 * bars * beat);
-            for(int bar=0;bar<bars;bar++)
-            {
-                var chord=voicings[bar%4];
-                double start=bar*4*beat;
-                for(int s=0;s<8;s++)
-                {
-                    double at=start+(s*.5+(s%2)*.041)*beat+.006*Rand();
-                    int pick=dance ? new[]{1,4,3,5,2,4,5,3}[s] : new[]{1,2,3,4,2,5,4,3}[s];
-                    Pluck(at,chord[pick],.31+.077*Rand(),dance?.88:1.55);
-                    if(s==0 || s==5 || (dance && s==3)) Note(at,beat*2.15,Hz(chord[0]+(s==5?7:0)),.52,0,.012,1);
-                    if(dance && (s==0 || s==3 || s==5))
-                    {
-                        Note(at,.132,154,.74,44);Note(at+.037,.34,62,.94,37);
-                        Air(at,.022,.38,.07,.8);
-                    }
-                    if(s==2 || s==6)
-                    {
-                        Air(at,.176,dance?.58:.19,.024,.57);
-                        Note(at,.121,219,dance?.32:.12,161);
-                        Air(at+.014,.049,dance?.45:.09,.1,.89);
-                    }
-                    Air(at,.102,(s%2==0?.08:.19)*(dance?1:.43),.53,.99);
-                    if(dance && s%2==1) Air(at+.22*beat,.058,.094,.49,.93);
-                    if(s==1 || s==4 || (s==7 && bar%2==1))
-                    {
-                        int note=tunes[bar/4][2*(bar%4)+(s==1?0:1)];
-                        double delay = bar%2==0 ? 0 : .111*beat;
-                        Pluck(at+delay,note,.42,1.11);
-                        Note(at+delay+.74*beat,.73,Hz(note),.083,0,.042);
-                    }
+            var a=layer==0?menu:layer==1?strings:layer==2?alarm:party;
+            var clip=AudioClip.Create(id,pcm.Length/channels,channels,Partitura.Rate,false);
+            clip.SetData(pcm,0);
+            clips.Add(id,clip);
+            a.name=id;a.clip=clip;a.loop=true;
+        }
+        void PrepareMusic()
+        {
+            if(printing==null)return;
+            work.Restart();
+            for(int j=0;j<20;j++){
+                if(!printing.MoveNext()){
+                    printing.Dispose();printing=null;
+                    break;
                 }
+                if(work.ElapsedTicks>System.Diagnostics.Stopwatch.Frequency/420)break;
             }
-            Save(dance?"Derramador":"La Palla",.77f,!dance);
+            work.Stop();
+        }
+        static void Blend(AudioSource a,float target,float dt,float up,float down)
+        {
+            float k=target>a.volume?up:down;
+            a.volume=Mathf.Lerp(a.volume,Mathf.Clamp01(target),1-Mathf.Exp(-k*dt));
+        }
+        void Ensemble(bool title,bool live,float volume,float nearby)
+        {
+            PrepareMusic();
+            if(!playing){
+                if(!alarm.clip)return;
+                // Both 48s parts divide the 96s string cycle exactly.
+                menu.Play();strings.Play();alarm.Play();
+                playing=true;
+            }
+            float dt=Mathf.Clamp(Time.unscaledDeltaTime,0,.074f);
+            float gain=volume*(title?1:live||network?.97f:.32f)*(1-.94f*nearby);
+            relief=Mathf.Lerp(relief,resting?1:0,1-Mathf.Exp(-2*dt));
+            returnBeat=Mathf.Max(0,returnBeat-dt*.24f);
+            stillness=Mathf.MoveTowards(stillness,ended?1:0,dt*.57f);
+            float force=title?0:Mathf.Clamp01(pressure*.91f+
+                (cooperative?.17f:network?.088f:0));
+            if(resting)force=.28f*interlude;
+            force=Mathf.Max(force,.69f*returnBeat);
+            if(ended)force=0;
+            float keys=title?.79f:Mathf.Lerp(network?.43f:.48f,.79f,relief)*(1-.84f*force);
+            float bed=title?.32f:Mathf.Lerp(.29f,.42f,force)+.046f*relief;
+            if(ended){keys=.065f+.24f*stillness;bed=.42f-.24f*stillness;}
+            Blend(menu,gain*keys,dt,1.58f,2.4f);
+            Blend(strings,gain*bed,dt,1.25f,1.64f);
+            Blend(alarm,gain*force*.83f,dt,3.8f,ended?5.4f:1.55f);
         }
 
         void Ambience()

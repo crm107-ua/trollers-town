@@ -1,6 +1,29 @@
-# Estado de producción · One More Friday 0.8.0
+# Estado de producción · One More Friday 0.9.0
 
-Prototipo individual para macOS universal, Windows x64, Windows ARM64 y navegador de escritorio con WebGL 2. Proyecto en Unity 6000.7.1f1 con URP y el nuevo Input System. Las dos escenas comparten la ciudad y permiten recorrerla a pie.
+Juego en desarrollo con modos individuales, competitivos y cooperativos para macOS universal, Windows x64, Windows ARM64 y navegador de escritorio con WebGL 2. Proyecto en Unity 6000.7.1f1 con URP y el nuevo Input System. Las dos escenas comparten la ciudad y permiten recorrerla a pie.
+
+## Cambios de la versión 0.9
+
+**Todos contra todos** y **Zombis** reúnen a los jugadores de las cuatro compilaciones en la plaza. Hay tres salas públicas de hasta ocho jugadores. Cada partida usa un reparto aleatorio e independiente. Al quedar vacía se borra. Las recogidas, el inventario, las recargas, los impactos, la puntuación y la reaparición se resuelven en el servidor. La campaña del viernes y sus recibos siguen siendo individuales. El combate sin conexión conserva los tres rivales de la plaza.
+
+La portada distingue campaña, competición, cooperativo y paseo. Un personaje solo se puede reservar una vez por sala. La pantalla de selección muestra «Ya elegido» y el servidor también rechaza las peticiones simultáneas. Soltar Mayús permite recuperar energía.
+
+En **Zombis** hay seis variantes, sonidos espaciales, nuevas cajas por ronda y una pausa de siete segundos entre ataques. Las rondas no tienen final prefijado. Si cae todo el grupo se termina la partida. Si alguien sobrevive, sus compañeros reaparecen al comenzar la siguiente ronda. El servidor limita el número de infectados presentes a 24 por sala y el total de cada oleada a 160. El contador visual agrupa las marcas de cinco en cinco con la quinta cruzada.
+
+El creador elige el nivel de los infectados al abrir sala. El servidor aplica la dificultad y valida el número de partida que llega con la invitación. El apodo es opcional, con un máximo de 16 caracteres. **I** copia la invitación, **Tab** muestra el grupo y **P** cambia de personaje sin perder la reserva de equipo. Una invitación antigua no puede crear una partida al quedar la sala vacía.
+
+Los botiquines aparecen en ubicaciones aleatorias de los barrios y junto a la plaza. Cada jugador conserva hasta dos, distinguibles por la cruz turquesa del radar. La reanimación en la misma ronda con **F** requiere un aliado caído a menos de 3,2 m sin una pared entre ambos. Consume un botiquín y devuelve 65 de salud con tres segundos de protección. Si cae el último jugador se muestra el resultado y se libera la sala en un máximo de 50 segundos.
+
+La cámara alterna entre tercera persona, primera persona y apuntado. El botón derecho permite apuntar de forma temporal y mantiene su función de girar objetos al transportarlos. La banda sonora original se genera al arrancar. Piano, cuerdas y percusión cambian de intensidad con la cercanía de enemigos, el descanso y la derrota.
+
+Se han añadido cinco modelos originales con materiales, visores, guantes, piezas móviles y animación de recarga. El radar inclinado muestra el relieve de los edificios, las calles, el objetivo, los rivales y las recogidas. Se han revisado la luz, la vegetación, las sombras de contacto, las juntas entre baldosas y el relieve del revoco, la piedra y los metales. WebGL arranca con la escala de imagen al 100 % y ajusta la resolución del mundo al rendimiento. Queda trabajo de modelado por edificio y por personaje para alcanzar el objetivo fotorrealista.
+
+### Pruebas y alcance
+
+- Se comprobó el ciclo de tres vistas y el apuntado temporal en los cinco modos en Play. En una copia de Unity se completaron 758 comprobaciones, 108 poses, el paseo, los dos encuentros, el clima y la revisión de 18.572 fachadas. La altura mínima de acceso medible fue de 3,4 cm. Hay 128 vanos periféricos sin acera representada.
+- Se probó el arranque en macOS con Metal en un M1 Pro. El Editor se conectó por WebSocket al servidor de prueba, recibió 691 suministros y detectó a un segundo jugador. Las pruebas de Go verificaron el máximo de salas y la exclusión de recogidas simultáneas. Dos clientes en el VPS confirmaron el bloqueo de personajes duplicados, seis bajas cooperativas en la primera ronda, ocho enemigos en la segunda y la derrota al quedarse sin supervivientes. En el modo competitivo observaron las mismas recogidas, daño, baja y reaparición. Se conectaron también dos clientes WebGL desde una invitación a través del túnel. Se comprobó el apodo frente al nombre por defecto, el marcador y «Ya elegido». En el navegador se recogió un botiquín y se confirmó la derrota con uno en reserva. Las sondas de red probaron la reanimación durante una ronda, el gasto de un solo botiquín, la conservación del inventario y el rechazo de enlaces caducados. El ensayo se hizo mediante un túnel de pruebas.
+- La conexión pública requiere un certificado y una ruta WebSocket operativos para game.trollers.es. Los clientes nativos necesitan conectarse sin una página intermedia de verificación. Si no está disponible, los tres modos individuales siguen funcionando.
+- El aforo es un límite configurado. No se ha medido el rendimiento del VPS con 24 jugadores reales, ni se ha probado el arranque en equipos Windows o Mac Intel. La simulación de red valida movimiento y líneas de tiro con geometría simplificada. No hay cuentas, emparejamiento, historial persistente ni compensación de latencia.
 
 ## Cambios de la versión 0.8
 
@@ -108,4 +131,4 @@ En la carpeta `Tools` del proyecto están los generadores opcionales para recrea
 
 Con Play detenido, **Trollers → Compilar** genera las aplicaciones de escritorio en `Builds/Mac`, `Builds/Windows` o `Builds/Windows-ARM64` junto al proyecto. Para web usa `python3 scripts/unity.py web` desde la raíz del repositorio y `python3 scripts/web.py --local --open`. Para generar Windows x64 desde Mac se utiliza Windows Build Support (Mono).
 
-La versión 0.8 cubre una noche individual, el paseo y el combate opcional. Los vehículos, el cooperativo, la campaña y los demás proyectos del catálogo quedan fuera de esta entrega.
+El cooperativo de 0.9 se limita a Zombis. El viernes, el paseo y el combate de la plaza siguen siendo individuales. Quedan fuera los vehículos y una campaña cooperativa de encargos.

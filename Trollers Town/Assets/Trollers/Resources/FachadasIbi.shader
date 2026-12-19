@@ -40,6 +40,8 @@ Shader "TT/FachadasIbi"
             TEXTURE2D(_Tiles); SAMPLER(sampler_Tiles);
             TEXTURE2D(_TilesN); SAMPLER(sampler_TilesN);
 
+            float4 _IbiWeather; // precipitation, retained water, darkness, cloud
+
             // Reuse two unused native Lit properties throughout all passes.
             #define DETAIL_BATCH (_DetailNormalMapScale>.5)
             #define HOUSE_LIGHTS _Parallax
@@ -84,8 +86,10 @@ Shader "TT/FachadasIbi"
                 float ceiling=length((rear-float2(.51,.81))*float2(1,1.5));
                 room+=float3(1,.79,.53)*(.78/(1+128*ceiling*ceiling));
                 float folds=abs(curtain.x-.5)+.22*abs(curtain.y-.4);
-                float cloth=smoothstep(.32,.33,folds);
+                float curtainPixel=max(.005,.51*fwidth(folds));
+                float cloth=smoothstep(.325-curtainPixel,.325+curtainPixel,folds);
                 float ripple=sin(99*curtain.x+5*curtain.y+sin(curtain.y*5));
+                ripple*=1-smoothstep(.013,.052,fwidth(curtain.x));
                 room=lerp(room,ochre*(.85+.22*ripple),cloth*.89);
                 float internalLight=kind==4?HOUSE_LIGHTS:0;
                 if(kind==11)
@@ -104,8 +108,14 @@ Shader "TT/FachadasIbi"
                 float wnd=smoothstep(.185,.24,rim(frac(opposite/float2(2.94,3.17))));
                 float3 street=lerp(float3(.33,.295,.286)*(.95-.72*wnd),float3(.57,.81,.98),above);
                 float fresnel=pow(1-saturate(dot(n,v)),4);
-                float vignette=.53+.47*smoothstep(-.015,.082,rim(uv));
-                colour=vignette*lerp(room*float3(.22,.31,.39),street,.34+.53*fresnel);
+                float reveal=rim(uv);
+                float vignette=.47+.53*smoothstep(-.009,.086,reveal);
+                float bead=(1-smoothstep(.003,.018,reveal))*(1-smoothstep(.006,.026,fwidth(reveal)));
+                // Glass is seated behind a narrow, dark glazing gasket.
+                // Preserve reflected sky on the most oblique panes.
+                vignette*=1-.56*bead;
+                float glint=saturate(.31+.58*fresnel+.073*_IbiWeather.y);
+                colour=vignette*lerp(room*float3(.22,.31,.39),street,glint);
                 light=vignette*(room*internalLight*float3(1.48,.93,.56)*(1-.83*fresnel)+street*.049);
                 light+=vignette*room*(kind==11?.16:.026)*(1-fresnel);
                 light+=cloth*float3(.023,.018,.009)*(1+.63*ripple);
@@ -126,6 +136,8 @@ Shader "TT/FachadasIbi"
                 float2 plane=float2(dot(p,axis),dot(p,up));
                 float d=distance(p,_WorldSpaceCameraPos);
                 float nearField=1-smoothstep(22,70,d);
+                float2 pixelSpan=fwidth(plane);
+                float grainFade=1-smoothstep(.004,.023,max(pixelSpan.x,pixelSpan.y));
                 float3 c=0,glow=0;
                 float gloss=.198,metal=0,occlusion=1;
                 if(DETAIL_BATCH)
@@ -142,8 +154,11 @@ Shader "TT/FachadasIbi"
                     else if(kind==1)
                     {
                         float grain=cloud(plane*float2(18,1.13));
-                        c*=.93+.26*(grain-.5)+.055*sin(plane.x*521+31*grain);
-                        c*=.86+.14*smoothstep(0,.1,rim(uv));gloss=.327;
+                        float vein=sin(plane.x*374+23*grain)*(1-smoothstep(.003,.009,pixelSpan.x));
+                        c*=.96+.31*(grain-.5)+.095*vein;
+                        c*=.84+.16*smoothstep(0,.084,rim(uv));
+                        n=normalize(n+axis*(vein*.064));
+                        gloss=.324+.16*_IbiWeather.y;
                     }
                     else if(kind==7)
                     {
@@ -157,7 +172,11 @@ Shader "TT/FachadasIbi"
                     else if(kind==2 || kind==9)
                     {
                         metal=kind==9?.77:.43;gloss=kind==9?.55:.34;
-                        c*=.92+.19*cloud(plane*47);
+                        float speck=(cloud(plane*47)-.5)*grainFade;
+                        float facing=1-saturate(dot(n,input.viewDirectionWS));
+                        c*=1+.31*speck;
+                        c+=float3(.017,.023,.029)*facing*facing;
+                        gloss+=.087*speck+.14*_IbiWeather.y;
                     }
                     else if(kind==5)
                     {
@@ -168,7 +187,7 @@ Shader "TT/FachadasIbi"
                     else if(kind==8)
                     {
                         float mineral=cloud(plane*4.3);
-                        c*=.85+.22*mineral+.13*(cloud(plane*111)-.5);
+                        c*=.85+.22*mineral+.18*(cloud(plane*111)-.5)*grainFade;
                         c*=.89+.11*smoothstep(0,.054,rim(uv));
                     }
                     else if(kind==10)glow=c*(.047+.28*HOUSE_LIGHTS);
@@ -181,23 +200,25 @@ Shader "TT/FachadasIbi"
                         float2 tileUV=frac(block);
                         float2 border=min(tileUV,1-tileUV)*float2(.562,.232);
                         float bevel=min(border.x,border.y);
-                        float aa=max(.002,.67*fwidth(bevel));
-                        float joint=smoothstep(.004-aa,.004+aa,bevel);
+                        float aa=max(.001,.58*(border.x<border.y?pixelSpan.x:pixelSpan.y));
+                        float joint=1-(1-smoothstep(.004-aa,.004+aa,bevel))*saturate(.007/aa);
                         float variation=fleck(floor(block));
-                        float chips=cloud(plane*111);
+                        float chips=lerp(.5,cloud(plane*111),grainFade);
                         float dirt=cloud(plane*float2(3.21,1.43));
                         float runoff=cloud(plane*float2(19,1.3));
                         float weather=smoothstep(.5,.91,dirt*.65+runoff*.24+chips*.18);
                         float3 mottled=SAMPLE_TEXTURE2D(_Plaster,sampler_Plaster,plane*.87).rgb;
-                        float average=luminanceIbi(SAMPLE_TEXTURE2D_LOD(_Plaster,sampler_Plaster,plane*.87,8).rgb);
-                        c*=clamp(luminanceIbi(mottled)/average,.4,1.85);
-                        c*=(.74+.34*variation)*(.83+.31*chips);
+                        float average=luminanceIbi(SAMPLE_TEXTURE2D_LOD(_Plaster,sampler_Plaster,plane*.87,8-2.1*nearField).rgb);
+                        float pores=clamp(luminanceIbi(mottled)/average,.46,1.8);
+                        c*=pores*(.74+.34*variation)*(.79+.39*chips);
                         c*=1-float3(.48,.45,.43)*weather;
-                        c*=.63+.37*joint;
+                        c*=.57+.43*joint;
                         float3 gradient=border.x<border.y?axis*sign(tileUV.x-.5):up*sign(tileUV.y-.5);
-                        n=normalize(n+.365*gradient*(1-smoothstep(.003,.011,bevel)));
-                        gloss=.178+.107*variation;
-                        occlusion=.69+joint*.31;
+                        float shoulder=(1-smoothstep(.003,.013+aa,bevel))*saturate(.011/aa);
+                        n=normalize(n+.394*gradient*shoulder);
+                        c*=1+.092*joint*shoulder-.154*_IbiWeather.y;
+                        gloss=.18+.107*variation+.172*_IbiWeather.y;
+                        occlusion=(.66+joint*.34)*(1-.29*saturate(1-pores));
                     }
                     else if(kind==13)
                     {
@@ -237,11 +258,17 @@ Shader "TT/FachadasIbi"
                         float3 powder=SAMPLE_TEXTURE2D(_PlasterN,sampler_PlasterN,fineAt).xyz*2-1;
                         map.xy+=float2(-powder.y,powder.x)*(.41*nearField);
                         float l=luminanceIbi(photo);
-                        float avg=luminanceIbi(SAMPLE_TEXTURE2D_LOD(_Plaster,sampler_Plaster,at,8).rgb);
+                        float avg=luminanceIbi(SAMPLE_TEXTURE2D_LOD(_Plaster,sampler_Plaster,at,8-2.3*nearField).rgb);
                         float age=cloud(plane*.56)-.5;
                         float streak=cloud(plane*float2(11,.841))-.5;
-                        c*=clamp(l/avg,.41,1.87)*(.96+.196*age+.094*streak);
-                        n=normalize(n+(axis*map.x+up*map.y)*(1.08+.38*nearField));
+                        // Use the nearby mip as local plaster tone. Recesses
+                        // scatter less light than the exposed lime grains.
+                        float finish=clamp(1+(l/avg-1)*(1+.39*nearField),.44,1.91);
+                        float cavities=saturate((1-finish)*2.1+.23*dot(map.xy,map.xy))*nearField;
+                        c*=finish*(.98+.213*age+.114*streak);
+                        occlusion*=1-.26*cavities;
+                        gloss=.19+.059*(finish-1)-.087*cavities;
+                        n=normalize(n+(axis*map.x+up*map.y)*(1.02+.62*nearField));
                         if(id>=64 && id<72)
                         {
                             float2 wall=(frac(uv*float2(8,16))-.032)/.936;
@@ -263,7 +290,10 @@ Shader "TT/FachadasIbi"
                             c=lerp(c,float3(.21,.156,.132),peeling*ground*.49);
                             c=lerp(c,luminanceIbi(c).xxx,.094);
                             c+=float3(.018,.014,.009)*smoothstep(.53,.69,chipped);
-                            occlusion=1-.81*dust;
+                            float damp=_IbiWeather.y*ground*saturate(.74+.86*streak-.22*age);
+                            c*=1-.21*damp;
+                            gloss+=.18*damp;
+                            occlusion*=1-.73*dust;
                         }
                         if(id>=104 && id<=106)
                         {

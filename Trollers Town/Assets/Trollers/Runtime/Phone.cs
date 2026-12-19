@@ -45,7 +45,7 @@ namespace TT
                 }
             }
             if(!phone){
-                Diamond(640,360,7,Ink);Diamond(640,360,4,White);
+                FocusReticle();
                 string hint=!string.IsNullOrEmpty(prompt)?prompt:walk?"":cargo.Hint;
                 if(!string.IsNullOrEmpty(hint)){
                     float width=Mathf.Clamp(36+hint.Length*9.7f,247,720);

@@ -45,7 +45,7 @@ Detén **Play** al terminar. Para inspeccionar el itinerario sin encargos abre *
 Desde la portada inicial ejecuta **Trollers → Pruebas → Plaza, clima y combate en Play**. `Friday.VerifyPlaza()` comprueba movimiento de los vecinos, lluvia y secado, invariancia del reloj, impacto bloqueado por una pared y seis impactos sobre rivales con los dos ajustes de efectos. Vuelve al menú sin liquidar recibos.
 
 - En **Trollers → Pruebas → Comprobar todas las rasantes de Ibi**, el informe del prefab debe terminar en APTO y desglosar los vanos fuera del terreno. En la portada en Play ejecuta **Presentación y anclaje en Play**. Comprueba los siete shaders y los mapas de color y normales.
-- En **Pasear por Ibi**, espera unos segundos. Verifica los apoyos de los peatones, las frenadas, el giro al cambiar de sentido, la reacción a una carrera y el cruce de la plaza. No deben bloquear los encargos. Alterna día y noche con U y lluvia y sol con Y. Espera cuatro segundos para mojar el suelo y medio minuto para que se seque. Compara los [planos de control](DIRECCION-ARTISTICA.md).
+- En **Paseo libre**, espera unos segundos. Verifica los apoyos de los peatones, las frenadas, el giro al cambiar de sentido, la reacción a una carrera y el cruce de la plaza. No deben bloquear los encargos. Alterna día y noche con U y lluvia y sol con Y. Espera cuatro segundos para mojar el suelo y medio minuto para que se seque. Compara los [planos de control](DIRECCION-ARTISTICA.md).
 - En **Más opciones → Combate en la plaza**, prueba disparo contra un muro, recarga, cambio de arma, caída de los tres rivales, reinicio y derrota. Cambia de personaje con P y alterna cámaras. Repite con el desmembramiento activado. El efecto se limita a rivales. Al volver al viernes, la partida debe arrancar sin armas y con el perfil intacto.
 - En la [versión web](WEB.md) prueba la portada, las teclas Y y U, la captura del ratón y la recuperación tras cambiar de pestaña. Comprueba el lienzo redimensionando la ventana.
 
@@ -72,3 +72,33 @@ El flujo [Estructura del proyecto](../.github/workflows/estructura.yml) ejecuta 
 En las pruebas por lotes de 0.8 en macOS, el índice de búsqueda del editor emitió una excepción de `UnityEditor.Search.SearchDatabase` al arrancar y el proceso de Package Manager comunicó `EPIPE` al cerrar. Las pruebas de Play se completaron y el proceso del editor salió con código 0. El arranque del ejecutable independiente de Mac quedó libre de estas incidencias. Revisa las trazas de cada ejecución para distinguir errores de código del juego de problemas del editor.
 
 En una primera importación sin gráficos, Unity puede vaciar la lista temporal `m_RuntimeSettings.m_List` en `Assets/Settings/UniversalRenderPipelineGlobalSettings.asset`. Revisa el diff y deja ese cambio fuera de la propuesta si el trabajo no modifica el renderizado. Mantén siempre la configuración real de URP bajo control de versiones.
+
+## Salas y suministros en 0.9
+
+En una copia cerrada, prepara [el servidor](../server/README.md) con los datos del mismo commit y ejecuta desde `server/` los comandos siguientes. Para el segundo bloque el servidor de QA debe estar escuchando en el puerto indicado. La sonda crea jugadores temporales en una sala vacía.
+
+```sh
+go vet ./...
+go test -race ./...
+```
+
+```sh
+go run ./cmd/probe -url ws://127.0.0.1:4644/v1
+go run ./cmd/horde -url ws://127.0.0.1:4644/v1
+go run ./cmd/revive -url ws://127.0.0.1:4644/v1
+go run ./cmd/invite -url ws://127.0.0.1:4644/v1
+```
+
+1. Crea una sala en **Todos contra todos** desde el navegador en el puerto 4644 y usa **Túnel local** desde el ejecutable de escritorio para entrar en ella. Verifica los dos contadores. Intenta entrar con el personaje del primer jugador y comprueba «Ya elegido». Entra con otro. Cambia de personaje con **P** y confirma que se actualiza en la otra pantalla.
+2. Acerca a ambos a una caja. Pulsa **E** en ambos clientes y confirma que el objeto desaparece para los dos y la recompensa solo llega a uno. Repite con munición. Tras 18 a 30 segundos debe haber una nueva recogida en la zona.
+3. Comprueba el escudo al aparecer y al disparar. Revisa línea de tiro con y sin una pared, recarga, puntuación, cámara y los cuatro segundos hasta reaparecer. Sal desde el menú y comprueba que la última desconexión deja el hueco disponible.
+4. Repite en **Zombis**. Los aliados se ven en azul y los infectados en rojo. Confirma la ausencia de fuego amigo. Comprueba el descanso, aparición de cajas, reanimación en ronda nueva y derrota compartida. En la ronda cinco debe verse un grupo de cuatro trazos atravesado por el quinto.
+5. Abre otra vez el modo individual. Comprueba la ruta del móvil, la pausa y que los recibos no cambien tras combatir. Revisa el [radar](RADAR.md) y [los cinco modelos](ARMAS.md).
+6. En pruebas de despliegue registra por separado lector WebGL, cliente nativo, puerto de aplicación, proxy y dominio. Un HTTP 200 para la página por sí solo no prueba la conexión de salas.
+7. Con un apodo con acentos y espacios crea Zombis en Difícil. Pulsa **I** y abre la dirección en otro navegador. Verifica número, dificultad, bloqueo de personaje y nombre del segundo jugador sin apodo con **Tab**. Vacía la sala, crea otra en el mismo sitio y comprueba la caducidad de la primera URL.
+8. Recoge dos botiquines. Verifica el icono turquesa, el límite de dos, los avisos de aliado caído y la reanimación con **F**. Prueba fuera de alcance y detrás de una pared. Verifica 65 de salud, tres segundos de protección, equipo intacto y un solo gasto. Con todos caídos y botiquines restantes debe mostrarse el resultado.
+9. En los cinco modos, alterna **V** tres veces y mantén y suelta el botón derecho desde tercera persona. Verifica la vuelta a la cámara inicial. Comprueba el enfoque de cada arma y el giro de objetos del viernes. Escucha el cambio de música al acercarse los enemigos, durante el descanso y al final.
+
+La revisión de 0.9 incluyó dos clientes en la misma sala, apodos Unicode y lectura del enlace, tanto en el editor con un segundo cliente de prueba como con dos pestañas WebGL a través del puerto 4644. En WebGL, el segundo cliente recibió la ruta con los mismos parámetros a través del túnel. En un navegador integrado puede fallar la captura del puntero. Verifica también el giro con flechas. La sonda de reanimación usa los puntos y muros exportados para rodear obstáculos. Ejecuta las pruebas con los datos del mismo commit que el servidor. Para revisar el audio se incluye una [muestra de transición](audio/La-ultima-luz.mp3) generada con las pistas del juego y una curva de intensidad simulada.
+
+La prueba en Play de 0.9 reprodujo el aviso del índice de búsqueda del editor mencionado arriba. El proceso de pruebas finalizó con código 0 y detectó a un segundo cliente mediante el transporte nativo.

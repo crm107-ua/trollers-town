@@ -15,7 +15,11 @@ namespace TT
         readonly Dictionary<int,Material> floors = new Dictionary<int,Material>();
         Shader finish;
         Texture2D weather,asphalt,asphaltN,concrete,concreteN;
-        Material stone,bronze,bark,foliage;
+        Material stone,bronze,bark;
+        readonly Material[][] species=new Material[3][];
+        readonly List<MeshRenderer> foliagePool=new List<MeshRenderer>();
+        readonly List<int> currentSpecies=new List<int>();
+        readonly List<Mesh> farCrowns=new List<Mesh>(7);
         readonly List<Transform> treePool = new List<Transform>();
         readonly List<MeshFilter> poolFilters = new List<MeshFilter>();
         readonly List<Vector3> visibleTrees = new List<Vector3>(170);
@@ -92,10 +96,21 @@ namespace TT
             bronze=Finish(74);
             bronze.color=Hex("988555");
             bark=Finish(72);
-            foliage=Finish(80,Keep(BranchTexture()),true);
-            foliage.SetFloat("_Cutoff",.381f);
-            foliage.renderQueue=(int)RenderQueue.AlphaTest;
+            var leafShader=Resources.Load<Shader>("Arboleda");
+            for(int j=0;j<species.Length;j++){
+                var spray=Keep(BranchTexture(j));
+                Material leaves;
+                if(leafShader && leafShader.isSupported){
+                    leaves=Keep(new Material(leafShader){name="Ibi · Hojas "+j});
+                    leaves.SetTexture("_BaseMap",spray);
+                }
+                else leaves=Finish(80,spray,true);
+                leaves.SetFloat("_Cutoff",j==0?.408f:j==1?.281f:.327f);
+                leaves.renderQueue=(int)RenderQueue.AlphaTest;
+                species[j]=new[]{bark,leaves};
+            }
             if(city){
+                contacts=new StreetContacts(this,city);
                 foreach(var renderer in city.GetComponentsInChildren<MeshRenderer>(true)){
                     if(renderer.gameObject.layer!=8 || !renderer.sharedMaterial)continue;
                     string tag=renderer.name;
@@ -112,6 +127,8 @@ namespace TT
                 // Identify the exact placement scale from each baked tree's
                 // narrow collision box. Tree positions and collisions stay put.
                 foreach(var box in city.GetComponentsInChildren<BoxCollider>(true)){
+                    contacts.Fixture(box);
+                    RegisterStreetDetail(box);
                     var s=box.size;
                     if(s.x>.19f && s.x<.7f && Mathf.Abs(s.x-s.z)<.001f){
                         float scale=s.y/3.04f;
@@ -125,16 +142,19 @@ namespace TT
             }
             for(int i=0;i<7;i++)crowns.Add(TreeMesh(i));
             PlazaFurniture();
+            hardware=new Batch(this,"Ibi · Herrajes de calle",fittings,true);
+            if(contacts!=null)foreach(var box in root.GetComponentsInChildren<BoxCollider>(true))contacts.Fixture(box);
         }
 
         // Paint a branching spray, not a cut-out photograph. Area coverage
         // is kept through mipmapping. Dark leaf backs sit behind new growth.
-        Texture2D BranchTexture()
+        Texture2D BranchTexture(int family)
         {
             const int d=512;
+            var pigment=new System.Random(671+family*329);
             var px=new Color32[d*d];
             for(int i=0;i<px.Length;i++)px[i]=new Color32(93,118,51,0);
-            float R()=> (float)weatherSeed.NextDouble();
+            float R()=> (float)pigment.NextDouble();
             void Brush(Vector2 a,Vector2 b,float radius,Color color,bool leaf)
             {
                 var delta=b-a;
@@ -155,7 +175,12 @@ namespace TT
                     if(leaf){
                         float bell=4*t*(1-t);
                         u-=curl*bell;
-                        float margin=Mathf.Sqrt(bell)*(.80f+.075f*Mathf.Cos(36*t)+.14f*Mathf.Sin(16*t))*(1.13f-.48f*t);
+                        float margin;
+                        if(family==0){
+                            float lobes=.72f+.19f*Mathf.Cos(17*t)+.055f*Mathf.Sin(67*t);
+                            margin=Mathf.Sqrt(bell)*lobes*(1.24f-.55f*t);
+                        }else if(family==1)margin=bell*(1-.18f*t);
+                        else margin=Mathf.Sqrt(bell)*(.82f+.15f*Mathf.Sin(34*t));
                         if(Mathf.Abs(u)>margin)continue;
                         float veins=Mathf.Repeat(t*6-Mathf.Abs(u)*.9f,1)<.073f?.095f:0;
                         float light=.84f+.23f*t+u*.175f+(u>0?.11f:0)+veins+(Mathf.Abs(u)<.036f?.27f:0);
@@ -188,13 +213,17 @@ namespace TT
                             float turn=angle+(k==3?0:k%2==0?1:-1)*(.35f+.82f*R());
                             Vector2 tip=start+new Vector2(sign*Mathf.Cos(turn),Mathf.Sin(turn))*(23+29*R());
                             if(tip.x<12 || tip.x>d-12 || tip.y<12 || tip.y>d-12) continue;
-                            Color col=Color.Lerp(Hex("315027"),Hex("B2CC6D"),R()*.64f+.31f*row/7f);
-                            Brush(start,tip,8+6*R(),col,true);
+                            float tone=R()*.62f+.309f*row/7f;
+                            Color col=family==0?Color.Lerp(Hex("355924"),Hex("B6D06A"),tone):
+                                family==1?Color.Lerp(Hex("38523B"),Hex("BAC493"),tone):
+                                Color.Lerp(Hex("234E36"),Hex("759750"),tone);
+                            float spread=family==0?10+8*R():family==1?6+4*R():6.8f+4*R();
+                            Brush(start,tip,spread,col,true);
                         }
                     }
                 }
             }
-            var tex=new Texture2D(d,d,TextureFormat.RGBA32,true){name="Plàtan · Rama y nervaduras",wrapMode=TextureWrapMode.Clamp,
+            var tex=new Texture2D(d,d,TextureFormat.RGBA32,true){name="Ibi · Rama y nervaduras "+family,wrapMode=TextureWrapMode.Clamp,
                 filterMode=FilterMode.Trilinear,anisoLevel=2};
             tex.SetPixels32(px);tex.Apply(true,true);
             return tex;
@@ -208,6 +237,8 @@ namespace TT
             var uv=new List<Vector2>();
             var trunks=new List<int>();
             var sprays=new List<int>();
+            var reducedWood=new List<int>();
+            var reducedLeaves=new List<int>();
             bool hero=index==0, pine=index>=5;
             float R()=> (float)weatherSeed.NextDouble();
             void Quad(List<int> tris,Vector3 a,Vector3 b,Vector3 c,Vector3 d,Vector3 na,Vector3 nb)
@@ -221,6 +252,7 @@ namespace TT
             }
             void Limb(Vector3 a,Vector3 b,float ra,float rb,int sides=5)
             {
+                int begin=trunks.Count;
                 Vector3 dir=(b-a).normalized;
                 Vector3 u=Vector3.Cross(dir,Mathf.Abs(dir.y)>.96f?South:Up).normalized;
                 Vector3 v=Vector3.Cross(dir,u);
@@ -230,6 +262,7 @@ namespace TT
                     Quad(trunks,a+n*ra,a+w*ra,b+w*rb,b+n*rb,n,w);
                     n=w;
                 }
+                if(ra>.055f)for(int j=begin;j<trunks.Count;j++)reducedWood.Add(trunks[j]);
             }
             void Spray(Vector3 origin,Vector3 outwards,float size)
             {
@@ -239,7 +272,8 @@ namespace TT
                 var half=side*(size*(.40f+R()*.19f));
                 var n=(heading+Up*.75f).normalized;
                 var mid=origin+heading*size*.48f+Up*.083f*size;
-                var tip=origin+heading*size-Up*size*(.04f+.23f*R());
+                var tip=origin+heading*size-Up*size*(.044f+.246f*R());
+                if(index==3||index==4)tip-=Up*.23f*size;
                 var arc=Quaternion.AngleAxis(R()*63-31,heading)*half;
                 // Two facets per frond allow the outside of a branch to
                 // bend towards the pavement without a billboard silhouette.
@@ -248,6 +282,11 @@ namespace TT
                 uv[k+2]=new Vector2(1,.48f);uv[k+3]=new Vector2(0,.48f);
                 Quad(sprays,mid-half,mid+half,tip+arc,tip-arc,(n-side*.56f).normalized,(n+side*.56f).normalized);
                 uv[k+4]=new Vector2(0,.48f);uv[k+5]=new Vector2(1,.48f);
+                // The distant mesh keeps the outline but drops the flexion joint.
+                if((sprays.Count/12)%3!=0){
+                    reducedLeaves.Add(k);reducedLeaves.Add(k+1);reducedLeaves.Add(k+6);
+                    reducedLeaves.Add(k);reducedLeaves.Add(k+6);reducedLeaves.Add(k+7);
+                }
             }
 
             if(hero){
@@ -311,6 +350,11 @@ namespace TT
                     }
                 }
             }
+            var distant=Keep(new Mesh{name="Arbolado · Lejano "+index});
+            distant.SetVertices(pos);distant.SetNormals(norm);distant.SetUVs(0,uv);
+            distant.subMeshCount=2;distant.SetTriangles(reducedWood,0);distant.SetTriangles(reducedLeaves,1);
+            distant.RecalculateBounds();distant.UploadMeshData(true);
+            farCrowns.Add(distant);
             var mesh=Keep(new Mesh{name=hero?"Plàtan de la Plaça de la Palla":"Árbol urbano "+index});
             mesh.SetVertices(pos);mesh.SetNormals(norm);mesh.SetUVs(0,uv);
             mesh.subMeshCount=2;mesh.SetTriangles(trunks,0);mesh.SetTriangles(sprays,1);
@@ -321,6 +365,7 @@ namespace TT
         void RefreshGroves(Vector3 viewer)
         {
             if(crowns.Count==0)return;
+            UpdateStreetDetails(viewer);
             visibleTrees.Clear();
             foreach(var tree in trees)
                 if((tree-viewer).sqrMagnitude<68*68)visibleTrees.Add(tree);
@@ -334,7 +379,7 @@ namespace TT
                     var tr=Group(root,"Arbolado próximo");
                     var filter=tr.gameObject.AddComponent<MeshFilter>();
                     var renderer=tr.gameObject.AddComponent<MeshRenderer>();
-                    renderer.sharedMaterials=new[]{bark,foliage};
+                    foliagePool.Add(renderer);currentSpecies.Add(-1);
                     renderer.lightProbeUsage=LightProbeUsage.Off;
                     treePool.Add(tr);poolFilters.Add(filter);
                 }
@@ -346,7 +391,19 @@ namespace TT
                 t.localPosition=tree;
                 t.localRotation=Quaternion.AngleAxis(seed*360,Up);
                 t.localScale=Vector3.one*(hero?1:size);
-                if(poolFilters[i].sharedMesh!=crowns[key])poolFilters[i].sharedMesh=crowns[key];
+                int family=key>=5?2:(key==3||key==4)?1:0;
+                if(currentSpecies[i]!=family){
+                    foliagePool[i].sharedMaterials=species[family];
+                    currentSpecies[i]=family;
+                }
+#if UNITY_WEBGL && !UNITY_EDITOR
+                const int detail=26;
+#else
+                const int detail=37;
+#endif
+                float range=hero?48:detail+4*seed;
+                Mesh mesh=(tree-viewer).sqrMagnitude>range*range?farCrowns[key]:crowns[key];
+                if(poolFilters[i].sharedMesh!=mesh)poolFilters[i].sharedMesh=mesh;
                 if(!t.gameObject.activeSelf)t.gameObject.SetActive(true);
             }
             for(int i=used;i<treePool.Count;i++)
@@ -361,7 +418,7 @@ namespace TT
     {
         // Compact batch of fitted furniture. All geometry uses the same
         // swatch strip, including the thin metalwork around the plane tree.
-        sealed class Furniture
+        readonly struct Furniture
         {
             readonly Batch mesh;
             readonly Vector3 pos;
@@ -370,6 +427,10 @@ namespace TT
             {
                 mesh=new Batch(b,name,m,false);
                 pos=position;rot=rotation;
+            }
+            public Furniture(Batch source,Vector3 position,Quaternion rotation)
+            {
+                mesh=source;pos=position;rot=rotation;
             }
             public Vector3 At(float x,float y,float z)=>pos+rot*new Vector3(x,y,z);
             public void Panel(int swatch,Vector3 a,Vector3 b,Vector3 c,Vector3 d)

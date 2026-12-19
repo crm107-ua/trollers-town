@@ -11,6 +11,9 @@
 *.jpg binary
 *.jpeg binary
 *.bytes binary
+*.bin binary
+*.go text eol=lf
+*.jslib text eol=lf
 *.geojson text eol=lf
 # Los adjuntos y su copia de editor se conservan byte a byte.
 PERSONAJES/** -text

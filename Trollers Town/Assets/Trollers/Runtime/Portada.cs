@@ -7,7 +7,18 @@ namespace TT
     // All coordinates are in the same 1280 × 720 safe area as the in-game HUD.
     public sealed partial class Friday
     {
-        static readonly string[] Opening = {"Jugar el viernes", "Pasear por Ibi", "Elegir personaje", "Más opciones"};
+        static readonly string[] Opening = {"El viernes", "Todos contra todos", "Zombis", "Paseo libre", "Personajes", "Más opciones"};
+        static readonly int[] Order={0,3,5,1,2,4};
+        static readonly string[] Notes={
+            "Tres encargos. Una noche para regresar a la sede.",
+            "Compite en Ibi por las armas y la munición.",
+            "Resistid juntos hasta el último superviviente.",
+            "Recorre las calles de Ibi a tu ritmo.",
+            "Elige a uno de los dieciocho miembros.",
+            "Ajustes, ayuda, álbum y combate en la plaza."
+        };
+        static readonly Color Ember=Hex("F78061");
+        float heat,openingAge;
         static readonly string[] Extras = {"Ajustes", "Cómo jugar", "Álbum", "Semilla", "Combate en la plaza", "Desmembramiento",
 #if !UNITY_WEBGL || UNITY_EDITOR
             "Salir del juego",
@@ -23,7 +34,7 @@ namespace TT
         bool EditingSeed => GUI.GetNameOfFocusedControl()=="semilla";
         void Page(bool detail)
         {
-            more=detail;focus=0;indexY=detail?293:340;
+            more=detail;focus=0;indexY=detail?246:271;openingAge=0;
             lastPointer=Mouse.current!=null?Mouse.current.position.ReadValue():default;
         }
         void Pick(int item)
@@ -34,7 +45,9 @@ namespace TT
                     case 0: Begin();break;
                     case 1: StartRun(2712,role,true,true);break;
                     case 2: OpenRoster();break;
-                    case 3: Page(true);break;
+                    case 3: requestedMode=0;OpenLobby(false);break;
+                    case 5: requestedMode=1;OpenLobby(false);break;
+                    case 4: Page(true);break;
                 }
                 return;
             }
@@ -68,89 +81,113 @@ namespace TT
                 Sound("click");
             } else if(Down(Key.Enter)||Down(Key.NumpadEnter)){
                 if(seed){Page(false);return;}
-                Pick(focus);
+                Pick(more?focus:Order[focus]);
             } else if(!more){
                 if(Down(Key.LeftArrow)||Down(Key.RightArrow)) CoverStep(Down(Key.LeftArrow)?-1:1);
                 int i=Down(Key.Digit1)?0:Down(Key.Digit2)?1:Down(Key.Digit3)?2:-1;
                 if(i>=0){role=i;RefreshCover();}
             }
         }
-        void Cover(float dx,float dy)
+        void Shade(float dx,float dy)
         {
             if(!fade){
                 fade=new Texture2D(256,1,TextureFormat.RGBA32,false,true);
                 fade.wrapMode=TextureWrapMode.Clamp;
                 for(int j=0;j<256;j++){
-                    float a=1-Mathf.SmoothStep(0,1,Mathf.InverseLerp(.06f,.93f,j/255f));
+                    float a=1-Mathf.SmoothStep(0,1,Mathf.InverseLerp(.16f,.98f,j/255f));
                     fade.SetPixel(j,0,new Color(1,1,1,a));
                 }
                 fade.Apply();
             }
-            if(masthead==null){
-                masthead=new GUIStyle(regular){font=Resources.Load<Font>("Anton-Regular"),wordWrap=false,fontSize=95};
-                masthead.normal.textColor=Ivory;
-            }
-            GUI.color=Alpha(Hex("080E13"),.94f).linear;
-            GUI.DrawTexture(new Rect(-dx,-dy,895+dx,720+2*dy),fade);GUI.color=White;
-            float x=86;
-            Text(x+2,79,480,22,"O N E   M O R E   F R I D A Y",14,Copper);
-            masthead.normal.textColor=Alpha(Color.black,.47f);
-            GUI.Label(new Rect(x,108,635,142),"TROLLERS TOWN",masthead);
-            masthead.normal.textColor=Ivory;
-            GUI.Label(new Rect(x-3,105,635,142),"TROLLERS TOWN",masthead);
+            if(masthead==null)masthead=new GUIStyle(regular){font=Resources.Load<Font>("Anton-Regular"),wordWrap=false};
+            Color night=Color.Lerp(Hex("080F13"),Hex("160D0D"),heat);
+            GUI.color=Alpha(night,.97f).linear;
+            GUI.DrawTexture(new Rect(-dx,-dy,944+dx,720+2*dy),fade);
+            GUI.color=Alpha(night,.60f).linear;
+            var saved=GUI.matrix;
+            GUI.matrix=saved*Matrix4x4.TRS(new Vector3(-dx,720+dy),Quaternion.Euler(0,0,-90),Vector3.one);
+            GUI.DrawTexture(new Rect(0,0,218+dy,1280+2*dx),fade);
+            GUI.matrix=saved;GUI.color=White;
+            Box(-dx,-dy,1280+2*dx,17+dy,night);Box(-dx,703,1280+2*dx,17+dy,night);
+        }
+        void Headline(float x,float y,float width,string title,int size,Color tone)
+        {
+            masthead.fontSize=size;masthead.normal.textColor=tone;
+            GUI.Label(new Rect(x,y,width,size*1.52f),title,masthead);
+        }
+        void Cover(float dx,float dy)
+        {
+            Shade(dx,dy);
+            Color mark=Color.Lerp(Copper,Ember,heat);
+            float x=82-(sway?21*Mathf.Exp(-4*openingAge):0);
+            Box(x,72,26,1.5f,mark);
+            Text(x+39,59,480,28,"O N E   M O R E   F R I D A Y",13,mark);
+            Headline(x-3,95,604,"TROLLERS TOWN",81,Ivory);
             var items=more?Extras:Opening;
-            float start=more?285:340,step=more?42:49;
+            float start=more?246:271,step=more?44:49;
             var mouse=Mouse.current;
             bool moved=mouse!=null&&(mouse.position.ReadValue()-lastPointer).sqrMagnitude>1;
             if(moved)lastPointer=mouse.position.ReadValue();
             if(!more&&EditingSeed)GUI.FocusControl(null);
             if(moved){
                 for(int i=0;i<items.Length;i++)
-                    if(new Rect(x,start+i*step-step*.5f,343,step).Contains(Event.current.mousePosition))focus=i;
+                    if(new Rect(x-22,start+i*step-step*.5f,365,step).Contains(Event.current.mousePosition))focus=i;
             }
             if(Event.current.type==EventType.Repaint)
-                indexY=Mathf.Lerp(indexY,start+focus*step,1-Mathf.Exp(-19*Time.unscaledDeltaTime));
-            Box(x-31,indexY-1,19,2,Copper);
+                indexY=Mathf.Lerp(indexY,start+focus*step,1-Mathf.Exp(-20*Time.unscaledDeltaTime));
+            Box(x,indexY-1,31,2,mark);
             for(int i=0;i<items.Length;i++){
                 float y=start+i*step;
                 bool selected=focus==i;
-                var area=new Rect(x,y-step*.5f,more&&i==3?107:298,step);
-                Text(x,y-step*.5f,340,step,items[i],selected?25:22,selected?Ivory:Alpha(Ivory,.74f),selected);
-                if(GUI.Button(area,GUIContent.none,GUIStyle.none)){GUI.FocusControl(null);Pick(i);return;}
-                if(more&&i==5)Text(x+242,y-16,100,32,graphic?"Sí":"No",17,Copper);
+                float shift=Mathf.SmoothStep(0,1,Mathf.Clamp01(1-Mathf.Abs(y-indexY)/step));
+                var area=new Rect(x-12,y-step*.5f,more&&i==3?151:346,step);
+                if(!selected)Box(x+2,y,7,1,Alpha(Ivory,.43f));
+                Text(x+22+22*shift,y-step*.5f,334,step,items[i],selected?25:21,selected?Ivory:Alpha(Ivory,.72f),selected);
+                if(!more&&(i==1||i==2)){
+                    float tx=x+(i==2?112:228)+shift*(i==2?36:85);
+                    Text(tx,y-12,150,25,i==2?"C O O P":"P V P",11,i==2?Ember:Copper);
+                }
+                if(GUI.Button(area,GUIContent.none,GUIStyle.none)){GUI.FocusControl(null);Pick(more?i:Order[i]);return;}
+                if(more&&i==5)Text(x+305,y-16,100,32,graphic?"Sí":"No",17,mark);
                 if(more&&i==3){
-                    Rect field=new Rect(x+113,y-17,125,34);
-                    Box(field.x,field.yMax-1,field.width,1,Alpha(Copper,.55f));
+                    Rect field=new Rect(x+153,y-17,125,34);
+                    Box(field.x,field.yMax-1,field.width,1,Alpha(mark,.55f));
                     GUI.SetNextControlName("semilla");
                     if(field.Contains(Event.current.mousePosition)&&Event.current.type==EventType.MouseDown)focus=3;
                     string value=GUI.TextField(field,seedField,9,edit);
                     if(value.Length==0||int.TryParse(value,out _))seedField=value;
-                    if(GUI.Button(new Rect(x+253,y-17,85,34),GUIContent.none,GUIStyle.none))Pick(3);
-                    Text(x+253,y-17,100,34,"Al azar",16,Copper);
+                    if(GUI.Button(new Rect(x+293,y-17,85,34),GUIContent.none,GUIStyle.none))Pick(3);
+                    Text(x+293,y-17,100,34,"Al azar",16,mark);
                 }
             }
             if(!more){
-                Text(x+1,637,334,30,"I B I     /     A L I C A N T E",13,Alpha(Ivory,.82f));
-                var label=Names[role];
-                Text(765,617,428,40,label,24,Alpha(Color.black,.7f),true,TextAnchor.MiddleRight);
-                Text(764,615,428,40,label,24,Ivory,true,TextAnchor.MiddleRight);
-                Text(764,652,428,26,Roles[role].ToUpperInvariant()+"    /    "+(role+1).ToString("00")+"  ·  18",13,Copper,true,TextAnchor.MiddleRight);
-                if(GUI.Button(new Rect(888,613,310,71),GUIContent.none,GUIStyle.none))OpenRoster();
-            }else Text(x,633,600,32,profile.prestige+" de prestigio    /    "+profile.wins+" noches",16,Copper);
+                Box(x,585,422,1,Alpha(Ivory,.20f));
+                Text(x,603,504,34,Notes[focus],17,Alpha(Ivory,.88f),false);
+                Text(x,643,504,24,"I B I   /   A L I C A N T E      +      "+Application.version,12,mark);
+                Text(764,600,431,41,Names[role],25,Ivory,true,TextAnchor.MiddleRight);
+                Text(764,641,430,26,Roles[role].ToUpperInvariant()+"    /    "+(role+1).ToString("00")+"  ·  18",13,mark,true,TextAnchor.MiddleRight);
+                if(GUI.Button(new Rect(888,605,310,71),GUIContent.none,GUIStyle.none))OpenRoster();
+            }else Text(x,635,600,32,profile.prestige+" de prestigio    /    "+profile.wins+" noches",16,mark);
             if(!string.IsNullOrEmpty(profile.lastError))Center(450,574,750,44,profile.lastError,15,Red);
         }
         // The three characters occupy the actual square, with a portrait lens on the selected one.
         void Stage()
         {
             float dt=Mathf.Min(.06f,Time.unscaledDeltaTime);
-            coverAge+=dt;
+            coverAge+=dt;openingAge+=dt;
+            bool plague=mode==ScreenMode.Lobby?requestedMode==1:mode==ScreenMode.Title&&!more&&focus==2;
+            heat=Mathf.Lerp(heat,plague?1:0,1-Mathf.Exp(-4*dt));
+            keyLight.color=Color.Lerp(new Color(1,.87f,.73f),new Color(.65f,.82f,.83f),heat);
+            edgeLight.color=Color.Lerp(new Color(1,.76f,.47f),new Color(1,.14f,.055f),heat);
+            edgeLight.intensity=6.9f+heat*(9f+Mathf.Sin(coverAge*5.2f)*1.6f);
             float t=coverAge;
             var p=cast[0];
             float arc=sway?Mathf.Sin(t*.19f):0;
-            float angle=155+arc*4.5f;
+            float angle=153+arc*5.7f+heat*8;
             Quaternion frame=Quaternion.Euler(0,angle,0);
             Vector3 spot=new Vector3(-1,0,-9);
-            float h=role==12?.905f:role==2?.845f:.758f;
+            float h=role==12?.905f:role==2?.915f:.846f;
+            h*=1-.126f*heat;
             h*=Mathf.Max(1f,1.60f/cam.aspect);
             float dist=1.76f+(sway?.095f*Mathf.Cos(t*.265f)+.28f*Mathf.Exp(-t*.7f):0);
             float offset=h*Mathf.Min(.385f,cam.aspect*.218f);
@@ -170,7 +207,7 @@ namespace TT
             }
             keyLight.transform.position=pivot+frame*new Vector3(-1.22f,1,-1.34f);
             edgeLight.transform.position=pivot+frame*new Vector3(1.04f,.63f,.73f);
-            Sky(48);
+            Sky(79+heat*90);
         }
     }
 }

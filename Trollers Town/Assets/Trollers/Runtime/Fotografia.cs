@@ -8,7 +8,9 @@ namespace TT
     public sealed partial class Friday
     {
         VolumeProfile optics;
-        Material streets, air;
+        Material streets, air, windowGlow;
+        Light bounce;
+        ShadowsMidtonesHighlights tones;
         DepthOfField focusPlane;
         Vignette falloff;
         Bloom halation;
@@ -25,33 +27,59 @@ namespace TT
             lens.antialiasingQuality=AntialiasingQuality.High;
 #if UNITY_WEBGL && !UNITY_EDITOR
             lens.antialiasing=AntialiasingMode.FastApproximateAntialiasing;
+            // Keep the HUD at canvas resolution. Only the world resolution
+            // reacts to sustained slow frames on the active browser tab.
+            webPipeline=GraphicsSettings.currentRenderPipeline as UniversalRenderPipelineAsset;
+            if(webPipeline!=null)webPipeline.renderScale=1f;
 #endif
             var volume=Group(transform,"Luz y óptica").gameObject.AddComponent<Volume>();
             volume.isGlobal=true;volume.priority=22;
             volume.sharedProfile=optics=ScriptableObject.CreateInstance<VolumeProfile>();
             optics.Add<Tonemapping>().mode.Override(TonemappingMode.ACES);
-            grade=optics.Add<ColorAdjustments>();grade.contrast.Override(6);grade.saturation.Override(-9);
+            grade=optics.Add<ColorAdjustments>();grade.contrast.Override(2.4f);grade.saturation.Override(-3.2f);
+            // Lighten blue-grey shadows in the grading LUT while rolling off
+            // lamp highlights. This reuses the existing colour grading pass.
+            tones=optics.Add<ShadowsMidtonesHighlights>();
+            tones.shadows.Override(new Vector4(1,.995f,.986f,.044f));
+            tones.highlights.Override(new Vector4(1,.995f,.982f,-.065f));
             halation=optics.Add<Bloom>();halation.threshold.Override(.91f);halation.scatter.Override(.59f);
             halation.highQualityFiltering.Override(true);halation.intensity.Override(.16f);
-            falloff=optics.Add<Vignette>();falloff.intensity.Override(.27f);falloff.smoothness.Override(.52f);
+            falloff=optics.Add<Vignette>();falloff.intensity.Override(.21f);falloff.smoothness.Override(.52f);
             var grain=optics.Add<FilmGrain>();grain.type.Override(FilmGrainLookup.Thin1);
-            grain.intensity.Override(.135f);grain.response.Override(.85f);
+            grain.intensity.Override(.041f);grain.response.Override(.81f);
             focusPlane=optics.Add<DepthOfField>();focusPlane.mode.Override(DepthOfFieldMode.Bokeh);
             focusPlane.focalLength.Override(66);focusPlane.aperture.Override(2.2f);
             focusPlane.bladeCount.Override(8);
 #if UNITY_WEBGL && !UNITY_EDITOR
             halation.highQualityFiltering.Override(false);
+            tones.shadows.Override(new Vector4(1,.995f,.99f,.062f));
+            grade.contrast.Override(1.2f);
             grain.active=false;
             // The Gaussian URP pass is unavailable on GLES3. Keep the 3D
             // backdrop and skip that full-screen pass in the browser.
             focusPlane.mode.Override(DepthOfFieldMode.Off);
 #endif
-            sun.shadows=LightShadows.Soft;sun.shadowStrength=.91f;
+            sun.shadows=LightShadows.Soft;sun.shadowStrength=.846f;
             sun.shadowBias=.075f;sun.shadowNormalBias=.29f;
+            if(city.pool!=null)foreach(var fixture in city.pool){
+                if(!fixture)continue;
+                fixture.color=new Color(1,.722f,.471f);
+                fixture.intensity=6.9f;
+                fixture.range=10.4f;
+            }
+            // Broad, dim bounce from the side of the view. No new shadow map.
+            var diffuser=Group(cam.transform,"Luz reflejada",new Vector3(-1.43f,.74f,-.25f));
+            diffuser.localRotation=Quaternion.Euler(12,21,0);
+            bounce=diffuser.gameObject.AddComponent<Light>();
+            bounce.type=LightType.Spot;bounce.shadows=LightShadows.None;
+            bounce.spotAngle=103;bounce.innerSpotAngle=64;
+            bounce.range=7.8f;bounce.enabled=false;
             // Keep the original artefact, renderers and colliders immutable outside Play.
             var painted=Resources.Load<Shader>("Patina");
             if(painted&&painted.isSupported)foreach(var mr in city.GetComponentsInChildren<MeshRenderer>()){
                 var m=mr.sharedMaterial;
+                if(!windowGlow && m && mr.name.EndsWith("[1]",System.StringComparison.Ordinal)
+                   && m.HasProperty("_EmissionColor"))windowGlow=m;
                 if(!m||m.name!="Fachadas"||!mr.name.EndsWith("[0]",System.StringComparison.Ordinal))continue;
                 if(!streets){
                     streets=new Material(painted){name="Ibi · Fundición y piedra"};
@@ -113,16 +141,37 @@ namespace TT
         {
             bool portrait=n==null&&mode!=ScreenMode.Roster;
             focusPlane.active=portrait;
-            falloff.intensity.value=portrait?.40f:.235f;
-            halation.intensity.value=portrait?.24f:.148f;
+            falloff.intensity.value=portrait?.397f:.187f;
+            halation.intensity.value=portrait?.185f:.117f;
+            if(bounce && (n==null || mode==ScreenMode.Roster))bounce.enabled=false;
             if(airLayer)airLayer.enabled=mode!=ScreenMode.Roster;
             if(shower){
                 if(live)shower.UnPause();
                 else shower.Pause();
             }
         }
+#if UNITY_WEBGL && !UNITY_EDITOR
+        UniversalRenderPipelineAsset webPipeline;
+        float webSeconds;
+        int webFrames;
+        void WebResolution()
+        {
+            float dt=Time.unscaledDeltaTime;
+            if(!live||!Application.isFocused||dt>.35f||webPipeline==null){webSeconds=0;webFrames=0;return;}
+            webSeconds+=dt;webFrames++;
+            if(webSeconds<5)return;
+            float fps=webFrames/webSeconds;
+            float scale=webPipeline.renderScale;
+            if(fps<26&&scale>.72f)webPipeline.renderScale=Mathf.Max(.72f,scale-.14f);
+            else if(fps>48&&scale<1)webPipeline.renderScale=Mathf.Min(1,scale+.14f);
+            webSeconds=0;webFrames=0;
+        }
+#endif
         void Sky(float minutes)
         {
+            #if UNITY_WEBGL && !UNITY_EDITOR
+            WebResolution();
+#endif
             WeatherStep(Time.deltaTime,ref minutes,out float low,out float darkness,out float dawn,out float altitude);
             float cloudDim=Rise(.18f,.95f,coverage);
             float amber=low*(1-darkness);
@@ -139,20 +188,30 @@ namespace TT
             dayColor=Color.Lerp(dayColor,new Color(1,.703f,.601f),dawn);
             dayColor=Color.Lerp(dayColor,new Color(.87f,.9f,.996f),cloudDim*.85f);
             sun.color=Color.Lerp(dayColor,new Color(.543f,.685f,1),darkness);
-            sun.intensity=Mathf.Lerp(Mathf.Lerp(2.74f,1.93f,Mathf.Max(low,dawn)),.48f,darkness)*(1-.81f*cloudDim);
-            sun.shadowStrength=.91f-.52f*cloudDim;
-            Color zenith=Color.Lerp(new Color(.615f,.703f,.827f),new Color(.601f,.675f,.739f),cloudDim);
-            Color horizon=Color.Lerp(new Color(.465f,.485f,.525f),new Color(.557f,.557f,.56f),cloudDim);
+            sun.intensity=Mathf.Lerp(Mathf.Lerp(2.48f,1.79f,Mathf.Max(low,dawn)),.438f,darkness)*(1-.78f*cloudDim);
+            sun.shadowStrength=Mathf.Lerp(.845f,.767f,darkness)-.44f*cloudDim;
+            Color zenith=Color.Lerp(new Color(.681f,.749f,.858f),new Color(.635f,.694f,.757f),cloudDim);
+            Color horizon=Color.Lerp(new Color(.55f,.561f,.584f),new Color(.595f,.601f,.617f),cloudDim);
             horizon=Color.Lerp(horizon,new Color(.672f,.446f,.357f),amber*(1-cloudDim)*.66f);
-            RenderSettings.ambientSkyColor=Color.Lerp(zenith,new Color(.232f,.297f,.44f),darkness);
-            RenderSettings.ambientEquatorColor=Color.Lerp(horizon,new Color(.183f,.208f,.294f),darkness);
-            RenderSettings.ambientGroundColor=Color.Lerp(new Color(.366f,.305f,.255f),new Color(.089f,.104f,.145f),darkness);
+            RenderSettings.ambientSkyColor=Color.Lerp(zenith,new Color(.252f,.304f,.433f),darkness);
+            RenderSettings.ambientEquatorColor=Color.Lerp(horizon,new Color(.213f,.237f,.307f),darkness);
+            RenderSettings.ambientGroundColor=Color.Lerp(new Color(.422f,.368f,.322f),new Color(.121f,.132f,.167f),darkness);
             var mist=Color.Lerp(new Color(.856f,.797f,.698f),new Color(.955f,.653f,.451f),amber);
             mist=Color.Lerp(mist,new Color(.581f,.639f,.719f),cloudDim);
             RenderSettings.fogColor=Color.Lerp(mist,new Color(.13f,.181f,.28f),darkness);
             float density=Mathf.Lerp(.0036f,.008f,darkness)+rain*.0081f;
             RenderSettings.fogDensity=(n!=null && n.drift>=60)?.024f:density;
-            grade.postExposure.Override(Mathf.Lerp(n==null?-.035f:.015f,.64f,darkness)+cloudDim*.26f);
+            grade.postExposure.Override(Mathf.Lerp(n==null?-.092f:.085f,.393f,darkness)+cloudDim*.25f);
+            tones.highlights.value=new Vector4(1,.995f,.982f,Mathf.Lerp(-.065f,-.153f,darkness));
+            if(bounce){
+                bounce.enabled=n!=null && (third||encounter!=null) && mode!=ScreenMode.Roster;
+                bounce.intensity=Mathf.Lerp(4.21f,2.1f,darkness)*(third?1f:.46f);
+                bounce.color=Color.Lerp(new Color(1,.943f,.869f),new Color(.77f,.842f,1),darkness);
+            }
+            if(n==null && keyLight && edgeLight){
+                keyLight.intensity=4.83f;
+                edgeLight.intensity=6.49f;
+            }
             if(air){
                 var v=cam.WorldToViewportPoint(cam.transform.position+sunRay*60);
                 float disc=Mathf.Clamp01(v.z*.022f)*(1-darkness)*(1-cloudDim);
@@ -160,7 +219,12 @@ namespace TT
                 air.SetFloat("_Twilight",darkness);
             }
             breeze?.Tick(Time.deltaTime,cam.transform.position,effectsVol,darkness);
-            town.LightUp(minutes>=120&&minutes<636&&(n==null||n.decree!=3),darkness,cam.transform.position);
+            bool lit=minutes>=120&&minutes<636&&(n==null||n.decree!=3);
+            town.LightUp(lit,darkness,cam.transform.position);
+            if(windowGlow && lit){
+                float warm=.67f+.48f*darkness;
+                windowGlow.SetColor("_EmissionColor",new Color(warm,warm*.872f,warm*.712f,1));
+            }
             WeatherScene(darkness);
         }
     }

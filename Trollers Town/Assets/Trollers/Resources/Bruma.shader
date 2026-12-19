@@ -34,13 +34,18 @@ Shader "TT/Aire de la Foia"
                 float2 d=dir*float2(_Source.w,1);
                 float r=length(d);
                 float depth=saturate(1-exp(-max(0,z-2)*.036));
-                float3 color=lerp(float3(.036,.041,.046),float3(.012,.019,.036),_Twilight)*depth;
+                float3 color=lerp(float3(.029,.032,.037),float3(.009,.013,.024),_Twilight)*depth;
                 if(_Source.z>.01 && r<1.6){
                     float j=frac(52.982*frac(dot(i.p.xy,float2(.06711,.005837))));
                     float shaft=0;
                     // Sample the visibility of the sky on the line to the solar disc.
-                    [unroll] for(int k=0;k<12;k++){
-                        float s=(k+j)*.055;
+                    #if defined(SHADER_API_GLES3) || defined(SHADER_API_WEBGPU)
+                    const int taps=5;
+                    #else
+                    const int taps=10;
+                    #endif
+                    [unroll] for(int k=0;k<taps;k++){
+                        float s=(k+j)*(.66/taps);
                         float2 p=uv+dir*s;
                         float visible=step(0,min(min(p.x,p.y),min(1-p.x,1-p.y)));
                         shaft+=visible*(1-s)*smoothstep(68,310,depthAt(saturate(p)));
@@ -48,7 +53,7 @@ Shader "TT/Aire de la Foia"
                     float sun=step(0,min(min(lightUV.x,lightUV.y),min(1-lightUV.x,1-lightUV.y)))*smoothstep(400,1100,depthAt(saturate(lightUV)));
                     float rays=abs(cos(atan2(d.y,d.x+.00001)*5+.4));
                     float flare=(.047/(.12+r*6)+pow(rays,47)*.76*exp(-r*15))*sun;
-                    color+=float3(1,.762,.416)*_Source.z*(1-smoothstep(.25,1.6,r))*(.030*shaft*depth+flare);
+                    color+=float3(1,.762,.416)*_Source.z*(1-smoothstep(.25,1.6,r))*((.259/taps)*shaft*depth+.79*flare);
                 }
                 return half4(color,0);
             }

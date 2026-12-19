@@ -40,7 +40,7 @@ Los archivos `IbiUrbano.asset` y `Rostros.asset` deben aparecer con asterisco. U
 ## Comprobación visual
 
 1. En el menú inicial abre **P**, selecciona un personaje, gira el modelo y confirma con **Enter**.
-2. Selecciona **Pasear por Ibi**. Se debe ver la fuente de La Palla, la copa del árbol y los banderines.
+2. Selecciona **Paseo libre**. Se debe ver la fuente de La Palla, la copa del árbol y los banderines.
 3. Abre **Tab**, cambia las tres escalas y vuelve a la calle. Pulsa **V** y luego **P**. Al confirmar otro personaje debes conservar el lugar y la cámara.
 4. Vuelve al menú. Inicia el viernes con la semilla **2712**. La primera indicación debe dirigirte al pedido K en la Tartana.
 

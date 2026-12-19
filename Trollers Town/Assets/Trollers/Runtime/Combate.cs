@@ -19,11 +19,12 @@ namespace TT
         sealed class Encounter
         {
             public readonly Rival[] group=new Rival[3];
-            public Transform item,longBarrel,shortBarrel,spark;
-            public int hp=100,hits,ammo=8;
+            public WeaponView weapon;
+            public int hp=100,hits,gun,bag,ammo,reserve;
+            public int[] clips=new int[5],stores=new int[5];
             public float delay,recoil,marker,reload,fade;
-            public bool aim,heavy,graphic;
-            public bool Done=>hits==group.Length||hp==0;
+            public bool aim,graphic,online;
+            public bool Done=>!online&&(hits==group.Length||hp==0);
         }
         Encounter encounter;
 
@@ -33,24 +34,9 @@ namespace TT
             run.name="Combate · La Palla";
             var e=encounter=new Encounter{graphic=graphicEffects};
             toastTime=0;
-            e.item=Group(run,"Pulso");
-            Shape(e.item,"2F363D",0,0,0,.082f,.108f,.355f);
-            Shape(e.item,"13171E",0,-.116f,-.062f,.068f,.15f,.091f).localRotation=Quaternion.Euler(-14,0,0);
-            Shape(e.item,"16191F",0,.021f,-.21f,.065f,.068f,.111f);
-            Shape(e.item,"453829",0,.013f,-.309f,.082f,.106f,.129f);
-            Shape(e.item,"A86C3C",0,.048f,.025f,.09f,.033f,.268f);
-            Shape(e.item,"88FED8",0,.073f,-.03f,.016f,.017f,.025f,0,true);
-            for(int i=0;i<5;i++)Shape(e.item,"161D27",0,.01f,.018f*i,.091f,.081f,.01f);
-            e.longBarrel=Group(e.item,"Martillo");
-            e.shortBarrel=Group(e.item,"Ráfaga");
-            for(int i=-1;i<=1;i+=2)
-                Shape(e.longBarrel,"4C545C",.028f*i,0,.293f,.052f,.291f,.052f,2).localRotation=Quaternion.Euler(90,0,0);
-            Shape(e.longBarrel,"945734",0,-.048f,.23f,.096f,.044f,.19f);
-            Shape(e.shortBarrel,"1B2229",0,0,.218f,.064f,.19f,.064f,2).localRotation=Quaternion.Euler(90,0,0);
-            Shape(e.shortBarrel,"268088",0,0,.258f,.068f,.018f,.068f,2).localRotation=Quaternion.Euler(90,0,0);
-            e.spark=Shape(e.item,"FFD98A",0,0,.415f,.089f,.089f,.25f,1,true);
-            e.spark.gameObject.SetActive(false);
-            e.longBarrel.gameObject.SetActive(false);
+            Arm(e);
+            Give(e,1);Give(e,0);
+            Scatter();
             for(int i=0;i<3;i++){
                 var a=e.group[i]=new Rival{model=new Walker(run,i,true)};
                 var root=a.model.root;
@@ -72,39 +58,74 @@ namespace TT
         void ShowWeapon(Encounter e)
         {
             var c=cam.transform;
-            var kind=third&&avatar.root.gameObject.activeSelf;
-            var pose=kind?Grip()+player.rotation*new Vector3(.169f,.016f,-.087f)
-                :c.TransformPoint(e.aim?.057f:.165f,-.139f+.007f*Sin(gait),.406f-.041f*e.recoil);
-            var rot=Quaternion.LookRotation(c.position+c.forward*12-pose);
-            e.item.SetPositionAndRotation(pose,rot*Quaternion.Euler(-6*e.recoil+19*e.reload,0,-34*e.reload));
-            e.spark.gameObject.SetActive(flash&&e.recoil>.59f);
+            bool outside=third&&avatar.root.gameObject.activeSelf;
+            e.weapon.Select(e.gun);
+            e.weapon.SetOptic(!outside&&ThroughGlass>.17f);
+            Vector3 pose;
+            Quaternion rot;
+            if(outside){
+                pose=Grip()+player.rotation*new Vector3(.169f,.016f,-.087f);
+                rot=Quaternion.LookRotation(c.position+c.forward*12-pose);
+            }else{
+                float align=SmoothStep(0,1,focusWeight);
+                float y=e.gun==3?-.19f:e.gun==4?-.176f:-.139f;
+                Vector3 free=new Vector3(.165f,y,.406f);
+                if(sway)free+=new Vector3(.0036f*Sin(.5f*gait),.006f*Sin(gait),0);
+                Vector3 held=Vector3.Lerp(free,e.weapon.SightPosition,align);
+                held.z-=Lerp(.041f,.018f,align)*e.recoil;
+                pose=c.TransformPoint(held);
+                rot=c.rotation*Quaternion.Slerp(Quaternion.LookRotation(Vector3.forward*12-free),
+                    Quaternion.identity,align);
+            }
+            e.weapon.Pose(pose,rot,e.recoil,e.reload,flash&&e.recoil>.59f,!outside,e.aim);
         }
         void CombatTick(float elapsed)
         {
             var e=encounter;
             float dt=Min(.12f,elapsed);
+            if(e.online&&e.hp<=0){avatar.root.gameObject.SetActive(false);e.weapon.root.gameObject.SetActive(false);return;}
             var mouse=Mouse.current;
             e.recoil=Max(0,e.recoil-dt*7); e.delay-=dt;e.marker-=dt;
-            e.aim=mouse!=null&&mouse.rightButton.isPressed;
             if(!e.Done){
-                if(Down(Key.G)||Down(Key.Digit4)||Down(Key.Digit5)){
-                    e.heavy=Down(Key.G)?!e.heavy:Down(Key.Digit5);
-                    e.longBarrel.gameObject.SetActive(e.heavy); e.shortBarrel.gameObject.SetActive(!e.heavy);
-                    Sound("switch");
+                Requisition(e);
+                if(e.reload<=0){
+                    int next=Down(Key.Digit1)?0:Down(Key.Digit2)?1:Down(Key.Digit3)?2:Down(Key.Digit4)?3:Down(Key.Digit5)?4:-1;
+                    if(Down(Key.G)||mouse!=null&&Abs(mouse.scroll.ReadValue().y)>.01f){
+                        int d=mouse!=null&&mouse.scroll.ReadValue().y<0?4:1;
+                        next=e.gun;
+                        for(int j=0;j<5;j++){next=(next+d)%5;if((e.bag&(1<<next))!=0)break;}
+                    }
+                    if(next>=0&&next!=e.gun){
+                        if((e.bag&(1<<next))==0)Say("Busca "+WeaponView.Name(next)+" en el radar");
+                        else{
+                            if(e.online)SendOrder("equip",next);else Equip(e,next);
+                            Sound("switch");e.delay=.23f;
+                        }
+                    }
                 }
                 if(e.reload>0){
-                    e.reload=Max(0,e.reload-dt);
-                    if(e.reload<=0){e.ammo=8;Sound("switch");}
-                }else if(e.ammo<(e.heavy?2:1)||(Down(Key.R)&&e.ammo<8)){
-                    e.reload=1.28f;Sound("zip");
+                    if(!e.online){
+                        e.reload=Max(0,e.reload-dt/LoadSeconds[e.gun]);
+                        if(e.reload<=0){
+                            int n=Min(e.reserve,ClipSize[e.gun]-e.ammo);
+                            e.stores[e.gun]-=n;e.clips[e.gun]+=n;Equip(e,e.gun);Sound("switch");
+                        }
+                    }
+                }else if(e.reserve>0&&(e.ammo==0||Down(Key.R)&&e.ammo<ClipSize[e.gun])){
+                    if(e.online)SendOrder("reload");
+                    e.reload=1;Sound("zip");
                 }else if(mouse!=null&&mouse.leftButton.isPressed&&e.delay<=0){
-                    e.ammo-=e.heavy?2:1;e.recoil=1;e.delay=e.heavy?.76f:.205f;
-                    Sound("pulse");Noise(player.position,45);
-                    var ray=new Ray(cam.transform.position,cam.transform.forward);
-                    Strike(ray,e.heavy);
+                    if(e.ammo==0){Say("Sin munición · Busca las cajas ámbar");e.delay=.48f;Sound("click");}
+                    else{
+                        e.ammo--;e.clips[e.gun]=e.ammo;
+                        e.recoil=1;e.delay=Cadence[e.gun];
+                        Sound(e.gun==1||e.gun==3?"boom":e.gun==2?"snap":"pulse");Noise(player.position,45);
+                        var ray=new Ray(cam.transform.position,cam.transform.forward);
+                        if(e.online)FireAcrossRoom(ray);else Strike(ray,e.gun==1||e.gun==3);
+                    }
                 }
             }else if(Down(Key.Enter)||Down(Key.NumpadEnter)){StartEncounter(e.graphic);return;}
-            foreach(var a in e.group)RivalStep(a,dt);
+            if(!e.online)foreach(var a in e.group)RivalStep(a,dt);
             ShowWeapon(e);
             if(e.Done)e.fade=Min(1,e.fade+dt*1.7f);
         }
@@ -162,7 +183,7 @@ namespace TT
         void Strike(Ray ray,bool heavy)
         {
             var e=encounter;
-            float range=heavy?23:68;
+            float range=Ranges[e.gun];
             if(Physics.Raycast(ray,out var block,range,257,QueryTriggerInteraction.Ignore))range=block.distance;
             Rival victim=null;
             int region=-1;
@@ -195,7 +216,7 @@ namespace TT
             var point=ray.GetPoint(range);
             if(Physics.Linecast(player.position+Vector3.up*1.46f,point,257,QueryTriggerInteraction.Ignore))return;
             e.marker=.18f;
-            victim.hp-=heavy||region==0?105:region<0?51:36;
+            victim.hp-=heavy?105:Damage[e.gun]*(region==0?2:1);
             victim.stun=1;victim.swing=0;
             if(victim.hp>0)return;
             e.hits++;Sound("hit");
@@ -227,20 +248,20 @@ namespace TT
         {
             var e=encounter;
             if(flash&&invTimer>0)Box(0,0,1280,720,Alpha(Red,.26f*invTimer));
-            Box(38,34,264,74,Alpha(Ink,.83f));
-            Text(55,43,235,26,"LA PALLA     /     "+e.hits+" DE 3",17,Ivory);
+            Box(38,34,274,74,Alpha(Ink,.83f));
+            Text(55,43,235,26,e.online?"SALA 0"+roomNumber+"    /    "+e.hits+" BAJAS":"LA PALLA     /     "+e.hits+" DE 3",17,Ivory);
             Box(55,80,224,5,Slate);Box(55,80,e.hp*2.24f,5,e.hp<=32?Red:Mint);
-            Box(979,611,264,73,Alpha(Ink,.83f));
-            Text(996,616,224,34,e.reload>0?"Recargando…":(e.heavy?"Martillo":"Ráfaga")+"     "+e.ammo+" / 8",22,Peach);
-            Text(996,651,235,24,"G   Cambiar      R   Recargar",14,Ivory);
-            Text(43,636,770,30,"Clic   Disparar       Botón derecho   Apuntar       V   Cámara       P   Personaje",16,White);
-            if(toastTime>0)Center(345,41,590,28,toast,18,Ivory);
+            Loadout(e);
+            if(e.online)RoomHUD(e);
+            if(endOfWaves)return;
+            if(e.online&&e.hp<=0)return;
+            if(toastTime>0){Box(339,37,602,38,Alpha(Ink,.66f));Center(345,41,590,28,toast,16,Ivory);}
             if(e.Done){
                 Box(365,270,550,180,Alpha(Ink,.92f*e.fade));
                 Center(380,295,520,62,e.hp==0?"Has caído":"Plaza despejada",38,Peach);
                 Center(380,375,520,35,"Intro   Reintentar       Esc   Menú de pausa",17,White);return;
             }
-            foreach(var a in e.group){
+            if(!e.online)foreach(var a in e.group){
                 if(a.hp<=0)continue;
                 var p=a.model.root.position+Vector3.up*(a.model.height+.19f);
                 var screen=cam.WorldToViewportPoint(p);
@@ -249,11 +270,7 @@ namespace TT
                 float y=(.5f-screen.y)*Max(720,1280/cam.aspect)+360;
                 Box(x-21,y,42,4,Ink);Box(x-21,y,42*a.hp*.01f,4,Red);
             }
-            for(int i=-1;i<=1;i+=2){
-                float gap=e.aim?4:8+6*e.recoil;
-                Box(639,359+gap*i,2,4,White);Box(638+gap*i,359,4,2,White);
-                if(e.marker>0)Line(new Vector2(634,360+i*6),new Vector2(646,360-i*6),Red,2);
-            }
+            WeaponReticle(e);
         }
     }
 }

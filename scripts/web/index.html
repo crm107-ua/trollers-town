@@ -39,7 +39,7 @@
     #retry{border:1px solid var(--copper);padding:7px 16px}
     button:focus-visible{outline:2px solid var(--copper);outline-offset:1px}
     button:hover{color:var(--copper)}
-    footer{width:min(100%,1440px);padding:0 2vw;height:var(--bar);color:#c8c9c7;font-size:13px;gap:12px}
+    footer{width:min(100%,1680px);padding:0 2vw;height:var(--bar);color:#c8c9c7;font-size:13px;gap:12px}
     footer a{color:inherit;text-underline-offset:3px}
     footer a:hover,footer a:focus-visible{color:var(--copper)}
     footer p{display:flex;gap:clamp(12px,2.1vw,32px)}
@@ -47,6 +47,16 @@
     .sr{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden;white-space:nowrap}
     #notice{position:fixed;bottom:var(--bar);left:50%;transform:translateX(-50%);background:var(--ink);padding:.5em 1em;text-align:center}
     #notice:empty{display:none}
+    #invite{position:fixed;inset:0;margin:auto;z-index:5;width:min(34rem,94vw);max-height:94dvh;padding:clamp(14px,3vw,26px);
+      border:1px solid #f3cc8f70;border-top:3px solid var(--copper);background:var(--ink);color:var(--ivory);box-shadow:0 12px 64px #000b}
+    #invite::backdrop{background:#080e13bb}
+    #invite h2{margin:0 0 .45em;font-size:clamp(18px,3vw,24px)}
+    #invite p{color:#d8d6d1;font-size:14px}
+    #invite-link{width:100%;margin:16px 0;padding:12px 10px;border:1px solid #54606b;background:#172534;color:var(--ivory);font:14px/1.5 ui-monospace,monospace;user-select:text;-webkit-user-select:text}
+    #invite-link:focus{outline:2px solid var(--copper);outline-offset:1px}
+    #invite .line{justify-content:flex-end;gap:12px;font-size:15px}
+    #invite-copy{padding:8px 18px;background:var(--copper);color:var(--ink)}
+    #invite-copy:hover{background:var(--ivory)}
     @media(max-width:640px),(max-height:430px){
       :root{--bar:38px}
       .copy{width:63%}h1{margin-bottom:7%}
@@ -129,6 +139,16 @@
         </div>
         <p class="area">IBI &nbsp; / &nbsp; ALICANTE</p>
       </section>
+      <div id="notice" role="status"></div>
+      <dialog id="invite" aria-labelledby="invite-title" aria-describedby="invite-help">
+        <h2 id="invite-title">Invitar a la partida</h2>
+        <p id="invite-help">Selecciona el enlace y pulsa <kbd>Ctrl+C</kbd> o <kbd>⌘C</kbd> para copiarlo.</p>
+        <input type="text" id="invite-link" aria-label="Enlace de invitación" readonly autocomplete="off" spellcheck="false">
+        <div class="line">
+          <button type="button" id="invite-close">Cerrar</button>
+          <button type="button" id="invite-copy">Copiar enlace</button>
+        </div>
+      </dialog>
     </div>
     <footer>
       <p id="keys"><span><kbd>Y</kbd> Clima</span><span><kbd>U</kbd> Luz</span><span><kbd>Esc</kbd> Pausa</span></p>
@@ -138,7 +158,6 @@
         <span>Pantalla completa</span>
       </button>
     </footer>
-    <div id="notice" role="status"></div>
   </main>
   <script>
     (() => {
@@ -151,7 +170,7 @@
         const rect = canvas.getBoundingClientRect();
         if (!rect.width || !rect.height) return;
         const ratio = Math.min(1.5, window.devicePixelRatio || 1);
-        const units = Math.max(1, Math.min(90, Math.round(Math.min(rect.width/16, rect.height/9)*ratio)));
+        const units = Math.max(1, Math.min(105, Math.round(Math.min(rect.width/16, rect.height/9)*ratio)));
         if (canvas.width !== units*16) canvas.width = units*16;
         if (canvas.height !== units*9) canvas.height = units*9;
       };
@@ -180,6 +199,61 @@
         $("notice").textContent = message;
         setTimeout(() => { if ($("notice").textContent === message) $("notice").textContent = ""; }, 5500);
       }
+      // Unity may request a copy one frame after the original click. If that
+      // loses browser activation, offer a fresh click and a normal selection.
+      const invite = $("invite"), link = $("invite-link");
+      let copyRequest = 0;
+      function selectLink() {
+        link.focus({preventScroll:true});
+        link.select();
+      }
+      function closeInvite() {
+        ++copyRequest;
+        if (invite.open) invite.close();
+        link.value = "";
+        focus();
+      }
+      function copied() {
+        if (invite.open) closeInvite();
+        notify("Enlace de invitación copiado");
+      }
+      async function copyInvite(url) {
+        const request = ++copyRequest;
+        try {
+          await navigator.clipboard.writeText(url);
+          if (request === copyRequest) copied();
+        } catch {
+          if (request !== copyRequest) return;
+          if (!invite.showModal) {
+            window.prompt("Copia el enlace de invitación", url);
+            return;
+          }
+          link.value = url;
+          if (document.pointerLockElement === canvas) document.exitPointerLock();
+          if (!invite.open) invite.showModal();
+          selectLink();
+        }
+      }
+      window.ttCopyInvite = copyInvite;
+      $("invite-copy").addEventListener("click", () => copyInvite(link.value));
+      $("invite-close").addEventListener("click", closeInvite);
+      invite.addEventListener("cancel", event => { event.preventDefault(); closeInvite(); });
+      link.addEventListener("click", selectLink);
+      // Unity captures keys at window level even when a DOM field has focus.
+      // Keep native selection, keyboard shortcuts and tab order in the dialog.
+      for (const name of ["keydown", "keypress", "keyup", "contextmenu"]) {
+        window.addEventListener(name, event => {
+          if (invite.open && invite.contains(event.target)) event.stopImmediatePropagation();
+        }, true);
+      }
+      window.addEventListener("copy", event => {
+        if (!invite.open || document.activeElement !== link) return;
+        event.stopImmediatePropagation();
+        if (!event.clipboardData) return;
+        event.clipboardData.setData("text/plain", link.value);
+        event.preventDefault();
+        setTimeout(() => { if (invite.open) copied(); }, 0);
+      }, true);
       async function fullscreen() {
         if (!player || failed) return;
         try {
@@ -195,10 +269,10 @@
       // active in the canvas and tell the player how to regain room to turn.
       let informed = false;
       function freeMouse(error) {
-        if (error && !["NotAllowedError", "WrongDocumentError", "SecurityError", "NotSupportedError", "AbortError"].includes(error.name)) {
+        if (!informed && error && !["NotAllowedError", "WrongDocumentError", "SecurityError", "NotSupportedError", "AbortError"].includes(error.name)) {
           console.warn("No se pudo fijar el puntero", error);
         }
-        if (!informed) notify("Ratón libre · Para girar más, usa pantalla completa o abre el juego en una pestaña de tu navegador.");
+        if (!informed) notify("Ratón libre · Gira con las flechas o prueba la pantalla completa.");
         informed = true;
       }
       if (canvas.requestPointerLock) {
@@ -215,7 +289,7 @@
       canvas.addEventListener("webglcontextlost", () => fail("Se ha perdido la conexión con la tarjeta gráfica. Cierra otras pestañas y vuelve a intentarlo."));
       window.addEventListener("resize", resize);
       if ("ResizeObserver" in window) new ResizeObserver(resize).observe(canvas);
-      document.addEventListener("fullscreenchange", () => { resize(); if (!failed) focus(); });
+      document.addEventListener("fullscreenchange", () => { resize(); if (invite.open) selectLink(); else if (!failed) focus(); });
       window.addEventListener("keydown", event => {
         if (!player || failed || document.activeElement !== canvas) return;
         if (event.ctrlKey && event.key === "Enter" && !event.repeat) {
@@ -238,7 +312,7 @@
         streamingAssetsUrl: "StreamingAssets",
         companyName: "Trollers",
         productName: "Trollers Town",
-        productVersion: "0.8.0",
+        productVersion: "0.9.0",
         autoSyncPersistentDataPath: true,
         matchWebGLToCanvasSize: false,
         devicePixelRatio: Math.min(1.5, window.devicePixelRatio || 1),

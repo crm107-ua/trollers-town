@@ -53,7 +53,7 @@ namespace TT
             return true;
         }
         public void OpenRoster(){
-            if(mode!=ScreenMode.Title&&mode!=ScreenMode.Pause&&!live)return;
+            if(mode!=ScreenMode.Title&&mode!=ScreenMode.Pause&&mode!=ScreenMode.Lobby&&!live)return;
             origin=mode;
             savedEye=cam.transform.position;savedLook=cam.transform.rotation;savedFov=cam.fieldOfView;
             savedLayers=cam.cullingMask;savedFlags=cam.clearFlags;savedBackdrop=cam.backgroundColor;savedFog=RenderSettings.fog;
@@ -105,12 +105,14 @@ namespace TT
         }
         public void CloseRoster(bool apply){
             if(mode!=ScreenMode.Roster)return;
+            if(apply&&Unavailable(candidate)){Sound("click");return;}
             booth.gameObject.SetActive(false);Destroy(booth.gameObject);booth=null;model=null;
             cam.cullingMask=savedLayers;cam.clearFlags=savedFlags;cam.backgroundColor=savedBackdrop;
             RenderSettings.fog=savedFog;cam.fieldOfView=savedFov;cam.transform.SetPositionAndRotation(savedEye,savedLook);
             if(apply){
-                if(n!=null)SwitchActor(candidate);
-                else {role=candidate;RefreshCover();}
+                if(roomNumber>0)ChangeSeat(candidate);
+                else if(n!=null)SwitchActor(candidate);
+                else {role=candidate;RefreshCover();roomStatus="";}
                 PlayerPrefs.SetInt("tt_actor",role);PlayerPrefs.Save();
             }
             SetMode(origin);if(n==null)Stage();else TrackCamera();
@@ -120,7 +122,7 @@ namespace TT
             Box(38,33,38,5,Mint);Box(81,33,12,5,Orange);
             Text(104,23,376,25,"THE TROLLERS     /     IBI",14,Mist);
             Text(36,48,530,61,"Elige personaje",39,Peach);
-            Text(38,107,527,24,n==null?"18 DISPONIBLES     /     GABINETE":"EN PAUSA     /     Conservas la misión y todo el inventario.",15,Mint);
+            Text(38,107,527,24,roomNumber>0||origin==ScreenMode.Lobby?"EN LÍNEA     /     Un jugador por personaje":n==null?"18 DISPONIBLES     /     GABINETE":"EN PAUSA     /     Conservas la misión y todo el inventario.",15,Mint);
             for(int i=0;i<Cabinet.Count;i++){
                 float x=38+268*(i/9),y=147+48*(i%9);
                 bool selected=candidate==i;
@@ -129,10 +131,13 @@ namespace TT
                 Box(x,y,260,42,selected?Peach:hover?Hex("394A61"):Slate);
                 if(role==i)Box(x,y,4,42,Orange);
                 Text(x+12,y,31,42,(i+1).ToString("00"),13,selected?Ink:Mint);
-                Text(x+45,y,211,42,Names[i],Names[i].Length>18?15:16,selected?Ink:White);
+                bool used=Unavailable(i);
+                Text(x+45,y,211,used?22:42,Names[i],Names[i].Length>18?15:16,selected?Ink:White);
+                if(used)Text(x+45,y+20,211,20,"Ya elegido",13,selected?Ink:Ember);
                 if(GUI.Button(r,GUIContent.none,GUIStyle.none)){ChoosePreview(i);Sound("switch");}
             }
-            if(Button(38,591,528,56,n==null?"Elegir y volver     /     Enter":"Tomar el relevo     /     Enter",true,18)){CloseRoster(true);return;}
+            if(Unavailable(candidate))Center(38,591,528,56,"Ya elegido · Elige otro personaje",19,Ember);
+            else if(Button(38,591,528,56,n==null?"Elegir y volver     /     Enter":"Tomar el relevo     /     Enter",true,18)){CloseRoster(true);return;}
             if(Button(38,659,528,37,"Cancelar     /     Esc",false,15)){CloseRoster(false);return;}
             if(Button(634,25,156,39,fullLook?"Primer plano":"Cuerpo entero",false,15))fullLook=!fullLook;
             Center(817,25,442,39,"Gira con el ratón o con A y D",15,Peach);
