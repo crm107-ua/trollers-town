@@ -79,6 +79,8 @@ En una primera importación sin gráficos, Unity puede vaciar la lista temporal 
 2. En dos pestañas crea una sala, copia la invitación y únete con otro personaje. Pulsa **Intro**, escribe con acentos y activa el envío. El otro jugador debe ver el nombre del remitente y el mensaje. Comprueba que **Esc** cancele únicamente el texto. Abandona la primera pestaña y confirma el relevo de anfitrión.
 3. En Zombis normal con dos jugadores cuenta ocho infectados al inicio. Si se desconecta uno, conserva los infectados visibles y las bajas y recalcula los pendientes. Revisa la velocidad, el gasto de energía y la derrota colectiva.
 
+Con dos clientes WebGL en el dominio público se comprobó la recepción del mensaje en ambos modos. Al abandonar El Limón, Roberto pasó a ser anfitrión. La derrota conjunta mostró «Ha caído el equipo» y el estado del servidor volvió a tres salas libres. La comprobación de la 0.11 en navegador no incluye el arranque en Windows o macOS.
+
 ## Entrega 0.10
 
 - **Anfitrión**. En cada modo crea una sala, completa sus cinco plazas e intenta entrar con un sexto cliente. Libera una plaza. Al salir el anfitrión debe cambiar la insignia sin cambiar de semilla. Cierra las demás conexiones y verifica en `/health` que la sala vuelva a cero.

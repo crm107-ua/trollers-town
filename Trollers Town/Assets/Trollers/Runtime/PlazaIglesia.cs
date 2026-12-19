@@ -160,6 +160,16 @@ namespace TT
             }
             Box(Stone,0,10.72f,-.38f,16.26f,.23f,.98f);
             Box(Marble,0,10.91f,-.38f,16.3f,.145f,1.11f);
+            // Enclose the clerestory behind the frieze, including both returns.
+            Box(Lime,0,12.63f,1.93f,15.88f,3.98f,3.86f);
+            for(int s=-1;s<=1;s+=2){
+                for(int j=0;j<2;j++){
+                    float a=s*(2.49f+j*3.13f);
+                    Box(Stone,a,12.57f,-.044f,1.53f,2.25f,.095f);
+                    Box(Lime,a,12.57f,-.11f,1.38f,2.11f,.085f);
+                    Box(Marble,a,11.44f,-.14f,1.6f,.077f,.25f);
+                }
+            }
             Box(25,0,12.68f,-.055f,1.69f,2.69f,.12f);
             Box(26,0,12.68f,-.136f,1.42f,2.43f,.079f);
             for(int j=-2;j<=2;j++)Box(24,0,12.68f+j*.432f,-.202f,1.42f,.042f,.07f);

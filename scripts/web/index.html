@@ -188,7 +188,7 @@
       const canvas = $("unity-canvas"), stage = $("stage"), expand = $("expand");
       $("year").textContent = String(new Date().getFullYear());
       let player, failed = false, previous = -1;
-      const revision = "0110-01";
+      const revision = "0110-02";
       const source = new URL(location.href);
       const retried = source.searchParams.has("recargar");
       const file = name => "Build/" + name + "?v=" + revision +

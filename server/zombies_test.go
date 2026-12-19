@@ -258,9 +258,15 @@ func TestHordeDistricts(t *testing.T) {
 	p := r.players[1]
 	for i := s.Central; i < len(s.Spots); i += 59 {
 		place := s.Spots[i]
+		if !inTown(place, 2) {
+			if _, ok := r.loot[i]; ok {
+				t.Fatal("reparto fuera de la zona jugable", i)
+			}
+			continue
+		}
 		p.X, p.Y, p.Z = place.X, place.Y, place.Z
 		spawn, ok := r.entryPoint(p)
-		if !ok || !s.clear(place, spawn) || math.Abs(spawn.Y-place.Y) > 9 {
+		if !ok || !inTown(spawn, 1) || !s.clear(place, spawn) || math.Abs(spawn.Y-place.Y) > 9 {
 			t.Fatal("sin acceso desde la calle", i, place, spawn)
 		}
 	}

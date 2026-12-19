@@ -1,3 +1,5 @@
+using System.Collections.Generic;
+using System.IO;
 using UnityEngine;
 using UnityEngine.Rendering;
 
@@ -12,6 +14,7 @@ namespace TT
         const int Side=289, Half=144, Tile=72, Stride=5;
         const float ProxyScale=.08f;
         readonly Mesh[] meshes=new Mesh[16];
+        readonly List<Mesh> districts=new List<Mesh>();
         readonly Transform relief;
         readonly Material terrain;
         static readonly int Sun=Shader.PropertyToID("_LightRay");
@@ -71,7 +74,56 @@ namespace TT
             foreach(var renderer in city.GetComponentsInChildren<MeshRenderer>(true))
                 if(renderer.gameObject.layer==9&&renderer.name.EndsWith("[5]",System.StringComparison.Ordinal))
                     renderer.enabled=false;
+            Skyline();
             relief.localScale=Vector3.one*ProxyScale;
+        }
+        // A second, coarse representation of each cadastral block keeps
+        // the town visible from high streets after the detailed mesh is culled.
+        // Roof vertices are shared. There are no gameplay or physics objects.
+        void Skyline()
+        {
+            var data=Resources.Load<TextAsset>("Silueta");
+            if(!data)return;
+            using var input=new BinaryReader(new MemoryStream(data.bytes));
+            var pos=new List<Vector3>(6400);
+            var col=new List<Color32>(6400);
+            var tri=new List<int>(12500);
+            int count=input.ReadInt32();
+            for(int t=0;t<count;t++){
+                pos.Clear();col.Clear();tri.Clear();
+                int buildings=input.ReadInt32();
+                for(int house=0;house<buildings;house++){
+                    int points=input.ReadUInt16(),indices=input.ReadUInt16(),edges=input.ReadUInt16();
+                    byte seed=input.ReadByte(),kind=input.ReadByte();
+                    int start=pos.Count;
+                    var roof=new Color32(seed,kind,255,0);
+                    for(int i=0;i<points;i++){
+                        pos.Add(new Vector3(input.ReadInt32(),input.ReadInt32(),input.ReadInt32())*.1f);
+                        col.Add(roof);
+                    }
+                    for(int i=0;i<indices;i++)tri.Add(start+input.ReadUInt16());
+                    for(int i=0;i<edges;i++){
+                        var a=pos[start+i];var b=pos[start+(i+1)%edges];
+                        int k=pos.Count;
+                        var outward=Vector3.Cross(Vector3.up,b-a).normalized;
+                        var tint=new Color32(seed,kind,(byte)(92+outward.x*43+outward.z*24),0);
+                        pos.Add(a-Vector3.up*57);pos.Add(a);pos.Add(b);pos.Add(b-Vector3.up*57);
+                        for(int j=0;j<4;j++)col.Add(tint);
+                        tri.Add(k);tri.Add(k+1);tri.Add(k+2);tri.Add(k);tri.Add(k+2);tri.Add(k+3);
+                    }
+                }
+                var mesh=new Mesh{name="Ibi · Silueta "+t};
+                if(pos.Count>=65535)mesh.indexFormat=IndexFormat.UInt32;
+                mesh.SetVertices(pos);mesh.SetColors(col);mesh.SetTriangles(tri,0);
+                mesh.UploadMeshData(true);districts.Add(mesh);
+                var tile=Studio.Group(relief,mesh.name).gameObject;
+                tile.layer=9;
+                tile.AddComponent<MeshFilter>().sharedMesh=mesh;
+                var draw=tile.AddComponent<MeshRenderer>();
+                draw.shadowCastingMode=ShadowCastingMode.Off;draw.receiveShadows=false;
+                draw.lightProbeUsage=LightProbeUsage.Off;draw.reflectionProbeUsage=ReflectionProbeUsage.Off;
+                draw.sharedMaterial=terrain;
+            }
         }
         internal void Frame(Vector3 eye,Vector3 sun,Color tint,float power,float dusk)
         {
@@ -88,6 +140,7 @@ namespace TT
         {
             if(relief)Object.Destroy(relief.gameObject);
             foreach(var mesh in meshes)if(mesh)Object.Destroy(mesh);
+            foreach(var mesh in districts)if(mesh)Object.Destroy(mesh);
             if(terrain)Object.Destroy(terrain);
         }
     }

@@ -33,7 +33,7 @@ Shader "TT/Sierra"
                 float4 position:SV_POSITION;
                 float3 metres:TEXCOORD0;
                 float3 field:TEXCOORD1;
-                float2 extent:TEXCOORD2;
+                float3 extent:TEXCOORD2;
             };
             V vert(float3 p:POSITION,float4 info:COLOR)
             {
@@ -45,10 +45,12 @@ Shader "TT/Sierra"
                 float d=distance(eye.xz,p.xz);
                 float border=max(max(-3720-p.x,p.x-2160),max(-1920-p.z,p.z-3000));
                 float overlap=1-smoothstep(-90,48,border);
-                p.y-=overlap*(1-smoothstep(152,435,d))*13;
+                bool building=info.a<.5;
+                p.y-=building ? (1-smoothstep(176,280,d))*46+.32 :
+                    overlap*((1-smoothstep(152,435,d))*13+2.7);
                 o.metres=p;
-                o.field=(info.rgb*255-128)/127;
-                o.extent=float2(overlap,d);
+                o.field=building?info.rgb:(info.rgb*255-128)/127;
+                o.extent=float3(overlap,d,building?1:0);
                 // Map only radial distance. Angles, parallax and world-space
                 // surface shading retain the original geography. Near depths
                 // and all playable geometry keep their normal projection.
@@ -67,6 +69,26 @@ Shader "TT/Sierra"
                 float d=i.extent.y;
                 float3 ray=normalize(p-eye);
                 float cloud=_IbiWeather.w,night=_IbiWeather.z,rain=_IbiWeather.x;
+                if(i.extent.z>.5){
+                    clip(d-155);
+                    float roof=step(.90,i.field.z);
+                    float grey=1-step(.002,abs(i.field.y-1./255.));
+                    float seed=i.field.x;
+                    float3 stucco=lerp(float3(.29,.194,.121),float3(.74,.665,.513),seed);
+                    float3 tiles=lerp(float3(.217,.074,.032),float3(.49,.243,.139),seed);
+                    float3 pigment=lerp(stucco*(.43+.94*i.field.z),tiles,roof);
+                    pigment=lerp(pigment,float3(.34,.353,.36)*(.52+.3*i.field.z),grey);
+                    float2 bay=float2(p.x+p.z,p.y)*float2(.33,.32)+seed;
+                    float2 edge=abs(frac(bay)-.5);
+                    float pane=(1-roof)*(1-grey)*(1-smoothstep(.15,.26,max(edge.x,edge.y)));
+                    float lamp=step(.78,frac(dot(floor(bay),float2(.714,.153))+seed));
+                    pigment*=1-pane*.69;
+                    float3 sun=lerp(float3(.65,.72,.83)+_LightTint.rgb*.23,float3(.035,.044,.086),night);
+                    float3 city=pigment*sun+pane*lamp*night*float3(.92,.44,.112);
+                    float3 haze=lerp(float3(.435,.517,.597),float3(.048,.059,.089),night);
+                    float fade=1-exp2(-d*(.00069+.002*rain+.00026*cloud));
+                    return half4(lerp(city,haze,fade),1);
+                }
                 float2 slopes=i.field.xy;
                 float elevation=i.field.z;
                 float3 n=normalize(float3(slopes.x,sqrt(saturate(1-dot(slopes,slopes))),slopes.y));
@@ -110,7 +132,7 @@ Shader "TT/Sierra"
                 float aerial=1-exp2(-optical*(1+.59*valley));
                 aerial=saturate(aerial+.117*valley+.104*rain);
                 float3 color=lerp(terrain,haze,aerial);
-                float flatFog=i.extent.x*(1-smoothstep(396,1280,d));
+                float flatFog=i.extent.x*(1-smoothstep(262,795,d))*.78;
                 color=lerp(color,_IbiHorizon.rgb,flatFog);
                 return half4(color,1);
             }

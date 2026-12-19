@@ -27,6 +27,8 @@ Las pruebas de [partidas](game_test.go), [entrega web y aforo](delivery_test.go)
 | `TestAllSeats` | Ocupación de las 15 plazas, arma inicial, rechazo de nuevas entradas al llenarse las salas y liberación tras salir. |
 | `TestReplenish` | Descarte de una orden de otra vida, recogida de munición, aumento de reserva y reposición en su momento. |
 | `TestReservations` | Exclusividad en ambos modos, dos cambios simultáneos al mismo personaje, liberación y modo de la sala. |
+| `TestWebRoomChat` | Aislamiento de salas, autor, longitud Unicode, límite de envío y desconexión. |
+| `TestWebDynamicHorde` | Entradas y salidas durante la oleada, jugadores caídos y perímetro. |
 | `TestSprint` | Consumo de energía al correr, límite de velocidad al agotarse y recuperación al caminar. |
 | `TestCoop` | Cuenta atrás, suministros, paredes, ausencia de fuego amigo, daño, caída y reaparición de un compañero al comenzar la siguiente ronda. |
 | `TestHordeDefeat` | Derrota con uno, dos y cinco jugadores quietos. Una partida terminada rechaza nuevas entradas. |

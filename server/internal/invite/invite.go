@@ -75,7 +75,7 @@ func connect(ctx context.Context, address string) (*websocket.Conn, frame, error
 func verify(m frame, seed, host, guest int) error {
 	if m.Host != host || m.Room != 3 || m.Mode != 1 || m.Difficulty != 3 || m.Seed != seed || m.Over ||
 		m.Seeds[2] != seed || m.Difficulties[2] != 3 || m.Modes[2] != 1 || m.Taken[2] != (1<<17|1) ||
-		m.Rooms[2] != 2 || m.Wave != 1 || m.Remaining != 9 || len(m.Players) != 2 {
+		m.Rooms[2] != 2 || m.Wave != 1 || m.Remaining != 12 || len(m.Players) != 2 {
 		return errors.New("la sala, los personajes o la primera oleada en extrema no coinciden")
 	}
 	want := map[int]string{host: "Ángela de Ibi", guest: "日本._-12345678901"}

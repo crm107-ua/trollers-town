@@ -103,7 +103,7 @@ def presentation():
     resources = TT / "Resources"
     for shader in ("FachadasIbi", "PlacaIbi", "Cielo", "Bruma", "Patina", "Polen", "Lluvia", "Armas", "Arboleda", "RadarIbi", "Infectado", "Retrato", "Huellas", "Puro", "Sierra", "Parajes"):
         content(resources / (shader + ".shader"), 500, False)
-    for name in ("Alturas", "Bancales", "RelieveIbi"):
+    for name in ("Alturas", "Bancales", "RelieveIbi", "Silueta"):
         content(resources / (name + ".bytes"), 1024, False)
     ring = re.findall(r"new Vector2[(](-?[0-9]+),(-?[0-9]+)[)]", read(TT / "Runtime/Termino.cs"))
     backend = re.findall(r"[{](-?[0-9]+), (-?[0-9]+)[}]", read(ROOT / "server/termino.go"))
