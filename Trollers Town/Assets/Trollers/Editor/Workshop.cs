@@ -87,17 +87,19 @@ namespace TT
             if(!EditorSceneManager.SaveScene(scene,path))throw new Exception("No se ha podido guardar "+path);
         }
         [MenuItem("Trollers/Compilar/macOS")]
-        public static void Mac()=>Compile(false);
+        public static void Mac()=>Compile(BuildTarget.StandaloneOSX, "x64arm64", "Mac");
         [MenuItem("Trollers/Compilar/Windows x64")]
-        public static void Windows()=>Compile(true);
-        static void Compile(bool windows)
+        public static void Windows()=>Compile(BuildTarget.StandaloneWindows64, "x64", "Windows");
+        [MenuItem("Trollers/Compilar/Windows ARM64")]
+        public static void WindowsArm64()=>Compile(BuildTarget.StandaloneWindows64, "ARM64", "Windows-ARM64");
+        static void Compile(BuildTarget target,string architecture,string destination)
         {
-            var target=windows?BuildTarget.StandaloneWindows64:BuildTarget.StandaloneOSX;
+            bool windows=target==BuildTarget.StandaloneWindows64;
             if(Application.isPlaying)throw new InvalidOperationException("Detén la partida antes de compilar.");
             if(!BuildPipeline.IsBuildTargetSupported(BuildTargetGroup.Standalone,target))throw new Exception("Módulo no disponible "+target);
             // The editor can inherit ARM64 from the host even when building for Windows.
-            EditorUserBuildSettings.SetPlatformSettings("Standalone",windows?"Win":"OSXUniversal","Architecture",windows?"x64":"x64arm64");
-            string folder=Path.GetFullPath(Path.Combine(Application.dataPath,"../../Builds",windows?"Windows":"Mac"));
+            EditorUserBuildSettings.SetPlatformSettings("Standalone",windows?"Win":"OSXUniversal","Architecture",architecture);
+            string folder=Path.GetFullPath(Path.Combine(Application.dataPath,"../../Builds",destination));
             Directory.CreateDirectory(folder);
             var report=BuildPipeline.BuildPlayer(new BuildPlayerOptions{
                 scenes=new[]{Game,Tour},locationPathName=Path.Combine(folder,windows?"Trollers Town.exe":"Trollers Town.app"),

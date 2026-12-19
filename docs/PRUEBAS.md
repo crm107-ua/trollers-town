@@ -4,7 +4,7 @@ El proyecto de Unity está en `"Trollers Town"`. Ejecuta los comandos desde la r
 
 ## Preparar el clon
 
-1. Si usas Git LFS, ejecuta `git lfs pull` para descargar los recursos antes de abrir el proyecto.
+1. Ejecuta `python3 scripts/setup.py` para instalar Git LFS en el clon y descargar los recursos antes de abrir el proyecto. El comando requiere tener Git LFS en el equipo.
 2. Ejecuta `python3 scripts/unity.py rules --check`. En Windows puedes sustituir `python3` por `py -3`.
 3. Comprueba que el editor está activado y cierra cualquier instancia que tenga abierto este proyecto. La primera ejecución puede tardar mientras Unity importa los recursos y resuelve los paquetes.
 
@@ -42,13 +42,21 @@ Detén **Play** al terminar. Para inspeccionar el itinerario sin encargos abre *
 
 ## Generar las aplicaciones
 
-Instala en Unity Hub el módulo de compilación del destino que quieras generar. Cierra el proyecto en el editor antes de ejecutar el comando. Los dos destinos usan `"Assets/Scenes/Viernes.unity"` y `"Assets/Scenes/CascoAntiguo.unity"`. Elige el que necesites. Si quieres conservar una versión anterior, guarda una copia antes de compilar en la misma ruta.
+Instala en Unity Hub el módulo de compilación del destino que quieras generar. Cierra el proyecto en el editor antes de ejecutar el comando. Los tres destinos usan `"Assets/Scenes/Viernes.unity"` y `"Assets/Scenes/CascoAntiguo.unity"`. Elige el que necesites. Si quieres conservar una versión anterior, guarda una copia antes de compilar en la misma ruta.
 
 | Destino | Comando | Salida desde la raíz |
 | --- | --- | --- |
 | macOS | `python3 scripts/unity.py mac` | `"Builds/Mac/Trollers Town.app"` |
 | Windows x64 | `python3 scripts/unity.py windows` | `"Builds/Windows/Trollers Town.exe"` |
+| Windows ARM64 | `python3 scripts/unity.py windows-arm64` | `"Builds/Windows-ARM64/Trollers Town.exe"` |
 
-Los métodos `TT.Workshop.Mac` y `TT.Workshop.Windows` registran el resultado de Unity. El script exige que el registro indique `Succeeded` y cero errores, y que exista la salida esperada. Para compilar desde el editor, usa **Trollers → Compilar → macOS** o **Windows x64** con Play detenido.
+Los métodos `TT.Workshop.Mac`, `TT.Workshop.Windows` y `TT.Workshop.WindowsArm64` registran el resultado de Unity. El script exige que el registro indique `Succeeded` y cero errores, y que exista la salida esperada. Para compilar desde el editor, usa **Trollers → Compilar → macOS**, **Windows x64** o **Windows ARM64** con Play detenido.
 
 La compilación no ejecuta el juego. Ábrelo en el sistema de destino, entra en una partida y comprueba el movimiento, el mapa y el regreso al menú. En Windows conserva el ejecutable junto al resto de la carpeta de compilación.
+
+
+## Qué cubre la integración continua
+
+El flujo [Estructura del proyecto](../.github/workflows/estructura.yml) ejecuta `python3 scripts/check.py --ci` en Linux. Revisa rutas y enlaces, GUID, metadatos de Unity, referencias de escenas, índices del reparto, documentos duplicados, versiones de paquetes, manifiestos y punteros LFS. No consume una licencia de Unity. El contenido de los recursos grandes se comprueba localmente con `python3 scripts/setup.py --packages`.
+
+En una primera importación sin gráficos, Unity puede vaciar la lista temporal `m_RuntimeSettings.m_List` en `Assets/Settings/UniversalRenderPipelineGlobalSettings.asset`. Revisa el diff y deja ese cambio fuera de la propuesta si el trabajo no modifica el renderizado. Mantén siempre la configuración real de URP bajo control de versiones.

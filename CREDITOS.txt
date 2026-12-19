@@ -56,9 +56,9 @@ personajes y las imágenes de Formación y del minijuego.
 https://www.trollers.es/formacion
 https://www.trollers.es/minijuego
 
-Las referencias personales se incorporan para uso privado. Antes de publicar
-el juego, revisa los permisos de las personas retratadas y de los titulares
-de las imágenes. Los poderes, los decretos de la partida y los sucesos de
+La publicación de estas referencias en este repositorio fue autorizada
+por el responsable de la entrega. Para reutilizarlas en otros proyectos,
+consulta a las personas retratadas y a los titulares de las imágenes. Los poderes, los decretos de la partida y los sucesos de
 terror son ficción.
 
 MODELO FACIAL

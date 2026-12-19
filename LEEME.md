@@ -6,13 +6,13 @@ Es viernes en Ibi. Son las 20:00. Tienes que recoger la cena, comprar bebidas y 
 
 ## Abrir el juego
 
-Si recibiste un ZIP, extrae todo su contenido antes de empezar.
+En el repositorio puedes [descargar la aplicación de tu plataforma](Builds/README.md). Si recibiste un ZIP, extrae todo su contenido antes de empezar.
 
 - **Mac con chip de Apple o procesador Intel**. Abre `Builds/Mac/Trollers Town.app`.
 - **Windows x64**. Abre `Builds/Windows/Trollers Town.exe`. Mantén el ejecutable, la carpeta de datos y las bibliotecas juntos.
 - **Windows ARM64**. En equipos con este procesador, abre `Builds/Windows-ARM64/Trollers Town.exe`. Mantén todos los archivos de esta versión juntos.
 
-La aplicación universal de Mac tiene firma local y carece de notarización de Apple. Los ejecutables de Windows son compilaciones de desarrollo privado. La primera descarga de una aplicación de prueba puede mostrar un aviso del sistema.
+La aplicación universal de Mac tiene firma local y carece de notarización de Apple. Los ejecutables de Windows son versiones de prueba sin firma de distribución. La primera descarga de una aplicación de prueba puede mostrar un aviso del sistema.
 
 Para explorar sin reloj, desgaste ni amenazas, selecciona **Paseo por el casco antiguo** en el menú. Sigue las indicaciones desde la Palla hasta la plaza de la Iglesia, pasa por Los Arge y regresa a la Palla. Puedes seguir caminando después de completar el paseo. Con **Esc** abres la pausa para volver al menú.
 
@@ -102,4 +102,4 @@ El perfil se llama `viernes.json` y tiene una copia `.bak`. Se guarda en la carp
 
 En Unity Hub, abre **Trollers Town** con **6000.7.1f1**. Elige **Trollers → Abrir el viernes** o **Trollers → Abrir paseo por Ibi** y pulsa **Play**. Los menús **Trollers → Pruebas** y **Trollers → Compilar** permiten ejecutar ensayos y generar las aplicaciones. El archivo `ESTADO.md` describe las escenas, los recursos y las pruebas.
 
-La ciudad combina calles, plantas de edificios y relieve de fuentes públicas con decorados artísticos y ubicaciones de juego provisionales. El plano sirve para orientarte dentro del juego. La documentación original del grupo, en `Trollers_Docs` y `Assets/Trollers/Editor/Documentacion`, contiene referencias privadas. Los personajes incorporan imágenes del grupo. Consulta `CREDITOS.txt` para conocer las fuentes y las condiciones de uso del material personal.
+La ciudad combina calles, plantas de edificios y relieve de fuentes públicas con decorados artísticos y ubicaciones de juego provisionales. El plano sirve para orientarte dentro del juego. La documentación original del grupo, en `Trollers_Docs` y `Assets/Trollers/Editor/Documentacion`, incluye material de la zona de miembros. Los personajes incorporan imágenes del grupo. Consulta `CREDITOS.txt` para conocer las fuentes y las condiciones de uso del material personal.

@@ -1,0 +1,192 @@
+"""Comprobaciones portátiles del repositorio. Usa Python 3.8+ sin paquetes."""
+import argparse
+import hashlib
+import json
+from pathlib import Path
+import re
+import subprocess
+import sys
+from urllib.parse import unquote
+from zipfile import ZipFile
+
+ROOT = Path(__file__).resolve().parents[1]
+PROJECT = ROOT / "Trollers Town"
+ASSETS = PROJECT / "Assets"
+TT = ASSETS / "Trollers"
+PACKS = ROOT / "Builds/Paquetes"
+POINTER = re.compile(rb"version https://git-lfs.github.com/spec/v1\noid sha256:([a-f0-9]{64})\nsize (\d+)\n?")
+problems = []
+
+
+def require(condition, message):
+    if not condition:
+        problems.append(str(message))
+
+
+def digest(path):
+    h = hashlib.sha256()
+    with path.open("rb") as stream:
+        for chunk in iter(lambda: stream.read(1024 * 1024), b""):
+            h.update(chunk)
+    return h.hexdigest()
+
+
+def read(path):
+    return path.read_text(encoding="utf-8-sig")
+
+
+def git(*args):
+    return subprocess.check_output(["git", *args], cwd=ROOT)
+
+
+def content(path, minimum, allow_pointer):
+    with path.open("rb") as f:
+        header = f.read(256)
+    if header.startswith(b"version https://git-lfs"):
+        match = POINTER.fullmatch(header)
+        require(match and int(match.group(2)) >= minimum, f"Puntero LFS incorrecto en {path}")
+        require(allow_pointer, f"Falta descargar {path}. Ejecuta git lfs pull.")
+        return match.group(1).decode() if match else ""
+    require(path.stat().st_size >= minimum, f"Recurso truncado o vacío en {path}")
+    return digest(path)
+
+
+def project(files, light):
+    version = read(PROJECT / "ProjectSettings/ProjectVersion.txt").splitlines()[0].split()[-1]
+    require(version == "6000.7.1f1", "Revisa la versión de Unity, el script y la guía de montaje.")
+    deps = json.loads(read(PROJECT / "Packages/manifest.json"))["dependencies"]
+    locked = json.loads(read(PROJECT / "Packages/packages-lock.json"))["dependencies"]
+    for name, value in deps.items():
+        require(locked.get(name, {}).get("version") == value, f"Dependencia sin fijar o distinta en lock: {name}")
+    seen = {}
+    assets = {ROOT / f for f in files if f.startswith("Trollers Town/Assets/")}
+    for path in sorted(assets):
+        if path.suffix == ".meta":
+            target = path.with_suffix("")
+            require(target in assets or target.is_dir(), f"Metadato huérfano {path}")
+            match = re.search(r"^guid: ([a-f0-9]{32})$", read(path), re.M)
+            if not match:
+                problems.append(f"GUID incorrecto en {path}")
+                continue
+            uid = match.group(1)
+            require(uid not in seen, f"GUID repetido en {path} y {seen.get(uid)}")
+            seen[uid] = path
+        elif path.name not in (".gitkeep",):
+            while path != ASSETS:
+                require(Path(str(path) + ".meta") in assets, f"Falta .meta de {path}")
+                path = path.parent
+    build = read(PROJECT / "ProjectSettings/EditorBuildSettings.asset")
+    scenes = re.findall(r"- enabled: 1\s+path: (.+)\n\s+guid: ([a-f0-9]+)", build)
+    require([p for p, _ in scenes][:2] == ["Assets/Scenes/Viernes.unity", "Assets/Scenes/CascoAntiguo.unity"],
+            "Revisa el orden de las escenas de arranque.")
+    for i, (name, uid) in enumerate(scenes):
+        require(seen.get(uid) == PROJECT / (name + ".meta"), f"GUID de compilación incorrecto en {name}")
+        if i < 2:
+            text = read(PROJECT / name)
+            require(f"oldTown: {i}" in text, f"Modo de juego incorrecto en {name}")
+            for asset in ["Runtime/Friday.cs", "IbiUrbano.prefab"]:
+                guid = re.search(r"guid: (\w+)", read(TT / (asset + ".meta"))).group(1)
+                require(guid in text, f"Falta el enlace a {asset} en {name}")
+    for item in ["IbiUrbano.asset", "Resources/Rostros.asset"]:
+        path = TT / item
+        name = path.relative_to(ROOT).as_posix()
+        actual = content(path, 1000000, light)
+        blob = git("show", ":" + name)
+        match = POINTER.fullmatch(blob)
+        require(match and match.group(1).decode() == actual, f"Revisa el objeto LFS registrado de {name} y git add")
+    for item in ["Editor/IbiCartografia.bytes", "Editor/Caras.bytes", "IbiUrbano.prefab"]:
+        content(TT / item, 1000, False)
+    print(f"Unity {version} · {len(scenes)} escenas · {len(seen)} GUID · {len(deps)} paquetes directos")
+
+
+def archives(files):
+    source, mirror = ROOT / "Trollers_Docs", TT / "Editor/Documentacion"
+    def rels(directory):
+        return {p.relative_to(directory) for p in (ROOT / f for f in files)
+                if directory in p.parents and p.suffix != ".meta"}
+    originals = rels(source)
+    require(len(originals) > 0 and originals == rels(mirror), "Difieren las listas de documentos original y de editor.")
+    for name in sorted(originals & rels(mirror)):
+        require((source / name).read_bytes() == (mirror / name).read_bytes(), f"Documento distinto en el editor: {name}")
+    folder = ROOT / "PERSONAJES"
+    actors = json.loads(read(folder / "Personajes.json"))
+    ids = {x["id"] for x in actors}
+    cabinet = read(TT / "Runtime/Cabinet.cs")
+    names = re.findall(r'"([^"]+)"', cabinet.split("string[] Ids", 1)[1].split("};", 1)[0])
+    count = int(re.search(r"const int Count\s*=\s*(\d+)", cabinet).group(1))
+    require(len(actors) == len(ids) == len(names) == count and ids == set(names), "El catálogo difiere de Cabinet.Ids")
+    for actor in actors:
+        for name in [actor["id"] + "/Ficha.md", actor["foto"], actor.get("avatar")]:
+            if name:
+                require("PERSONAJES/" + name in files, f"Falta referencia {name}")
+    extras = json.loads(read(folder / "Extras/Fotos.json"))
+    for entry in extras:
+        path = folder / "Extras" / entry["archivo"]
+        require(path.relative_to(ROOT).as_posix() in files and digest(path) == entry["sha256"].lower(),
+                f"Falta o cambió el original {path.name}")
+    geo = json.loads(read(ROOT / "Callejero-Ibi.geojson"))
+    require(geo["type"] == "FeatureCollection" and geo["features"], "Callejero inválido")
+    print(f"{len(originals)} documentos · {len(actors)} personajes · {len(extras)} fotos extra · {len(geo['features'])} trazados")
+
+
+def packages(full):
+    lines = read(PACKS / "SHA256SUMS").splitlines()
+    manifest = {line.split()[1]: line.split()[0] for line in lines if line.strip()}
+    require(set(manifest) == {p.name for p in PACKS.glob("*.zip")}, "Lista de ZIP distinta del manifiesto")
+    for name, checksum in manifest.items():
+        if not re.fullmatch(r"Trollers-Town-[A-Za-z0-9-]+\.zip", name):
+            raise ValueError(f"Nombre de paquete incorrecto: {name}")
+        path = PACKS / name
+        require(checksum == content(path, 1000000, not full), f"SHA-256 incorrecto para {name}")
+        if full:
+            with ZipFile(path) as z:
+                require(z.testzip() is None, f"ZIP dañado: {name}")
+                require(not any("DontShip" in p or "BackUpThisFolder" in p for p in z.namelist()), f"Respaldo de Unity en {name}")
+                for suffix in ["/level0", "/level1", "/Assembly-CSharp.dll", "/LEEME.md", "/CREDITOS.txt",
+                               "/MacOS/Trollers Town" if "Mac" in name else "/Trollers Town.exe"]:
+                    require(any(n.endswith(suffix) for n in z.namelist()), f"Falta {suffix} en {name}")
+    print(f"{len(manifest)} paquetes · " + ("integridad y contenido verificados" if full else "manifiesto y SHA-256 de archivos o punteros"))
+
+
+def hygiene(files):
+    folded = {}
+    for name in sorted(files):
+        key = name.casefold()
+        require(key not in folded, f"Colisión de nombres: {name} / {folded.get(key)}")
+        folded[key] = name
+        require(not re.search(r"(^|/)(Library|Temp|UserSettings|Logs|\.env|\.DS_Store|__pycache__)(/|$)", name), f"Archivo local en Git: {name}")
+        if name.endswith(".md") and ("/" not in name or name.startswith(("docs/", "Builds/", ".github/"))):
+            doc = ROOT / name
+            for raw in re.findall(r"\[[^\]\n]*\]\(([^)\n]+)\)", read(doc)):
+                uri = unquote(raw.split("#")[0])
+                if uri and not re.match(r"[a-z]+:", uri):
+                    path = (doc.parent / uri).resolve()
+                    require(ROOT in path.parents or path == ROOT, f"Ruta externa en {name}")
+                    rel = path.relative_to(ROOT).as_posix()
+                    require(rel in files or rel == "." or any(f.startswith(rel + "/") for f in files), f"Enlace roto en {name}: {raw}")
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--ci", action="store_true", help="aceptar punteros LFS del proyecto sin descargar los binarios")
+    mode.add_argument("--packages", action="store_true", help="leer también los tres ZIP descargados")
+    args = parser.parse_args()
+    files = set(git("ls-files", "-z").decode("utf-8").split("\0")) - {""}
+    hygiene(files)
+    project(files, args.ci)
+    archives(files)
+    packages(args.packages)
+    for problem in sorted(set(problems)):
+        print("ERROR", problem, file=sys.stderr)
+    if problems:
+        return 1
+    print("Comprobación de estructura superada.")
+    return 0
+
+
+if __name__ == "__main__":
+    try:
+        sys.exit(main())
+    except (OSError, ValueError, KeyError, subprocess.CalledProcessError) as exc:
+        sys.exit(f"Error de verificación: {exc}")

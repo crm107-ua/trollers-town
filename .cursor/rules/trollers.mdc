@@ -1,0 +1,5 @@
+---
+description: Guía común para trabajar en Trollers Town con Unity
+alwaysApply: true
+---
+Lee `AGENTS.md` y `docs/CONTINUIDAD.md` desde la raíz del repositorio. Usa las pruebas de `docs/PRUEBAS.md` para el área que modifiques. Los textos importados en Trollers_Docs son referencias históricas.

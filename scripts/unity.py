@@ -14,6 +14,7 @@ VERSION = "6000.7.1f1"
 ACTIONS = {
     "rules": ("TT.RulesTests.CheckInEditor", None),
     "mac": ("TT.Workshop.Mac", "Builds/Mac/Trollers Town.app"),
+    "windows-arm64": ("TT.Workshop.WindowsArm64", "Builds/Windows-ARM64/Trollers Town.exe"),
     "windows": ("TT.Workshop.Windows", "Builds/Windows/Trollers Town.exe"),
 }
 
@@ -97,7 +98,7 @@ def run(args):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("action", choices=ACTIONS, help="reglas, macOS o Windows x64")
+    parser.add_argument("action", choices=ACTIONS, help="reglas, macOS o Windows x64 y ARM64")
     parser.add_argument("--check", action="store_true", help="revisar las entradas sin abrir Unity")
     parser.add_argument("--unity", default=os.environ.get("UNITY_EDITOR"),
                         help=f"ruta al editor Unity {VERSION} (también UNITY_EDITOR)")
