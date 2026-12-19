@@ -1,0 +1,453 @@
+Shader "Trollers/Ibi/Placa"
+{
+    Properties
+    {
+        [MainTexture] _BaseMap ("Textura", 2D) = "white" {}
+        [MainColor] _BaseColor ("Tono", Color) = (1,1,1,1)
+        _IbiBase ("Acabado mineral", 2D) = "gray" {}
+        _IbiNormal ("Relieve OpenGL", 2D) = "bump" {}
+        [HideInInspector] _Parallax ("Escala de muestra", Float) = 0
+        _IbiNoise ("Grano, vetas, desgaste y poros", 2D) = "gray" {}
+        [HideInInspector] _DetailNormalMapScale ("Índice del material de Ibi", Float) = 19
+        [HideInInspector] _Cutoff ("Recorte", Range(0,1)) = 0
+        [HideInInspector] _Cull ("Caras", Float) = 2
+        [HideInInspector] _Smoothness ("Pulido",Range(0,1)) = 0.18
+        [HideInInspector] _Surface ("Superficie", Float) = 0
+    }
+    SubShader
+    {
+        Tags { "RenderType"="Opaque" "RenderPipeline"="UniversalPipeline" }
+        Cull [_Cull]
+        HLSLINCLUDE
+        #define _ALPHATEST_ON 1
+        #include "Packages/com.unity.render-pipelines.universal/Shaders/LitInput.hlsl"
+        TEXTURE2D(_IbiBase); SAMPLER(sampler_IbiBase);
+        TEXTURE2D(_IbiNormal); SAMPLER(sampler_IbiNormal);
+        // Reuse a slot in the native Lit constant buffer. This material has
+        // no detail normal map, all gradients are generated in world metres.
+        #define IBI_KIND _DetailNormalMapScale
+        TEXTURE2D(_IbiNoise); SAMPLER(sampler_IbiNoise);
+        float4 _IbiWeather; // precipitation, retained water, darkness, cloud
+        float4 _IbiHorizon;
+        float4 _IbiLamp[8];
+        float4 mineral(float2 uv){return SAMPLE_TEXTURE2D(_IbiNoise,sampler_IbiNoise,uv);}
+        void WindIbi(inout float4 vertex, float2 uv)
+        {
+            if(IBI_KIND>79.5){
+                float3 p=TransformObjectToWorld(vertex.xyz);
+                float t=_Time.y*1.73+p.x*.72+p.z*.54;
+                vertex.x+=uv.y*(1+_IbiWeather.x*.74)*(.054*sin(t)+.024*sin(t*2.7+1.4));
+                vertex.z+=uv.y*.035*cos(t*.85);
+            }
+        }
+        ENDHLSL
+        Pass
+        {
+            Name "Placa"
+            Tags { "LightMode"="UniversalForwardOnly" }
+            HLSLPROGRAM
+            #pragma target 3.5
+            #pragma vertex PlacaVertex
+            #pragma fragment PlacaFragment
+            #pragma multi_compile _ _MAIN_LIGHT_SHADOWS _MAIN_LIGHT_SHADOWS_CASCADE _MAIN_LIGHT_SHADOWS_SCREEN
+            #pragma multi_compile_fragment _ _ADDITIONAL_LIGHTS
+            #pragma multi_compile_fragment _ _CLUSTER_LIGHT_LOOP
+            #pragma multi_compile_fragment _ _SHADOWS_SOFT _SHADOWS_SOFT_LOW _SHADOWS_SOFT_MEDIUM _SHADOWS_SOFT_HIGH
+            #pragma multi_compile_fragment _ _SCREEN_SPACE_OCCLUSION
+            #pragma multi_compile_fragment _FOG_ANALYTIC _FOG_VOLUMETRIC
+            #include_with_pragmas "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Fog.hlsl"
+            #include "Packages/com.unity.render-pipelines.universal/Shaders/LitForwardPass.hlsl"
+
+            Varyings PlacaVertex(Attributes v)
+            {
+                WindIbi(v.positionOS,v.texcoord);
+                return LitPassVertex(v);
+            }
+            float seed2(float2 x){
+                float3 p=frac(x.xyx*float3(.1031,.1030,.0973));
+                p+=dot(p,p.yzx+33.33);
+                return frac((p.x+p.y)*p.z);
+            }
+            float reliefEdge(float v,float r)
+            {
+                float aa=max(.0006,.55*fwidth(v));
+                return 1-smoothstep(r-aa,r+aa,v);
+            }
+            float3 surfaceNormal(float3 p, float3 n, float h)
+            {
+                float3 dx=ddx(p),dy=ddy(p);
+                float3 u=cross(dy,n),v=cross(n,dx);
+                float det=dot(dx,u);
+                return normalize(n-clamp((u*ddx(h)+v*ddy(h))*sign(det)/max(abs(det),.0000005),-.64,.64));
+            }
+            // Normal perturbation and a fine crest from an expanding drop.
+            float3 dropRing(float2 pointUV,float time)
+            {
+                float2 cell=floor(pointUV);
+                float rate=seed2(cell+15.93);
+                float2 offset=float2(seed2(cell),seed2(cell.yx+48.31));
+                float2 v=frac(pointUV)-(.32+.36*offset);
+                float age=frac(time*(1.37+rate*.87)+rate*16);
+                float d=max(.001,length(v));
+                float radial=(d-age*.313)*36;
+                float crest=exp2(-radial*radial);
+                float energy=crest*(1-age)*(1-age);
+                return float3(v/d*energy*radial,energy);
+            }
+            // Streetlight streaks use actual lamp positions, including their
+            // extinction during the blackout. No second camera or screen copy.
+            float3 wetReflection(float3 p,float3 direction,float3 n,float ripple,float pool)
+            {
+                float3 ray=reflect(-direction,n);
+                float rim=1-saturate(dot(direction,n));
+                float fresnel=.072+.61*rim*rim*rim;
+                float skyFade=smoothstep(.04,.65,ray.y);
+                float3 horizon=lerp(_IbiHorizon.rgb,float3(.13,.229,.34),skyFade*(1-_IbiWeather.z));
+                float3 sheen=horizon*(.16+.44*skyFade)*fresnel;
+                float sunlight=saturate(dot(ray,_MainLightPosition.xyz));
+                sheen+=_MainLightColor.rgb*pow(sunlight,87+pool*66)*.12;
+                if(_IbiWeather.z>.18){
+                    float2 along=normalize(ray.xz+float2(.0001,.0002));
+                    float2 across=float2(along.y,-along.x);
+                    float sum=0;
+                    #if defined(SHADER_API_GLES3) || defined(SHADER_API_WEBGPU)
+                    [unroll] for(int j=0;j<3;j++)
+                    #else
+                    [unroll] for(int j=0;j<6;j++)
+                    #endif
+                    {
+                        float3 rel=_IbiLamp[j].xyz-p;
+                        float t=dot(rel,ray);
+                        float spread=.081+.025*max(t,0)+.16*(1-pool);
+                        float dx=dot(rel.xz,across)/spread;
+                        float dy=(t*ray.y-rel.y)/(.66+1.38*(1-pool));
+                        float shine=exp2(-dx*dx*.69-dy*dy*.62);
+                        sum+=_IbiLamp[j].w*shine*saturate(t*.67)/(1+.026*dot(rel,rel));
+                    }
+                    sheen+=float3(1,.476,.152)*sum*(.67+1.17*pool);
+                }
+                return sheen+float3(.78,.89,1)*ripple*(.21-.115*_IbiWeather.z);
+            }
+            void PlacaFragment(Varyings i,out half4 result:SV_Target0)
+            {
+                UNITY_SETUP_INSTANCE_ID(i);
+                UNITY_SETUP_STEREO_EYE_INDEX_POST_VERTEX(i);
+                float3 p=i.positionWS;
+                half4 tex=SampleBaseMap(i.uv);
+                InputData input;
+                InitializeInputData(i,half3(0,0,1),input);
+                float kind=IBI_KIND;
+                float3 n=input.normalWS;
+                float dist=distance(_WorldSpaceCameraPos,p);
+                float nearField=1-smoothstep(12,40,dist);
+                float3 c=tex.rgb*_BaseColor.rgb;
+                float gloss=.21, height=0, ao=1, metal=0;
+                float3 glow=0;
+                if(kind>79.5)
+                {
+                    // A translucent-looking canopy under back lighting.
+                    clip(tex.a-_Cutoff);
+                    n=normalize(n+float3(0,.35,0));
+                    float3 root=TransformObjectToWorld(float3(0,0,0));
+                    float treeHue=seed2(floor(root.xz*4.2));
+                    float2 branchUv=p.xz*float2(.26,.32)+p.y*float2(.18,-.34);
+                    float4 cluster=mineral(branchUv);
+                    float hue=saturate(.14+.72*treeHue+.62*(cluster.r-.5)+.19*(cluster.g-.5));
+                    float3 variations=lerp(float3(.64,.86,1.08),float3(1.39,1.12,.73),hue);
+                    float heightAbove=p.y-root.y;
+                    float h=distance(root.xz,float2(2.56,-27.91))<1.6 ? 11.6:5.7;
+                    float ambient=.72+.35*smoothstep(.3*h,h,heightAbove);
+                    c*=variations*ambient*(.84+.28*i.uv.y+.26*(cluster.g-.5));
+                    float backLit=pow(saturate(dot(-input.viewDirectionWS,_MainLightPosition.xyz)),2);
+                    glow=c*max(.007, dot(_MainLightColor.rgb,float3(.036,.054,.01)))*
+                        (.37+1.29*backLit)*float3(1.04,1,.71);
+                    c*=1-.16*_IbiWeather.y;
+                    gloss=.11+.29*_IbiWeather.y;
+                }
+                else
+                {
+                    float2 uv=p.xz;
+                    if(kind>=70) uv+=p.y*float2(.37,.84);
+                    float4 a=mineral(uv*.182);
+                    float4 b=mineral(uv*1.31+float2(.173,.006));
+                    float4 d=mineral(uv*.039+float2(.27,.34));
+                    float age=(a.r-.5)*.37+(d.r-.5)*.36+(b.g-.5)*.14;
+                    float pore=smoothstep(.70,.92,b.a);
+                    float wet=0;
+                    bool fountain=(kind==70 && i.uv.x>.1875);
+                    if(kind==48 || fountain)
+                    {
+                        float4 ripple=mineral(p.xz*.87+float2(.038,.028)*_Time.y);
+                        float4 ripple2=mineral(p.zx*.66+float2(.024,-.036)*_Time.y);
+                        n=normalize(n+float3(ripple.g-.5,0,ripple2.g-.5)*.25);
+                        float3 reflectDir=reflect(-input.viewDirectionWS,n);
+                        float fresnel=pow(1-saturate(dot(input.viewDirectionWS,n)),3);
+                        float sky=smoothstep(.03,.6,reflectDir.y+a.r*.34-.17);
+                        c=lerp(float3(.025,.121,.137),float3(.079,.247,.245),saturate(ripple.r+ripple2.r-.44));
+                        c=lerp(c,lerp(float3(.048,.092,.10),float3(.46,.59,.63),sky),.20+.65*fresnel);
+                        c+=.04*pow(saturate(1-abs(ripple.g+ripple2.g-1)),19);
+                        // Light concentrates where advected wavelets overlap.
+                        float caustic=abs(ripple.g+ripple2.g-1);
+                        float lineGlow=1-smoothstep(.003,.051,caustic);
+                        c*=.81+.16*ripple.b+.18*ripple2.r;
+                        c+=float3(.138,.224,.183)*lineGlow*(.18+.75*ripple2.g);
+                        glow+=wetReflection(p,input.viewDirectionWS,n,0,.91)*.54;
+                        gloss=.85;
+                    }
+                    else if(kind==70)
+                    {
+                        float2 vertical=float2(p.x+p.z,p.y*.16);
+                        float stain=smoothstep(.46,.85,mineral(vertical).r);
+                        float limescale=1-smoothstep(.006,.04,abs(p.y-.676+.019*(b.g-.5)));
+                        float grit=smoothstep(.32,.44,b.a)*smoothstep(.59,.82,a.g);
+                        float damp=1-smoothstep(.67,.92,p.y);
+                        c*=.91+age*.91-.26*stain-.18*damp-.2*pore;
+                        c*=float3(.94,.99,1.04);
+                        c*=1+.124*limescale-.24*grit;
+                        height=.0045*b.g+.0027*a.g-.0008*pore-.001*grit;
+                        gloss=.24+damp*.37;
+                        // Thin joints between stones of the elliptical basin.
+                        float2 q=(p.xz-float2(3,-18))*float2(1,1.3624);
+                        if(length(q)>1.65 && length(q)<2.57){
+                            float joint=abs(frac(atan2(q.y,q.x)*3.8197186+.5)-.5);
+                            float cut=reliefEdge(joint,.006);
+                            c*=1-.47*cut; height-=.002*cut;
+                            float patina=smoothstep(.51,.76,mineral(float2(joint*2,p.y*.13)).g);
+                            c*=1-.13*patina*(1-smoothstep(.694,.8,p.y));
+                        }
+                    }
+                    else if(kind==72)
+                    {
+                        float2 q=float2((p.x+p.z)*1.3,p.y*.24);
+                        float4 wood=mineral(q+age*.16);
+                        float slit=smoothstep(.55,.78,wood.g);
+                        float peel=smoothstep(.38,.47,a.r+b.g*.16);
+                        c=lerp(float3(.079,.056,.034),float3(.205,.153,.102),peel);
+                        float3 root=TransformObjectToWorld(float3(0,0,0));
+                        if(distance(root.xz,float2(2.56,-27.91))<1.6){
+                            float patch=mineral(float2(p.x+p.z*.69,p.y*.64)*.39+a.g*.038).r;
+                            float shadow=smoothstep(.31,.36,patch+.05*(wood.g-.5));
+                            float sun=smoothstep(.64,.71,patch-.08*slit);
+                            c=lerp(float3(.095,.076,.057),float3(.266,.231,.159),shadow);
+                            c=lerp(c,float3(.409,.365,.283),sun);
+                            c*=.53+.47*smoothstep(.04,1.63,p.y-root.y);
+                            height-=.008*(1-shadow);
+                        }
+                        c*=1+age*.93-.38*slit;
+                        gloss=.08; height+=.015*wood.g+.003*b.a-.008*slit;
+                    }
+                    else if(kind==74)
+                    {
+                        float oxide=smoothstep(.35,.76,b.r+b.a*.18);
+                        c*=lerp(float3(1,.75,.49),float3(.43,.88,.78),oxide)*(.87+age);
+                        gloss=.48; metal=.62; height=.002*b.g;
+                    }
+                    else if(kind==76)
+                    {
+                        bool iron=i.uv.x<.5;
+                        c*=.93+age*.63+(b.a-.5)*.24;
+                        if(iron){
+                            c=lerp(c,float3(.12,.054,.023),smoothstep(.59,.83,b.r)*.36);
+                            metal=.53;gloss=.417;
+                        }else{
+                            float4 mineralGrain=mineral(uv*1.863);
+                            c*=1+.35*(mineralGrain.a-.5)-.27*pore;
+                            gloss=.344;
+                        }
+                        height=.0016*b.a+.002*a.g;
+                    }
+                    else if(kind==19 || kind==20 || kind==21)
+                    {
+                        bool plaza=kind==19;
+                        bool walk=kind==20;
+                        float2 q=p.xz;
+                        bool palla=plaza && abs(q.x)<16 && abs(q.y)<36;
+                        if(palla) q=float2(dot(q,float2(.985,.172)),dot(q,float2(-.172,.985)));
+                        float2 sz=palla?float2(1.17,.515):plaza?float2(.86,.43):walk?float2(.375,.375):float2(.239,.139);
+                        float2 tile=q/sz;
+                        tile.x+=walk?0:.5*frac(.5*floor(tile.y))*2;
+                        float2 cell=floor(tile);
+                        float2 side=(.5-abs(frac(tile)-.5))*sz;
+                        float radius=plaza?.004:walk?.007:.018;
+                        float2 corner=max(0,radius-side);
+                        float edge=length(corner)>0 ? radius-length(corner):min(side.x,side.y);
+                        float key=seed2(cell), heat=seed2(cell.yx+79.08);
+                        edge+=((b.g-.5)*.005+(b.a-.5)*.0015);
+                        float seamWidth=plaza?.0035:walk?.0039:.006;
+                        float aa=clamp(.65*max(fwidth(q.x),fwidth(q.y)),.0008,.042);
+                        float mortar=(1-smoothstep(seamWidth-aa,seamWidth+aa,edge))*saturate(1.7*seamWidth/aa);
+                        float bevel=smoothstep(.0001,.014,edge);
+                        float fine=1-smoothstep(.23,.72,max(fwidth(tile.x),fwidth(tile.y)));
+                        float groove=0;
+                        if(walk){
+                            float2 seam=(.5-abs(frac(q*8)-.5))/8;
+                            groove=.43*reliefEdge(min(seam.x,seam.y),.0025);
+                        }
+                        float3 stone=plaza?float3(.48,.419,.348):walk?float3(.24,.212,.176):float3(.348,.282,.213);
+                        if(palla){
+                            stone=lerp(float3(.264,.291,.312),float3(.397,.419,.443),.39+.34*heat);
+                            float lane=abs(abs(q.x)-4.21);
+                            float inset=1-smoothstep(.18,.196,lane);
+                            stone=lerp(stone,float3(.11,.132,.148),inset);
+                            float2 ellipse=(p.xz-float2(3,-18))*float2(1,1.3624);
+                            float rim=length(ellipse);
+                            float band=1-smoothstep(.15,.16,abs(rim-2.565));
+                            stone=lerp(stone,float3(.206,.224,.241),band);
+                            wet=(1-smoothstep(2.2,3.54,rim+age*1.48))*.85;
+                            ao*=.52+.48*smoothstep(2.36,2.77,rim);
+                            ao*=.72+.28*smoothstep(.9,3.85,distance(p.xz,float2(2.56,-27.91)));
+                        }
+                        stone*=1+age+(key-.5)*.24*fine-.162*pore;
+                        stone*=float3(1+(heat-.5)*.093,1,1-(heat-.5)*.097);
+                        float erosion=saturate((.09-edge)*8)*(.06+.21*b.r);
+                        stone*=1-erosion;
+                        float cut=saturate(mortar+groove)*fine;
+                        c=lerp(stone,stone*.421,cut)*(1-.26*wet);
+                        height=(bevel*.0024-.0025*cut)*fine+.0007*b.a+.0015*b.g-.0013*pore;
+                        gloss=.22+wet*.45+.09*key-.1*cut;
+                    }
+                    else if(kind==16 || kind==23)
+                    {
+                        float fleck=smoothstep(.85,.96,b.a);
+                        float grain=(a.a-.5)*.58+(b.g-.5)*.48;
+                        float crack=1-smoothstep(.002,.011,abs(a.r-.483+.064*(a.g-.5)+.018*(b.g-.5)));
+                        crack*=smoothstep(.48,.77,d.g)*nearField;
+                        float3 bitumen=float3(.076,.073,.075)*(1+age*1.57+grain)+.064*fleck;
+                        bitumen*=1-.74*crack;
+                        c=bitumen*(.78+tex.r*2.9);
+                        if(kind==23){
+                            float wear=smoothstep(.54,.71,a.g*.48+b.a*.35+d.r*.17);
+                            c=lerp(float3(.71,.675,.57)*(1+age*.46+grain*.32),bitumen,wear*.83);
+                        }
+                        gloss=.20+.18*d.r-.12*crack;
+                        height=.002*a.g+.0017*b.a-.0038*crack;
+                    }
+                    else
+                    {
+                        c*=1+age*1.25+(b.a-.5)*.133;
+                        if(kind==17){
+                            float joint=reliefEdge(.5-abs(frac(p.x*.87+p.z*.71)-.5),.0046);
+                            c*=1.24-.6*joint; height-=joint*.003;
+                        }
+                        if(kind>=32 && kind<=38){
+                            c*=float3(.54,.68,.593);
+                            c+=float3(.043,.029,.012)*smoothstep(.42,.68,a.r+.37*(d.g-.5));
+                        }
+                        height+=.005*b.g+.004*a.g;
+                    }
+                    n=surfaceNormal(p,n,height*nearField);
+                    if(_Parallax>.01 && !fountain)
+                    {
+                        float2 photoUv=uv/_Parallax;
+                        if((kind==70 || kind==76) && abs(input.normalWS.y)<.68){
+                            float slide=abs(input.normalWS.z)>.64?p.x:p.z;
+                            photoUv=float2(slide,p.y)*.52;
+                        }
+                        float bias=-.48*nearField;
+                        float3 photo=SAMPLE_TEXTURE2D_BIAS(_IbiBase,sampler_IbiBase,photoUv,bias).rgb;
+                        float3 mapped=SAMPLE_TEXTURE2D_BIAS(_IbiNormal,sampler_IbiNormal,photoUv,bias).xyz*2-1;
+                        float detail=dot(photo,float3(.26,.65,.09));
+                        float average=dot(SAMPLE_TEXTURE2D_LOD(_IbiBase,sampler_IbiBase,photoUv,8).rgb,float3(.26,.65,.09));
+                        float amount=kind==16?.92:kind==23?.57:kind==70?.59:.77;
+                        float patina=clamp(detail/max(.015,average),.32,2.1);
+                        float grain=1;
+                        #if !defined(SHADER_API_GLES3) && !defined(SHADER_API_WEBGPU)
+                        float2 grainUV=float2(dot(photoUv,float2(2.94,1.58)),dot(photoUv,float2(-1.58,2.94)));
+                        float grit=dot(SAMPLE_TEXTURE2D(_IbiBase,sampler_IbiBase,grainUV).rgb,float3(.26,.65,.09));
+                        grain=1+nearField*.225*clamp(grit/max(.015,average)-1,-.72,.87);
+                        #endif
+                        c*=lerp(1,patina*grain,amount);
+                        float3 pigment=photo/max(detail,.025);
+                        c*=lerp(float3(1,1,1),clamp(pigment,.65,1.35),.47);
+                        float3 axis=((kind==70 || kind==76) && abs(n.y)<.8)?normalize(cross(float3(0,1,0),n)):normalize(float3(1,0,0)-n*n.x);
+                        float3 bitan=normalize(cross(axis,n));
+                        n=normalize(n+(axis*mapped.x+bitan*mapped.y)*amount*1.35);
+                        gloss=saturate(gloss+.13*(patina-1));
+                    }
+
+                    float film=_IbiWeather.y;
+                    bool street=kind>=16 && kind<=23;
+                    bool poolWater=kind==48 || fountain;
+                    if(film>.001 && (street || kind>=70 || poolWater)){
+                        float level=smoothstep(.80,.995,input.normalWS.y);
+                        float basin=a.r*.58+d.g*.31+b.r*.11+(a.g-.5)*.11;
+                        float fill=smoothstep(.684,.747,basin+.179*film);
+                        float pool=poolWater?1:fill*level*film*(street?1:.27);
+                        if(!poolWater){
+                            c*=1-film*(.31+.164*level)-pool*.118;
+                            gloss=lerp(gloss,.653+.29*pool,film);
+                        }
+                        if((street || poolWater) && level>.15){
+                            float3 drops=0;
+                            if(_IbiWeather.x>.015 && nearField>.01){
+                                drops=dropRing(p.xz*2.92,_Time.y);
+                                #if !defined(SHADER_API_GLES3) && !defined(SHADER_API_WEBGPU)
+                                drops+=dropRing(p.zx*4.11+16.29,_Time.y*.92).yxz*.74;
+                                #endif
+                                drops*=nearField*_IbiWeather.x*(.47+.53*pool);
+                            }
+                            float3 roadNormal=input.normalWS;
+                            float3 tilted=normalize(n+float3(drops.x,0,drops.y)*.41);
+                            n=normalize(lerp(tilted,roadNormal,pool*.48));
+                            float3 mirror=normalize(lerp(n,roadNormal,.63));
+                            float3 spec=wetReflection(p,input.viewDirectionWS,mirror,drops.z,pool);
+                            glow+=spec*film*level*(.25+.84*pool);
+                        }
+                    }
+                }
+                input.normalWS=normalize(n);
+                InitializeBakedGIData(i,input);
+                SurfaceData surface=(SurfaceData)0;
+                surface.albedo=max(c,0);
+                surface.occlusion=ao;
+                surface.smoothness=saturate(gloss);
+                surface.metallic=metal;
+                surface.emission=glow;
+                surface.alpha=1;
+                surface.normalTS=half3(0,0,1);
+                half4 color=UniversalFragmentPBR(input,surface,false,true,false,false,true,false,true);
+                result=half4(ClampExposed(input.preExposureMultiplier*BlendDistanceFog(color.rgb,i.positionCS)),1);
+            }
+            ENDHLSL
+        }
+        Pass
+        {
+            Name "ShadowCaster"
+            Tags { "LightMode"="ShadowCaster" }
+            ColorMask 0
+            HLSLPROGRAM
+            #pragma target 3.5
+            #pragma vertex ShadowIbi
+            #pragma fragment ShadowPassFragment
+            #include "Packages/com.unity.render-pipelines.universal/Shaders/ShadowCasterPass.hlsl"
+            Varyings ShadowIbi(Attributes v){WindIbi(v.positionOS,v.texcoord);return ShadowPassVertex(v);}
+            ENDHLSL
+        }
+        Pass
+        {
+            Name "DepthOnly"
+            Tags { "LightMode"="DepthOnly" }
+            ColorMask R
+            HLSLPROGRAM
+            #pragma target 3.5
+            #pragma vertex DepthIbi
+            #pragma fragment DepthOnlyFragment
+            #include "Packages/com.unity.render-pipelines.universal/Shaders/DepthOnlyPass.hlsl"
+            Varyings DepthIbi(Attributes v){WindIbi(v.position,v.texcoord);return DepthOnlyVertex(v);}
+            ENDHLSL
+        }
+        Pass
+        {
+            Name "DepthNormals"
+            Tags { "LightMode"="DepthNormalsOnly" }
+            HLSLPROGRAM
+            #pragma target 3.5
+            #pragma vertex NormalsIbi
+            #pragma fragment DepthNormalsFragment
+            #include "Packages/com.unity.render-pipelines.universal/Shaders/LitDepthNormalsPass.hlsl"
+            Varyings NormalsIbi(Attributes v){WindIbi(v.positionOS,v.texcoord);return DepthNormalsVertex(v);}
+            ENDHLSL
+        }
+    }
+    Fallback "Universal Render Pipeline/Lit"
+}

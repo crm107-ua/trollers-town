@@ -2,6 +2,8 @@
 
 Usa **Unity 6000.7.1f1** con una licencia de editor activa. La revisión se conserva en [ProjectVersion.txt](../Trollers%20Town/ProjectSettings/ProjectVersion.txt). Las versiones de URP, Input System y Pipeline están en [manifest.json](../Trollers%20Town/Packages/manifest.json) y [packages-lock.json](../Trollers%20Town/Packages/packages-lock.json). Deja que Package Manager las resuelva durante la primera importación.
 
+Para jugar en el navegador sin instalar Unity, sigue la [guía web](WEB.md). El proyecto completo permite editar y volver a compilar el juego.
+
 ## Clonar y abrir
 
 Para clonar por HTTPS usa los comandos del [inicio](../README.md). Con una clave SSH configurada en GitHub también puedes ejecutar lo siguiente.
@@ -20,7 +22,7 @@ El script ejecuta Git LFS en el ámbito de este repositorio, descarga la ciudad 
 | Abrir con instalación personalizada | `python3 scripts/setup.py --open --unity "/ruta/al/ejecutable/Unity"` |
 | Probar las reglas con el proyecto cerrado | `python3 scripts/setup.py --rules` |
 | Verificar sin conexión tras la descarga | `python3 scripts/check.py` |
-| Obtener los tres ZIP y comprobar su integridad | `python3 scripts/setup.py --packages` |
+| Obtener los cuatro ZIP y comprobar su integridad | `python3 scripts/setup.py --packages` |
 | Ejecutar las comprobaciones ligeras de GitHub | `python3 scripts/check.py --ci` |
 
 En el Hub usa **Añadir proyecto desde disco** y selecciona `Trollers Town`. Debe contener `Assets`, `Packages` y `ProjectSettings`. Cuando termine la importación, abre `Assets/Scenes/Viernes.unity`. La escena de muestra se conserva fuera de la compilación.
@@ -38,7 +40,7 @@ Los archivos `IbiUrbano.asset` y `Rostros.asset` deben aparecer con asterisco. U
 ## Comprobación visual
 
 1. En el menú inicial abre **P**, selecciona un personaje, gira el modelo y confirma con **Enter**.
-2. Selecciona **Paseo por el casco antiguo**. Se debe ver la fuente de La Palla, la copa del árbol y los banderines.
+2. Selecciona **Pasear por Ibi**. Se debe ver la fuente de La Palla, la copa del árbol y los banderines.
 3. Abre **Tab**, cambia las tres escalas y vuelve a la calle. Pulsa **V** y luego **P**. Al confirmar otro personaje debes conservar el lugar y la cámara.
 4. Vuelve al menú. Inicia el viernes con la semilla **2712**. La primera indicación debe dirigirte al pedido K en la Tartana.
 

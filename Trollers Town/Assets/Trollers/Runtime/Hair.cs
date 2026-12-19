@@ -21,6 +21,31 @@ namespace TT
             public static readonly Dictionary<int,Style> Styles=new Dictionary<int,Style>();
         }
         Style style;
+        Transform tips;
+        Vector3 velocity,last,lag;
+        bool tracked;
+
+        // Only free ends of the long hairstyles receive a second bone.
+        // Follow angular motion and acceleration with a damped return.
+        void OnEnable(){tracked=false;}
+        void LateUpdate()
+        {
+            if(!tips)return;
+            float dt=Min(Time.unscaledDeltaTime,.05f);
+            if(dt<.0001f)return;
+            Vector3 at=transform.TransformPoint(new Vector3(0,-.165f,-.048f));
+            var delta=tracked?at-last:Vector3.zero;
+            if(delta.sqrMagnitude>.36f)delta=Vector3.zero;
+            Vector3 v=transform.InverseTransformDirection(delta/dt);
+            float blend=1-Exp(-14*dt);
+            var inertial=Vector3.ClampMagnitude(velocity-v,1.3f);
+            velocity=Vector3.Lerp(velocity,v,blend);
+            var target=new Vector3(-inertial.z*5.7f,0,inertial.x*6.2f);
+            lag=Vector3.Lerp(lag,target,1-Exp(-11*dt));
+            tips.localRotation=Quaternion.Euler(lag);
+            last=at;tracked=true;
+        }
+
         int key;
 
         public static void Fit(Transform head,int who,bool phantom)
@@ -35,8 +60,17 @@ namespace TT
             go.layer=head.gameObject.layer;
             var hair=go.AddComponent<Hair>();hair.key=index;hair.style=item;
             ++item.uses;
-            go.AddComponent<MeshFilter>().sharedMesh=item.mesh;
-            go.AddComponent<MeshRenderer>().sharedMaterial=item.material;
+            if(who==11||who==13){
+                hair.tips=Studio.Group(go.transform,"Puntas",Vector3.zero);
+                var r=go.AddComponent<SkinnedMeshRenderer>();
+                r.sharedMesh=item.mesh;r.rootBone=go.transform;
+                r.bones=new[]{go.transform,hair.tips};
+                r.sharedMaterial=item.material;
+                r.localBounds=new Bounds(Vector3.down*.087f,new Vector3(.65f,.73f,.65f));
+            }else{
+                go.AddComponent<MeshFilter>().sharedMesh=item.mesh;
+                go.AddComponent<MeshRenderer>().sharedMaterial=item.material;
+            }
         }
         void OnDestroy()
         {
@@ -56,7 +90,10 @@ namespace TT
             readonly List<string> palette=new List<string>();
             readonly int who;
             readonly System.Random dice;
-            int shade,baseTone,midTone,sheen;
+            int shade,baseTone,midTone,sheen,hairEnd;
+            readonly System.Random fibre=new System.Random(4792);
+            float Scatter()=> (float)fibre.NextDouble();
+            static Vector2 UV(int ink,float x,float y)=>new Vector2((ink+.05f+.90f*x)/32f,.03f+.94f*y);
             float J(float lo,float hi)=>Lerp(lo,hi,(float)dice.NextDouble());
             static Vector3 V(float x,float y,float z)=>new Vector3(x,y,z);
             int Tone(string hex)
@@ -70,9 +107,9 @@ namespace TT
                 shade=Tone(dark); baseTone=Tone(main); midTone=Tone(body); sheen=Tone(light);
             }
             int Ink(int i)=>i%6==0?sheen:i%4==1?midTone:i%5==2?shade:baseTone;
-            int Vertex(Vector3 p,int ink)
+            int Vertex(Vector3 p,int ink,float x=.5f,float y=.5f)
             {
-                pos.Add(p*.001f);uv.Add(new Vector2((ink+.5f)/32f,.5f));return pos.Count-1;
+                pos.Add(p*.001f);uv.Add(UV(ink,x,y));return pos.Count-1;
             }
             void Q(int a,int b,int c,int d)
             {
@@ -121,6 +158,8 @@ namespace TT
             {
                 int prev=-1;
                 Vector3 normal=Vector3.up;
+                bool lockOfHair=ink<=sheen && widths.Length>3 && widths[1]>2;
+                if(lockOfHair)sides=Max(sides,8);
                 for(int k=0;k<path.Length;k++){
                     var t=(path[Min(k+1,path.Length-1)]-path[Max(0,k-1)]).normalized;
                     if(Abs(Vector3.Dot(t,normal))>.985f)
@@ -130,10 +169,41 @@ namespace TT
                     int first=pos.Count;
                     for(int i=0;i<sides;i++){
                         float theta=Circle*i/sides;
-                        Vertex(path[k]+widths[k]*(Sin(theta)*a+Cos(theta)*normal*flat),ink);
+                        float ridge=lockOfHair?1+.049f*Sin(theta*3+k*.8f):1;
+                        Vertex(path[k]+ridge*widths[k]*(Sin(theta)*a+Cos(theta)*normal*flat),
+                            ink,(float)i/sides,(float)k/(path.Length-1));
                     }
                     if(prev>=0)Connect(prev,first,sides);
                     prev=first;
+                }
+            }
+            // Narrow tapered fibres sit in irregular bundles around each lock.
+            // Their widths are in millimetres. They use the same draw as the cap.
+            void Filaments(Vector3[] path,float[] widths,int count)
+            {
+                for(int j=0;j<count;j++){
+                    float a=Circle*((j+Scatter())/count);
+                    float wobble=Scatter()*2-1;
+                    float thick=.22f+.39f*Scatter();
+                    int tint=Scatter()>.87f?sheen:Scatter()>.61f?midTone:Scatter()>.45f?baseTone:shade;
+                    var axis=Vector3.up;
+                    for(int k=0;k<path.Length;k++){
+                        float f=(float)k/(path.Length-1);
+                        var t=(path[Min(k+1,path.Length-1)]-path[Max(0,k-1)]).normalized;
+                        if(Abs(Vector3.Dot(axis,t))>.96f)axis=Abs(t.z)<.87f?Vector3.forward:Vector3.right;
+                        axis=Vector3.ProjectOnPlane(axis,t).normalized;
+                        var right=Vector3.Cross(t,axis).normalized;
+                        float ang=a+.45f*wobble*f;
+                        var radial=axis*Cos(ang)+right*Sin(ang);
+                        var across=Vector3.Cross(t,radial);
+                        var centre=path[k]+radial*(widths[k]*(.94f+.16f*wobble)
+                            +(.6f+1.6f*Sin(PI*f))+wobble*Sin(7*f+a)*2.1f);
+                        float r=thick*(1-f*f*.95f);
+                        int current=pos.Count;
+                        Vertex(centre-across*r,tint,.35f,f);
+                        Vertex(centre+across*r,tint,.65f,f);
+                        if(k>0)Q(current-2,current-1,current+1,current);
+                    }
                 }
             }
             static Vector3 Curve(Vector3 a,Vector3 b,Vector3 c,Vector3 d,float t)
@@ -150,6 +220,7 @@ namespace TT
                     widths[i]=radius*(.54f*(1-t)+.7f*Sin(PI*Pow(t,.92f))+.018f);
                 }
                 Strand(pts,widths,ink,5,thickness);
+                Filaments(pts,widths,radius>10?11:6);
             }
             void Cord(Vector3 a,Vector3 b,Vector3 c,Vector3 d,int ink,float radius,int steps=6)
             {
@@ -162,21 +233,24 @@ namespace TT
             // Continuous cap closes behind both ears and under the lower edge.
             void Scalp(float front,float volume=3,float nape=-65,bool taper=true)
             {
-                const int N=36;
+                const int N=108;
                 float[] line={front,front+4,front+1,front-3,front-8,43,20,-7,15,20,10,-16,-35,
                     nape*.73f,nape*.88f,nape*.93f,nape,nape+2,nape};
                 int prev=-1;
-                for(int row=-1;row<=8;row++){
+                for(int row=-1;row<=12;row++){
                     int first=pos.Count;
                     for(int i=0;i<N;i++){
                         float theta=Circle*i/N;
-                        int k=Min(i,N-i);
-                        float low=Asin(Clamp(line[k]/120f,-.89f,.96f));
-                        float a=Lerp(low,PI*.5f,Max(0,row)/8f);
-                        float f=row<0?-1.5f:5.2f+volume*Max(0,Sin(a))*Max(0,Sin(a));
+                        float sample=Min(i,N-i)/3f;
+                        int k=FloorToInt(sample);
+                        float hairline=Lerp(line[k],line[Min(18,k+1)],sample-k)+1.2f*Sin(theta*31)+.87f*Sin(theta*43);
+                        float low=Asin(Clamp(hairline/120f,-.89f,.96f));
+                        float a=Lerp(low,PI*.5f,Max(0,row)/12f);
+                        float f=row<0?-2f:3.1f+volume*Max(0,Sin(a))*Max(0,Sin(a));
                         float weight=Cos(a);
-                        int ink=taper && k>4 && row<2?midTone:row<1?shade:baseTone;
-                        Vertex(V((90+f)*Sin(theta)*weight,(120+f)*Sin(a),-8+(102+f+Max(0,-Cos(theta))*5)*Cos(theta)*weight),ink);
+                        float depth=103+f+Max(0,-Cos(theta))*5+Max(0,Cos(theta))*10;
+                        var p=V((90+f)*Sin(theta)*weight,(120+f)*Sin(a),-8+depth*Cos(theta)*weight);
+                        Vertex(p,baseTone,(i%7)/6f,Max(0,row)/12f);
                     }
                     if(prev>=0)Connect(prev,first,N);
                     prev=first;
@@ -189,49 +263,58 @@ namespace TT
             {
                 Scalp(front,Max(1,lift*.2f));
                 int sign=side<0?-1:1;
-                for(int i=0;i<11;i++){
-                    float f=(i-5)/5f,edge=Abs(f);
-                    float x=f*62*width;
-                    float h=lift*(1-.5f*edge*edge);
+                for(int i=0;i<16;i++){
+                    float f=(i-7.5f)/7.5f,edge=Abs(f);
+                    float x=f*68*width;
+                    float h=lift*(1-.5f*edge*edge)-edge*edge*25+f*side*.27f;
                     float y=front+J(-3,4)-edge*edge*18;
-                    float z=70-22*edge*edge;
-                    float drift=side*(1-.47f*edge);
-                    var root=V(x,y+5,z-5);
-                    var fore=V(x+drift*.14f,108+h*.71f,95+depth-31*edge*edge);
-                    var crown=V(x*.90f+drift,136+h,27-depth*.2f);
+                    float z=76-26*edge*edge;
+                    float drift=side*(1-.43f*edge)-x*.18f;
+                    var root=V(x,y+J(-6,4),z+1);
+                    var fore=V(x+drift*.34f+J(-4,4),110+h*.71f+J(-4,4),100+depth-31*edge*edge);
+                    var crown=V(x*.90f+drift,140+h+J(-5,5),27-depth*.2f);
                     var end=V(x*.84f+drift*.77f,98-edge*18,-69);
                     if(fringe){
                         root=V(x*.84f,96,-30);
                         fore=V(x+drift*.1f,147+h*.61f,15);
                         crown=V(x+drift*.63f,128+h*.28f,111-edge*23);
-                        end=V(x*.91f+drift,Max(65,front+J(-7,9)+7*edge),94-edge*24);
+                        end=V(x*.91f+drift,Max(42,front+J(-23,5)+7*edge),96-edge*24);
                     }
                     int tone=i%3==0?midTone:baseTone;
-                    Lock(root,fore,crown,end,12.4f+J(-1,2),tone,7,.82f);
+                    Lock(root,fore,crown,end,9.1f+J(-1,2),tone,10,.89f);
                     if(i%2==1){
-                        Vector3 trace=V(2*sign,10,5);
-                        Lock(root+trace*.4f,fore+trace,crown+trace,end,4.7f,i%4==1?sheen:midTone,6,.6f);
+                        Vector3 trace=V(4*sign,8,7);
+                        Lock(root+trace*.4f,fore+trace,crown+trace,end,2.4f,i%4==1?midTone:baseTone,9,.6f);
                     }
                 }
+                if(fringe)for(int j=0;j<20;j++){
+                    float q=J(-52,61);
+                    Lock(V(q*.74f,102,24),V(q,137,61),V(q+14,105,109),V(q+22,48+J(-11,7),95-Abs(q)*.23f),J(2,5),Ink(j),9,.68f);
+                }
                 for(int j=-1;j<=1;j+=2){
-                    for(int i=0;i<4;i++){
-                        float t=i*10f;
-                        Lock(V(j*(76-t*.3f),47+t,32), V(j*(95-t*.56f),72+t,18),
+                    for(int i=0;i<5;i++){
+                        float t=i*8f;
+                        Lock(V(j*(76-t*.3f),47+t,32), V(j*(88-t*.56f),71+t,18),
                             V(j*(78-t*.45f),73+t,-65),V(j*(48-t*.3f),15+t,-94),
-                            6.7f,i==0?shade:i==2?midTone:baseTone,5);
+                            3.3f,i==0?shade:i==2?midTone:baseTone,6);
                     }
                 }
             }
             void Buzz(float front,bool swept)
             {
-                Scalp(front,1,-57,true);
-                for(int i=-5;i<=5;i++){
-                    float x=i*9.5f;
-                    float f=Abs(x)/52;
-                    float y=front-21*f*f;
-                    float zz=Sqrt(Max(0,1-Pow(x/94,2)-Pow(y/125,2)))*106-8;
-                    Lock(V(x,y,zz),V(x*.98f,135-17*f,zz-8),V(x*.8f,132-13*f,-29),
-                        V(x*.72f+(swept?8:0),91,-78),3,i%3==0?midTone:baseTone,5,.64f);
+                Scalp(front,0,-55,true);
+                // Short tapered hairs hug an ellipsoid, gradually thinning
+                // towards the temples. No upright quiff on the cropped cut.
+                for(int i=0;i<580;i++){
+                    float a=J(-1.48f,1.48f);
+                    float low=Asin(Clamp((front+4*Cos(a*4)-31*Abs(a)+J(-5,6))/120f,.28f,.91f));
+                    float t=Lerp(low,1.66f,Scatter());
+                    Vector3 Surface(float u,float f)=>V(94*Sin(u)*Cos(f),124*Sin(f),-8+(107+10*Cos(u))*Cos(u)*Cos(f));
+                    float length=J(.066f,.17f);
+                    var v=Surface(a,t);
+                    var q=Surface(a+(swept?.025f:0),t+length)+V(J(-1,1),J(1,3),J(-1,1));
+                    var m=Vector3.Lerp(v,q,.45f)+V(0,J(.6f,2),1.2f);
+                    Strand(new[]{v,m,q},new[]{.73f,.68f,.05f},i%9==0?midTone:i%2==0?shade:baseTone,3,1);
                 }
             }
             void Curls()
@@ -239,21 +322,22 @@ namespace TT
                 Scalp(83,6);
                 // Short cut, blond curls concentrated above the temples.
                 for(int row=0;row<4;row++){
-                    int count=row==3?5:7;
+                    int count=row==3?8:10;
                     for(int i=0;i<count;i++){
-                        float x=(i-(count-1)*.5f)*20+J(-4,4);
-                        float z=74-35*row+J(-4,4);
+                        float x=(i-(count-1)*.5f)*14+J(-3,4);
+                        float z=77-32*row+J(-4,4);
                         float top=133-Abs(x)*.27f-(row==0?34:row==1?9:row==2?0:8)+J(-5,5);
-                        float r=J(13,18);
+                        float r=J(10,15);
                         Vector3 c=V(x,top,z);
-                        Bead(c,r*1.08f,r*1.1f,r,Ink(i+row),6,4);
+                        Bead(c,r*1.08f,r*1.1f,r,i%4==0?midTone:baseTone,9,6);
                         var loop=new Vector3[8];var widths=new float[8];
                         for(int k=0;k<8;k++){
                             float ang=k*.88f+x;
                             loop[k]=c+V(r*.83f*Cos(ang),r*.78f*Sin(ang)+k*.86f,r*.54f+3*Cos(ang*.5f));
                             widths[k]=k==7?1.1f:4.7f;
                         }
-                        Strand(loop,widths,i%3==1?midTone:sheen,4);
+                        Strand(loop,widths,i%3==1?midTone:baseTone,5);
+                        Filaments(loop,widths,10);
                     }
                 }
             }
@@ -267,22 +351,23 @@ namespace TT
                     float s=i/(count-1f),a=Lerp(1.11f,Circle-1.11f,s);
                     float side=Sin(a),back=Cos(a);
                     float extent=curly?J(246,342):J(170,215);
-                    float seed=J(0,6);int steps=curly?15:10;
+                    float seed=J(0,6);int steps=curly?31:16;
                     var path=new Vector3[steps+1];var widths=new float[steps+1];
                     for(int k=0;k<=steps;k++){
                         float t=(float)k/steps;
                         float bend=Min(1,t*3.8f);
                         float ang=t*(curly?24:10)+seed;
-                        float wave=(curly?10:5.5f)*(1+t);
+                        float wave=(curly?7:4)*(1+t);
                         float wing=curly?35:13;
                         float reach=72+32*bend+wing*t;
                         float towards=Pow(Abs(2*s-1),5)*t*(curly?114:69);
                         float x=side*reach+Cos(ang)*wave;
                         float z=back*(reach+5)-10+Sin(ang)*wave+towards;
                         path[k]=V(x,Lerp(91,-extent,t),z);
-                        widths[k]=(curly?21:17)*(k==steps?.06f:1-.26f*t);
+                        widths[k]=(curly?17:15)*(k==steps?.06f:1-.57f*t*t);
                     }
-                    Strand(path,widths,Ink(i),5,.92f);
+                    Strand(path,widths,Ink(i),6,.92f);
+                    Filaments(path,widths,curly?13:11);
                     if(i%2==0){
                         for(int j=0;j<=steps;j++){path[j]+=V(side*14,4,back*15);widths[j]*=.34f;}
                         Strand(path,widths,i%4==0?sheen:midTone,4);
@@ -506,6 +591,140 @@ namespace TT
                     Bead(d+V(-2,-30,8),2.1f,2.1f,2.1f,ivory,5,3);
                 }
             }
+            // One shell per ear with a curved helix and forked antihelix.
+            void Ear(float side)
+            {
+                Color skin=Visage.Complexion(who);
+                int flesh=Tone(ColorUtility.ToHtmlStringRGB(skin));
+                int fold=Tone(ColorUtility.ToHtmlStringRGB(skin*new Color(.83f,.73f,.75f)));
+                int recess=Tone(ColorUtility.ToHtmlStringRGB(skin*new Color(.63f,.44f,.42f)));
+                float reach=who==2 || who==5 ? 2:0;
+                Vector3 At(float x,float y,float z)=>V((x+reach)*side,y,z);
+                Bead(At(83,-5,9),9.2f,26.8f,14.4f,fold,13,9);
+                Bead(At(84,-27,13),8.4f,9.3f,9.3f,flesh,10,7);
+                Bead(At(90,-7,15),3.7f,12.4f,7.8f,recess,12,8);
+                var edge=new[]{At(85,5,21),At(88,16,19),At(91,21,11),
+                    At(94,20,1),At(96,14,-4),At(97,4,-6),At(96,-8,-4),
+                    At(94,-18,0),At(90,-26,6),At(85,-30,13)};
+                Strand(edge,new[]{1.9f,3.2f,3.6f,3.6f,3.5f,3.2f,3.2f,3.4f,3.8f,2.4f},flesh,8,1);
+                Cord(At(91,-19,10),At(95,-8,2),At(94,8,3),At(90,14,9),flesh,2.4f);
+                Cord(At(93,1,7),At(94,7,10),At(94,8,14),At(91,8,17),flesh,1.8f);
+                Bead(At(88,-9,21),4.3f,5.2f,4.2f,flesh,8,6);
+            }
+
+            // Curved fronts and actual temples follow the photographed frames.
+            // Keep the lens colour and the eyes in the reference texture.
+            void Frames()
+            {
+                bool wire=who==8 || who==17;
+                int black=Tone(wire?(who==8?"8C6652":"413442"):who==14?"302432":"1F1A20");
+                int edge=Tone(wire?"DAB88F":"61514B"), pin=Tone("CDAD81");
+                float x0=who==14?39:who==2?35.6f:38;
+                float rx=who==2?26.5f:who==14?32:who==0?30:29;
+                float ry=who==14?23.5f:who==2?19:who==0?22.5f:21;
+                float y0=who==14?12.5f:who==4?10.6f:who==0?12.5f:14.6f;
+                float radius=wire?1.06f:who==14?2.45f:1.93f;
+                float Front(float x)=>112.5f-.00645f*x*x;
+                foreach(float d in new[]{-1f,1f}){
+                    const int steps=36;
+                    var pts=new Vector3[steps+1];var gauge=new float[steps+1];
+                    float Shape(float a)=>Sign(a)*Pow(Abs(a),wire?.84f:.68f);
+                    for(int i=0;i<=steps;i++){
+                        float f=i*Circle/steps, h=Shape(Sin(f)), w=Shape(Cos(f));
+                        float x=x0+w*rx*(1+.081f*h);
+                        float y=y0+ry*h+1.6f*w-(who==0 && d<0?1.9f:0);
+                        pts[i]=V(d*x,y,Front(x)+.082f*(y-y0));
+                        gauge[i]=radius*(1+.28f*h);
+                    }
+                    Strand(pts,gauge,black,8,1);
+                    var outer=pts[3];
+                    var hinge=V(d*(x0+rx+3),outer.y-1,outer.z-6);
+                    Bead(outer,3.6f,3.2f,2,black);
+                    Bead(outer+V(d*.86f,.21f,2.5f),1.08f,.95f,.61f,pin);
+                    Cord(outer,hinge,V(d*86,19,57),V(d*91,17,14),black,radius*1.15f,9);
+                    Cord(V(d*91,17,14),V(d*93,15,2),V(d*91,0,-13),V(d*85,-12,-15),black,radius*1.16f);
+                    var offset=V(0,0,radius*.98f);
+                    Cord(pts[8]+offset,pts[9]+offset,pts[10]+offset,pts[11]+offset,edge,wire?.35f:.47f,5);
+                }
+                float link=x0-rx;
+                float hBridge=who==0?13:18;
+                Cord(V(-link,hBridge,Front(link)),V(-7,hBridge+6,115),V(7,hBridge+6,115),V(link,hBridge,Front(link)),black,radius,9);
+                if(wire)Cord(V(-22,34,109),V(-8,37,110),V(8,37,110),V(22,34,109),edge,1);
+            }
+
+            void Respirator()
+            {
+                int cloth=Tone("E1DFD6"), thread=Tone("C5C6C4");
+                foreach(float s in new[]{-1f,1f}){
+                    Cord(V(s*70,-8,60),V(s*89,12,41),V(s*94,18,24),V(s*89,12,-2),cloth,1.3f);
+                    Cord(V(s*69,-53,59),V(s*87,-37,33),V(s*86,-32,7),V(s*88,-5,2),cloth,1.36f);
+                    Cord(V(0,-6,116),V(s*21,-7,114),V(s*56,-9,85),V(s*73,-11,61),cloth,1.25f,12);
+                    Cord(V(0,-9,121),V(s*21,-10,116),V(s*56,-12,94),V(s*73,-14,65),thread,.55f,12);
+                }
+            }
+
+            void Cigar()
+            {
+                int leaf=Tone("6A3F25"), vein=Tone("482818"), dry=Tone("814925");
+                int foil=Tone("D1A04E"), label=Tone("8C411D");
+                int ash=Tone("60544C"), ember=Tone("A55632"), top=Tone("292226");
+                var start=V(-14,-57,101);
+                var axis=V(-.49f,-.135f,.86f).normalized;
+                var a=Vector3.Cross(axis,Vector3.up).normalized;
+                var b=Vector3.Cross(a,axis);
+                Vector3 At(float d,float theta,float r)=>start+axis*d+r*(a*Sin(theta)+b*Cos(theta));
+                const int N=22;
+                int prev=-1;
+                for(int row=0;row<25;row++){
+                    float d=row<21?5*row:row==21?104:row==22?111:row==23?113:114;
+                    int first=pos.Count;
+                    for(int i=0;i<N;i++){
+                        float r=(row==24?.01f:row==23?8:row==0?8:11)+J(-.32f,.32f);
+                        int ink=row>=23?top:row>=21?ash:row==20?ember:
+                            row==4||row==7?foil:row==5||row==6?label:i%4==0?dry:leaf;
+                        Vertex(At(d,Circle*i/N,r),ink);
+                    }
+                    if(prev>=0)Connect(prev,first,N);
+                    prev=first;
+                }
+                for(int i=0;i<4;i++){
+                    var path=new Vector3[27];var widths=new float[27];
+                    for(int j=0;j<path.Length;j++){
+                        path[j]=At(38+2.34f*j,j*.31f+i*PI*.5f,11);
+                        widths[j]=.36f;
+                    }
+                    Strand(path,widths,i%2==0?vein:dry,3,1);
+                }
+                for(int i=0;i<39;i++)Bead(At(J(107,114),J(0,Circle),J(1,9)),1.9f,1.6f,1.7f,i%5==1?ember:i%3==0?top:ash,5,3);
+            }
+
+            void Beard()
+            {
+                if(who!=0 && who!=9 && who!=15 && who!=17 && who!=4 && who!=10)return;
+                float volume=who==0?7:who==9?6:who==15?7:who==17?4:2.5f;
+                int dark=Tone(who==0?"462D24":who==4?"332721":"241E20");
+                int mid=Tone(who==0?"694735":who==4?"463833":"372C29");
+                int lit=Tone(who==0?"855945":"574538");
+                // Trace the jaw instead of covering the photographed moustache.
+                var jaw=new[]{V(76,-19,23),V(75,-39,26),V(70,-57,32),V(63,-73,42),
+                    V(55,-84,54),V(45,-93,66),V(35,-99,74),V(26,-104,82),V(15,-107,87),V(0,-109,89)};
+                foreach(float side in new[]{-1f,1f}){
+                    for(int i=0;i<170;i++){
+                        float u=J(0,8.999f);int a=FloorToInt(u);
+                        var p=Vector3.Lerp(jaw[a],jaw[a+1],u-a);
+                        float h=J(-1,15);
+                        p+=V(J(-2,2),h,J(-4,1)+.26f*h);
+                        p.x*=side;
+                        float length=volume*(.41f+.68f*u/9)*J(.58f,1.08f);
+                        var d=V(-side*J(-.7f,3.3f),-length,1.3f+J(-1,1));
+                        var q=p+d+V(0,-h*.39f,.35f);
+                        var midp=Vector3.Lerp(p,q,.52f)+V(J(-1,1),0,J(.15f,1.6f));
+                        float w=volume>6?.67f:.45f;
+                        Strand(new[]{p,midp,q},new[]{w,w*.72f,.06f},i%9==0?lit:i%3==0?mid:dark,3,1);
+                    }
+                }
+            }
+
             public Sculpt(int index)
             {
                 who=index;dice=new System.Random(5201+index*239);
@@ -513,14 +732,14 @@ namespace TT
                 switch(who){
                     case 0: // Eduardo · corte muy corto y entradas
                         Colours("322525","44302B","5B4437","715448");
-                        Buzz(104,true);break;
+                        Buzz(81,true);break;
                     case 1: Garrison();break;                             // Roberto
                     case 2: Winter();break;                               // Ramón
                     case 3:                                                // Pepe
                         Colours("74462F","AD7650","C89563","E2B678");Curls();break;
                     case 4:                                                // Carlos R.
                         Colours("17151B","211E23","3C3332","473D38");
-                        Quiff(-5,-5,69,-11,.92f);break;
+                        Quiff(-8,-11,68,-7,.89f);break;
                     case 5:                                                // Jose Alberto
                         Colours("38251D","573829","704934","87593C");
                         Quiff(5,14,79,0);break;
@@ -556,20 +775,46 @@ namespace TT
             }
             public Style Bake(bool phantom)
             {
+                hairEnd=pos.Count;
+                Ear(-1);Ear(1);
+                if(who==0||who==2||who==4||who==8||who==14||who==17)Frames();
+                if(who==5)Respirator();
+                Beard();
+                if(who==0&&!phantom)Cigar();
                 var m=new Mesh{name="Cabello "+who};
                 m.SetVertices(pos);m.SetUVs(0,uv);m.SetTriangles(tri,0);
-                m.RecalculateNormals();m.RecalculateBounds();m.UploadMeshData(true);
-                var t=new Texture2D(32,1,TextureFormat.RGBA32,false);
-                t.name="Tonos "+who;t.filterMode=FilterMode.Point;t.wrapMode=TextureWrapMode.Clamp;
-                for(int i=0;i<32;i++){
-                    Color c=Studio.Hex(palette[Min(i,palette.Count-1)]);
-                    if(phantom)c=Color.Lerp(Studio.Hex("10111E"),Studio.Hex("515972"),c.grayscale);
-                    t.SetPixel(i,0,c);
+                if(who==11||who==13){
+                    var weights=new BoneWeight[pos.Count];
+                    for(int i=0;i<pos.Count;i++){
+                        float w=i<hairEnd?SmoothStep(0,1,InverseLerp(-.021f,-.23f,pos[i].y)):0;
+                        weights[i]=w>.5f?new BoneWeight{boneIndex0=1,boneIndex1=0,weight0=w,weight1=1-w}:
+                            new BoneWeight{boneIndex0=0,boneIndex1=1,weight0=1-w,weight1=w};
+                    }
+                    m.bindposes=new[]{Matrix4x4.identity,Matrix4x4.identity};
+                    m.boneWeights=weights;
                 }
-                t.Apply(false,true);
+                m.RecalculateNormals();m.RecalculateBounds();m.UploadMeshData(true);
+                const int W=64,H=64;
+                var t=new Texture2D(32*W,H,TextureFormat.RGBA32,false);
+                t.name="Tonos "+who;t.filterMode=FilterMode.Bilinear;t.wrapMode=TextureWrapMode.Clamp;
+                var pixels=new Color32[t.width*H];
+                for(int i=0;i<palette.Count;i++){
+                    Color c=Studio.Hex(palette[i]);
+                    if(phantom)c=Color.Lerp(Studio.Hex("10111E"),Studio.Hex("515972"),c.grayscale);
+                    for(int y=0;y<H;y++)for(int x=0;x<W;x++){
+                        float f=(float)y/H;
+                        float phase=x+.96f*Sin(y*.083f+x*.044f)+.23f*Sin(.16f*y-x*.076f);
+                        float value=i<=sheen?
+                            (.82f+.23f*Sin(PI*f))*(.975f+.13f*Sin(phase*1.12f)+.143f*Cos(phase*2.52f)+.07f*Sin(phase*.48f)+.08f*Scatter()):
+                            .99f+.02f*Scatter();
+                        var color=c*value;color.a=1;
+                        pixels[y*t.width+i*W+x]=color;
+                    }
+                }
+                t.SetPixels32(pixels);t.Apply(false,true);
                 var mat=new Material(Studio.Paint("FFFFFF")){name="Peinado "+who};
                 mat.SetTexture("_BaseMap",t);
-                mat.SetFloat("_Smoothness",.19f);
+                mat.SetFloat("_Smoothness",.265f);
                 return new Style{mesh=m,material=mat,tones=t};
             }
         }

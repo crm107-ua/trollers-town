@@ -45,7 +45,7 @@ namespace TT
             EditorBuildSettings.scenes=new[]{new EditorBuildSettingsScene(Game,true),new EditorBuildSettingsScene(Tour,true)};
             PlayerSettings.companyName="The Trollers";
             PlayerSettings.productName="Trollers Town";
-            PlayerSettings.bundleVersion="0.7.0";
+            PlayerSettings.bundleVersion="0.8.0";
             PlayerSettings.SetApplicationIdentifier(UnityEditor.Build.NamedBuildTarget.Standalone,"es.trollers.town");
             PlayerSettings.fullScreenMode=FullScreenMode.Windowed;
             PlayerSettings.defaultScreenHeight=720;PlayerSettings.defaultScreenWidth=1280;
@@ -85,6 +85,26 @@ namespace TT
             RenderSettings.ambientGroundColor=new Color(.4f,.35f,.34f);
             RenderSettings.sun=loop.sun;
             if(!EditorSceneManager.SaveScene(scene,path))throw new Exception("No se ha podido guardar "+path);
+        }
+        // scripts/unity.py web invokes this from the isolated WebEditor copy.
+        // Do not change the active build target or packages of the main editor.
+        public static void Web()
+        {
+            if(Application.isPlaying)throw new InvalidOperationException("Detén la partida antes de compilar.");
+            if(!BuildPipeline.IsBuildTargetSupported(BuildTargetGroup.WebGL,BuildTarget.WebGL))
+                throw new Exception("Falta Web Build Support de Unity.");
+            if(!File.Exists(Path.Combine(Application.dataPath,"../.tt-web")))
+                throw new InvalidOperationException("Usa python3 scripts/unity.py web desde la raíz del repositorio.");
+            var folder=Path.GetFullPath(Path.Combine(Application.dataPath,"../../Web"));
+            Directory.CreateDirectory(folder);
+            PlayerSettings.WebGL.compressionFormat=WebGLCompressionFormat.Gzip;
+            PlayerSettings.WebGL.dataCaching=true;
+            PlayerSettings.WebGL.initialMemorySize=384;
+            PlayerSettings.WebGL.maximumMemorySize=2048;
+            var report=BuildPipeline.BuildPlayer(new BuildPlayerOptions{
+                scenes=new[]{Game,Tour},locationPathName=folder,target=BuildTarget.WebGL,options=BuildOptions.None});
+            Debug.Log("[TT] WebGL / "+report.summary.result+" / "+report.summary.totalErrors+" errores / "+report.summary.totalSize+" bytes");
+            if(report.summary.result!=BuildResult.Succeeded)throw new Exception("No se pudo crear el juego web.");
         }
         [MenuItem("Trollers/Compilar/macOS")]
         public static void Mac()=>Compile(BuildTarget.StandaloneOSX, "x64arm64", "Mac");

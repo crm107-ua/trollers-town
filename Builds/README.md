@@ -1,14 +1,18 @@
-# Aplicaciones de One More Friday 0.7.0
+# Aplicaciones de One More Friday 0.8.0
 
 Elige una descarga y extrae el ZIP completo. Puedes jugar sin instalar Unity.
 
 | Equipo | Archivo | Qué abrir tras extraer |
 | --- | --- | --- |
-| Mac con Apple Silicon o Intel | [Mac universal](https://github.com/crm107-ua/trollers-town/raw/refs/heads/main/Builds/Paquetes/Trollers-Town-Mac.zip) · 113,4 MiB | `Builds/Mac/Trollers Town.app` |
-| PC Windows Intel o AMD | [Windows x64](https://github.com/crm107-ua/trollers-town/raw/refs/heads/main/Builds/Paquetes/Trollers-Town-Windows.zip) · 112,6 MiB | `Builds/Windows/Trollers Town.exe` |
-| PC Windows ARM64 | [Windows ARM64](https://github.com/crm107-ua/trollers-town/raw/refs/heads/main/Builds/Paquetes/Trollers-Town-Windows-ARM64.zip) · 108,6 MiB | `Builds/Windows-ARM64/Trollers Town.exe` |
+| Mac con Apple Silicon o Intel | [Mac universal](https://github.com/crm107-ua/trollers-town/raw/refs/heads/main/Builds/Paquetes/Trollers-Town-Mac.zip) · 150,8 MiB | `Builds/Mac/Trollers Town.app` |
+| PC Windows Intel o AMD | [Windows x64](https://github.com/crm107-ua/trollers-town/raw/refs/heads/main/Builds/Paquetes/Trollers-Town-Windows.zip) · 149,7 MiB | `Builds/Windows/Trollers Town.exe` |
+| PC Windows ARM64 | [Windows ARM64](https://github.com/crm107-ua/trollers-town/raw/refs/heads/main/Builds/Paquetes/Trollers-Town-Windows-ARM64.zip) · 145,7 MiB | `Builds/Windows-ARM64/Trollers Town.exe` |
 
-La carpeta superior de cada ZIP incluye la [guía](../LEEME.md), el estado, el callejero, los créditos y la licencia del modelo facial. Conserva junto al ejecutable de Windows los archivos y carpetas que lo acompañan. Mac lleva firma local sin notarización. Se probó el arranque en un M1 Pro. Queda por probar la ejecución en Windows y en Mac Intel.
+La carpeta superior de cada ZIP de escritorio incluye la [guía](../LEEME.md), el estado, el callejero, los créditos y la licencia del modelo facial. Conserva junto al ejecutable de Windows los archivos y carpetas que lo acompañan. Mac lleva firma local sin notarización. Se probó el arranque en un M1 Pro. Queda por probar la ejecución en Windows y en Mac Intel.
+
+## Navegador
+
+Desde el clon ejecuta `python3 scripts/web.py --open`. Se descarga el [ZIP WebGL](https://github.com/crm107-ua/trollers-town/raw/refs/heads/main/Builds/Paquetes/Trollers-Town-Web.zip) de 69,6 MiB si hace falta. Si descargaste el ZIP directamente, extráelo y ejecuta `python3 web.py --open` desde esa carpeta. Se sirve por HTTP local con las cabeceras para gzip. Consulta la [guía web](../docs/WEB.md) para publicar o probar una compilación recién generada.
 
 ## Obtener los ZIP desde Git
 
@@ -18,7 +22,7 @@ Los paquetes se guardan en [Paquetes](Paquetes) con Git LFS. El clon de desarrol
 git lfs pull --include="Builds/Paquetes/Trollers-Town-Windows.zip" --exclude=""
 ```
 
-Para descargar y verificar los tres, ejecuta `python3 scripts/setup.py --packages`. El script calcula [SHA-256](Paquetes/SHA256SUMS), comprueba la integridad del ZIP y busca las dos escenas y el ejecutable. En PowerShell usa `py -3` en lugar de `python3`.
+Para descargar y verificar los cuatro, ejecuta `python3 scripts/setup.py --packages`. El script calcula [SHA-256](Paquetes/SHA256SUMS), comprueba la integridad del ZIP y busca las escenas y el ejecutable en escritorio y los archivos de carga y datos en la web. En PowerShell usa `py -3` en lugar de `python3`.
 
 ## Preparar una actualización
 
@@ -26,7 +30,8 @@ Genera el juego según [Pruebas y compilaciones](../docs/PRUEBAS.md). Usa las ca
 
 | Objetivo | Comando |
 | --- | --- |
-| Preparar los tres ZIP desde macOS | `python3 scripts/pack.py mac windows windows-arm64` |
+| Preparar los tres ZIP de escritorio desde macOS | `python3 scripts/pack.py mac windows windows-arm64` |
+| Preparar el ZIP web | `python3 scripts/web.py --pack` |
 | Actualizar solo Windows x64 desde Windows | `py -3 scripts/pack.py windows` |
 | Comprobar todos los ZIP presentes | `python3 scripts/check.py --packages` |
 

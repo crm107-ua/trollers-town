@@ -10,6 +10,12 @@ Este archivo sirve de entrada común para asistentes que trabajan en el reposito
 4. Si Unity ya tiene la copia abierta, trabaja sobre ese editor. Con Unity CLI disponible, `unity status --json` permite comprobar ruta, versión y estado. Confirma la ruta antes de controlar una instancia. Para ejecutar por lotes usa una copia cerrada.
 5. Registra el alcance en la incidencia o propuesta de cambio. Si hay agentes en paralelo, reparte rutas concretas y acuerda de antemano quién integra escenas, recursos comunes y cambios en las pruebas.
 
+## Cambios gráficos y de jugabilidad
+
+Para cambios visuales consulta [dirección artística](docs/DIRECCION-ARTISTICA.md), [rasantes](docs/FACHADAS.md) y [avatares](docs/PERSONAJES.md). Guarda el mismo encuadre antes y después, con luz y plataforma. Registra el alcance real de la comparación. Distingue los alzados estimados de los cotejados con referencias.
+
+Conserva las tres entradas de juego y prueba [WebGL](docs/WEB.md) además de escritorio. Los vecinos y los rivales tienen poblaciones separadas. Comprueba que los ajustes del cielo no cambien los plazos del viernes. Si otra persona tiene una partida en marcha, ejecuta las pruebas de menú y recorrido en una copia limpia. Los ensayos cambian el modo y la posición.
+
 ## Qué información manda
 
 - Las escenas, el código, las pruebas y `ProjectSettings/ProjectVersion.txt` describen el producto actual. [ESTADO.md](ESTADO.md) registra el hito jugable. [LEEME.md](LEEME.md) es la guía para jugar.

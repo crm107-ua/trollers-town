@@ -54,7 +54,7 @@ namespace TT
             var old=GUI.matrix;GUI.matrix=Matrix4x4.TRS(new Vector3(dx*scale,dy*scale,0),Quaternion.identity,Vector3.one*scale);
             if(mode==ScreenMode.Roster)RosterPanel(dx,dy);
             else if(mode==ScreenMode.Title)Cover(dx,dy);
-            else if(live){HUD();if(phone){Box(-dx,-dy,1280+dx*2,720+dy*2,Alpha(Ink,.68f));Phone();}}
+            else if(live){if(encounter!=null)CombatHUD();else HUD();if(phone){Box(-dx,-dy,1280+dx*2,720+dy*2,Alpha(Ink,.68f));Phone();}}
             else{
                 Box(-dx,-dy,1280+dx*2,720+dy*2,Alpha(Ink,.81f));
                 if(mode==ScreenMode.Cards)Rewards();else Panel();
@@ -67,53 +67,6 @@ namespace TT
             seedField=seed.ToString();StartRun(seed,role,false,true);
         }
         void Open(ScreenMode next){previous=mode;SetMode(next);}
-        void Cover(float dx,float dy)
-        {
-            if(!fade){
-                fade=new Texture2D(128,1,TextureFormat.RGBA32,false);
-                fade.wrapMode=TextureWrapMode.Clamp;
-                for(int j=0;j<128;j++)fade.SetPixel(j,0,new Color(1,1,1,Mathf.SmoothStep(1,0,j/127f)));
-                fade.Apply();
-            }
-            Box(-dx,-dy,494+dx,720+dy*2,Ink);
-            GUI.color=Ink.linear;GUI.DrawTexture(new Rect(493,-dy,171,720+dy*2),fade);GUI.color=White;
-            Box(48,38,28,5,Mint);Box(80,38,9,5,Orange);
-            Text(100,27,394,28,"IBI    /    ALICANTE         20:00 — 07:00",14,Mist);
-            Text(44,59,435,48,"THE",40,Mint);
-            Text(45,99,499,100,"TROLLERS",76,Hex("BC463D"));
-            Text(41,94,502,100,"TROLLERS",76,Peach);
-            Box(48,199,292,34,Orange);
-            Center(48,199,292,34,"O N E   M O R E   F R I D A Y",17,Ink);
-            Text(48,246,426,55,"Tres encargos. Un pato. Y alguien que lleva tu cara. Vuelve a la sede antes de las siete.",18,Peach,false);
-            Text(48,309,441,24,"GABINETE     /     "+(role+1).ToString("00")+"  DE  18",14,Mint);
-            Box(48,342,422,100,Slate);Box(48,342,5,100,Orange);
-            Text(68,347,380,36,Names[role],23,Peach);
-            Text(68,380,386,24,Roles[role],15,Mint);
-            Text(68,405,392,28,Skills[role],15,White,false);
-            if(Button(48,454,49,46,"‹",false,26))CoverStep(-1);
-            if(Button(106,454,306,46,"Elegir personaje     /     P",false,17))OpenRoster();
-            if(Button(421,454,49,46,"›",false,26))CoverStep(1);
-            Box(48,519,422,1,Slate);
-            Text(48,530,93,33,"SEMILLA",14,Mist);Box(146,530,152,34,Slate);
-            string input=GUI.TextField(new Rect(146,530,152,34),seedField,9,edit);
-            if(input.Length==0 || int.TryParse(input,out _))seedField=input;
-            if(Button(308,530,162,34,"Al azar",false,15))seedField=Random.Range(1000,999999).ToString();
-            if(Button(48,582,422,56,"EMPEZAR EL VIERNES      /      ENTER",true,19))Begin();
-            if(Button(48,650,203,37,"Cómo jugar",false,15))Open(ScreenMode.Instructions);
-            if(Button(259,650,211,37,"Ajustes",false,15))Open(ScreenMode.Settings);
-            Box(938,31,299,39,Alpha(Ink,.92f));Diamond(958,50,12,Orange);
-            Text(979,31,250,39,profile.prestige+"  PRESTIGIO    /    "+profile.wins+"  NOCHES",14,Peach);
-            if(Button(665,637,278,50,"Paseo por el casco antiguo",false,16))StartRun(2712,role,true,true);
-            if(Button(954,637,162,50,"Álbum",false,16))Open(ScreenMode.Album);
-            if(Button(1127,637,110,50,"Salir",false,16)){
-#if UNITY_EDITOR
-                UnityEditor.EditorApplication.isPlaying=false;
-#else
-                Application.Quit();
-#endif
-            }
-            if(!string.IsNullOrEmpty(profile.lastError))Center(550,574,700,48,profile.lastError,15,Red);
-        }
         void SelectCard(int i)
         {
             if(n.choices.Length!=3)return;
@@ -145,6 +98,8 @@ namespace TT
             Text(x,132,w,63,title,39,Peach);
             switch(mode){
                 case ScreenMode.Pause:
+                    if(Button(x,592,309,42,"Y   Clima · "+WeatherName))NextWeather();
+                    if(Button(x+323,592,309,42,"U   Luz · "+LightName))NextLight();
                     if(Button(x,232,w,56,"Continuar",true))Resume();
                     if(Button(x,305,w,56,"Cambiar personaje    /    P"))OpenRoster();
                     if(Button(x,524,w,56,"Cómo jugar"))Open(ScreenMode.Instructions);

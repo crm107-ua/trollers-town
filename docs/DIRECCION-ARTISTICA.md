@@ -1,0 +1,40 @@
+# Dirección artística · Ibi a pie de calle
+
+**Objetivo**. Que alguien de Ibi pueda reconocer su calle al entrar por una esquina, encontrar su portal y distinguir a los miembros del grupo por la cara, la silueta y la forma de caminar. El acabado buscado es fotorrealista tanto de cerca como en movimiento. El prototipo 0.8 sigue siendo una interpretación 3D. Las alturas de pisos, los accesorios de las fachadas y los perfiles faciales requieren más referencias.
+
+![La Palla desde la entrada sur, en Play](imagenes/Plaza2.png)
+
+## Referencias que guían la escena
+
+- La [plaza en Maps](https://www.google.com/maps/search/?api=1&query=Pla%C3%A7a+de+la+Palla+Ibi+Alicante) y la [vista a pie de calle](https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=38.6255236,-0.5760743&heading=12&pitch=7) sirven para cotejar escala y distribución. La panorámica revisada en el número 16 lleva fecha de noviembre de 2018. El enlace puede abrir imágenes más recientes. Se compararon losas rectangulares, bancos bajos, alcorques, el asiento alrededor del árbol, un quiosco y la alternancia de revoco, persianas, zócalos y forja. Los modelos son propios. Los comercios actuales y su rotulación quedan por contrastar.
+- [Turismo Ibi](https://turismoibi.net/visitar/plaza-de-la-palla/) y la [ficha de la fuente](https://ibi.es/wp-content/uploads/2024/08/CATLG-11.pdf) complementan la lectura de la plaza. Consultar [fachadas](FACHADAS.md) antes de modificar pendientes. El Catastro da superficies y datos de plantas. Faltan alzados medidos de cada frente.
+- En [Afterlight](https://afterlight-piscine-des-ormes.openai.chatgpt.site/) se inspeccionaron la escena y el JavaScript público distribuido al navegador. Interesan las siluetas a contraluz, el polvo dentro de los rayos, el relieve según material y la separación de planos por color. En Unity se implementan con recursos propios y URP. No se distribuye código, modelos, texturas ni capturas de esa experiencia.
+- En la portada, deja espacio a la izquierda para leer las cuatro acciones. A la derecha, el personaje conserva mirada, respiración y movimiento de hombros. La cámara deriva suavemente y otros miembros cruzan por detrás. El selector usa las mismas caras. Ver [personajes](PERSONAJES.md) para encuadres, articulaciones y procedencia.
+
+## Planos para comparar cambios
+
+Las imágenes se renderizaron con la cámara del juego en Play. El ensayo aisló la vista 3D sin dibujar el HUD. Usa 1920 × 1080 en escritorio, el perfil de calidad habitual y la semilla 2712. En la tabla, los puntos son coordenadas XYZ de Unity en metros y el ángulo indica el campo de visión vertical.
+
+| Referencia | Posición | Mirar hacia | Ángulo | Qué revisar |
+|---|---|---|---|---|
+| [Plaza](imagenes/Plaza2.png) | −3.2, 1.65, −7.2 | 2.5, 3.8, −26 | 53° | Árbol, agua, losas, altura de comercios y banco circular. |
+| [Cruce](imagenes/Cruce.png) | −10, 1.53, −2 | −16, 2, 18 | 62° | Umbral, herrajes, alfeizar, tela del toldo, zócalo y pendiente. |
+| [Aguacero](imagenes/Lluvia.png) | −3.2, 1.65, −7.2 | 2.5, 3.8, −26 | 53° | Charcos, respuesta a las luces, gotas y contraste del peatón. |
+| [Cielo despejado](imagenes/CieloIbi.png) | −3.2, 1.65, −7.2 | 2.5, 9, −26 | 65° | Estrellas sobre las cubiertas y transición del azul al ámbar de las farolas. |
+| [Retrato](imagenes/RetratoCarlos.png) | Portada | Actor 4 | Variable | Foco en los ojos, reflejo en las gafas, pelo y costuras. |
+
+| Tras la lluvia | Noche despejada |
+|---|---|
+| ![La fuente y el suelo bajo la lluvia](imagenes/Lluvia.png) | ![Estrellas desde la plaza](imagenes/CieloIbi.png) |
+
+## Criterios de aceptación para los siguientes tramos
+
+1. **Situar antes de decorar.** Registrar calle, esquina, lado, coordenadas, fecha y fuente de cada referencia. Revisar primero la Palla, la iglesia, la Tartana, Reis Catòlics y el Derramador. Distinguir lo contrastado en foto, lo medido y lo inferido. Mantener una lista de discrepancias por tramo. Los elementos genéricos siguen marcados como aproximaciones.
+2. **Comparar contra la calle desde ambos extremos.** Contar plantas visibles, ejes de huecos y balcones. Contrastar longitud del frente, cubiertas, zócalo, rótulos, tipo de persiana y altura relativa del portal. En una pendiente repetir la prueba desde la acera opuesta y de noche. Comprobar la alineación de las ventanas iluminadas. Ningún hueco medible debe quedar bajo la superficie local.
+3. **Probar el material a tres distancias.** A un metro buscar juntas, fibra, desgaste, profundidad en marcos y rugosidad. A diez metros revisar repetición y cambios bruscos en el detalle. A cincuenta metros comprobar la lectura de la manzana y que las aristas no parpadeen. Repetir con sol rasante y lluvia. Usar albedo sRGB y normales lineales. Evitar sombras pintadas que contradigan la posición solar.
+4. **Revisar el reparto en movimiento.** Comparar de frente, a tres cuartos y de perfil con fotos autorizadas. Probar marcha, frenado, giros, carrera, escalones, manos con carga y cambio de personaje. Registrar qué zonas carecen de referencia. Los 18 modelos comparten el esqueleto y conservan rasgos estilizados. Quedan por afinar pelo, tejidos, ojos, manos, expresiones y diferencias individuales de marcha.
+5. **Medir antes de publicar.** Conservar imágenes del antes y el después, plataforma, resolución, tiempos de cuadro, peso de descarga y ruta. Repetir el giro completo en la plaza y una calle larga en [navegador](WEB.md). El objetivo es 60 fps en escritorio y al menos 30 fps sostenidos en el perfil web de referencia. Son metas pendientes de medición en varios equipos.
+
+## Dónde intervenir
+
+La corrección de cotas vive en `IbiGrade` e `IbiFacades`. El detalle próximo lo construye `FacadeRelief`. El conjunto de la plaza y la vegetación se reparten entre `PlacaIbi` y `Breeze`. `Fotografia` gestiona exposición, ACES, antialiasing y profundidad de campo. `TiempoIbi` controla luz, viento, lluvia y humedad. Los shaders y texturas están en [Resources](../Trollers%20Town/Assets/Trollers/Resources). Los materiales externos con atribución están en [créditos](../CREDITOS.txt).

@@ -418,10 +418,16 @@ namespace TT
 
         static void Store(string destination, string json)
         {
+#if UNITY_WEBGL && !UNITY_EDITOR
+            // IDBFS writes are mirrored by the player. File.Replace has no
+            // atomic equivalent there. Retain the independent backup file.
+            File.WriteAllText(destination, json);
+#else
             string temp = destination + ".tmp";
             File.WriteAllText(temp, json);
             if (File.Exists(destination)) File.Replace(temp, destination, null);
             else File.Move(temp, destination);
+#endif
         }
 
         public void Credit(Night n, int value)

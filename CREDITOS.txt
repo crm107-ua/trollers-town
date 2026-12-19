@@ -7,8 +7,8 @@ CALLEJERO DE IBI
 espacio público proceden de OpenStreetMap.
 https://www.openstreetmap.org/copyright
 
-El archivo Callejero-Ibi.geojson contiene la base de datos derivada del
-callejero y se distribuye bajo la Open Database License (ODbL) 1.0.
+Callejero-Ibi.geojson y Senales.json contienen datos derivados del
+callejero y de la señalización. Se distribuyen bajo la Open Database License (ODbL) 1.0.
 https://opendatacommons.org/licenses/odbl/1-0/
 
 El área de consulta abarca de −0,619° a −0,551° de longitud y de 38,598° a
@@ -67,3 +67,24 @@ MediaPipe, Google. Modelo facial canónico adaptado para los personajes.
 Licencia Apache 2.0.
 https://github.com/google-ai-edge/mediapipe
 https://www.apache.org/licenses/LICENSE-2.0
+
+MATERIALES DE IBI
+
+Poly Haven, albedo y normales OpenGL de cuatro superficies CC0.
+https://polyhaven.com/license
+Plastered Wall · Amal Kumar · https://polyhaven.com/a/plastered_wall
+Clay Roof Tiles 02 · Amal Kumar · https://polyhaven.com/a/clay_roof_tiles_02
+Asphalt 04 · Jenelle van Heerden y Sergej Majboroda · https://polyhaven.com/a/asphalt_04
+Concrete Floor Worn 001 · Dimitrios Savva y Rico Cilliers
+https://polyhaven.com/a/concrete_floor_worn_001
+
+PLAZA Y TIPOGRAFÍA
+
+Turismo Ibi, Plaza de la Palla.
+https://turismoibi.net/visitar/plaza-de-la-palla/
+Referencia visual de la plaza en Google Maps y Street View, noviembre de 2018.
+Los modelos y las texturas del juego no incluyen panoramas ni teselas de Google.
+
+Anton Regular · The Anton Project Authors · SIL Open Font License 1.1
+https://github.com/google/fonts/tree/main/ofl/anton
+Licencia en docs/licencias/Anton-OFL.txt y Anton-OFL.txt en cada paquete.

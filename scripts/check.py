@@ -99,6 +99,31 @@ def project(files, light):
     print(f"Unity {version} · {len(scenes)} escenas · {len(seen)} GUID · {len(deps)} paquetes directos")
 
 
+def presentation():
+    resources = TT / "Resources"
+    for shader in ("FachadasIbi", "PlacaIbi", "Cielo", "Bruma", "Patina", "Polen", "Lluvia"):
+        content(resources / (shader + ".shader"), 500, False)
+    from xml.etree import ElementTree
+    linker = ElementTree.parse(TT / "link.xml")
+    physics = linker.find("assembly[@fullname='UnityEngine.PhysicsModule']")
+    for collider in ("CapsuleCollider", "SphereCollider", "BoxCollider", "MeshCollider"):
+        require(physics is not None and physics.find(f"type[@fullname='UnityEngine.{collider}'][@preserve='all']") is not None,
+                f"WebGL requiere conservar {collider} en link.xml")
+    content(resources / "Anton-Regular.ttf", 30000, False)
+    content(ROOT / "docs/licencias/Anton-OFL.txt", 1000, False)
+    for surface in ("asphalt_04", "concrete_floor_worn_001", "plastered_wall", "clay_roof_tiles_02"):
+        for suffix, srgb in (("", 1), ("_n", 0)):
+            image = resources / (surface + suffix + ".jpg")
+            content(image, 10000, False)
+            require(f"sRGBTexture: {srgb}" in read(image.with_suffix(".jpg.meta")), f"Revisa el espacio de color de {image}")
+    signs = json.loads(read(resources / "Senales.json"))["signs"]
+    require(len(signs) == len({row["id"] for row in signs}) > 0, "Faltan señales o hay nodos repetidos")
+    for row in signs:
+        require(row["kind"] in {"stop", "give_way", "crossing", "bus_stop"}, f"Tipo de señal desconocido en {row['id']}")
+        require(abs(row["ux"]**2 + row["uz"]**2 - 1) < .001, f"Orientación incorrecta en {row['id']}")
+    print(f"Presentación · 7 shaders, 4 pares de mapas y {len(signs)} referencias de señalización")
+
+
 def archives(files):
     source, mirror = ROOT / "Trollers_Docs", TT / "Editor/Documentacion"
     def rels(directory):
@@ -132,6 +157,8 @@ def archives(files):
 def packages(full):
     lines = read(PACKS / "SHA256SUMS").splitlines()
     manifest = {line.split()[1]: line.split()[0] for line in lines if line.strip()}
+    require(set(manifest) == {f"Trollers-Town-{name}.zip" for name in ("Mac", "Windows", "Windows-ARM64", "Web")},
+            "El manifiesto debe incluir Mac, Windows x64, Windows ARM64 y Web")
     require(set(manifest) == {p.name for p in PACKS.glob("*.zip")}, "Lista de ZIP distinta del manifiesto")
     for name, checksum in manifest.items():
         if not re.fullmatch(r"Trollers-Town-[A-Za-z0-9-]+\.zip", name):
@@ -142,7 +169,18 @@ def packages(full):
             with ZipFile(path) as z:
                 require(z.testzip() is None, f"ZIP dañado: {name}")
                 require(not any("DontShip" in p or "BackUpThisFolder" in p for p in z.namelist()), f"Respaldo de Unity en {name}")
-                for suffix in ["/level0", "/level1", "/Assembly-CSharp.dll", "/LEEME.md", "/CREDITOS.txt",
+                if name == "Trollers-Town-Web.zip":
+                    from web import FILES, LICENSES
+                    require(set(z.namelist()) == set(FILES) | set(LICENSES), "Entrega web incompleta")
+                    for name_in_zip, source in [("index.html", "scripts/web/index.html"), ("web.py", "scripts/web.py")]:
+                        require(z.read(name_in_zip).decode("utf-8").splitlines() == read(ROOT / source).splitlines(),
+                                f"Archivo web obsoleto en el ZIP: {name_in_zip}")
+                    for resource in FILES:
+                        if resource.endswith(".gz"):
+                            with z.open(resource) as entry:
+                                require(entry.read(2) == b"\x1f\x8b", f"Gzip incorrecto en {resource}")
+                    continue
+                for suffix in ["/level0", "/level1", "/Assembly-CSharp.dll", "/LEEME.md", "/CREDITOS.txt", "/Anton-OFL.txt", "/Senales.json",
                                "/MacOS/Trollers Town" if "Mac" in name else "/Trollers Town.exe"]:
                     require(any(n.endswith(suffix) for n in z.namelist()), f"Falta {suffix} en {name}")
     print(f"{len(manifest)} paquetes · " + ("integridad y contenido verificados" if full else "manifiesto y SHA-256 de archivos o punteros"))
@@ -170,11 +208,12 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--ci", action="store_true", help="aceptar punteros LFS del proyecto sin descargar los binarios")
-    mode.add_argument("--packages", action="store_true", help="leer también los tres ZIP descargados")
+    mode.add_argument("--packages", action="store_true", help="leer también los cuatro ZIP descargados")
     args = parser.parse_args()
     files = set(git("ls-files", "-z").decode("utf-8").split("\0")) - {""}
     hygiene(files)
     project(files, args.ci)
+    presentation()
     archives(files)
     packages(args.packages)
     for problem in sorted(set(problems)):

@@ -1,6 +1,22 @@
-# Estado de producción · One More Friday 0.7.0
+# Estado de producción · One More Friday 0.8.0
 
-Prototipo individual para macOS universal y Windows x64 y ARM64. Proyecto en Unity 6000.7.1f1 con URP y el nuevo Input System. Las dos escenas comparten la ciudad y permiten recorrerla a pie.
+Prototipo individual para macOS universal, Windows x64, Windows ARM64 y navegador de escritorio con WebGL 2. Proyecto en Unity 6000.7.1f1 con URP y el nuevo Input System. Las dos escenas comparten la ciudad y permiten recorrerla a pie.
+
+## Cambios de la versión 0.8
+
+La portada encuadra al personaje en la plaza en tiempo real. Hay una segunda página para semilla, ajustes, ayuda, álbum y combate. El reparto conserva los índices de guardado y las referencias. Cambian la geometría facial, el pelo, las prendas, la mirada, las zancadas y el apoyo de pies. En el paseo y el viernes, los viandantes siguen los tramos de calle próximos. El encuentro opcional incorpora tres rivales generados, dos armas, daño por zona y separación física opcional. Es una primera versión de combate individual.
+
+El clima incluye cielo despejado, nubes, lluvia, pavimento húmedo, claros, luna y estrellas. La luz del paseo avanza con su propio ciclo. En la partida normal, los ajustes de luz y clima son visuales. Y y U permiten comparar una misma calle en condiciones diferentes.
+
+La Palla incorpora cambios en fuente, quiosco, bancos, rejillas, pavimento y árboles. El resto del pueblo usa materiales de 2048 px en escritorio y hasta 1024 px en navegador. De 172 referencias de tráfico se instalan 168 señales. Se corrigen rasantes en la geometría de los sectores cargados y se añade relieve alrededor de la cámara. Sigue pendiente identificar plantas, escaparates, rótulos, herrajes y colores por dirección. La documentación de arte, fachadas y personajes distingue datos, interpretación y trabajo pendiente.
+
+### Ensayo de 0.8 en Unity 6000.7.1f1
+
+Las compilaciones de macOS universal y Windows x64 y ARM64 terminaron con cero errores. El jugador de macOS arrancó con Metal en un M1 Pro y registró los 1.141 trazados, 7 fuentes ornamentales y 168 señales. Queda por probar la ejecución en Windows y en Mac Intel. La firma de Mac es local, sin notarización.
+
+- 18.572 fachadas y 53.384 vanos. Ningún bajo medido queda bajo el terreno. Altura mínima de umbral 3,4 cm. Altura libre mínima de toldos 2,304 m en la malla base y 2,197 m en detalle. Se contabilizan por separado 128 vanos periféricos sin acera representada.
+- Presentación en Play con 7 shaders y 4 pares de mapas. Se observaron 12 peatones, aguacero y noche. El ensayo de combate usó un impacto con separación y tres bajas sin ella.
+- 758 comprobaciones de reglas, 18 avatares y sus dobles, 108 poses y ensayo de recorridos de juego en una copia de pruebas. Los resultados detallados de 0.7 se conservan debajo como referencia histórica.
 
 ## Cambios de la versión 0.7
 
@@ -77,7 +93,7 @@ El proyecto lleva incorporadas las mallas y los materiales de los rostros en `As
 
 Para reconstruir los materiales, mantén la carpeta original `PERSONAJES` junto a `Trollers Town` y abre **Trollers → Personajes → Preparar rostros**. El proceso utiliza las correspondencias almacenadas en `Editor/Caras.bytes`. Si cambias una foto o su encuadre, habrá que volver a ajustar esas coordenadas. El rostro de Rubén utiliza su referencia frontal del minijuego, con el vestuario de Formación. La máscara del arlequín se ajustó manualmente.
 
-## Aplicaciones
+## Aplicaciones de la versión 0.7
 
 Unity comunicó cero errores en las tres compilaciones finales. Se confirmó la arquitectura de los ejecutables y las bibliotecas de cada plataforma, la presencia de ambas escenas, el código del cambio de personaje y el banco de rostros. La aplicación de macOS incluye arm64 y x86_64. Se verificaron la firma local y el inicio en el Mac con M1 Pro. El registro del jugador confirmó la versión 0.7.0, los 1.141 trazados y las siete fuentes ornamentales. La firma de Mac es local, sin notarización. Las compilaciones de Windows y la ejecución nativa en un Mac Intel quedan pendientes de prueba en esos equipos.
 
@@ -90,6 +106,6 @@ En la carpeta `Tools` del proyecto están los generadores opcionales para recrea
 - **Recorrido completo en Play** comprueba las transiciones de misión con los tres ministros iniciales, el Suplente, el Pato y el reinicio. Emplea saltos de posición y de tiempo para aislar las reglas.
 - En el editor, **Alt + F1 a F6** lleva a la sede, el kebab, las máquinas, el parque, la iglesia y Los Arge. Durante una partida, **Alt + F7** adelanta una hora, **Alt + F8** activa el Suplente y **Alt + F9** cambia el decreto. Algunos teclados de Mac requieren también Fn.
 
-Con Play detenido, **Trollers → Compilar** genera las aplicaciones en `Builds/Mac` o `Builds/Windows` junto al proyecto. Para generar Windows x64 desde Mac se utiliza Windows Build Support (Mono).
+Con Play detenido, **Trollers → Compilar** genera las aplicaciones de escritorio en `Builds/Mac`, `Builds/Windows` o `Builds/Windows-ARM64` junto al proyecto. Para web usa `python3 scripts/unity.py web` desde la raíz del repositorio y `python3 scripts/web.py --local --open`. Para generar Windows x64 desde Mac se utiliza Windows Build Support (Mono).
 
-La versión 0.7 cubre una noche individual y el paseo. Los vehículos, el cooperativo, la campaña y los demás proyectos del catálogo quedan fuera de esta entrega.
+La versión 0.8 cubre una noche individual, el paseo y el combate opcional. Los vehículos, el cooperativo, la campaña y los demás proyectos del catálogo quedan fuera de esta entrega.

@@ -28,6 +28,8 @@ namespace TT
         public enum ScreenMode { Title, Play, Pause, Cards, Decree, Close, QuitRun, Results, Settings, Album, Instructions, Roster }
         ScreenMode mode,previous;
         CharacterController motor;
+        Stride stride;
+        Pedestrians gente;
         Figure avatar;
         Figure[] cast;
         Transform run, front, desk;
@@ -62,12 +64,29 @@ namespace TT
             sky=new Material(Resources.Load<Shader>("Cielo"));
             RenderSettings.skybox=sky;RenderSettings.ambientMode=AmbientMode.Trilight;
             RenderSettings.sun=sun;RenderSettings.fog=true;RenderSettings.fogMode=FogMode.ExponentialSquared;
-            var cull=new float[32]; cull[0]=395;cull[8]=780;cam.layerCullDistances=cull;cam.layerCullSpherical=true;
+            var cull=new float[32]; cull[0]=395;cull[8]=780;
+#if UNITY_WEBGL && !UNITY_EDITOR
+            cull[0]=170;cull[8]=420;
+#endif
+            cam.layerCullDistances=cull;
             cam.farClipPlane=3100;cam.nearClipPlane=.045f;cam.clearFlags=CameraClearFlags.Skybox;
             town=new Town();
             if(!city || city.roads==null || city.roads.Length==0){Debug.LogError("La escena requiere el prefab geográfico de Ibi.");enabled=false;return;}
+            // The navigation network, mission anchors and terrain use the same metre frame.
+            // Reset the runtime instance only. Preserve unsaved placement experiments in the editor.
+            var map=city.transform;
+            if(map.position.sqrMagnitude>.000001f || Quaternion.Angle(map.rotation,Quaternion.identity)>.01f ||
+                (map.localScale-Vector3.one).sqrMagnitude>.000001f){
+                map.SetPositionAndRotation(Vector3.zero,Quaternion.identity);
+                map.localScale=Vector3.one;
+                Physics.SyncTransforms();
+                Debug.Log("[TT] Ibi alineado en Play con el origen de la Palla.");
+            }
             town.Attach(city);
-            Debug.Log("[TT] "+Application.version+" • Ibi • "+city.roads.Length+" trazados • "+city.decorative.Length+" fuentes ornamentales");
+            int signCount=town.InstallRoadSigns(city);
+            IbiFacades.Install(city,cam);
+            Optics();
+            Debug.Log("[TT] "+Application.version+" • Ibi • "+city.roads.Length+" trazados • "+city.decorative.Length+" fuentes ornamentales • "+signCount+" señales");
             breeze=new Breeze(transform,town.decorative,town.trees,town.fountains,town.faces);
             letters=new Material(Resources.Load<Shader>("Letters"));
             letters.mainTexture=Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf").material.mainTexture;
@@ -85,10 +104,11 @@ namespace TT
             lamp.intensity=55;lamp.color=new Color(1,.96f,.82f);lamp.enabled=false;
             lamp.transform.localPosition=new Vector3(-.2f,-.1f,0);
             front=Group(transform,"Portada");
-            var key=Group(front,"Luz de portada",new Vector3(-1.25f,2.4f,-5.75f)).gameObject.AddComponent<Light>();
-            key.type=LightType.Point;key.range=7;key.intensity=11;key.color=new Color(1,.83f,.64f);
-            var fill=Group(front,"Contraluz",new Vector3(1.7f,2.6f,-.2f)).gameObject.AddComponent<Light>();
-            fill.type=LightType.Point;fill.range=6;fill.intensity=9;fill.color=new Color(.32f,.84f,1);
+            var key=keyLight=Group(front,"Luz de portada",new Vector3(-1.25f,2.4f,-5.75f)).gameObject.AddComponent<Light>();
+            key.type=LightType.Point;key.range=4.2f;key.intensity=5.1f;key.color=new Color(1,.89f,.76f);
+            var fill=edgeLight=Group(front,"Contraluz",new Vector3(1.7f,2.6f,-.2f)).gameObject.AddComponent<Light>();
+            fill.type=LightType.Point;fill.range=3.65f;fill.intensity=6.9f;fill.color=new Color(1,.76f,.47f);
+            Pollen();
             role=Mathf.Clamp(PlayerPrefs.GetInt("tt_actor",0),0,Cabinet.Count-1);
             cast=new Figure[3];
             RefreshCover();
@@ -111,11 +131,12 @@ namespace TT
         void OnDestroy()
         {
             Time.timeScale=1; Cursor.lockState=CursorLockMode.None; Cursor.visible=true;
-            audioKit?.Dispose();breeze?.Dispose();town?.Dispose();Studio.Release(); if(sky) Destroy(sky);if(letters) Destroy(letters);if(fade)Destroy(fade);
+            ReleaseLens();audioKit?.Dispose();breeze?.Dispose();town?.Dispose();Studio.Release(); if(sky) Destroy(sky);if(letters) Destroy(letters);if(fade)Destroy(fade);
         }
         void ResetRun()
         {
             if(run){run.gameObject.SetActive(false);Destroy(run.gameObject);}
+            gente=null;encounter=null;stride=default;
             shadows=null; cargo=null;n=null;avatar=null;lamp.enabled=false;
             phone=started=third=back=running=busy=settled=endingBonus=false;
             service=toast=prompt="";toastTime=stepDelay=totalTime=serviceTime=floorSpeed=gait=invTimer=glitch=0;
@@ -123,7 +144,7 @@ namespace TT
         }
         public void Title()
         {
-            ResetRun();RefreshCover();walk=false;desk.gameObject.SetActive(false);front.gameObject.SetActive(true);SetMode(ScreenMode.Title);Stage();
+            ResetRun();Page(false);RefreshCover();walk=false;desk.gameObject.SetActive(false);front.gameObject.SetActive(true);SetMode(ScreenMode.Title);Stage();
         }
         public void StartRun(int seed,int actor,bool walk=false,bool chaseCam=false)
         {
@@ -144,18 +165,19 @@ namespace TT
             }
             Warp(walk?new Vector3(-1,.091f,-8):new Vector3(0,.09f,-4.1f),walk?157:-76);
             Physics.SyncTransforms();
+            gente=new Pedestrians(this,run,seed);
             Resume();
             Say(walk?"Sigue las flechas hasta la plaza de la Iglesia. Tab abre el mapa.":"Viernes, 20:00. El reloj arranca al salir de la plaza. Tab abre tu móvil.");
             UpdateRoute(); Sky(0);
         }
         public void Warp(Vector3 position,float yaw=0)
         {
-            motor.enabled=false; player.position=safe=position; motor.enabled=true;
+            stride=default;motor.enabled=false; player.position=safe=position; motor.enabled=true;
             this.yaw=yaw;pitch=third?9:4;floorSpeed=0;Look(0);
         }
         void SetMode(ScreenMode next)
         {
-            mode=next;phone=false;
+            mode=next;phone=false;LensMode();
             Time.timeScale=(live || mode==ScreenMode.Title || n==null)?1:0;
             skipLook=true;LockCursor();
         }
@@ -181,7 +203,7 @@ namespace TT
             return t;
         }
         public void Sound(string id)=>audioKit?.Play(id);
-        public void Noise(Vector3 pos,float radius)=>shadows?.Hear(pos,radius);
+        public void Noise(Vector3 pos,float radius){shadows?.Hear(pos,radius);gente?.Alert(pos,radius);}
         public void Broke()=>n.BreakItem();
         public void Say(string text){
             if(text.StartsWith("05:")||text.StartsWith("06:")||text.StartsWith("Aviso"))Sound("radio");
@@ -207,43 +229,13 @@ namespace TT
             return delta.sqrMagnitude<maxDist*maxDist &&
                 Vector3.Dot(cam.transform.forward,(worldPos-cam.transform.position).normalized)>(third?.89f:.77f);
         }
-        void Sky(float minutes)
-        {
-            float dawn=Mathf.InverseLerp(595,659,minutes);
-            float darkness=Mathf.SmoothStep(0,1,Mathf.InverseLerp(0,230,minutes))*(1-dawn);
-            sky.SetFloat("_Night",darkness);sky.SetFloat("_Dawn",dawn);
-            sun.transform.rotation=Quaternion.Euler(23+darkness*18,142+minutes*.185f,0);
-            sun.color=Color.Lerp(new Color(1,.758f,.51f),new Color(.49f,.65f,.96f),darkness);
-            sun.intensity=Mathf.Lerp(1.63f,.50f,darkness);
-            RenderSettings.ambientSkyColor=Color.Lerp(new Color(.65f,.69f,.86f),new Color(.22f,.3f,.52f),darkness);
-            RenderSettings.ambientEquatorColor=Color.Lerp(new Color(.69f,.56f,.58f),new Color(.19f,.22f,.33f),darkness);
-            RenderSettings.ambientGroundColor=Color.Lerp(new Color(.4f,.31f,.28f),new Color(.08f,.1f,.16f),darkness);
-            RenderSettings.fogColor=Color.Lerp(new Color(.97f,.705f,.553f),new Color(.14f,.22f,.345f),darkness);
-            RenderSettings.fogDensity=(n!=null && n.drift>=60)?.024f:Mathf.Lerp(.0013f,.0078f,darkness);
-            breeze?.Tick(Time.deltaTime,cam.transform.position,effectsVol,darkness);
-            town.LightUp(minutes>=120 && minutes<636 && (n==null || n.decree!=3),darkness,cam.transform.position);
-        }
-        void Stage()
-        {
-            cam.fieldOfView=37;
-            float time=Time.unscaledTime;
-            cam.transform.position=new Vector3(-.45f+Mathf.Sin(time*.14f)*.105f,1.24f,-7.55f);
-            cam.transform.LookAt(new Vector3(-1.16f,.92f,-2.5f));
-            for(int i=0;i<3;i++){
-                int position=i;
-                var p=cast[i];
-                p.root.localPosition=new Vector3(position==0?0:position==1?1.01f:-1.01f,.01f,position==0?-3.32f:-2.46f);
-                p.root.rotation=Quaternion.Euler(0,position==1?213:position==2?161:184,0);
-                p.Animate(Time.unscaledDeltaTime,0);
-            }
-            Sky(135);
-        }
         void Update()
         {
             audioKit.Tick(n==null,live && !walk && cargo.Music,live,n?.minutes??0,effectsVol,musicVol,cam.transform.position,cargo!=null && !walk?cargo.SpeakerPos:default);
             if(mode==ScreenMode.Roster){UpdateRoster();return;}
             if((live || mode==ScreenMode.Title || mode==ScreenMode.Pause) && Down(Key.P)){OpenRoster();return;}
             if(n==null)Stage();
+            if(mode==ScreenMode.Title){CoverKeys();return;}
             if(!live){
                 if(Down(Key.Escape)){
                     if(mode==ScreenMode.Pause || mode==ScreenMode.Close || mode==ScreenMode.Decree)Resume();
@@ -252,18 +244,17 @@ namespace TT
                     else if(mode==ScreenMode.QuitRun)SetMode(ScreenMode.Pause);
                 }
                 else if(Down(Key.Enter) || Down(Key.NumpadEnter)){
-                    if(mode==ScreenMode.Title)Begin();
-                    else if(mode==ScreenMode.Decree || mode==ScreenMode.Pause) Resume();
+                    if(mode==ScreenMode.Decree || mode==ScreenMode.Pause) Resume();
                     else if(mode==ScreenMode.Results)Title();
                 }
-                else if(mode==ScreenMode.Cards || mode==ScreenMode.Title){
+                else if(mode==ScreenMode.Cards){
                     int i=Down(Key.Digit1)?0:Down(Key.Digit2)?1:Down(Key.Digit3)?2:-1;
-                    if(i>=0){if(mode==ScreenMode.Cards)SelectCard(i);else {role=i;RefreshCover();}}
+                    if(i>=0)SelectCard(i);
                 }
                 return;
             }
             if(Down(Key.Escape)){if(phone){phone=false;LockCursor();skipLook=true;}else SetMode(ScreenMode.Pause);return;}
-            if(Down(Key.Tab)){phone=!phone;skipLook=true;LockCursor();}
+            if(encounter==null && Down(Key.Tab)){phone=!phone;skipLook=true;LockCursor();}
             float dt=Time.deltaTime;
             toastTime-=dt; invTimer-=dt;glitch-=dt;
             bool moving=!phone && (Held(Key.A)||Held(Key.D)||Held(Key.W)||Held(Key.S));
@@ -276,7 +267,9 @@ namespace TT
             if(n.ended){Finish(false);return;}
             if(!live)return;
             Move(dt);
+            gente?.Tick(dt);
             TrackCamera();
+            if(encounter!=null){CombatTick(dt);Sky(n.minutes);return;}
             if(!phone){
                 Care(dt,moving);
                 if(!walk && live)cargo.Tick(dt);
@@ -312,7 +305,7 @@ namespace TT
         }
         void TrackCamera()
         {
-            cam.fieldOfView=third?66:73;
+            cam.fieldOfView=encounter!=null&&encounter.aim?44:third?58:68;
             float y=1.577f+(sway?Mathf.Sin(gait)*.027f:0);
             Vector3 eye=player.position+Vector3.up*y;
             var rot=Quaternion.Euler(pitch,yaw,flash && glitch>0?Mathf.Sin(glitch*56)*1.3f:0);
@@ -332,19 +325,21 @@ namespace TT
             if(motor.isGrounded){floorSpeed=-2;safe=player.position;
                 if(!phone && Down(Key.Space) && (walk || !cargo.Loaded))floorSpeed=5.1f;}
             floorSpeed=Mathf.Max(-30,floorSpeed-dt*18);
-            motor.Move((player.rotation*axes*speed+Vector3.up*floorSpeed)*dt);
+            if(phone)stride=default;
+            var travel=stride.Step(player.rotation*axes*speed,dt,motor.isGrounded,!walk&&cargo.Loaded);
+            motor.Move((travel+Vector3.up*floorSpeed)*dt);
             if(floorSpeed< -20 || player.position.y< -410)Warp(safe+Vector3.up*.16f,yaw);
-            float pace=axes.magnitude*speed;
+            float pace=new Vector2(motor.velocity.x,motor.velocity.z).magnitude;
             if(third){
                 var velocity=motor.velocity;velocity.y=0;
-                avatar.loadPoint=walk?null:cargo.HeldPosition;
-                avatar.Animate(dt,Mathf.Min(velocity.magnitude,speed),!walk && cargo.Loaded,service=="Banco" && busy,
+                avatar.loadPoint=encounter!=null?Grip():walk?null:cargo.HeldPosition;
+                avatar.Animate(dt,Mathf.Min(velocity.magnitude,speed),encounter!=null || (!walk && cargo.Loaded),service=="Banco" && busy,
                     player.InverseTransformDirection(velocity),!motor.isGrounded&&Mathf.Abs(floorSpeed)>2.1f,pitch);
             }
-            if(pace>0 && motor.isGrounded){
+            if(pace>.08f && motor.isGrounded){
                 gait+=dt*pace*3.1f;stepDelay-=dt;
                 if(stepDelay<=0){
-                    stepDelay=running?.285f:.432f;Sound("step");
+                    stepDelay=Stride.StepTime(pace);Sound("step");
                     if(running)Noise(player.position,n.Has("R4")?6:10);
                     if(n.bladder>=85){Sound("step");Noise(player.position,5);}
                     if(n.energy<23 && running)Sound("breath");

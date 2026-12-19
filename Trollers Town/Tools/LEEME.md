@@ -17,3 +17,7 @@ En `Tools/Cartografia` se usaron Python 3.14, shapely, networkx, pyproj, scipy, 
 - `dem.tif` es la tesela [Copernicus GLO-30 N38 W001](https://copernicus-dem-30m.s3.amazonaws.com/Copernicus_DSM_COG_10_N38_00_W001_00_DEM/Copernicus_DSM_COG_10_N38_00_W001_00_DEM.tif).
 
 Desde `Cartografia`, ejecuta `python generate.py`. Revisa `report.json`, los anclajes y los nombres de las rutas. En la copia del proyecto sustituye `Assets/Trollers/Runtime/AtlasRoads.cs` y `Assets/Trollers/Editor/IbiCartografia.bytes` por los archivos generados. Para reconstruir el prefab, usa nombres de salida nuevos para Model y Meshes en `Workshop.cs`. Con una escena guardada y la reproducción detenida, ejecuta `TT.Workshop.Install()` en el editor. Esta operación regenera las escenas Viernes y CascoAntiguo y actualiza la lista de compilación. Vuelve a verificar accesos, recogidas, servicios y recorrido en Play.
+
+## Señalización y cotas
+
+Desde la carpeta del proyecto usa `python3 Tools/Cartografia/signs.py Tools/Cartografia/base.json Tools/Generado/Senales.json` con el extracto OSM y la carpeta de salida ya creada. Compara tipos, posiciones y orientación antes de sustituir `Assets/Trollers/Resources/Senales.json`. Conserva su atribución y su metadato. El recurso distribuido contiene 172 referencias. Se instalan 168 tras el filtrado. La prueba **Comprobar todas las rasantes de Ibi** se puede ejecutar sobre el prefab sin regenerarlo. Consulta [fachadas](../../docs/FACHADAS.md).

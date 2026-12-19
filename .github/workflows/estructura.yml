@@ -38,3 +38,4 @@ jobs:
           "$py" scripts/unity.py --help
           "$py" scripts/setup.py --help
           "$py" scripts/pack.py --help
+          "$py" scripts/web.py --help

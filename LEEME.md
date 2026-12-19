@@ -1,6 +1,6 @@
 # The Trollers · One More Friday
 
-**Versión 0.7.0** · Un jugador · Teclado y ratón · Unity 6000.7.1f1
+**Versión 0.8.0** · Un jugador · Teclado y ratón · Unity 6000.7.1f1
 
 Es viernes en Ibi. Son las 20:00. Tienes que recoger la cena, comprar bebidas y montar una quedada junto al estanque. **Vuelve a la sede y confirma el cobro antes de las 07:00** para conservar los puntos de la noche.
 
@@ -14,9 +14,23 @@ En el repositorio puedes [descargar la aplicación de tu plataforma](https://git
 
 La aplicación universal de Mac tiene firma local y carece de notarización de Apple. Los ejecutables de Windows son versiones de prueba sin firma de distribución. La primera descarga de una aplicación de prueba puede mostrar un aviso del sistema.
 
-Para explorar sin reloj, desgaste ni amenazas, selecciona **Paseo por el casco antiguo** en el menú. Sigue las indicaciones desde la Palla hasta la plaza de la Iglesia, pasa por Los Arge y regresa a la Palla. Puedes seguir caminando después de completar el paseo. Con **Esc** abres la pausa para volver al menú.
+Para explorar sin reloj, desgaste ni amenazas, selecciona **Pasear por Ibi** en el menú. Sigue las indicaciones desde la Palla hasta la plaza de la Iglesia, pasa por Los Arge y regresa a la Palla. Puedes seguir caminando después de completar el paseo. Con **Esc** abres la pausa para volver al menú.
 
 Para jugar el viernes, selecciona a un miembro del gabinete y pulsa **Enter**. La semilla determina la posición del pedido y los posibles atascos. Si repites las decisiones, también se repiten los decretos y las opciones de mejora.
+
+## Probar la luz y el tiempo
+
+Con **Y** pasas por automático, sol, nubes, lluvia y aguacero. Con **U** eliges luz automática, atardecer, noche, amanecer o día. También puedes pulsar los dos botones de la pausa. Elige sol y noche para ver estrellas, o aguacero y noche para ver los charcos bajo las farolas. Deja unos segundos para que cambie el tiempo. En el paseo, la luz automática completa un ciclo en unos seis minutos. La hora límite del viernes se mantiene aunque cambies la iluminación.
+
+En el navegador de escritorio, abre el juego con `python3 scripts/web.py --open` desde el repositorio. Usa las teclas **Y** y **U**. El navegador puede reservar F5 para recargar. Haz clic dentro del juego para activar el sonido y capturar el ratón. Consulta la [guía web](https://github.com/crm107-ua/trollers-town/blob/main/docs/WEB.md).
+
+## Combate en la plaza
+
+Desde **Más opciones** puedes activar **Desmembramiento** antes de seleccionar **Combate en la plaza**. Está desactivado al abrir el juego. Los tres rivales ficticios llevan una barra roja. Los peatones se apartan del ruido y quedan fuera de los blancos. Es un encuentro independiente del viernes, sin recibos ni recompensas.
+
+- **Clic izquierdo** dispara. **Botón derecho** aproxima la vista. **R** recarga ocho unidades.
+- **G** alterna entre Ráfaga y Martillo. **4** y **5** los seleccionan directamente. Martillo consume dos unidades.
+- **P** cambia de personaje, **V** cambia de cámara y **Esc** abre la pausa. Al ganar o caer, pulsa **Intro** para repetir.
 
 ## Los 18 personajes
 

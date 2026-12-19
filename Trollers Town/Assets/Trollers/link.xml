@@ -1,0 +1,10 @@
+<linker>
+  <!-- GameObject.CreatePrimitive chooses these native colliders dynamically.
+       Cylinder decor uses CapsuleCollider even when it is removed immediately. -->
+  <assembly fullname="UnityEngine.PhysicsModule">
+    <type fullname="UnityEngine.CapsuleCollider" preserve="all"/>
+    <type fullname="UnityEngine.SphereCollider" preserve="all"/>
+    <type fullname="UnityEngine.BoxCollider" preserve="all"/>
+    <type fullname="UnityEngine.MeshCollider" preserve="all"/>
+  </assembly>
+</linker>

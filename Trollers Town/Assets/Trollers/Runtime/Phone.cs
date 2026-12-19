@@ -27,8 +27,8 @@ namespace TT
             Box(24,22,475,91,dark); Box(24,22,5,91,Mint);
             Text(45,32,423,25,walk?"IBI   /   CASCO ANTIGUO":"0"+(n.stage+1)+"    /    "+Chapters[n.stage]+"      ·      "+n.points+" PTS",15,Mint);
             Text(45,57,446,50,Goal,18,Peach);
-            Box(1070,22,186,91,dark);Center(1070,29,186,47,n.clock,35,n.minutes>=540?Orange:Peach);
-            Center(1070,76,186,25,walk?"PASEO LIBRE":!started?"PREPARACIÓN":"DESFASE    "+n.drift+" %",15,n.drift>=60?Red:Mint);
+            Box(1070,22,186,91,dark);Center(1070,29,186,47,walk?LightName:n.clock,walk?24:35,n.minutes>=540?Orange:Peach);
+            Center(1070,76,186,25,walk?WeatherName.ToUpperInvariant():!started?"PREPARACIÓN":"DESFASE    "+n.drift+" %",15,n.drift>=60?Red:Mint);
             if(!walk && n.decree>=0){
                 Box(885,123,371,39,dark); Center(885,123,371,39,"BOE  /  "+Night.DecreeName(n.decree)+(n.grace>0?"   "+Mathf.CeilToInt(n.grace)+" s":""),16,Orange);
             }

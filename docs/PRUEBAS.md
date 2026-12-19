@@ -40,23 +40,35 @@ Abre `"Trollers Town"` en Unity, elige **Trollers → Abrir el viernes** y pulsa
 
 Detén **Play** al terminar. Para inspeccionar el itinerario sin encargos abre **Trollers → Abrir paseo por Ibi** y vuelve a pulsar **Play**.
 
+## Regresión de presentación y combate
+
+Desde la portada inicial ejecuta **Trollers → Pruebas → Plaza, clima y combate en Play**. `Friday.VerifyPlaza()` comprueba movimiento de los vecinos, lluvia y secado, invariancia del reloj, impacto bloqueado por una pared y seis impactos sobre rivales con los dos ajustes de efectos. Vuelve al menú sin liquidar recibos.
+
+- En **Trollers → Pruebas → Comprobar todas las rasantes de Ibi**, el informe del prefab debe terminar en APTO y desglosar los vanos fuera del terreno. En la portada en Play ejecuta **Presentación y anclaje en Play**. Comprueba los siete shaders y los mapas de color y normales.
+- En **Pasear por Ibi**, espera unos segundos. Verifica los apoyos de los peatones, las frenadas, el giro al cambiar de sentido, la reacción a una carrera y el cruce de la plaza. No deben bloquear los encargos. Alterna día y noche con U y lluvia y sol con Y. Espera cuatro segundos para mojar el suelo y medio minuto para que se seque. Compara los [planos de control](DIRECCION-ARTISTICA.md).
+- En **Más opciones → Combate en la plaza**, prueba disparo contra un muro, recarga, cambio de arma, caída de los tres rivales, reinicio y derrota. Cambia de personaje con P y alterna cámaras. Repite con el desmembramiento activado. El efecto se limita a rivales. Al volver al viernes, la partida debe arrancar sin armas y con el perfil intacto.
+- En la [versión web](WEB.md) prueba la portada, las teclas Y y U, la captura del ratón y la recuperación tras cambiar de pestaña. Comprueba el lienzo redimensionando la ventana.
+
 ## Generar las aplicaciones
 
-Instala en Unity Hub el módulo de compilación del destino que quieras generar. Cierra el proyecto en el editor antes de ejecutar el comando. Los tres destinos usan `"Assets/Scenes/Viernes.unity"` y `"Assets/Scenes/CascoAntiguo.unity"`. Elige el que necesites. Si quieres conservar una versión anterior, guarda una copia antes de compilar en la misma ruta.
+Instala en Unity Hub el módulo de compilación del destino que quieras generar. Cierra el proyecto en el editor antes de ejecutar el comando. Los cuatro destinos usan `"Assets/Scenes/Viernes.unity"` y `"Assets/Scenes/CascoAntiguo.unity"`. Elige el que necesites. Si quieres conservar una versión anterior, guarda una copia antes de compilar en la misma ruta.
 
 | Destino | Comando | Salida desde la raíz |
 | --- | --- | --- |
+| [WebGL](WEB.md) | `python3 scripts/unity.py web` | `Builds/Web/index.html` servido con `python3 scripts/web.py --local --open` |
 | macOS | `python3 scripts/unity.py mac` | `"Builds/Mac/Trollers Town.app"` |
 | Windows x64 | `python3 scripts/unity.py windows` | `"Builds/Windows/Trollers Town.exe"` |
 | Windows ARM64 | `python3 scripts/unity.py windows-arm64` | `"Builds/Windows-ARM64/Trollers Town.exe"` |
 
-Los métodos `TT.Workshop.Mac`, `TT.Workshop.Windows` y `TT.Workshop.WindowsArm64` registran el resultado de Unity. El script exige que el registro indique `Succeeded` y cero errores, y que exista la salida esperada. Para compilar desde el editor, usa **Trollers → Compilar → macOS**, **Windows x64** o **Windows ARM64** con Play detenido.
+Los métodos `TT.Workshop.Web`, `TT.Workshop.Mac`, `TT.Workshop.Windows` y `TT.Workshop.WindowsArm64` registran el resultado de Unity. El script exige que el registro indique `Succeeded` y cero errores, y que exista la salida esperada. La web se genera con el script en una copia separada. Para compilar los otros destinos desde el editor, usa **Trollers → Compilar → macOS**, **Windows x64** o **Windows ARM64** con Play detenido.
 
 La compilación no ejecuta el juego. Ábrelo en el sistema de destino, entra en una partida y comprueba el movimiento, el mapa y el regreso al menú. En Windows conserva el ejecutable junto al resto de la carpeta de compilación.
 
 
 ## Qué cubre la integración continua
 
-El flujo [Estructura del proyecto](../.github/workflows/estructura.yml) ejecuta `python3 scripts/check.py --ci` en Linux, Windows y macOS. Se comprueba también que los tres asistentes de terminal puedan iniciarse. El flujo revisa rutas y enlaces, GUID, metadatos de Unity, referencias de escenas, índices del reparto, documentos duplicados, versiones de paquetes, manifiestos y punteros LFS. No consume una licencia de Unity. El contenido de los recursos grandes se comprueba localmente con `python3 scripts/setup.py --packages`.
+El flujo [Estructura del proyecto](../.github/workflows/estructura.yml) ejecuta `python3 scripts/check.py --ci` en Linux, Windows y macOS. Se comprueba también que los cuatro asistentes de terminal puedan iniciarse. El flujo revisa rutas y enlaces, GUID, metadatos de Unity, referencias de escenas, índices del reparto, documentos duplicados, versiones de paquetes, manifiestos y punteros LFS. No consume una licencia de Unity. El contenido de los recursos grandes se comprueba localmente con `python3 scripts/setup.py --packages`.
+
+En las pruebas por lotes de 0.8 en macOS, el índice de búsqueda del editor emitió una excepción de `UnityEditor.Search.SearchDatabase` al arrancar y el proceso de Package Manager comunicó `EPIPE` al cerrar. Las pruebas de Play se completaron y el proceso del editor salió con código 0. El arranque del ejecutable independiente de Mac quedó libre de estas incidencias. Revisa las trazas de cada ejecución para distinguir errores de código del juego de problemas del editor.
 
 En una primera importación sin gráficos, Unity puede vaciar la lista temporal `m_RuntimeSettings.m_List` en `Assets/Settings/UniversalRenderPipelineGlobalSettings.asset`. Revisa el diff y deja ese cambio fuera de la propuesta si el trabajo no modifica el renderizado. Mantén siempre la configuración real de URP bajo control de versiones.

@@ -7,9 +7,9 @@ using Object = UnityEngine.Object;
 
 namespace TT
 {
-    // Geometry is in world metres. Jets, cloth and foliage share two dynamic
+    // Geometry is in world metres. Jets, cloth and foliage share three dynamic
     // meshes, so the number of particle systems never grows with the map.
-    public sealed class Breeze : IDisposable
+    public sealed partial class Breeze : IDisposable
     {
         const float Tau = Mathf.PI * 2;
         static readonly Vector3 Up = Vector3.up;
@@ -24,7 +24,7 @@ namespace TT
         readonly AudioSource wind, stream;
         readonly Texture2D swatches;
         readonly Material lit, bright;
-        readonly Batch water, cloth;
+        readonly Batch water, cloth, litter;
         readonly Vector3[] leaves = new Vector3[72];
         readonly System.Random random = new System.Random(3487);
         float time, distance, gust, check, ground, targetGround;
@@ -88,15 +88,26 @@ namespace TT
                 "9E8370","C7AB8F","E9D1AB","62B5B0", // limestone, pool
                 "544338","476540","6C873C","A8AC57", // twigs and foliage
                 "CE6E39","DDA732","CA3735","248D94", // leaves and bunting
-                "FAE3A7","75D1CD","AEF0EA","E1FFFB"
+                "FAE3A7","79A09F","A0BBB9","D9E7E1"
             };
             swatches = new Texture2D(N,1,TextureFormat.RGBA32,false) { filterMode=FilterMode.Point };
             for(int i=0;i<N;i++) swatches.SetPixel(i,0,Hex(colors[i]));
             swatches.Apply(false,true);
             lit = MaterialFor(false);
             bright = MaterialFor(true);
+            InstallFinish(parent);
             water = new Batch(this,"Corriente · Ondas y gotas",bright,true);
-            cloth = new Batch(this,"Ráfagas · Hojas y banderines",lit,true);
+            cloth = new Batch(this,"Ráfagas · Banderines",lit,true);
+            string[] tints = {
+                "496030","687939","94A45D","ABBA72", "6B7F36","8E9C45","B6AD5F","C3CD83",
+                "9E843B","C6A257","DABB68","F5D778", "88522D","AC6B38","C58643","DEAE65"
+            };
+            var tones=Keep(new Texture2D(N,1,TextureFormat.RGBA32,false){filterMode=FilterMode.Point});
+            for(int i=0;i<N;i++)tones.SetPixel(i,0,Hex(tints[i]));
+            tones.Apply(false,true);
+            var tint=Keep(new Material(lit){ name="Ibi · Peciolos y nervios" });
+            tint.SetTexture("_BaseMap",tones);
+            litter=new Batch(this,"Ráfagas · Hojarasca",tint,true);
             if(decorative != null)
             {
                 int main = -1;
@@ -186,8 +197,8 @@ namespace TT
         {
             float aspect=main?.734f:1;
             float radius=main?2.16f:1.41f;
-            var shell=new Batch(this,main?"Plaça de la Palla · Font monumental":"Font de plaça",lit,false);
-            Profile(shell,p,aspect,32,
+            var shell=new Batch(this,main?"Plaça de la Palla · Font monumental":"Font de plaça",stone?stone:lit,false);
+            Profile(shell,p,aspect,main?96:40,
                 Key(radius+.23f,.016f,0),Key(radius+.23f,.146f),Key(radius+.19f,.20f,2),
                 Key(radius-.12f,.20f,0),Key(radius-.12f,.26f),Key(radius-.04f,.32f),
                 Key(radius-.01f,.56f,0),Key(radius+.03f,.59f,2),Key(radius+.06f,.66f),
@@ -205,6 +216,25 @@ namespace TT
                     Key(.4f,2.87f,2),Key(.29f,2.92f),Key(.29f,3.015f,2),Key(0,3.015f));
                 // Small standing stone figure with a draped tunic and ewer.
                 var top=Group(root,"Aguadora",p+Up*3.015f);
+                top.localRotation=Quaternion.Euler(0,164f,0);
+                if(stone){
+                    var carvings=new Furniture(this,"Font · Talla y molduras",stone,p,Quaternion.identity);
+                    for(int i=0;i<8;i++){
+                        float a=i*Tau/8;
+                        for(int j=-1;j<=1;j++){
+                            Vector3 v=Radial(a+.206f*j);
+                            carvings.Rod(1,v*.36f+Up*2,v*.31f+Up*2.52f,.018f,7);
+                            carvings.Rod(2,v*.399f+Up*2.686f,v*.424f+Up*2.732f,.031f,7);
+                        }
+                    }
+                    for(int j=0;j<15;j++){
+                        Vector3 v=Radial(j*Tau/15);
+                        carvings.Rod(j%3==0?1:2,v*.16f+Up*3.025f,v*.119f+Up*3.38f,.017f,6);
+                    }
+                    carvings.Flush();
+                    Profile(shell,p,1,8,Key(.388f,1.995f),Key(.402f,2.01f,2),Key(.402f,2.045f,2),Key(.368f,2.061f));
+                    Profile(shell,p,1,8,Key(.336f,2.48f),Key(.365f,2.495f,2),Key(.365f,2.521f,2),Key(.33f,2.529f));
+                }
                 Profile(shell,top.position,1,10,Key(.166f,0,1),Key(.125f,.365f,2),Key(.111f,.48f),Key(.12f,.553f),Key(0,.595f));
                 Shape(top,"DCC8A6",0,.66f,0,.269f,.307f,.19f,1);
                 Shape(top,"ECD9BA",0,.865f,-.015f,.18f,.216f,.183f,1);
@@ -232,6 +262,23 @@ namespace TT
                 }
                 Shape(outlet,"927547",0,1.49f,.527f,.128f,.136f,.319f);
                 Shape(outlet,"253B37",0,1.49f,.69f,.091f,.091f,.025f,1);
+                if(main && bronze){
+                    foreach(var renderer in outlet.GetComponentsInChildren<MeshRenderer>())
+                        if(renderer.name!="DBAF60" && renderer.name!="253B37") renderer.sharedMaterial=bronze;
+                    var fins=new Furniture(this,"Font · Aletas y branquias",bronze,p,outlet.localRotation);
+                    for(int flank=-1;flank<=1;flank+=2){
+                        for(int j=0;j<4;j++){
+                            float z=.415f+.032f*j;
+                            fins.Rod(0,V(flank*.073f,1.63f,z),V(flank*.131f,1.533f,z+.023f),.011f);
+                            fins.Rod(0,V(flank*.131f,1.533f,z+.023f),V(flank*.113f,1.446f,z+.018f),.011f);
+                        }
+                    }
+                    for(int j=0;j<7;j++){
+                        float z=.378f+j*.029f;
+                        fins.Rod(0,V(0,1.632f,z),V(0,1.70f+.06f*Mathf.Sin(j*.54f),z-.045f),.013f);
+                    }
+                    fins.Flush();
+                }
                 float r=(radius-.535f)*(i%2==0?1:aspect);
                 jets.Add(new Jet{start=p+Up*1.49f+dir*.697f,end=p+dir*r+Up*.653f,rise=main?.33f:.17f});
             }
@@ -246,13 +293,14 @@ namespace TT
             Vector3 tangent=Vector3.Cross(Up,b-a).normalized;
             if(tangent.sqrMagnitude<.1f)tangent=East;
             Vector3 prior=a;
-            for(int i=1;i<=12;i++)
+            int segments=tap?10:21;
+            for(int i=1;i<=segments;i++)
             {
-                float u=i/12f;
+                float u=i/(float)segments;
                 float wave=phase+u*21-time*16;
                 Vector3 point=Vector3.Lerp(a,b,u)+Up*((b.y-a.y-rise)*(u*u-u))
                     +tangent*(scale*.012f*Mathf.Sin(wave)*u);
-                float width=.022f*(1+.18f*Mathf.Cos(wave))*Mathf.Sqrt(scale);
+                float width=.0129f*(1+.12f*Mathf.Cos(wave))*Mathf.Sqrt(scale);
                 int color=Mathf.Sin(wave)>.54f?15:13;
                 water.Beam(prior,point,tangent*width,color);
                 water.Beam(prior,point,Vector3.Cross((point-prior).normalized,tangent)*width,14);
@@ -277,7 +325,9 @@ namespace TT
                 float t=Mathf.Repeat(phase+j*.371f+time*(2.5f+.18f*(j%3)),1);
                 var dir=Radial(j*2.39f+phase);
                 var drop=b+scale*(dir*(t*.165f)+Up*(t*(1-t)*(.46f+.12f*(j%3))));
-                water.Beam(drop,drop+Up*.025f*scale,dir*.012f*scale,15);
+                var streak=(dir*.004f+Up*((.5f-t)*.029f))*scale;
+                var side=Vector3.Cross(Up,dir)*(.0055f*scale);
+                water.Quad(drop-streak,drop+side,drop+streak,drop-side,j%3==1?14:15);
             }
         }
 
@@ -366,10 +416,31 @@ namespace TT
             }
         }
 
+        // A folded blade with a short stem, alternate lobes and a central vein.
+        // The small splashes of ochre use the same fixed pool as green leaves.
+        static readonly float[] margin={.05f,.52f,.83f,.65f,.98f,.54f,.66f,.31f,0};
+        void Leaf(Vector3 p,float phase,float size,int dye,bool lobed)
+        {
+            Vector3 axis=(Radial(phase)+Up*(.63f*Mathf.Cos(phase*1.3f))).normalized*size;
+            Vector3 width=(Radial(phase+1.57f)+Up*Mathf.Sin(phase*1.8f)).normalized*(size*(lobed?.83f:.45f));
+            Vector3 bend=Vector3.Cross(axis,width).normalized*size;
+            Vector3 mid=p-axis+bend*.215f;
+            Vector3 a=mid-width*.05f,b=mid+width*.05f;
+            litter.Beam(mid-.52f*axis-bend*.17f,mid,width*.035f,dye);
+            for(int j=1;j<margin.Length;j++){
+                float r=j*.125f, t=r*2-1;
+                float edge=lobed?margin[j]:Mathf.Pow(1-t*t,.73f)*(1.07f-.3f*r);
+                Vector3 side=(width+bend*(.16f*Mathf.Sin(phase+t)))*edge;
+                Vector3 m=p+axis*t+bend*(t*t*.215f);
+                Vector3 left=m-side+bend*edge*.29f,right=m+side+bend*edge*.21f;
+                litter.Quad(mid,a,left,m,dye+1);
+                litter.Quad(mid,m,right,b,dye+2);
+                litter.Beam(mid,m,width*(.043f-.033f*r),dye+3);
+                mid=m;a=left;b=right;
+            }
+        }
         void Debris(Vector3 viewer)
         {
-            // A fixed pool of leaves moves in world space. Only reset a leaf
-            // when it is on the far edge of the volume around the player.
             for(int i=0;i<leaves.Length;i++)
             {
                 var seed=leaves[i];
@@ -379,13 +450,14 @@ namespace TT
                 float z=Mathf.Repeat(seed.z+drift*.31f+.47f*Mathf.Sin(phase*.5f)-viewer.z,36)-18;
                 float cycle=Mathf.Repeat(seed.y-time*(.09f+.015f*(i%4)),1);
                 float y=cycle*4.5f+.17f*Mathf.Sin(phase)+.21f;
-                float size=(.07f+.041f*seed.y)*Mathf.Clamp01(7*cycle)*Mathf.Clamp01(7*(1-cycle));
-                if(x*x+z*z<.34f) continue;
-                var p=new Vector3(viewer.x+x,y+ground,viewer.z+z);
-                Vector3 length=(Radial(phase)*.78f+Up*(.54f*Mathf.Cos(phase*1.3f)))*size;
-                Vector3 width=(Radial(phase+1.57f)+Up*Mathf.Sin(phase*1.8f))*size*.39f;
-                cloth.Quad(p-length,p+width,p+length,p-width,6+i%4);
+                float sq=x*x+z*z;
+                if(sq<2.25f || sq>225) continue;
+                float fade=Mathf.Clamp01((sq-2.25f)*.16f)*Mathf.Clamp01((225-sq)*.016f);
+                float size=(.036f+.038f*seed.y)*Mathf.Clamp01(7*cycle)*Mathf.Clamp01(7*(1-cycle))*fade;
+                if(size<.005f)continue;
+                Leaf(new Vector3(viewer.x+x,y+ground,viewer.z+z),phase,size,(i%4)*4,i%3!=1);
             }
+            litter.Flush();
         }
 
         AudioSource Loop(bool splash)
@@ -443,17 +515,18 @@ namespace TT
             wind.pitch=.83f+.21f*gust;
             if((check-=dt)<=0 || (viewer-last).sqrMagnitude>144)
             {
-                if (Physics.Raycast(viewer,Vector3.down,out var hit,12,1,QueryTriggerInteraction.Ignore))
+                if (Physics.Raycast(viewer,Vector3.down,out var hit,32,1<<8,QueryTriggerInteraction.Ignore))
                 {
                     targetGround=hit.point.y;
                     if ((viewer-last).sqrMagnitude>144) ground=targetGround;
                 }
                 last=viewer;check=.64f;near.Clear();
+                RefreshGroves(viewer);
                 for(int i=0;i<trees.Count && near.Count<48;i++)
                     if((trees[i]-viewer).sqrMagnitude<39*39) near.Add(trees[i]);
             }
             ground=Mathf.MoveTowards(ground,targetGround,dt*1.25f);
-            foreach(var tree in near) Canopy(tree);
+            if(crowns.Count==0) foreach(var tree in near) Canopy(tree);
             for(int i=0;i<lines.Count;i+=2)
                 if((lines[i]-viewer).sqrMagnitude<58*58) Bunting(lines[i],lines[i+1]);
             Debris(viewer);
@@ -467,6 +540,7 @@ namespace TT
             if(stream) Object.Destroy(stream.clip);
             if(root) Object.Destroy(root.gameObject);
             foreach(var mesh in owned) if(mesh) Object.Destroy(mesh);
+            foreach(var item in finishAssets) if(item) Object.Destroy(item);
             if(lit) Object.Destroy(lit);
             if(bright) Object.Destroy(bright);
             if(swatches) Object.Destroy(swatches);

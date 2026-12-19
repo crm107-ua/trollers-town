@@ -1,6 +1,6 @@
 # Arquitectura de Trollers Town
 
-El prototipo de Unity ofrece una noche para un jugador con tres encargos, 18 personajes intercambiables y un paseo por Ibi. El catálogo de misiones del diseño, el cooperativo y los vehículos quedan fuera de esta versión. Los encargos actuales se programan en C# y comparten una ciudad preparada en el editor.
+El prototipo de Unity ofrece una noche para un jugador con tres encargos, 18 personajes intercambiables un paseo por Ibi y un combate opcional. El catálogo de misiones del diseño, el cooperativo y los vehículos quedan fuera de esta versión. Los encargos actuales se programan en C# y comparten una ciudad preparada en el editor.
 
 ## Arranque y ciclo de juego
 
@@ -22,6 +22,14 @@ Las clases parciales como `Friday`, `Cargo` y `Town` reparten su implementación
 | [Shadows](../Trollers%20Town/Assets/Trollers/Runtime/Shadows.cs) y [Soundtrack](../Trollers%20Town/Assets/Trollers/Runtime/Soundtrack.cs) | Amenazas y audio del juego. `Friday.Noise` avisa a las amenazas y `Friday.Sound` reproduce efectos. |
 | [Interface](../Trollers%20Town/Assets/Trollers/Runtime/Interface.cs), [Phone](../Trollers%20Town/Assets/Trollers/Runtime/Phone.cs) y [CartoPhone](../Trollers%20Town/Assets/Trollers/Runtime/CartoPhone.cs) | Menús y avisos, aplicaciones del móvil y representación del mapa. |
 | [Roster](../Trollers%20Town/Assets/Trollers/Runtime/Roster.cs), [Figure](../Trollers%20Town/Assets/Trollers/Runtime/Figure.cs) y [FaceBank](../Trollers%20Town/Assets/Trollers/Runtime/FaceBank.cs) | Cambio de personaje, animación corporal y recursos faciales del personaje y su doble. |
+
+## Presentación, ambiente y modos
+
+- `Portada.Stage` sitúa tres figuras en la plaza y `Cover` dibuja el menú en coordenadas 1280 × 720. `Fotografia` gestiona el volumen URP y la óptica. `TiempoIbi` separa la hora visual del reloj de la partida. Un frente automático dura 194 s y el paseo recorre el ciclo de luz en 756 / 2,15 s.
+- Tras `Town.Attach`, `Senales` coloca señales desde el extracto OSM. `IbiFacades` construye la corrección por sector y `FacadeRelief` los detalles cercanos. [Fachadas](FACHADAS.md) explica las dos escalas. `Breeze` y `PlacaIbi` mantienen vegetación, fuente y mobiliario. El origen solo se realinea en ejecución.
+- `Stride` filtra la velocidad en coordenadas del mundo. `Pedestrians` sigue la red vial, genera los viandantes y escucha `Friday.Noise`. [Personajes](PERSONAJES.md) distingue a los protagonistas de los modelos de calle. `ResetRun` descarta la población y el encuentro al destruir su raíz.
+- `Combate.StartEncounter` usa el arranque de paseo sin crear encargos ni amenazas. `CombatTick` procesa movimiento de rivales, ataques y munición. `Strike` limita el rayo por oclusión y examina solo el grupo de rivales. La separación de miembros es optativa. El resultado nunca se acredita en el perfil.
+- El editor difiere la recarga de ensamblados durante Play porque ciudad, esqueletos y audio guardan recursos nativos en memoria. Tras editar C# sal de Play y entra de nuevo. Para validar cambios grandes, compila en una copia independiente.
 
 ## Progreso y compatibilidad
 

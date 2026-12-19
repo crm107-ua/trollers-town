@@ -1,6 +1,8 @@
 """Verificar el clon, ensayar las reglas o generar una compilación con Unity."""
 import argparse
 import os
+import shutil
+import json
 from pathlib import Path
 import re
 import subprocess
@@ -13,6 +15,7 @@ PROJECT = ROOT / "Trollers Town"
 VERSION = "6000.7.1f1"
 ACTIONS = {
     "rules": ("TT.RulesTests.CheckInEditor", None),
+    "web": ("TT.Workshop.Web", "Builds/Web/index.html"),
     "mac": ("TT.Workshop.Mac", "Builds/Mac/Trollers Town.app"),
     "windows-arm64": ("TT.Workshop.WindowsArm64", "Builds/Windows-ARM64/Trollers Town.exe"),
     "windows": ("TT.Workshop.Windows", "Builds/Windows/Trollers Town.exe"),
@@ -62,6 +65,31 @@ def find_editor(path):
     return editor.resolve()
 
 
+def browser_project():
+    # Keep the editor packages in the source project. An isolated copy avoids
+    # switching the developer workspace to WebGL and retains its own Bee cache.
+    location = ROOT / "Builds/WebEditor"
+    if (location / "Temp/UnityLockfile").exists():
+        raise ValueError("El editor de la copia WebGL está abierto.")
+    marker = location / ".tt-web"
+    if location.exists() and not marker.exists():
+        raise ValueError("Builds/WebEditor ya existe y no pertenece al compilador web.")
+    location.mkdir(parents=True, exist_ok=True)
+    marker.touch()
+    for folder in ("Assets", "Packages", "ProjectSettings"):
+        source, copy = PROJECT / folder, location / folder
+        if copy.exists():
+            shutil.rmtree(copy)
+        shutil.copytree(source, copy, ignore=shutil.ignore_patterns(".DS_Store"))
+    # Inference is unused at runtime and brings a TextMate WebGL library
+    # with a different Emscripten ABI. Drop the whole optional dependency.
+    manifest = location / "Packages/manifest.json"
+    data = json.loads(manifest.read_text(encoding="utf-8"))
+    data["dependencies"].pop("com.unity.ai.inference", None)
+    manifest.write_text(json.dumps(data, indent=2) + "\n", encoding="utf-8")
+    return location
+
+
 def run(args):
     validate(args.action)
     method, output = ACTIONS[args.action]
@@ -74,8 +102,11 @@ def run(args):
     # A unique log prevents a previous successful run from hiding a failure.
     with tempfile.NamedTemporaryFile(dir=logs, prefix=f"tt-{args.action}-", suffix=".log", delete=False) as f:
         log = Path(f.name)
-    cmd = [str(editor), "-batchmode", "-quit", "-projectPath", str(PROJECT),
+    target = browser_project() if args.action == "web" else PROJECT
+    cmd = [str(editor), "-batchmode", "-quit", "-projectPath", str(target),
            "-logFile", str(log), "-executeMethod", method]
+    if args.action == "web":
+        cmd += ["-buildTarget", "WebGL"]
     if args.action == "rules":
         cmd.append("-nographics")
     print(f'Registro en "{log.relative_to(ROOT)}"', flush=True)
@@ -90,6 +121,9 @@ def run(args):
         raise ValueError("El registro no confirma el éxito de la operación.")
     if output and not (ROOT / output).exists():
         raise ValueError(f'Falta la salida prevista en "{output}".')
+    if args.action == "web":
+        from web import prepare
+        prepare()
     print(summary)
     if output:
         print(f'Compilación en "{output}"')
@@ -98,7 +132,7 @@ def run(args):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("action", choices=ACTIONS, help="reglas, macOS o Windows x64 y ARM64")
+    parser.add_argument("action", choices=ACTIONS, help="reglas, web, macOS o Windows x64 y ARM64")
     parser.add_argument("--check", action="store_true", help="revisar las entradas sin abrir Unity")
     parser.add_argument("--unity", default=os.environ.get("UNITY_EDITOR"),
                         help=f"ruta al editor Unity {VERSION} (también UNITY_EDITOR)")

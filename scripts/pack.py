@@ -46,6 +46,8 @@ def build(target, temp):
     with ZipFile(archive, "w", compression=ZIP_DEFLATED) as out:
         for name in DOCS:
             out.write(ROOT / name, f"{prefix}/{name}")
+        out.write(ROOT / "docs/licencias/Anton-OFL.txt", f"{prefix}/Anton-OFL.txt")
+        out.write(ROOT / "Trollers Town/Assets/Trollers/Resources/Senales.json", f"{prefix}/Senales.json")
         for path in sorted(base.rglob("*")):
             rel = path.relative_to(base)
             if any(part.startswith(".") or "DontShip" in part or "DoNotShip" in part

@@ -28,7 +28,7 @@ namespace TT
             var p=go.transform; p.SetParent(t,false); p.localPosition=new Vector3(x,y,z);
             p.localScale=new Vector3(w,kind==2?h*.5f:h,d); p.localRotation=Quaternion.Euler(0,0,tilt);
             go.name=hex; go.GetComponent<Renderer>().sharedMaterial=Paint(hex,glow);
-            if(!solid){var c=go.GetComponent<Collider>();c.enabled=false; Object.Destroy(c);}
+            if(!solid && go.TryGetComponent<Collider>(out var c)){c.enabled=false; Object.Destroy(c);}
             return p;
         }
         public static void Release(){foreach(var m in palette.Values) Object.Destroy(m); palette.Clear();}
