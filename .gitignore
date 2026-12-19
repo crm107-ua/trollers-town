@@ -1,0 +1,77 @@
+# Unity reconstruye estas carpetas y archivos
+/Trollers Town/[Ll]ibrary/
+/Trollers Town/[Tt]emp/
+/Trollers Town/[Oo]bj/
+/Trollers Town/[Ll]ogs/
+/Trollers Town/UserSettings/
+/Trollers Town/MemoryCaptures/
+/Trollers Town/Recordings/
+/Trollers Town/Builds/
+/Trollers Town/Build/
+/Trollers Town/Assets/StreamingAssets/aa/
+/Trollers Town/Assets/StreamingAssets/aa.meta
+/Trollers Town/Assets/AddressableAssetsData/*/*.bin*
+/Trollers Town/Assets/Plugins/Editor/JetBrains*
+*.sln
+*.slnx
+*.csproj
+*.userprefs
+*.suo
+*.pidb
+*.unityproj
+*.sln.DotSettings.user
+*.booproj
+*.opendb
+*.VC.db
+*.tmp
+*.log
+
+# El juego se entrega empaquetado. Unity escribe directamente en Builds/<plataforma>.
+/Builds/*
+!/Builds/README.md
+!/Builds/Paquetes/
+/Builds/Paquetes/*
+!/Builds/Paquetes/*.zip
+!/Builds/Paquetes/SHA256SUMS
+*BackUpThisFolder_ButDontShipItWithYourGame*
+*DoNotShip*
+
+# IDE, sistema operativo, credenciales y datos locales
+.DS_Store
+._*
+Thumbs.db
+[Dd]esktop.ini
+.idea/
+.vs/
+.vscode/*
+!.vscode/extensions.json
+!.vscode/launch.json
+!Trollers Town/.vscode/extensions.json
+!Trollers Town/.vscode/launch.json
+Trollers Town/.vscode/settings.json
+.env
+.env.*
+!.env.example
+*.p12
+*.pfx
+*.pem
+*.key
+*.keystore
+*.jks
+*.mobileprovision
+*.ulf
+*.lic
+viernes.json
+viernes.json.bak
+
+# Entradas externas, análisis intermedio y cachés de generadores
+__pycache__/
+.venv/
+*.pyc
+/Trollers Town/Tools/Generado/
+/Trollers Town/Tools/Cartografia/base.json
+/Trollers Town/Tools/Cartografia/dem.tif
+/Trollers Town/Tools/Cartografia/report.json
+/Trollers Town/Tools/Cartografia/buildings/*.zip
+/Trollers Town/Tools/Cartografia/buildings/*.json
+/Trollers Town/Tools/Personajes/vertices.json

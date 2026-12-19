@@ -1,0 +1,69 @@
+THE TROLLERS · ONE MORE FRIDAY
+Créditos y fuentes
+
+CALLEJERO DE IBI
+
+© OpenStreetMap contributors. Calles, plazas, nombres y otros elementos del
+espacio público proceden de OpenStreetMap.
+https://www.openstreetmap.org/copyright
+
+El archivo Callejero-Ibi.geojson contiene la base de datos derivada del
+callejero y se distribuye bajo la Open Database License (ODbL) 1.0.
+https://opendatacommons.org/licenses/odbl/1-0/
+
+El área de consulta abarca de −0,619° a −0,551° de longitud y de 38,598° a
+38,643° de latitud. Para el juego se recortaron los trazados y se convirtieron
+a metros locales con origen en la Plaça de la Palla. El GeoJSON recupera las
+coordenadas WGS 84 en grados, primero longitud y después latitud.
+
+Se incluyen 1.116 tramos de vía y 25 perímetros peatonales en formato
+LineString. El campo «tipo» distingue ambos grupos. El campo «name» conserva
+los 345 nombres distintos del extracto y queda vacío en los tramos sin nombre.
+Los identificadores numéricos son locales. Los anchos de calle, el mobiliario
+y los puntos de interacción se han adaptado para jugar.
+
+EDIFICIOS
+
+Edificios de Ibi adaptados a partir de datos de la Dirección General del Catastro (Ministerio de Hacienda), autora y titular de la información. INSPIRE BU, 21/08/2026. Recreación artística sin valor oficial.
+
+Datos de edificios del municipio de Ibi
+https://www.catastro.hacienda.gob.es/INSPIRE/Buildings/03/03079-IBI/A.ES.SDGC.BU.03079.zip
+
+Licencia de la Dirección General del Catastro
+https://www.catastro.hacienda.gob.es/webinspire/documentos/Licencia.pdf
+
+RELIEVE
+
+El terreno y el perfil de las sierras se adaptaron del modelo de elevaciones
+Copernicus DEM GLO-30. Para el recorrido a pie se suavizó el relieve y se
+nivelaron las zonas de interacción.
+https://registry.opendata.aws/copernicus-dem/
+
+Contains modified Copernicus DEM data (2021). © DLR e.V. 2010–2014 and © Airbus Defence and Space GmbH 2014–2018 provided under COPERNICUS by the European Union and ESA, all rights reserved.
+
+FUENTE DE LA PLAÇA DE LA PALLA
+
+Ajuntament d’Ibi, Catálogo de bienes y espacios arquitectónicos protegidos,
+ficha 11. La taza elíptica, la columna octogonal y los cuatro peces de bronce
+se modelaron a partir de su descripción. Las dimensiones, el remate
+escultórico y la ubicación en la plaza son aproximaciones artísticas.
+https://ibi.es/wp-content/uploads/2024/08/CATLG-11.pdf
+
+PERSONAJES Y MATERIAL DEL GRUPO
+
+The Trollers. El usuario aportó los documentos de diseño, las referencias de
+personajes y las imágenes de Formación y del minijuego.
+https://www.trollers.es/formacion
+https://www.trollers.es/minijuego
+
+Las referencias personales se incorporan para uso privado. Antes de publicar
+el juego, revisa los permisos de las personas retratadas y de los titulares
+de las imágenes. Los poderes, los decretos de la partida y los sucesos de
+terror son ficción.
+
+MODELO FACIAL
+
+MediaPipe, Google. Modelo facial canónico adaptado para los personajes.
+Licencia Apache 2.0.
+https://github.com/google-ai-edge/mediapipe
+https://www.apache.org/licenses/LICENSE-2.0

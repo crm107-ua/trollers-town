@@ -1,0 +1,19 @@
+# Generadores del proyecto
+
+Los recursos ya están preparados. Para jugar, editar las escenas o compilar otra vez basta con el proyecto de Unity. Estas herramientas opcionales permiten modificar las entradas y reconstruir la geometría. Escriben en `Tools/Generado`. Trabaja en una copia del proyecto si vas a sustituir los recursos.
+
+## Personajes
+
+Las 18 carpetas originales de `PERSONAJES` y su índice JSON van junto a la carpeta del proyecto. En `Tools/Personajes`, usa Python 3.9 con mediapipe 0.10.21, numpy 1.26.4 y opencv-contrib-python 4.11.0.86. Ejecuta `python detect.py` para calcular las correspondencias locales y `python fit.py` para crear `Editor/Caras.bytes`. Revisa los encuadres de grupo si cambias las referencias. La máscara del arlequín utiliza coordenadas manuales. La malla de referencia `canonical.obj` proviene de google-ai-edge/mediapipe, modules/face_geometry/data/canonical_face_model.obj. Véanse la licencia Apache 2.0 adjunta y los créditos.
+
+Una vez comprobado el resultado, copia `Caras.bytes` en `Assets/Trollers/Editor`. En Unity, con la reproducción detenida, usa **Trollers → Personajes → Preparar rostros**. El proceso reemplaza los materiales y mallas de `Rostros.asset`. La aplicación solo necesita el recurso preparado.
+
+## Cartografía de Ibi
+
+En `Tools/Cartografia` se usaron Python 3.14, shapely, networkx, pyproj, scipy, numpy, Pillow y mapbox-earcut. Los datos originales se obtienen de las fuentes indicadas en `CREDITOS.txt`. Las descargas pueden cambiar con el tiempo.
+
+- `base.json` es el extracto de [OpenStreetMap](https://api.openstreetmap.org/api/0.6/map.json?bbox=-0.619,38.598,-0.551,38.643) de la zona urbana.
+- `buildings/ibi.zip` es el conjunto INSPIRE BU de la Dirección General del Catastro para el municipio 03079. Desde `buildings`, ejecuta `python convert.py` para generar los contornos.
+- `dem.tif` es la tesela [Copernicus GLO-30 N38 W001](https://copernicus-dem-30m.s3.amazonaws.com/Copernicus_DSM_COG_10_N38_00_W001_00_DEM/Copernicus_DSM_COG_10_N38_00_W001_00_DEM.tif).
+
+Desde `Cartografia`, ejecuta `python generate.py`. Revisa `report.json`, los anclajes y los nombres de las rutas. En la copia del proyecto sustituye `Assets/Trollers/Runtime/AtlasRoads.cs` y `Assets/Trollers/Editor/IbiCartografia.bytes` por los archivos generados. Para reconstruir el prefab, usa nombres de salida nuevos para Model y Meshes en `Workshop.cs`. Con una escena guardada y la reproducción detenida, ejecuta `TT.Workshop.Install()` en el editor. Esta operación regenera las escenas Viernes y CascoAntiguo y actualiza la lista de compilación. Vuelve a verificar accesos, recogidas, servicios y recorrido en Play.

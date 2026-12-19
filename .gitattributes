@@ -1,0 +1,24 @@
+* text=auto
+*.cs text eol=lf
+*.py text eol=lf
+*.shader text eol=lf
+*.meta text eol=lf
+*.prefab text eol=lf
+*.unity text eol=lf
+*.yml text eol=lf
+*.md text eol=lf
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.bytes binary
+*.geojson text eol=lf
+# Los adjuntos y su copia de editor se conservan byte a byte.
+PERSONAJES/** -text
+Trollers_Docs/** -text
+"Trollers Town/Assets/Trollers/Editor/Documentacion/**" -text
+"Trollers Town/Assets/Trollers/IbiUrbano.asset" filter=lfs diff=lfs merge=lfs -text
+"Trollers Town/Assets/Trollers/Resources/Rostros.asset" filter=lfs diff=lfs merge=lfs -text
+Builds/Paquetes/*.zip filter=lfs diff=lfs merge=lfs -text
+"Trollers Town/Assets/Trollers/IbiUrbano.prefab" linguist-generated=true
+"Trollers Town/Assets/Trollers/Runtime/AtlasRoads.cs" linguist-generated=true
+"Trollers Town/Assets/Trollers/Editor/Documentacion/**" linguist-generated=true

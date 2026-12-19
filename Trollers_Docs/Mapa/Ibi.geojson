@@ -1,0 +1,259 @@
+{
+  "type": "FeatureCollection",
+  "credit": "© OpenStreetMap contributors (ODbL), IGN CartoCiudad. Ver 13_MAPA_IBI.md",
+  "features": [
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "P01",
+        "name": "Plaza de la Palla",
+        "projects": "",
+        "status": "Hito",
+        "note": "Origen provisional del mapa. La sede aún no tiene ubicación.",
+        "source": "",
+        "x": 0,
+        "z": 0,
+        "d": 0,
+        "map": "https://www.google.com/maps/search/?api=1&query=38.62545,-0.57597",
+        "cartografia": "https://www.openstreetmap.org/way/167826382"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -0.57597,
+          38.62545
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "P02",
+        "name": "Iglesia de la Transfiguración",
+        "projects": "Rostov · iglesia",
+        "status": "Zona",
+        "note": "Referencia del edificio. Según el grupo, la zona empieza enfrente de la iglesia de arriba, en les Costeretes, y sigue hacia Los Arge.",
+        "source": "",
+        "x": 119,
+        "z": -196,
+        "d": 229,
+        "map": "https://www.google.com/maps/search/?api=1&query=38.62722,-0.5746",
+        "cartografia": "https://www.openstreetmap.org/way/851544758"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -0.5746,
+          38.62722
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "P03",
+        "name": "Museo Valenciano del Juguete",
+        "projects": "",
+        "status": "Hito",
+        "note": "Referencia al este de la Palla.",
+        "source": "",
+        "x": 201,
+        "z": 40,
+        "d": 205,
+        "map": "https://www.google.com/maps/search/?api=1&query=38.62509,-0.57366",
+        "cartografia": "https://www.openstreetmap.org/node/1790366220"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -0.57366,
+          38.62509
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "P04",
+        "name": "Plaça de la Tartana",
+        "projects": "Kansas",
+        "status": "Zona",
+        "note": "Asia Kebab figura en esta plaza. Falta situar el mostrador.",
+        "source": "https://restaurantguru.com/ASIA-DONER-KEBAB-Ibi",
+        "x": 42,
+        "z": 317,
+        "d": 320,
+        "map": "https://www.google.com/maps/search/?api=1&query=38.62259,-0.57549",
+        "cartografia": "https://www.openstreetmap.org/way/381754486"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -0.57549,
+          38.62259
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "P05",
+        "name": "Parc de les Hortes",
+        "projects": "Arizona",
+        "status": "Parque",
+        "note": "Falta concretar el punto dentro del recinto.",
+        "source": "https://turismoibi.net/actividad/conoce-los-jardines-urbanos-parque-derramador/",
+        "x": -206,
+        "z": -83,
+        "d": 222,
+        "map": "https://www.google.com/maps/search/?api=1&query=38.6262,-0.57833",
+        "cartografia": "https://www.openstreetmap.org/way/167796150"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -0.57833,
+          38.6262
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "P06",
+        "name": "Parque Derramador",
+        "projects": "Real Míchigan / Mississippi / Mimi",
+        "status": "Parque",
+        "note": "Parque de los Patos. Falta identificar el banco y la orilla de reunión.",
+        "source": "https://turismoibi.net/actividad/conoce-los-jardines-urbanos-derramador-y-les-hortes/",
+        "x": -846,
+        "z": 548,
+        "d": 1008,
+        "map": "https://www.google.com/maps/search/?api=1&query=38.62051,-0.58568",
+        "cartografia": "https://www.openstreetmap.org/way/167635381"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -0.58568,
+          38.62051
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "P07",
+        "name": "Ermita de Sant Miquel",
+        "projects": "Everest",
+        "status": "Candidato",
+        "note": "El proyecto señala San Miguel. La ermita solo orienta hacia la cima.",
+        "source": "",
+        "x": -648,
+        "z": -152,
+        "d": 666,
+        "map": "https://www.google.com/maps/search/?api=1&query=38.62682,-0.58341",
+        "cartografia": "https://www.openstreetmap.org/way/1298838740"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -0.58341,
+          38.62682
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "P08",
+        "name": "Ermita de Santa Lucía",
+        "projects": "K-2",
+        "status": "Candidato",
+        "note": "El proyecto señala Santa Lucía. Confirmar el sitio del helado.",
+        "source": "",
+        "x": 233,
+        "z": -427,
+        "d": 486,
+        "map": "https://www.google.com/maps/search/?api=1&query=38.6293,-0.57329",
+        "cartografia": "https://www.openstreetmap.org/node/1791532113"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -0.57329,
+          38.6293
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "P09",
+        "name": "Los Arge · plaza de las Cortes 5",
+        "projects": "Rostov · pub",
+        "status": "Zona",
+        "note": "Segundo extremo de la zona descrita por el grupo. El portal de Cortes 5 corresponde a la referencia de Nou Arge. No delimita toda la zona.",
+        "source": "https://www.iberinform.es/empresa/9979312/nou-arge",
+        "x": 21,
+        "z": -219,
+        "d": 220,
+        "map": "https://www.google.com/maps/search/?api=1&query=38.6274205,-0.5757331",
+        "cartografia": "https://www.cartociudad.es/geocoder/api/geocoder/candidates?q=Plaza%20Cortes%205%20Ibi"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -0.5757331,
+          38.6274205
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "P10",
+        "name": "Barranc dels Molins",
+        "projects": "Gran Cañón",
+        "status": "Zona",
+        "note": "Referencia general del barranco. La roca Trompa del Elefante sigue sin pin exacto.",
+        "source": "https://turismoibi.net/visitar/barranc-dels-molins/",
+        "x": 18,
+        "z": -978,
+        "d": 978,
+        "map": "https://www.google.com/maps/search/?api=1&query=38.63426,-0.57576",
+        "cartografia": "https://www.openstreetmap.org/node/11147009900"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -0.57576,
+          38.63426
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "P11",
+        "name": "Referencia Vodafone · Reyes Católicos 7",
+        "projects": "Vodafone",
+        "status": "Candidato",
+        "note": "Pin del portal comercial, no de las máquinas. El grupo las sitúa más arriba del Vodafone. Confirmar tramo y lado de la calle.",
+        "source": "https://firmania.es/ibi/tienda-vodafone-agentis-ibi-1992473",
+        "x": -230,
+        "z": 246,
+        "d": 337,
+        "map": "https://www.google.com/maps/search/?api=1&query=38.6232323,-0.5786084",
+        "cartografia": "https://www.cartociudad.es/geocoder/api/geocoder/candidates?q=Reyes%20Catolicos%207%20Ibi"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -0.5786084,
+          38.6232323
+        ]
+      }
+    }
+  ]
+}

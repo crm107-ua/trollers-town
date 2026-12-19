@@ -1,0 +1,682 @@
+[
+  {
+    "codigo": "R00",
+    "grupo": "Vecinos y amigos",
+    "archivo": "Fotos/R00.jpg",
+    "fuente": "Cronología · 2012",
+    "url": "https://www.trollers.es/images/timeline/2.jpg",
+    "ancho": 800,
+    "alto": 600,
+    "sha256": "C87B9F147D5239A53081C9F9F1C44502231051BE00632B313EE541CE7208BEEE"
+  },
+  {
+    "codigo": "R01",
+    "grupo": "Vecinos y amigos",
+    "archivo": "Fotos/R01.jpg",
+    "fuente": "Cronología · 2012",
+    "url": "https://www.trollers.es/images/timeline/1.jpg",
+    "ancho": 1024,
+    "alto": 768,
+    "sha256": "9F9EACC9CC4C7B09D9475281FAEC8245680A969BC3FC4A8B89A0B7B68A8D4A5C"
+  },
+  {
+    "codigo": "R04",
+    "grupo": "Vecinos y amigos",
+    "archivo": "Fotos/R04.jpg",
+    "fuente": "Cronología · 2014",
+    "url": "https://www.trollers.es/images/timeline/5.jpg",
+    "ancho": 706,
+    "alto": 625,
+    "sha256": "F19574AC6BA136841FD065AD6F82B99830895CA9FB413477950A05FF640D0D6E"
+  },
+  {
+    "codigo": "R05",
+    "grupo": "Vecinos y amigos",
+    "archivo": "Fotos/R05.jpg",
+    "fuente": "Cronología · 2015",
+    "url": "https://www.trollers.es/images/timeline/6.jpg",
+    "ancho": 582,
+    "alto": 632,
+    "sha256": "913BC64F9B53EB5A91D86F182382D5A84D52357A72EEB66406CF13201D075871"
+  },
+  {
+    "codigo": "R07",
+    "grupo": "Vecinos y amigos",
+    "archivo": "Fotos/R07.jpg",
+    "fuente": "Cronología · 2016",
+    "url": "https://www.trollers.es/images/timeline/7.jpg",
+    "ancho": 2560,
+    "alto": 1920,
+    "sha256": "E01F580C35CBB7A35CFE22E51724B9F57FA933319AFE08900398212B9A5562B5"
+  },
+  {
+    "codigo": "R08",
+    "grupo": "Vecinos y amigos",
+    "archivo": "Fotos/R08.jpg",
+    "fuente": "Cronología · 2016",
+    "url": "https://www.trollers.es/images/timeline/16.jpg",
+    "ancho": 1296,
+    "alto": 972,
+    "sha256": "468D457F268BC874BB0C474778EA03711920008D0D3898C0F7F7ABB6F4683861"
+  },
+  {
+    "codigo": "R09",
+    "grupo": "Vecinos y amigos",
+    "archivo": "Fotos/R09.jpg",
+    "fuente": "Cronología · 2017",
+    "url": "https://www.trollers.es/images/timeline/15.jpg",
+    "ancho": 1393,
+    "alto": 1200,
+    "sha256": "68ECBED306C1AC703D5C0DCA0D1CD20356C7A4DFDC3D1F237DC84421469ECF7C"
+  },
+  {
+    "codigo": "R19",
+    "grupo": "Vecinos y amigos",
+    "archivo": "Fotos/R19.jpeg",
+    "fuente": "Cronología · 2024",
+    "url": "https://www.trollers.es/images/fotos/avis2024.jpeg",
+    "ancho": 4032,
+    "alto": 3024,
+    "sha256": "2AF73DBCD7E9D496E0CCFA30138F6F4390BAFB1494BA4632281ECD8D22422DE6"
+  },
+  {
+    "codigo": "R29",
+    "grupo": "Vecinos y amigos",
+    "archivo": "Fotos/R29.jpg",
+    "fuente": "Portada",
+    "url": "https://www.trollers.es/images/fotos/IMG_20200222_192037.jpg",
+    "ancho": 3000,
+    "alto": 4000,
+    "sha256": "0031A328E5599317187CE259170B94AF023A3D2127E4D10DCF382E2F3ED8C79A"
+  },
+  {
+    "codigo": "R37",
+    "grupo": "Vecinos y amigos",
+    "archivo": "Fotos/R37.jpg",
+    "fuente": "Portada",
+    "url": "https://www.trollers.es/images/fotos/granada.jpg",
+    "ancho": 889,
+    "alto": 842,
+    "sha256": "4FBC481E40A544F97EF75E6E00E08F2E761BFA6493324FE341DC75FEB288AA39"
+  },
+  {
+    "codigo": "R42",
+    "grupo": "Vecinos y amigos",
+    "archivo": "Fotos/R42.jpeg",
+    "fuente": "Portada",
+    "url": "https://www.trollers.es/images/fotos/IMG_1761.jpeg",
+    "ancho": 4032,
+    "alto": 3024,
+    "sha256": "DF9F40B71AD10C739E8B8132D19C5ED8DC094A299367863982245733053E71FE"
+  },
+  {
+    "codigo": "R47",
+    "grupo": "Vecinos y amigos",
+    "archivo": "Fotos/R47.jpeg",
+    "fuente": "Portada",
+    "url": "https://www.trollers.es/images/fotos/A2A2101D-B08D-449A-8C4F-B985522A19CF.jpeg",
+    "ancho": 1536,
+    "alto": 2048,
+    "sha256": "25D4AB3626CE627E59369E9FDF4BAD7C246E6A2A7B283F77AAA5159F32803E60"
+  },
+  {
+    "codigo": "R49",
+    "grupo": "Vecinos y amigos",
+    "archivo": "Fotos/R49.jpg",
+    "fuente": "Portada",
+    "url": "https://www.trollers.es/images/fotos/IMG-20190717-WA0068.jpg",
+    "ancho": 640,
+    "alto": 480,
+    "sha256": "6A3D5AA30A1CA0F1E31EFD327D2AD2089CA3DDB9DC2A21F8335AA8BEA60AB4AE"
+  },
+  {
+    "codigo": "R50",
+    "grupo": "Vecinos y amigos",
+    "archivo": "Fotos/R50.jpg",
+    "fuente": "Portada",
+    "url": "https://www.trollers.es/images/fotos/IMG-20190707-WA0004.jpg",
+    "ancho": 512,
+    "alto": 384,
+    "sha256": "80C19517E4FF795C631A7215E035BBC421D738B67FF1821036FEFFCDD3701FD0"
+  },
+  {
+    "codigo": "R53",
+    "grupo": "Vecinos y amigos",
+    "archivo": "Fotos/R53.jpg",
+    "fuente": "Portada",
+    "url": "https://www.trollers.es/images/fotos/IMG-20190624-WA0015.jpg",
+    "ancho": 640,
+    "alto": 360,
+    "sha256": "8D0E4DD80FB93DFF7076CFED85EACCCB0EFD173F8C6B10E04D71626C53FC53B1"
+  },
+  {
+    "codigo": "R54",
+    "grupo": "Vecinos y amigos",
+    "archivo": "Fotos/R54.jpg",
+    "fuente": "Portada",
+    "url": "https://www.trollers.es/images/fotos/crobles.jpg",
+    "ancho": 540,
+    "alto": 405,
+    "sha256": "4AFD139D61841D60F8EDF9D9282CB3687B7684757C1365E50DD249C4DE477E6A"
+  },
+  {
+    "codigo": "R57",
+    "grupo": "Vecinos y amigos",
+    "archivo": "Fotos/R57.jpeg",
+    "fuente": "Portada",
+    "url": "https://www.trollers.es/images/fotos/1.jpeg",
+    "ancho": 2016,
+    "alto": 980,
+    "sha256": "518695404A7AAEAAD34545BF5A12CCBD6B444B9C125F6D580D41009A4C4236EF"
+  },
+  {
+    "codigo": "R59",
+    "grupo": "Vecinos y amigos",
+    "archivo": "Fotos/R59.jpg",
+    "fuente": "Portada",
+    "url": "https://www.trollers.es/images/fotos/rafa.jpg",
+    "ancho": 800,
+    "alto": 600,
+    "sha256": "BDDA2D79E9ACCE1287AE93EC874FCF47C4A0F265A9A04B2CB6AFBF2938996D95"
+  },
+  {
+    "codigo": "R64",
+    "grupo": "Vecinos y amigos",
+    "archivo": "Fotos/R64.jpg",
+    "fuente": "Portada",
+    "url": "https://www.trollers.es/images/fotos/mandarina.jpg",
+    "ancho": 648,
+    "alto": 486,
+    "sha256": "E2D8936FE3F1A349DED568B39F3012795E92CDAD3B532882F83DDF67E393190E"
+  },
+  {
+    "codigo": "R10",
+    "grupo": "Invitados de gala",
+    "archivo": "Fotos/R10.jpg",
+    "fuente": "Cronología · 2017",
+    "url": "https://www.trollers.es/images/timeline/9.jpg",
+    "ancho": 1139,
+    "alto": 823,
+    "sha256": "3BFB4E10E56369189F3C0F2604C9038D21471FC479BBB8B72CBA6A8F1A44715F"
+  },
+  {
+    "codigo": "R11",
+    "grupo": "Invitados de gala",
+    "archivo": "Fotos/R11.jpg",
+    "fuente": "Cronología · 2018",
+    "url": "https://www.trollers.es/images/timeline/10.jpg",
+    "ancho": 1270,
+    "alto": 1013,
+    "sha256": "2A0CB2A7CB47C71CA92DCE7B4FD444880FCC7AA5CF0B63789E671D10867F07EB"
+  },
+  {
+    "codigo": "R14",
+    "grupo": "Invitados de gala",
+    "archivo": "Fotos/R14.jpg",
+    "fuente": "Cronología · 2019",
+    "url": "https://www.trollers.es/images/timeline/11.jpg",
+    "ancho": 2961,
+    "alto": 1896,
+    "sha256": "8ABE18DCF6BA52A2EB52B561268AC8E31107C99E78EFDD546801A2934ACE883C"
+  },
+  {
+    "codigo": "R39",
+    "grupo": "Invitados de gala",
+    "archivo": "Fotos/R39.jpeg",
+    "fuente": "Portada",
+    "url": "https://www.trollers.es/images/fotos/bdc4344c-6490-493e-98cf-685fe60bc66b.jpeg",
+    "ancho": 828,
+    "alto": 706,
+    "sha256": "6EA640978A1B31E487134DB77672B142D47145410A2F18FFD2F137C8B0964CDA"
+  },
+  {
+    "codigo": "R65",
+    "grupo": "Invitados de gala",
+    "archivo": "Fotos/R65.jpg",
+    "fuente": "Portada",
+    "url": "https://www.trollers.es/images/fotos/ernesto.jpg",
+    "ancho": 640,
+    "alto": 480,
+    "sha256": "3255978D271F869E26F3A8FF184E3C5117B4A9DEE13306AA9525DA97C07FFA3B"
+  },
+  {
+    "codigo": "R73",
+    "grupo": "Invitados de gala",
+    "archivo": "Fotos/R73.jpg",
+    "fuente": "Portada",
+    "url": "https://www.trollers.es/images/fotos/nochevieja.jpg",
+    "ancho": 1481,
+    "alto": 948,
+    "sha256": "16F6F1A4D1848F3E1E9BD1488FF61A36AE37CFC4D104032EFB7BE35AB37E430E"
+  },
+  {
+    "codigo": "R13",
+    "grupo": "Peñas y comparsas",
+    "archivo": "Fotos/R13.jpg",
+    "fuente": "Cronología · 2019",
+    "url": "https://www.trollers.es/images/timeline/13.jpg",
+    "ancho": 1080,
+    "alto": 973,
+    "sha256": "E49FC486C4D371F887EE69B13639C675D7FA9BEA419A943DF77A4EDCB08B255D"
+  },
+  {
+    "codigo": "R22",
+    "grupo": "Peñas y comparsas",
+    "archivo": "Fotos/R22.jpeg",
+    "fuente": "Portada",
+    "url": "https://www.trollers.es/images/fotos/c2f49c09-36e3-4d09-85e7-085661b535ab.jpeg",
+    "ancho": 1024,
+    "alto": 1024,
+    "sha256": "10A046D5576D3B2426CB5E12AE2FB4E32D72836EB5FD3468279FB9C2F13AE799"
+  },
+  {
+    "codigo": "R23",
+    "grupo": "Peñas y comparsas",
+    "archivo": "Fotos/R23.jpg",
+    "fuente": "Portada",
+    "url": "https://www.trollers.es/images/fotos/IMG-20190303-WA0009.jpg",
+    "ancho": 1600,
+    "alto": 1200,
+    "sha256": "1022AEB42D6E8B0245FB345181A2B9C2E0FE4F876D745A7FB8A2B1AB74DD3DE7"
+  },
+  {
+    "codigo": "R43",
+    "grupo": "Peñas y comparsas",
+    "archivo": "Fotos/R43.jpeg",
+    "fuente": "Portada",
+    "url": "https://www.trollers.es/images/fotos/45625DB3-2109-4AA9-A117-BFE13C04F040.jpeg",
+    "ancho": 4032,
+    "alto": 3024,
+    "sha256": "A2098C66C888EACA778CAE1EE9621E40CC947A1B822398BA2830AC3E40E326F2"
+  },
+  {
+    "codigo": "R46",
+    "grupo": "Peñas y comparsas",
+    "archivo": "Fotos/R46.jpeg",
+    "fuente": "Portada",
+    "url": "https://www.trollers.es/images/fotos/9B65CE3A-A97C-4F40-B2FB-637EEA7BBE60.jpeg",
+    "ancho": 1024,
+    "alto": 663,
+    "sha256": "5CE73B875A1C09788FFE8EFE9E084955CB6740C0012C0FD207E810B313BCE27C"
+  },
+  {
+    "codigo": "R51",
+    "grupo": "Peñas y comparsas",
+    "archivo": "Fotos/R51.jpg",
+    "fuente": "Portada",
+    "url": "https://www.trollers.es/images/fotos/IMG-20190914-WA0051.jpg",
+    "ancho": 450,
+    "alto": 800,
+    "sha256": "D427CE2BBCF8AB71F0A8B3F4521C305ADDD7E10CDEB8FC0F570323C470712DCA"
+  },
+  {
+    "codigo": "R56",
+    "grupo": "Peñas y comparsas",
+    "archivo": "Fotos/R56.png",
+    "fuente": "Portada",
+    "url": "https://www.trollers.es/images/fotos/4B9CD637-E4D1-4692-B5B9-ECB37E6AC530.png",
+    "ancho": 1136,
+    "alto": 640,
+    "sha256": "EE643620D48C1C1B25D6A5D0F47876AAD5AA7E0F7514AE92324A5D4647B63D4E"
+  },
+  {
+    "codigo": "R68",
+    "grupo": "Peñas y comparsas",
+    "archivo": "Fotos/R68.jpg",
+    "fuente": "Portada",
+    "url": "https://www.trollers.es/images/fotos/micojuanmi.jpg",
+    "ancho": 320,
+    "alto": 568,
+    "sha256": "11D638CE3AC2080B1DC2AAA1C05A631D1DA2900FFBE8ED4B4256041560A5D176"
+  },
+  {
+    "codigo": "R20",
+    "grupo": "Fiesta de disfraces",
+    "archivo": "Fotos/R20.jpeg",
+    "fuente": "Portada",
+    "url": "https://www.trollers.es/images/fotos/IMG_6498.jpeg",
+    "ancho": 1320,
+    "alto": 959,
+    "sha256": "149127F5E6639E0419CCE1553DE719F80C6F39D1F36771B2D6023F9EAA3BCA88"
+  },
+  {
+    "codigo": "R25",
+    "grupo": "Fiesta de disfraces",
+    "archivo": "Fotos/R25.jpg",
+    "fuente": "Portada",
+    "url": "https://www.trollers.es/images/fotos/9866bc73-ea46-4e15-9e7a-4330b7df46f6.jpg",
+    "ancho": 5120,
+    "alto": 3840,
+    "sha256": "F40AD490E32FAAB436AEFC804BEEE8D1342F439CEC02202FEEB4B41748E7B73E"
+  },
+  {
+    "codigo": "R26",
+    "grupo": "Fiesta de disfraces",
+    "archivo": "Fotos/R26.jpeg",
+    "fuente": "Portada",
+    "url": "https://www.trollers.es/images/fotos/WhatsApp%20Image%202025-10-06%20at%2020.28.56.jpeg",
+    "ancho": 1599,
+    "alto": 1200,
+    "sha256": "6E8A954BB850A1A80F6F79A267ACFFBE2160A9CC43B012F79410EC12190C89BD"
+  },
+  {
+    "codigo": "R33",
+    "grupo": "Fiesta de disfraces",
+    "archivo": "Fotos/R33.jpg",
+    "fuente": "Portada",
+    "url": "https://www.trollers.es/images/fotos/halloween2024.jpg",
+    "ancho": 2048,
+    "alto": 1536,
+    "sha256": "38DDEF6C82084FB4C7D541FD4443A94B003423D94129555E59F852AEDA12288F"
+  },
+  {
+    "codigo": "R03",
+    "grupo": "Gente del pub",
+    "archivo": "Fotos/R03.jpg",
+    "fuente": "Cronología · 2014",
+    "url": "https://www.trollers.es/images/timeline/4.jpg",
+    "ancho": 509,
+    "alto": 429,
+    "sha256": "B4392E3F862C355458CB75E4B220C4FB4A471DA477D7280ED010CDADEA07CA1A"
+  },
+  {
+    "codigo": "R12",
+    "grupo": "Gente del pub",
+    "archivo": "Fotos/R12.jpg",
+    "fuente": "Cronología · 2018",
+    "url": "https://www.trollers.es/images/timeline/14.jpg",
+    "ancho": 671,
+    "alto": 492,
+    "sha256": "10816F472E4F84CD6899B8349DA376A5E49D0962494C7ED6A171D1A2D9050DC8"
+  },
+  {
+    "codigo": "R32",
+    "grupo": "Gente del pub",
+    "archivo": "Fotos/R32.jpg",
+    "fuente": "Portada",
+    "url": "https://www.trollers.es/images/fotos/5f4b0775-5733-441a-959a-2521881abf22%202.jpg",
+    "ancho": 1600,
+    "alto": 1071,
+    "sha256": "C8DD07EBF851114B26EFAEED866666701211663A685D6654069A2FE994E6FA10"
+  },
+  {
+    "codigo": "R44",
+    "grupo": "Gente del pub",
+    "archivo": "Fotos/R44.jpeg",
+    "fuente": "Portada",
+    "url": "https://www.trollers.es/images/fotos/FBC040AD-0D51-4F5F-A317-9832819AD47D.jpeg",
+    "ancho": 4032,
+    "alto": 3024,
+    "sha256": "E6F4E3E13731139CEA7BC034AD9BB3AF8371827C234D7DC19317A4812CDAA63D"
+  },
+  {
+    "codigo": "R45",
+    "grupo": "Gente del pub",
+    "archivo": "Fotos/R45.jpg",
+    "fuente": "Portada",
+    "url": "https://www.trollers.es/images/fotos/arge.jpg",
+    "ancho": 1024,
+    "alto": 768,
+    "sha256": "3309FB096D2329FD06C6EED1E7E999133F02E4422E9F716C56524F6B1B42F642"
+  },
+  {
+    "codigo": "R58",
+    "grupo": "Gente del pub",
+    "archivo": "Fotos/R58.jpg",
+    "fuente": "Portada",
+    "url": "https://www.trollers.es/images/fotos/20200201_002605.jpg",
+    "ancho": 4032,
+    "alto": 1960,
+    "sha256": "E9A542DBAEF897F51A36D3D7B06650B39995873EA8D49216971FB898D34C4482"
+  },
+  {
+    "codigo": "R60",
+    "grupo": "Gente del pub",
+    "archivo": "Fotos/R60.jpg",
+    "fuente": "Portada",
+    "url": "https://www.trollers.es/images/fotos/obos.jpg",
+    "ancho": 610,
+    "alto": 457,
+    "sha256": "2484AB9E6CE01F199E0DD75C2B160B3FD8D0C66C897C2BCFB4AB50EE96CA9FE2"
+  },
+  {
+    "codigo": "R72",
+    "grupo": "Gente del pub",
+    "archivo": "Fotos/R72.jpg",
+    "fuente": "Portada",
+    "url": "https://www.trollers.es/images/fotos/realMichigan.jpg",
+    "ancho": 640,
+    "alto": 480,
+    "sha256": "E534E3EFAF5EAA57B83303BACD72A2C502F234D1B433168F5E03A363AD71F070"
+  },
+  {
+    "codigo": "R15",
+    "grupo": "Paseantes y excursiones",
+    "archivo": "Fotos/R15.jpg",
+    "fuente": "Cronología · 2020",
+    "url": "https://www.trollers.es/images/fotos/IMG_20200201_214407_113.jpg",
+    "ancho": 540,
+    "alto": 540,
+    "sha256": "B6ACBE6CF4588051B676BB6B1261FA58894362633718975B8846A53DEE1DC43E"
+  },
+  {
+    "codigo": "R16",
+    "grupo": "Paseantes y excursiones",
+    "archivo": "Fotos/R16.jpg",
+    "fuente": "Cronología · 2022",
+    "url": "https://www.trollers.es/images/fotos/cff8dcf0-6143-45a6-923c-d59b474c62c7.jpg",
+    "ancho": 943,
+    "alto": 608,
+    "sha256": "3D1D90C2626F817BBCA7637286DE82A533585ADBDE5B53F4033706C5DC62D1E0"
+  },
+  {
+    "codigo": "R17",
+    "grupo": "Paseantes y excursiones",
+    "archivo": "Fotos/R17.jpeg",
+    "fuente": "Cronología · 2021",
+    "url": "https://www.trollers.es/images/fotos/85B2D886-80DF-46DB-ADBD-1D4A49149289.jpeg",
+    "ancho": 2048,
+    "alto": 999,
+    "sha256": "89DE72DD15884BF01AADCCC8CC80A64709F49DDABAA51D0D1D32C9AA60588DB6"
+  },
+  {
+    "codigo": "R18",
+    "grupo": "Paseantes y excursiones",
+    "archivo": "Fotos/R18.png",
+    "fuente": "Cronología · 2023",
+    "url": "https://www.trollers.es/images/fotos/avis23.png",
+    "ancho": 1434,
+    "alto": 1122,
+    "sha256": "7F2B6B43C8C15839BABFBA6A9ABC15D9440B6CB8E10D40DE0BD935AB86CC97F6"
+  },
+  {
+    "codigo": "R21",
+    "grupo": "Paseantes y excursiones",
+    "archivo": "Fotos/R21.png",
+    "fuente": "Portada",
+    "url": "https://www.trollers.es/images/fotos/imagen_2026-04-21_234306999.png",
+    "ancho": 1024,
+    "alto": 608,
+    "sha256": "C80A1A9DC77DA23346CF4FE2168D476CB2A396334BD5EFA47D98285F793528CA"
+  },
+  {
+    "codigo": "R31",
+    "grupo": "Paseantes y excursiones",
+    "archivo": "Fotos/R31.jpg",
+    "fuente": "Portada",
+    "url": "https://www.trollers.es/images/fotos/IMG-20250517-WA0012.jpg",
+    "ancho": 1600,
+    "alto": 1200,
+    "sha256": "7EB56D3C39DD1CE4475798A18DBB3E54640F75627CA6263E8FB9C682229AA22F"
+  },
+  {
+    "codigo": "R35",
+    "grupo": "Paseantes y excursiones",
+    "archivo": "Fotos/R35.jpeg",
+    "fuente": "Portada",
+    "url": "https://www.trollers.es/images/fotos/denia2.jpeg",
+    "ancho": 1242,
+    "alto": 1242,
+    "sha256": "8A5A5E0F1B0939B0F603ED1A4ECFE59489029E65B7578ADE304830AB243E0A58"
+  },
+  {
+    "codigo": "R40",
+    "grupo": "Paseantes y excursiones",
+    "archivo": "Fotos/R40.jpeg",
+    "fuente": "Portada",
+    "url": "https://www.trollers.es/images/fotos/7C3DC7B0-FC01-4505-98F3-C20BBC4172BD.jpeg",
+    "ancho": 2048,
+    "alto": 1536,
+    "sha256": "7069C17BC53009434EE37F98B631D3573705081162BD2CF963473BCEE82DE1C2"
+  },
+  {
+    "codigo": "R41",
+    "grupo": "Paseantes y excursiones",
+    "archivo": "Fotos/R41.jpeg",
+    "fuente": "Portada",
+    "url": "https://www.trollers.es/images/fotos/telescopio.jpeg",
+    "ancho": 3553,
+    "alto": 2380,
+    "sha256": "FBDAB850D78EE3F19152CDE9859C0614F085EC3DCF5C515E89660B4ACABBEA10"
+  },
+  {
+    "codigo": "R52",
+    "grupo": "Paseantes y excursiones",
+    "archivo": "Fotos/R52.jpg",
+    "fuente": "Portada",
+    "url": "https://www.trollers.es/images/fotos/IMG-20190624-WA0020.jpg",
+    "ancho": 800,
+    "alto": 600,
+    "sha256": "6CFC9A1856A56DA19B9EB52935D9D0633FDD13DED1F8B9E2D1A578F3C0EA5B1E"
+  },
+  {
+    "codigo": "R61",
+    "grupo": "Paseantes y excursiones",
+    "archivo": "Fotos/R61.jpg",
+    "fuente": "Portada",
+    "url": "https://www.trollers.es/images/fotos/chapa.jpg",
+    "ancho": 800,
+    "alto": 600,
+    "sha256": "8D7C1F946459F7607771791FC292DA8D86B15D6DF206133064650F7A6D1B01D0"
+  },
+  {
+    "codigo": "R66",
+    "grupo": "Paseantes y excursiones",
+    "archivo": "Fotos/R66.jpg",
+    "fuente": "Portada",
+    "url": "https://www.trollers.es/images/fotos/sanpascual.jpg",
+    "ancho": 575,
+    "alto": 618,
+    "sha256": "0CE963723ACB47A7A3866E201590F529912739556DBF10F238392E19FBE505A1"
+  },
+  {
+    "codigo": "R71",
+    "grupo": "Paseantes y excursiones",
+    "archivo": "Fotos/R71.jpg",
+    "fuente": "Portada",
+    "url": "https://www.trollers.es/images/fotos/denia.jpg",
+    "ancho": 320,
+    "alto": 244,
+    "sha256": "289D0ABB22F567F142AE5E96A64F45EF3BF69C5431F1643F3822263104825070"
+  },
+  {
+    "codigo": "R06",
+    "grupo": "Comensales",
+    "archivo": "Fotos/R06.jpg",
+    "fuente": "Cronología · 2015",
+    "url": "https://www.trollers.es/images/timeline/8.jpg",
+    "ancho": 1280,
+    "alto": 960,
+    "sha256": "AE3094685EC9FFA86928CD6C23A165A02B57B645C2BD719C5C51E969F0E9E107"
+  },
+  {
+    "codigo": "R27",
+    "grupo": "Comensales",
+    "archivo": "Fotos/R27.jpg",
+    "fuente": "Portada",
+    "url": "https://www.trollers.es/images/fotos/IMG-20190624-WA0006.jpg",
+    "ancho": 1062,
+    "alto": 1416,
+    "sha256": "05D752454CA8280A8353D2207718F33E4EC656114B4144A07F045FFFCD592F9B"
+  },
+  {
+    "codigo": "R36",
+    "grupo": "Comensales",
+    "archivo": "Fotos/R36.jpg",
+    "fuente": "Portada",
+    "url": "https://www.trollers.es/images/fotos/nadal_2023.jpg",
+    "ancho": 2048,
+    "alto": 1152,
+    "sha256": "A107E2A4A1758C14CECE2B764EF658E178F5C7EB7BE0D176FBF637FD0A704C29"
+  },
+  {
+    "codigo": "R48",
+    "grupo": "Comensales",
+    "archivo": "Fotos/R48.jpeg",
+    "fuente": "Portada",
+    "url": "https://www.trollers.es/images/fotos/3C72A9F6-4A62-431A-8BAA-2198CFAD8302.jpeg",
+    "ancho": 1471,
+    "alto": 876,
+    "sha256": "BF320F8A87E7FD45CC4E06D06A9E759F3F2777FBEF4AEE7461F0A4C6EF609F90"
+  },
+  {
+    "codigo": "R55",
+    "grupo": "Comensales",
+    "archivo": "Fotos/R55.jpg",
+    "fuente": "Portada",
+    "url": "https://www.trollers.es/images/fotos/IMG-20171101-WA0003.jpg",
+    "ancho": 600,
+    "alto": 800,
+    "sha256": "E279B2A595F20CD8E34ABA3AF741E9A54342B90B81B1C5022898BE08F7189CFC"
+  },
+  {
+    "codigo": "R62",
+    "grupo": "Comensales",
+    "archivo": "Fotos/R62.jpg",
+    "fuente": "Portada",
+    "url": "https://www.trollers.es/images/fotos/santaceci.jpg",
+    "ancho": 2016,
+    "alto": 1512,
+    "sha256": "5283B7FD7D00E3F944730395D2357201A7F73022DD5C31B9AC30A349527731A3"
+  },
+  {
+    "codigo": "R63",
+    "grupo": "Comensales",
+    "archivo": "Fotos/R63.jpg",
+    "fuente": "Portada",
+    "url": "https://www.trollers.es/images/fotos/palace.jpg",
+    "ancho": 660,
+    "alto": 495,
+    "sha256": "BF6F9B4D4191677C600540774640BB1FA974590DFC665ED2C95F3DDD03FC7A94"
+  },
+  {
+    "codigo": "R67",
+    "grupo": "Comensales",
+    "archivo": "Fotos/R67.jpg",
+    "fuente": "Portada",
+    "url": "https://www.trollers.es/images/fotos/cumplemico.jpg",
+    "ancho": 336,
+    "alto": 246,
+    "sha256": "7F1DA69C0D50710CD5467FC8D65749817E160C9CD7A9045462D1217D1424593C"
+  },
+  {
+    "codigo": "R69",
+    "grupo": "Comensales",
+    "archivo": "Fotos/R69.jpg",
+    "fuente": "Portada",
+    "url": "https://www.trollers.es/images/fotos/avis19.jpg",
+    "ancho": 648,
+    "alto": 486,
+    "sha256": "E2190677E02DF46560952D178BE23A32E61DACA982E799EFCA219679F7D9A5DC"
+  },
+  {
+    "codigo": "R70",
+    "grupo": "Comensales",
+    "archivo": "Fotos/R70.jpg",
+    "fuente": "Portada",
+    "url": "https://www.trollers.es/images/fotos/ernesto2.jpg",
+    "ancho": 2016,
+    "alto": 1512,
+    "sha256": "FC6F897037637CCB9DA4F85FCAA9DE4D492ED9859225776B08F321777B94CC24"
+  }
+]
