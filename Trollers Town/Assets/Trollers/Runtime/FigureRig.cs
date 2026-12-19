@@ -107,6 +107,7 @@ namespace TT
             mesh.SetVertices(pos);
             mesh.SetTriangles(tri,0);
             mesh.SetUVs(0,uv);
+            if(!phantom)ContactShadows();
             mesh.boneWeights=weight.ToArray();
             mesh.bindposes=bind;
             mesh.RecalculateNormals();
@@ -126,6 +127,49 @@ namespace TT
             skin.quality=SkinQuality.Bone2;
             skin.localBounds=new Bounds(Vector3.up*.99f,new Vector3(2.45f,2.4f,2.75f));
             pos=null; uv=null; tri=null; weight=null;
+        }
+
+        // Small-scale contact is tied to the garment, including when a
+        // lowered shadow setting removes shadows under the chin and straps.
+        void ContactShadows()
+        {
+            var c=new Color32[pos.Count];
+            for(int i=0;i<pos.Count;i++){
+                var p=pos[i];int tile=FloorToInt(uv[i].x*4)+4*FloorToInt(uv[i].y*4);
+                float mid=Abs(p.x);
+                float occlusion=1;
+                if(tile==Skin&&p.y>1.36f){
+                    float front=InverseLerp(-.008f,.061f,p.z);
+                    float jaw=SmoothStep(0,1,InverseLerp(1.433f,1.525f+mid*.28f,p.y));
+                    float side=InverseLerp(.027f,.067f,mid);
+                    // The mandible sits just in front of this wedge. Its cast
+                    // occlusion is broader at the chin and fades by the ear.
+                    occlusion-=jaw*(.51f+.38f*front)-.032f*side;
+                    float tendon=.013f+Clamp01((p.y-1.42f)*7)*.043f;
+                    float channel=Clamp01(1-Abs(mid-tendon+.009f)/.009f);
+                    float ridge=Clamp01(1-Abs(mid-tendon)/.009f);
+                    float v=Clamp01(1-Abs(p.y-1.471f)/.071f);
+                    occlusion+=front*v*(.1f*ridge-.139f*channel);
+                    float hollow=Clamp01(1-Abs(p.y-1.427f)/.024f);
+                    occlusion-=hollow*(.11f+.27f*Clamp01(1-mid/.024f));
+                    if(p.y<1.486f)occlusion-=.19f*front*InverseLerp(.024f,.041f,mid);
+                }
+                if(i<garmentEnd&&tile!=Skin){
+                    float strap=.138f*shape*(.9f+.072f*Sin((p.y-1.34f)*17));
+                    float across=Clamp01(1-Abs(mid-strap)/.049f);
+                    float below=InverseLerp(1.08f,1.195f,p.y);
+                    occlusion-=across*below*.32f;
+                    if(tile==Cloth){
+                        float inward=InverseLerp(.148f,.071f,mid);
+                        occlusion-=.32f*inward*InverseLerp(1.348f,1.469f,p.y);
+                        occlusion-=.29f*InverseLerp(.133f,.193f,mid)*Clamp01(1-Abs(p.y-1.273f)/.116f);
+                    }
+                }
+                if(tile==Denim)occlusion-=.31f*Clamp01(1-mid/.087f)*InverseLerp(.436f,.9f,p.y);
+                if(tile==Strap)occlusion-=.16f*InverseLerp(1.24f,.87f,p.y);
+                c[i]=new Color(Max(tile==Skin?.128f:.38f,occlusion),1,1,1);
+            }
+            mesh.SetColors(c);
         }
 
         void Tailor(bool green,bool phantom)
@@ -242,6 +286,13 @@ namespace TT
             material.SetFloat("_Smoothness",.195f);
             fabric.anisoLevel=4;
             if(!phantom){
+                var shader=Resources.Load<Shader>("Retrato");
+                if(shader&&shader.isSupported){
+                    material.shader=shader;
+                    material.SetColor("_BaseColor",new Color(1,1,1,.1f));
+                    material.SetTexture("_BaseMap",fabric);
+                    return;
+                }
                 // Match the broad indirect response of the head only in the
                 // skin square. All fabrics retain their original lit response.
                 subsurface=new Texture2D(64,64,TextureFormat.RGBA32,false){name="Difusión "+who};
@@ -309,9 +360,9 @@ namespace TT
             bool sleeve=arm && mat==Cloth;
             int k=pos.Count;
             float low=profile[0].y,high=profile[profile.Length-1].y;
-            if(torso)sides=48;
+            if(torso)sides=56;
             else if(tailoredCloth||mat==Skin||mat==Pack||mat==Shoe)sides+=8;
-            int sub=profile.Length>=5?2:1;
+            int sub=torso?4:profile.Length>=5?2:1;
             int last=(profile.Length-1)*sub;
             for(int row=0;row<=last;row++)
             {
@@ -324,8 +375,14 @@ namespace TT
                     Cut a=profile[Max(0,index-1)],d=profile[Min(profile.Length-1,index+2)];
                     Cut b=profile[index+1];
                     float Mid(float m,float n,float p,float q)=>Clamp((9*(n+p)-m-q)/16,Min(n,p),Max(n,p));
-                    c=R((c.y+b.y)*.5f,Mid(a.w,c.w,b.w,d.w),Mid(a.d,c.d,b.d,d.d),
-                        Mid(a.z,c.z,b.z,d.z),Mid(a.x,c.x,b.x,d.x));
+                    float t=(float)(row%sub)/sub;
+                    float Curve(float left,float p,float q,float right)
+                    {
+                        float m=Mid(left,p,q,right);
+                        return Lerp(p,q,t)+(m-.5f*(p+q))*4*t*(1-t);
+                    }
+                    c=R(Lerp(c.y,b.y,t),Curve(a.w,c.w,b.w,d.w),Curve(a.d,c.d,b.d,d.d),
+                        Curve(a.z,c.z,b.z,d.z),Curve(a.x,c.x,b.x,d.x));
                 }
                 seams.Add((pos.Count,pos.Count+sides));
                 for(int i=0;i<=sides;i++)
@@ -341,21 +398,47 @@ namespace TT
                         float ripple=Sin(5*angle+.7f*Sin(c.y*24))+.49f*Sin(9*angle+c.y*13);
                         float line=Sin((c.y-bend)*99+4*dx+2*Sin(3*angle));
                         float compression=Clamp01(1-Abs(c.y-bend)*8);
-                        folds=tension*(.0028f*ripple+.0029f*line*compression);
+                        folds=tension*(.0036f*ripple+.0045f*line*compression);
+                        if(torso){
+                            // Loose fabric pulls towards the side seams. The
+                            // chest panel and button line remain nearly flat.
+                            float gather=InverseLerp(.16f,.74f,Abs(dx))*Clamp01(1-Abs(c.y-1.232f)/.211f);
+                            float diag=Sin(65*c.y-11*Abs(dx)+.7f*Sin(3*a)+.4f*dx);
+                            float pull=Sin(6*a+Sin(20*c.y)+.8f*Sin(a*3));
+                            folds+=gather*(.0054f*diag+.0031f*pull);
+                            folds+=.0032f*Sin(12*a+2.6f*c.y)*InverseLerp(.24f,.73f,Abs(dx));
+                            if(who==13)folds*=.53f;
+                        }
+                        if(sleeve)folds+=.0035f*Sin(73*c.y+3.1f*Cos(a))*Clamp01(1-Abs(c.y-1.26f)/.162f);
                         if(who==2)folds+=.0017f*Sin(v*Tau*7);
                         raise=.0043f*Sin(angle*3+13*c.y)*tension;
                     }
                     if(arm && mat==Skin){
                         folds=.0014f*Sin(4*a+11*c.y)*Sin(v*PI);
                     }
+                    if(bone==2&&mat==Skin){
+                        float sternum=SmoothStep(0,1,InverseLerp(1.437f,1.548f,c.y));
+                        float tendon=Clamp01(1-Abs(Abs(dx)-(.31f+.46f*sternum))/.24f);
+                        float throat=Clamp01(1-Abs(c.y-1.496f)/.015f);
+                        float throatSide=Clamp01(1-Abs(Abs(dx)-.31f)/.167f);
+                        folds+=Max(0,dz)*(.0074f*tendon+.0047f*throat*Pow(Max(0,dz),6)
+                            -.0027f*throatSide*Sin(PI*v));
+                        raise+=.011f*Abs(dx)*Sin(PI*v);
+                    }
                     float width=c.w;
                     if(arm && c.y>1.3f && dx*x<0)width*=1.09f;
                     if(arm && c.y>1.21f){
                         float cap=SmoothStep(0,1,InverseLerp(1.218f,1.45f,c.y));
                         raise-=cap*(.008f+.026f*Max(0,dx*Sign(x)));
-                        width*=1-.063f*cap;
+                        width*=1-.081f*cap;
                     }
                     var point=P(x+c.x+(width+folds)*dx,c.y+raise,c.z+(c.d+folds)*dz);
+                    if(torso){
+                        float drop=InverseLerp(1.38f,1.45f,c.y)*InverseLerp(.081f,.192f,Abs(point.x));
+                        point.y-=.016f*drop;
+                        float pec=Clamp01(1-Abs(c.y-1.329f)/.079f)*Max(0,dz);
+                        point.z+=.0038f*pec*Clamp01(1-Abs(Abs(point.x)-.073f)/.063f);
+                    }
                     if(torso && who==13)point.z+=Max(0,dz)*.015f*Clamp01(1-Abs(c.y-1.304f)/.09f);
                     Vertex(bone,mat,point,u,v);
                 }
@@ -487,9 +570,16 @@ namespace TT
                 R(1.462f,chest*.646f,.082f,-.003f),R(1.477f,.078f,.070f,-.001f));
             // Hide the base of the neck under the cloth even when the head turns.
             // The shirt placket above supplies the visible skin on open collars.
-            Form(2,Skin,0,22,R(1.436f,.062f,.048f,-.004f),R(1.458f,.066f,.055f,-.004f),
-                R(1.473f,.068f,.063f,-.002f),R(1.5f,.063f,.065f,.002f),
-                R(1.52f,.059f,.064f,.002f),R(1.55f,.061f,.063f,.006f),R(1.594f,.067f,.064f,.012f));
+            // The broad root meets the trapezius behind the collar. The
+            // silhouette narrows, then curves forward into the underside of
+            // the jaw, independently of the shape of the shirt opening.
+            float size=who==13||who==11?.912f:who==2||who==15?1.048f:1;
+            Form(2,Skin,0,40,R(1.436f,.088f,.061f,-.004f),
+                R(1.457f,.082f*size,.064f,-.003f),R(1.469f,.074f*size,.069f,.002f),
+                R(1.48f,.065f*size,.068f,.002f),R(1.493f,.057f*size,.065f,.003f),
+                R(1.504f,.054f*size,.064f,.004f),R(1.516f,.056f*size,.066f,.007f),
+                R(1.531f,.062f*size,.068f,.013f),R(1.546f,.065f*size,.069f,.018f),
+                R(1.566f,.063f*size,.063f,.014f),R(1.58f,.064f,.060f,.011f));
             if(tailored||shirt)Collar(tailored,shirt);
             else if(!coat && who!=6)
                 Form(0,who==12?Accent:who==13?Plain:Shade,0,24,
@@ -517,7 +607,17 @@ namespace TT
                     if(y>1.43f)width=Lerp(width,.035f,(y-1.43f)/.067f);
                     for(int j=0;j<=cols;j++){
                         float f=(float)j/cols,u=2*f-1;
-                        Vertex(0,lining,P(width*u,y,depth-.006f*u*u),f,t);
+                        float offset=0;
+                        if(!tailored){
+                            float lift=InverseLerp(1.395f,1.454f,y);
+                            float clavicle=Clamp01(1-Abs(y-1.415f-.017f*Abs(u))/.013f);
+                            float tendon=Clamp01(1-Abs(Abs(u)-(.21f+.53f*lift))/.26f);
+                            offset=lift*(.0054f*tendon-.0031f*(1-u*u))+.0036f*clavicle;
+                            offset+=.0012f*Sin(PI*u)*lift;
+                            // Round and bury the upper edge into the neck.
+                            offset-=.011f*SmoothStep(0,1,InverseLerp(1.474f,1.497f,y));
+                        }
+                        Vertex(tailored?0:2,lining,P(width*u,y,depth-.006f*u*u+offset),f,t);
                     }
                     if(row>0)Link(first+(row-1)*(cols+1),cols);
                 }
@@ -722,8 +822,8 @@ namespace TT
                     P(x,1.20f,.1f),P(x*.875f,1.343f,.119f),P(x*.929f,1.43f,.092f),
                     P(x,1.465f,.008f),P(x,1.443f,-.086f),P(x*.905f,1.344f,-.176f)};
                 for(int i=0;i<path.Length;i++){
-                    if(i>=2 && i<=4)path[i]+=Vector3.forward*.018f;
-                    if(i==5)path[i]+=Vector3.up*.002f;
+                    if(i>=2 && i<=4)path[i]+=Vector3.forward*.014f;
+                    if(i==5)path[i]+=Vector3.down*.004f;
                 }
                 var smooth=new Vector3[(path.Length-1)*3+1];
                 for(int m=0;m<smooth.Length-1;m++){
@@ -743,6 +843,16 @@ namespace TT
                 for(int i=1;i<path.Length;i++){
                     var delta=Vector3.right*.022f;
                     Band(0,Strap,path[i-1]-delta,path[i-1]+delta,path[i]+delta,path[i]-delta);
+                }
+                // Raised stitching follows the spline of each shoulder strap.
+                for(int b=-1;b<=1;b+=2)for(int i=7;i<=16;i++){
+                    var a=path[i-1]+Vector3.right*(.015f*b);
+                    var v=path[i]-path[i-1];
+                    var outwards=Vector3.Cross(Vector3.right,v).normalized*.00165f;
+                    for(int t=0;t<3;t++){
+                        var start=a+outwards+v*(t/3f);
+                        Cord(0,Pack,.00063f,start,start+v*.193f);
+                    }
                 }
                 Band(0,Ink,P(x-.027f,1.17f,.111f),P(x+.027f,1.17f,.111f),
                     P(x+.027f,1.207f,.115f),P(x-.027f,1.207f,.115f));

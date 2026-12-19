@@ -181,6 +181,11 @@ func TestCoop(t *testing.T) {
 	if r.Wave != 2 || r.Break != 7 || len(r.zombies) != 0 || a.Hit != 2 || a.Score != 1 {
 		t.Fatal("oleada superada")
 	}
+	events := r.recent(13)
+	if len(events) != 2 || events[0].Kind != infectedBite || events[0].Target != b.Id || events[0].Source != 0 ||
+		events[1].Kind != infectedKill || events[1].Source != a.Id || events[1].Target != 0 || events[1].Gun != 2 {
+		t.Fatal("orden de bajas de la oleada", events)
+	}
 	r.scene = s
 	a.X, a.Y, a.Z = -1, 0, -13
 	r.tick(19)
@@ -204,7 +209,7 @@ func TestCoop(t *testing.T) {
 }
 func TestHordeDefeat(t *testing.T) {
 	s := world(t)
-	for _, n := range []int{1, 2, 8} {
+	for _, n := range []int{1, 2, 5} {
 		r := coop(s, n)
 		for frame := 1; frame < tickHz*65 && !r.Over; frame++ {
 			r.tick(float64(frame) / tickHz)
@@ -277,7 +282,7 @@ func TestHordeDistricts(t *testing.T) {
 }
 
 // Simulate one 16 Hz update for all three rooms at maximum occupancy,
-// including independent JSON snapshots for all 24 clients but no socket I/O.
+// including independent JSON snapshots for all 15 clients but no socket I/O.
 func BenchmarkFullRooms(b *testing.B) {
 	s, err := loadScene("../Trollers Town/Assets/Trollers/Resources/Armeros.json", "paredes.bin")
 	if err != nil {

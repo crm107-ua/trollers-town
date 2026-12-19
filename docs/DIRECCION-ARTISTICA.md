@@ -1,10 +1,10 @@
 # Dirección artística · Ibi a pie de calle
 
-**Objetivo**. Que alguien de Ibi pueda reconocer su calle al entrar por una esquina, encontrar su portal y distinguir a los miembros del grupo por la cara, la silueta y la forma de caminar. El acabado buscado es fotorrealista tanto de cerca como en movimiento. La versión 0.9 sigue siendo una interpretación 3D. Las alturas de pisos, los accesorios de las fachadas y los perfiles faciales requieren más referencias.
+**Objetivo**. Que alguien de Ibi pueda reconocer su calle al entrar por una esquina, encontrar su portal y distinguir a los miembros del grupo por la cara, la silueta y la forma de caminar. El acabado buscado es fotorrealista tanto de cerca como en movimiento. La versión 0.10 sigue siendo una interpretación 3D. Las alturas de pisos, los accesorios de las fachadas y los perfiles faciales requieren más referencias.
 
 ![La Palla desde la entrada sur, en Play](imagenes/Plaza2.png)
 
-## Revisión de los cinco modos en 0.9
+## Revisión de los cinco modos en 0.10
 
 Estas imágenes de Unity en Play se tomaron con la cámara a 1920 × 1080 en Mac, sin superponer los controles ni el radar. Son capturas de la partida. Los demás jugadores pueden estar fuera de cuadro. La exposición, los materiales y las sombras de contacto se comparten entre los modos. En el [encuadre anterior](imagenes/Plaza2Antes.png) y el [revisado](imagenes/Plaza2.png) se pueden comparar las juntas del suelo, las zonas de sombra y la fachada derecha con la misma cámara.
 
@@ -15,6 +15,16 @@ Estas imágenes de Unity en Play se tomaron con la cámara a 1920 × 1080 en Mac
 | Combate en la plaza | [Encuentro](imagenes/Encuentro.png) y [primera persona](ARMAS.md) | Siluetas de los tres rivales y encuadre del arma. |
 | Todos contra todos | [Competitiva](imagenes/Competitiva.png) | Cajas, visibilidad de las salidas y cámara de seguimiento. |
 | Zombis | [Ronda en equipo](imagenes/Zombis.png) y [primer plano](imagenes/Infectados.png) | Movimiento de las amenazas, materiales de piel y tejido e identificación a distancia. |
+
+## Personaje e impactos
+
+En [El Limón](imagenes/ElLimon.png) la brasa sigue el extremo del puro mientras el humo asciende. En [el ensayo de impactos](imagenes/Impactos.png) se ven las marcas de las cinco armas sobre madera. Al repetir el ensayo, comprueba también el retorno de la mira al soltar el disparador y la dispersión del humo.
+
+## La Palla en 0.10
+
+Compara [el encuadre anterior](imagenes/Plaza2Antes.png) y [el actualizado](imagenes/Plaza2.png). La cámara está en (−3,20, 1,65, −7,20), mira a (2,50, 3,80, −26) con 53° verticales. La referencia de [Información, abril de 2023](https://www.informacion.es/alcoy/2023/04/27/chequeo-simbolo-vegetal-ibi-86581826.html) permite leer el tronco dividido, el banco circular, la [cubierta del quiosco](imagenes/Quiosc.png) y el mobiliario de terraza. Se modelaron en [PlacaIbi.cs](../Trollers%20Town/Assets/Trollers/Runtime/PlacaIbi.cs) y [Terrazas.cs](../Trollers%20Town/Assets/Trollers/Runtime/Terrazas.cs). Su situación y dimensiones son aproximadas. El rótulo interpreta la imagen de esa fecha.
+
+El resto de las calles combina huellas cartográficas con carpinterías, forja, portales y persianas generadas. Para validar una fachada concreta hacen falta imágenes de esa dirección y una altura medida. Las pruebas de rasante detectan hundimientos, pero no verifican que el balcón o el comercio correspondan a esa dirección.
 
 ## Referencias que guían la escena
 

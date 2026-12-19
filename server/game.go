@@ -10,7 +10,7 @@ import (
 	"time"
 )
 
-const maxPlayers = 8
+const maxPlayers = 5
 const maxRooms = 3
 const tickHz = 16
 
@@ -103,9 +103,9 @@ var guns = [5]Weapon{
 }
 
 type State struct {
-	Nick                                                                                                   string
-	Id, Actor, HP, Score, Deaths, Life, Gun, Shots, Hit, Bag, Ammo, Reserve, Magazine, Last, Revives, Kits int
-	X, Y, Z, Yaw, Pitch, Reload, Dead, Shield, Energy                                                      float64
+	Nick                                                                                                          string
+	Id, Actor, HP, Score, Deaths, Life, Gun, Shots, Hit, Bag, Ammo, Reserve, Magazine, Last, Revives, Saves, Kits int
+	X, Y, Z, Yaw, Pitch, Reload, Dead, Shield, Energy, DX, DY, DZ                                                 float64
 }
 type Player struct {
 	State
@@ -137,6 +137,7 @@ func (p *Player) grant(g int) {
 
 type Drop struct{ Site, Kind int }
 type Room struct {
+	feed
 	horde
 	Mode, Difficulty int
 	Code, Seed, Rev  int
@@ -387,6 +388,7 @@ func (r *Room) apply(p *Player, c Command, now float64) {
 		p.clips[p.Gun]--
 		p.Ammo--
 		p.Shots++
+		p.DX, p.DY, p.DZ = aim.X, aim.Y, aim.Z
 		if r.Mode == 0 {
 			p.protected = 0
 		}
@@ -439,6 +441,7 @@ func (r *Room) apply(p *Player, c Command, now float64) {
 			if victim.HP == 0 {
 				victim.Deaths++
 				p.Score++
+				r.record(now, playerKill, p, victim)
 				victim.respawn = now + 4
 				victim.reloading = 0
 			}

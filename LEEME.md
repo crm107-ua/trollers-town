@@ -1,6 +1,6 @@
 # The Trollers · One More Friday
 
-**Versión 0.9.0** · Un jugador y salas en línea · Teclado y ratón · Unity 6000.7.1f1
+**Versión 0.10.0** · Un jugador y salas en línea · Teclado y ratón · Unity 6000.7.1f1
 
 Es viernes en Ibi. Son las 20:00. Tienes que recoger la cena, comprar bebidas y montar una quedada junto al estanque. **Vuelve a la sede y confirma el cobro antes de las 07:00** para conservar los puntos de la noche.
 
@@ -48,7 +48,7 @@ En el navegador de escritorio, abre el juego con `python3 scripts/web.py --open`
 
 ## Salas en línea
 
-**Todos contra todos** y **Zombis** comparten **3 salas de hasta 8 jugadores cada una**. Para jugar juntos, elegid el mismo modo en la portada y el mismo número de sala.
+**Todos contra todos** y **Zombis** comparten **3 salas de hasta 5 jugadores cada una**. Para jugar juntos, elegid el mismo modo en la portada y el mismo número de sala.
 
 1. Si quieres que el equipo te reconozca, escribe un **apodo opcional** de hasta 16 caracteres. Puedes usar letras, números, espacios, punto, guion y guion bajo. Si lo dejas vacío se muestra el nombre del personaje. Pulsa **Intro** para salir del campo antes de usar los atajos.
 2. En **Zombis**, elige la dificultad antes de crear la sala. Pulsa **Crear** en una sala disponible. Tus compañeros deben pulsar **Unirse** en esa sala. También puedes usar las teclas **1**, **2** o **3**. Si ves **Otro modo**, vuelve a la portada y elige el modo que aparece en la fila.
@@ -57,9 +57,13 @@ En el navegador de escritorio, abre el juego con `python3 scripts/web.py --open`
 
 ### Invitar a alguien
 
-En una partida en línea, pulsa **I** o abre **Esc → Copiar invitación**. Pega el enlace en el canal que uséis para comunicaros. Si el navegador bloquea la copia, pulsa **Copiar enlace** en el cuadro que aparece o copia el texto seleccionado con **Ctrl+C** o **⌘C** en Mac.
+En partida, pulsa **I** para copiar el enlace sin soltar el ratón. También puedes pulsar **Esc → Compartir sala**. En el navegador, el botón dorado **Compartir sala** está bajo el juego mientras la partida esté abierta. Pega el enlace en el canal que uséis para comunicaros. Si el navegador bloquea la copia, pulsa **Copiar enlace** en el cuadro que aparece o copia el texto seleccionado con **Ctrl+C** o **⌘C** en Mac.
 
 El enlace abre la sala en el navegador. Elige un personaje libre, añade un apodo si quieres y pulsa **Unirse** o **Intro**. La invitación no reserva una plaza. Si aparece **Enlace caducado**, pide un enlace nuevo o pulsa **Ver todas** para elegir otra sala.
+
+La insignia **HOST** señala al anfitrión de la sala. Si sale o pierde la conexión, pasa automáticamente al participante conectado que entró antes. La ronda, los puntos y la invitación siguen vigentes. La última salida cierra la sala. Caer en combate no cuenta como abandonar.
+
+Arriba a la izquierda aparece la clasificación en directo. Cada baja vale un punto. Al lado de los puntos aparecen las caídas en **Todos contra todos** y los rescates realizados en **Zombis**. Los avisos identifican quién ha abatido a quién o quién ha reanimado a un compañero. Si el apodo está vacío se ve el nombre del personaje. Los nombres sobre los jugadores siguen su movimiento.
 
 Mantén **Tab** para ver el número de sala, el modo, la dificultad de Zombis y la lista de jugadores con su apodo, personaje, salud y bajas.
 
@@ -67,7 +71,11 @@ Mantén **Tab** para ver el número de sala, el modo, la dificultad de Zombis y 
 
 Disparar cancela el escudo. Cada rival abatido suma una baja. Si caes, reapareces a los 4 segundos con Centella y un nuevo escudo.
 
+El personaje del puro se llama **El Limón** en el juego. La brasa y el humo se ven en la portada, el selector y en tercera persona. Los disparos tienen retroceso propio. Puedes reducir el movimiento de cámara y los destellos en **Ajustes**.
+
 ### Zombis
+
+Empiezas de noche. Sigue las marcas de tus compañeros en el minimapa y usa la distancia al caído para llegar a tiempo. El sonido de los infectados ayuda a localizar ataques fuera de cámara. **U** cambia la luz solo en esa partida de Zombis.
 
 La dificultad se fija al crear la sala. Si te unes a una partida, juegas con el nivel que aparece en su fila. Al subir la dificultad, los infectados se mueven más rápido, aparecen con menos intervalo y atacan con más frecuencia.
 

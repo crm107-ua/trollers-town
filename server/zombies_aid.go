@@ -84,6 +84,8 @@ func (r *Room) revive(from, to *Player, now float64) {
 		return
 	}
 	from.Kits--
+	from.Saves++
 	to.beginLife(now, 65)
 	to.Revives++
+	r.record(now, rescued, from, to)
 }

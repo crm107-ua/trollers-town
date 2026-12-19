@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Rendering;
 using static UnityEngine.Mathf;
+using static TT.Anatomia;
 
 namespace TT
 {
@@ -28,6 +29,7 @@ namespace TT
             readonly Color[] colours;
             readonly List<Vector3> pos=new List<Vector3>(1700);
             readonly List<Vector2> uv=new List<Vector2>(1700);
+            readonly List<Color32> tint=new List<Color32>(2150);
             readonly List<int> indices=new List<int>(7800);
             readonly List<Transform> bones=new List<Transform>(14);
             readonly List<BoneWeight> bindings=new List<BoneWeight>(1700);
@@ -66,7 +68,7 @@ namespace TT
             internal void Begin(Transform parent)
             {
                 origin=parent;
-                pos.Clear();uv.Clear();indices.Clear();bones.Clear();bindings.Clear();
+                pos.Clear();uv.Clear();tint.Clear();indices.Clear();bones.Clear();bindings.Clear();
             }
             int Index(Transform bone)
             {
@@ -82,6 +84,7 @@ namespace TT
             }
             void Vertex(Vector3 p,int tile,float u,float v,float blend=0)
             {
+                tint.Add(new Color32(255,255,255,255));
                 pos.Add(into.MultiplyPoint3x4(p));
                 uv.Add(new Vector2((tile%4+.084f+u*.832f)*.25f,(tile/4+.084f+v*.832f)*.25f));
                 if(secondary<0)blend=0;
@@ -235,19 +238,75 @@ namespace TT
             {
                 Pivot(centre);
                 float w=.08f+.004f*Sin(style*2.7f);
-                Loft(Skin,14,R(-.108f,.024f,.036f,.044f),R(-.097f,.048f,.059f,.03f),
-                    R(-.065f,w*.86f,.078f,.012f),R(-.031f,w*.97f,.092f,.004f),
-                    R(.008f,w,.093f,.001f),R(.045f,w,.098f,-.001f),
-                    R(.083f,w*.9f,.082f,-.008f),R(.108f,.05f,.061f,-.009f),R(.119f,.018f,.026f,-.01f));
-                for(int j=-1;j<2;j+=2){
-                    Drop(Skin,j*w,.0f,.002f,.013f,.027f,.017f,6);
-                    Drop(Shade,j*.032f,.01f,.087f,.021f,.009f,.005f,6);
-                    Drop(Iris,j*.032f,.009f,.092f,.011f,.005f,.0035f,6);
-                    Patch(Hair,P(j*.015f,.025f,.096f),P(j*.017f,.031f,.097f),
-                        P(j*.049f,.033f,.081f),P(j*.055f,.027f,.079f));
+                // Reuse the neutral face without any photographic texture.
+                int first=pos.Count;
+                float scale=w/.08f;
+                Vector3 Point(int index)
+                {
+                    float x=Neutral[3*index]*.0001f*scale;
+                    float h=Neutral[3*index+1]*.0001f;
+                    float depth=Neutral[3*index+2]*.0001f;
+                    return P(x,h*(1.012f+.048f*Cos(style*3))-.017f,.046f+depth);
                 }
-                Loft(Skin,6,R(-.027f,.012f,.008f,.095f),R(-.021f,.014f,.012f,.099f),R(.028f,.006f,.006f,.091f));
-                Drop(Mouth,0,-.055f,.093f,.023f,.0048f,.004f);
+                float Ease(float x,float y,float a,float b,float u,float v)
+                {
+                    x=(x-a)/u; y=(y-b)/v;
+                    return Exp(-x*x-y*y);
+                }
+                for(int j=0;j<Neutral.Length/3;j++){
+                    var p=Point(j);
+                    float x=Abs(p.x),y=p.y;
+                    float socket=Ease(x,y,.032f,.009f,.019f,.011f);
+                    float arch=Ease(x,y,.032f,.023f,.024f,.005f);
+                    float cheek=Ease(x,y,.044f,-.02f,.017f,.011f);
+                    float lips=Ease(x,y,0,-.061f,.024f,.009f);
+                    float beard=style%4==2?.4f:style%4==0?.15f:.03f;
+                    float shade=1-.53f*socket-.65f*arch-.23f*lips-.13f*cheek-beard*InverseLerp(-.04f,-.093f,y);
+                    Vertex(p,Skin,.5f+5.51f*p.x,.5f+4*p.y);
+                    tint[tint.Count-1]=new Color(shade,shade*(1-.54f*lips-.11f*cheek),shade*(1-.38f*lips),1);
+                }
+                for(int j=0;j<SurfaceIndices.Length;j+=3)
+                    Tri(first+SurfaceIndices[j],first+SurfaceIndices[j+1],first+SurfaceIndices[j+2]);
+                int n=Outline.Length;
+                for(int ring=0;ring<4;ring++){
+                    int row=pos.Count;
+                    for(int j=0;j<n;j++){
+                        Vector3 p=Point(Outline[j]);
+                        float a=Atan2((p.y+.014f)*.76f,p.x);
+                        float b=ring*PI/8;
+                        var next=P(w*Cos(a)*Cos(b),.012f+.108f*Sin(a)*Cos(b),
+                            -.014f-.097f*Sin(b)+.03f*Max(-Sin(a),0)*Cos(b));
+                        Vertex(ring==0?Vector3.Lerp(p,next,.6f):next,Skin,j/(float)n,ring*.25f);
+                    }
+                    for(int j=0;j<n;j++){
+                        int k=(j+1)%n;
+                        int lower=ring==0?first+Outline[j]:row-n+j;
+                        int upper=ring==0?first+Outline[k]:row-n+k;
+                        Tri(lower,row+j,upper);Tri(row+j,row+k,upper);
+                    }
+                }
+                int rear=pos.Count;
+                Vertex(P(0,.01f,-.112f),Hair,.5f,.5f);
+                for(int j=0;j<n;j++)Tri(rear-n+j,rear,rear-n+(j+1)%n);
+                void Bridge(short[] edge,bool eye)
+                {
+                    int span=edge.Length/2,row=pos.Count;
+                    for(int j=0;j<=2;j++)
+                    for(int i=0;i<=span;i++){
+                        float u=i/(float)span,v=j*.5f;
+                        Vector3 p=Vector3.Lerp(Point(edge[i]),Point(edge[(edge.Length-i)%edge.Length]),v);
+                        if(j==1)p.z+=Sin(PI*u)*(eye?.002f:-.002f);
+                        Vertex(p,eye?Iris:Mouth,u,v);
+                    }
+                    for(int j=0;j<2;j++)
+                    for(int i=0;i<span;i++){
+                        int h=row+j*(span+1)+i;
+                        if(i>0)Tri(h,h+1,h+span+1);
+                        if(i<span-1)Tri(h+1,h+span+2,h+span+1);
+                    }
+                }
+                Bridge(LeftLid,true);Bridge(RightLid,true);Bridge(LipLine,false);
+                for(int j=-1;j<2;j+=2)Drop(Skin,j*w,.0f,.01f,.012f,.026f,.016f,8);
                 bool longHair=!enemy && (style%3==1||style==5);
                 Loft(Hair,15,R(.048f,w,.092f,-.011f),R(.066f,w*1.05f,.098f,-.009f),
                     R(.088f,w*.92f,.091f,-.014f),R(.117f,.057f,.06f,-.012f),R(.131f,.013f,.017f,-.017f));
@@ -286,7 +345,7 @@ namespace TT
                 var m=store.owned=new Mesh{name="Vecindario · "+style};
                 var bind=new Matrix4x4[bones.Count];
                 for(int j=0;j<bind.Length;j++)bind[j]=bones[j].worldToLocalMatrix*origin.localToWorldMatrix;
-                m.SetVertices(pos);m.SetUVs(0,uv);m.SetTriangles(indices,0);
+                m.SetVertices(pos);m.SetColors(tint);m.SetUVs(0,uv);m.SetTriangles(indices,0);
                 m.bindposes=bind;m.boneWeights=bindings.ToArray();
                 m.RecalculateNormals();m.RecalculateBounds();
                 var palette=store.atlas=new Texture2D(64,64,TextureFormat.RGBA32,false){name="Confección local"};
@@ -299,7 +358,12 @@ namespace TT
                 }
                 palette.SetPixels32(texels);palette.Apply(false,true);
                 var mat=store.cloth=new Material(Studio.Paint("FFFFFF")){name="Vecino · "+style};
-                mat.SetTexture("_BaseMap",palette);mat.SetFloat("_Smoothness",.17f);
+                var shader=Resources.Load<Shader>("Retrato");
+                if(shader&&shader.isSupported){
+                    mat.shader=shader;
+                    mat.SetColor("_BaseColor",new Color(1,1,1,.4f));
+                }
+                mat.SetTexture("_BaseMap",palette);
                 var skin=origin.gameObject.AddComponent<SkinnedMeshRenderer>();
                 skin.sharedMesh=m;skin.sharedMaterial=mat;skin.bones=bones.ToArray();
                 skin.rootBone=origin;skin.quality=SkinQuality.Bone2;

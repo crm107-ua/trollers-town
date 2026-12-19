@@ -1,6 +1,6 @@
 namespace TT
 {
-    // Personajes.json provides the public names and roles. Gameplay abilities
+    // Display aliases may differ from the original portraits. Gameplay abilities
     // are fictional. Keep the ordering stable because receipts store the index.
     [Unity.Scripting.LifecycleManagement.NoAutoStaticsCleanup]
     public static class Cabinet
@@ -35,7 +35,7 @@ namespace TT
 
         public static readonly string[] Names =
         {
-            "Eduardo Payá",
+            "El Limón",
             "Roberto Bernabeu",
             "Ramón García",
             "Pepe Pastor",

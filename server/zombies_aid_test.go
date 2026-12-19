@@ -122,8 +122,11 @@ func TestReviveRequirements(t *testing.T) {
 		go func(p *Player) { defer wg.Done(); h.handle(&peer{room: r, player: p}, cmd) }(p)
 	}
 	wg.Wait()
-	if a.Kits+c.Kits != 1 || b.Revives != 1 || b.HP != 65 || b.Life != 2 || b.Shield != 3 || b.position() != targetPos {
+	if a.Kits+c.Kits != 1 || a.Saves+c.Saves != 1 || b.Saves != 0 || b.Revives != 1 || b.HP != 65 || b.Life != 2 || b.Shield != 3 || b.position() != targetPos {
 		t.Fatal("doble gasto o recuperación incorrecta", b.State)
+	}
+	if events := r.recent(1); len(events) != 1 || events[0].Kind != rescued || events[0].Target != b.Id || events[0].Gun != -1 || (events[0].Source != a.Id && events[0].Source != c.Id) {
+		t.Fatal("aviso doble o rescate sin atribuir", events)
 	}
 	if b.Kits != before.Kits || b.Bag != before.Bag || b.Gun != before.Gun || b.Ammo != before.Ammo || b.Reserve != before.Reserve {
 		t.Fatal("inventario perdido", b.State)

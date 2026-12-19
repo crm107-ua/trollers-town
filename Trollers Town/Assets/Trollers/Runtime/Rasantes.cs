@@ -55,6 +55,11 @@ namespace TT
                 foreach(var p in city.benches)Place(p,p,1.37f,.33f,0);
             }
 
+            public void Terrace(Vector3 p,Vector3 axis)
+            {
+                Place(p-axis*.69f,p+axis*.69f,.79f,.45f,0);
+                Place(p,p,.43f,.68f,0);
+            }
             public void Fixture(BoxCollider box)
             {
                 var size=box.size;

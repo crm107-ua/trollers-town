@@ -27,12 +27,16 @@ type command struct {
 	point
 }
 type player struct {
-	Id, Actor, HP, Score, Deaths, Life, Gun, Shots, Hit, Bag, Ammo, Reserve, Last, Revives, Kits int
+	Id, Actor, HP, Score, Deaths, Life, Gun, Shots, Hit, Bag, Ammo, Reserve, Last, Revives, Saves, Kits int
 	point
 	Yaw, Pitch, Dead, Shield float64
 }
 type drop struct{ Site, Kind int }
 type snapshot struct {
+	Events []struct {
+		Seq, Kind, Source, Target, Gun int
+		At                             float64
+	}
 	Op, Error                       string
 	Room, Id, Seed, Rev, Wave, Mode int
 	Over                            bool
@@ -159,7 +163,7 @@ func (w *pair) sync() error {
 		}
 	}
 	if a.id == b.id || a.seed != b.seed || a.rev != b.rev ||
-		!slices.Equal(a.loot, b.loot) || len(a.last.Players) != 2 || !slices.Equal(a.last.Players, b.last.Players) {
+		!slices.Equal(a.last.Events, b.last.Events) || !slices.Equal(a.loot, b.loot) || len(a.last.Players) != 2 || !slices.Equal(a.last.Players, b.last.Players) {
 		return errors.New("los clientes no comparten la misma instantánea")
 	}
 	p, q := a.last.Players[0], a.last.Players[1]
@@ -208,12 +212,15 @@ func (w *pair) aid(world scene) error {
 				target, rescuer = rescuer, target
 			}
 			if target.Life > down.Life {
-				if target.Life != down.Life+1 || target.Revives != down.Revives+1 || target.HP != 65 || target.Shield < 2.6 || target.Shield > 3 || distance(target.point, down.point) > .1 ||
+				if target.Life != down.Life+1 || rescuer.Saves != 1 || target.Revives != down.Revives+1 || target.HP != 65 || target.Shield < 2.6 || target.Shield > 3 || distance(target.point, down.point) > .1 ||
 					rescuer.Id != helper || rescuer.Kits != kits-1 || target.Kits != down.Kits || target.Bag != down.Bag || target.Gun != down.Gun ||
 					target.Ammo != down.Ammo || target.Reserve != down.Reserve {
 					return fmt.Errorf("estado incorrecto al reanimar: antes %+v, después %+v, ayudante %+v", down, target, rescuer)
 				}
-				fmt.Printf("Reanimación confirmada en ronda 1 · vida %d → %d, salud %d, escudo %.2f s · inventario conservado · ayudante %d gastó un botiquín\n", down.Life, target.Life, target.HP, target.Shield, helper)
+				if e := a.Events; len(e) == 0 || e[len(e)-1].Kind != 4 || e[len(e)-1].Source != helper || e[len(e)-1].Target != target.Id {
+					return errors.New("rescate sin aviso compartido")
+				}
+				fmt.Printf("Aviso de rescate y reanimación confirmada en ronda 1 · vida %d → %d, salud %d, escudo %.2f s · inventario conservado · ayudante %d gastó un botiquín\n", down.Life, target.Life, target.HP, target.Shield, helper)
 				return nil
 			}
 			if a.Age-started > 1 {

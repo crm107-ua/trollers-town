@@ -101,7 +101,7 @@ def project(files, light):
 
 def presentation():
     resources = TT / "Resources"
-    for shader in ("FachadasIbi", "PlacaIbi", "Cielo", "Bruma", "Patina", "Polen", "Lluvia", "Armas", "Arboleda", "RadarIbi", "Infectado"):
+    for shader in ("FachadasIbi", "PlacaIbi", "Cielo", "Bruma", "Patina", "Polen", "Lluvia", "Armas", "Arboleda", "RadarIbi", "Infectado", "Retrato", "Huellas", "Puro"):
         content(resources / (shader + ".shader"), 500, False)
     sites = json.loads(read(resources / "Armeros.json"))
     require(24 <= sites["central"] < len(sites["spots"]), "Revisar el reparto y zona de aparición")
@@ -110,7 +110,7 @@ def presentation():
     require(walls.stat().st_size >= 12000 and walls.stat().st_size % 24 == 0, "Bloqueadores de disparos incompletos")
     bridge = read(ASSETS / "Plugins/WebGL/TTBridge.jslib")
     transport = read(TT / "Runtime/RoomLink.cs") + read(TT / "Runtime/Invitar.cs")
-    for call in ("TTStart", "TTStatus", "TTPop", "TTWrite", "TTClose", "TTCopyInvite"):
+    for call in ("TTStart", "TTStatus", "TTPop", "TTWrite", "TTClose", "TTCopyInvite", "TTSetInvite"):
         require(call + ":" in bridge and call + "(" in transport, f"Puente WebGL incompleto en {call}")
     from xml.etree import ElementTree
     linker = ElementTree.parse(TT / "link.xml")
@@ -130,7 +130,7 @@ def presentation():
     for row in signs:
         require(row["kind"] in {"stop", "give_way", "crossing", "bus_stop"}, f"Tipo de señal desconocido en {row['id']}")
         require(abs(row["ux"]**2 + row["uz"]**2 - 1) < .001, f"Orientación incorrecta en {row['id']}")
-    print(f"Presentación · 11 shaders, 4 pares de mapas y {len(signs)} referencias de señalización")
+    print(f"Presentación · 14 shaders, 4 pares de mapas y {len(signs)} referencias de señalización")
 
 
 def archives(files):

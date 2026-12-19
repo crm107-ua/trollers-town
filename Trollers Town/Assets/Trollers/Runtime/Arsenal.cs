@@ -17,7 +17,12 @@ namespace TT
         static readonly float[] eyeRelief={.336f,.355f,.383f,.387f,.36f};
         static readonly float[] tip={.384f,.514f,.187f,.715f,.522f};
         static readonly float[] front={.202f,.232f,.012f,.254f,.222f};
-        static readonly float[] weight={1,.84f,.72f,.68f,.9f};
+        static readonly float[] weight={1.27f,.685f,.96f,.79f,1.045f};
+        static readonly float[] flashLength={.89f,1.19f,.57f,1.53f,1.28f};
+        static readonly float[] settle={34,16,24,14,28};
+        static readonly float[] muzzleLift={4.25f,8.85f,9.15f,6.1f,5.48f};
+        float impulse,roll,kickAge=10;
+        internal Vector3 Muzzle=>action.TransformPoint(0,selected==2?.018f:.01f,tip[selected]);
         const int Core=0, Motion=1, Feed=2, Stock=3;
         const int Right=0, Left=1, ForearmR=2, ForearmL=3, Burst=4;
         int selected=-1, pulses;
@@ -80,7 +85,7 @@ namespace TT
                 filter.gameObject.SetActive(set[k]!=null);
             }
             spark.gameObject.SetActive(false);
-            wasFiring=false;
+            wasFiring=false;impulse=roll=0;kickAge=10;
         }
 
         static float Plateau(float t,float a,float b,float c,float d)
@@ -138,7 +143,19 @@ namespace TT
             seen=true;
             lift=Max(0,lift-dt*4.8f);
             float change=SmoothStep(0,1,lift);
-            float kick=Clamp01(recoil)*(1-.32f*focus);
+            if(firing&&!wasFiring){pulses++;lastFlash=clock;}
+            wasFiring=firing;
+            // The action slides back immediately. Wrist rotation peaks later
+            // and settles with a small damped counter-motion. Repeated Pose
+            // calls in a single frame never advance the response twice.
+            if(recoil>.965f){impulse=1;kickAge=0;roll=Sin(pulses*2.39f+.34f);}
+            else {kickAge=Min(10,kickAge+dt);impulse*=Exp(-settle[id]*dt);}
+            float kick=Clamp01(.72f*impulse+.28f*recoil)*(1-.32f*focus);
+            float phase=kickAge*settle[id];
+            float flexion=phase<10?(0.31f+2.42f*phase)*impulse:0;
+            float recover=phase<10?SmoothStep(0,1,InverseLerp(1.72f,4.36f,phase))*
+                (1-SmoothStep(0,1,InverseLerp(4.36f,7.23f,phase))):0;
+            float rise=(flexion-.18f*recover)*(1-.66f*focus);
             reload=Clamp01(reload);
             float time=1-reload;
             float tilt=Plateau(time,0,.205f,.744f,1);
@@ -147,12 +164,12 @@ namespace TT
             float breathing=firstPerson?Sin(clock*1.73f)*(1-focus):0;
             root.SetPositionAndRotation(position,rotation);
             float factor=firstPerson?1:.62f;
-            Vector3 shift=new Vector3(0,
-                .0014f*breathing-.025f*tilt-.12f*change,
-                -.012f*kick-.056f*change)*factor;
+            Vector3 shift=new Vector3(roll*rise*.007f,
+                .0014f*breathing-.025f*tilt-.12f*change+rise*(id==2?.013f:.007f),
+                -.018f*kick/weight[id]-.056f*change+.004f*recover)*factor;
             action.SetLocalPositionAndRotation(shift,Quaternion.Euler(
-                (-6.5f/weight[id]*kick+11*tilt+27*change+.18f*breathing)*factor,
-                -4*tilt+.55f*kick,(-27*tilt+2.25f*kick-12*change)*factor));
+                (-muzzleLift[id]*rise+11*tilt+27*change+.18f*breathing)*factor,
+                -4*tilt+roll*rise*.87f,(-27*tilt+roll*(2.34f*rise-.32f*recover)-12*change)*factor));
             var movable=parts[Motion].transform;
             var feed=parts[Feed].transform;
             if(id==1){
@@ -172,15 +189,13 @@ namespace TT
             if(parts[Stock].sharedMesh && parts[Stock].gameObject.activeSelf==firstPerson)
                 parts[Stock].gameObject.SetActive(!firstPerson);
             Hands(id,reload,flex,kick,firstPerson);
-            if(firing&&!wasFiring){pulses++;lastFlash=clock;}
-            wasFiring=firing;
-            bool lit=firing&&clock-lastFlash<.079f;
+            bool lit=firing&&clock-lastFlash<(id==2?.04f:id==0?.045f:.069f);
             if(spark.gameObject.activeSelf!=lit)spark.gameObject.SetActive(lit);
             if(lit){
                 float scale=Lerp(1.05f,.53f,Clamp01((clock-lastFlash)*15))*(id==2?.65f:id==1?1.19f:1);
                 spark.SetLocalPositionAndRotation(new Vector3(0,id==2?.018f:.01f,tip[id]),
                     Quaternion.Euler(0,0,pulses*137.5f));
-                spark.localScale=new Vector3(scale,scale,scale*(.95f+.22f*Sin(pulses*13)));
+                spark.localScale=new Vector3(scale,scale,scale*flashLength[id]*(.95f+.22f*Sin(pulses*13)));
             }
         }
     }

@@ -290,11 +290,28 @@ namespace TT
             }
 
             if(hero){
-                Limb(Up*.03f,Up*1.54f,1.16f,1.011f,19);
-                Limb(Up*1.50f,Up*3.78f,1.021f,.79f,19);
-                for(int i=0;i<17;i++){
-                    var dir=Radial(i*Tau/17);
-                    Limb(dir*.885f+Up*.71f,dir*(1.13f+R()*.46f)+Up*.07f,.257f,.097f);
+                // The old pollarded plane has two uneven living sides around a
+                // decayed core. Ribs spiral up from the roots into the forks.
+                for(int sign=-1;sign<=1;sign+=2){
+                    Vector3 heel=V(sign*.34f,.03f,sign*.15f);
+                    Vector3 waist=V(sign*.51f+.13f,1.27f,sign*.18f);
+                    Vector3 neck=V(sign*.59f-.11f,2.38f,sign*.06f);
+                    Vector3 top=V(sign*.56f+.06f,3.54f+sign*.22f,-sign*.29f);
+                    Limb(heel,waist,.735f,.522f,13);
+                    Limb(waist-Up*.19f,neck,.543f,.426f,12);
+                    Limb(neck-Up*.22f,top,.454f,.513f,13);
+                    for(int i=0;i<9;i++){
+                        float phi=i*Tau/9+.41f*sign;
+                        var toe=heel+Radial(phi)*(.76f+R()*.38f);
+                        var bend=waist+Radial(phi+.44f)*(.41f+R()*.11f);
+                        var knot=neck+Radial(phi+.17f)*(.35f+R()*.08f);
+                        Limb(toe,bend,.207f+R()*.083f,.073f+R()*.115f,7);
+                        Limb(bend-Up*.12f,knot,.125f,.122f,6);
+                        Limb(knot-Up*.08f,top+Radial(phi+.6f)*.49f,.142f,.048f,6);
+                    }
+                    var stump=neck+V(sign*.69f,.71f,sign*.12f);
+                    Limb(neck,stump,.32f,.21f,11);
+                    Limb(stump,stump+Up*.089f,.214f,.005f,11);
                 }
             }
             else Limb(Up*.05f,Up*3.59f,.18f,.119f,9);
@@ -313,29 +330,30 @@ namespace TT
                 Limb(Up*3.43f,Up*6.16f,.12f,.033f);
             }
             else{
-                int branches=hero?18:9;
+                int branches=hero?13:9;
                 for(int i=0;i<branches;i++){
                     var dir=Radial(2.39996f*i+R()*.56f);
                     var across=Vector3.Cross(dir,Up);
-                    float y=hero?2.45f+1.04f*R():1.68f+R();
-                    float h=hero?5.20f+4.38f*i/branches:2.86f+R()*1.23f;
-                    float reach=hero?1.94f+R()*1.37f:.44f+.84f*R();
+                    float y=hero?3.22f+.26f*R():1.68f+R();
+                    float h=hero?5.24f+5.25f*i/branches+R()*.69f:2.86f+R()*1.23f;
+                    float reach=hero?3.28f+R()*1.72f:.44f+.84f*R();
                     if(i>=branches-3){reach*=.41f;h+=hero?1.55f:.35f;}
                     var elbow=dir*reach*.52f+Up*Mathf.Lerp(y,h,.49f)+across*(R()-.5f)*(hero?1.28f:.54f);
                     var end=dir*reach+Up*h;
                     var shoulder=(elbow+end)*.5f+across*(R()-.5f)*(hero?1.23f:.44f)+Up*.25f;
-                    Limb(Up*y,elbow,hero?.378f:.106f,hero?.267f:.074f,hero?11:6);
-                    Limb(elbow,shoulder,hero?.272f:.079f,hero?.188f:.05f,hero?9:5);
-                    Limb(shoulder,end,hero?.195f:.063f,hero?.107f:.039f,hero?8:5);
+                    var fork=hero?V(dir.x>0?.56f:-.49f,y,dir.x>0?-.26f:.27f):Up*y;
+                    Limb(fork,elbow,hero?.302f:.106f,hero?.201f:.074f,hero?11:6);
+                    Limb(elbow,shoulder,hero?.203f:.079f,hero?.127f:.05f,hero?9:5);
+                    Limb(shoulder,end,hero?.132f:.063f,hero?.074f:.039f,hero?8:5);
                     int splits=hero?7:5;
                     for(int k=0;k<splits;k++){
                         Vector3 f=(dir*.48f+Radial(k*Tau/splits+i)+Up*(R()*1.65f-.41f)).normalized;
                         var q=end+f*(hero?.74f+R()*.84f:.44f+R()*.34f);
-                        Limb(end,q,hero?.123f:.043f,hero?.032f:.016f);
+                        Limb(end,q,hero?.074f:.043f,hero?.032f:.016f);
                         int fans=hero?8:4;
                         for(int j=0;j<fans;j++){
                             var sprayDir=(Radial(Tau*j/fans+i)+f*.69f).normalized;
-                            Spray(q,sprayDir,hero?1.30f+R()*.93f:.68f+R()*.61f);
+                            Spray(q,sprayDir,hero?.97f+R()*.77f:.61f+R()*.59f);
                         }
                     }
                     // Airy secondary growth, including the dropping twigs
@@ -476,15 +494,14 @@ namespace TT
         void PlazaFurniture()
         {
             string[] colors={
-                "1C302E","486256","77937C","BCD1AE","E2CC93","AC7D47","845937","503E32",
-                "D9D6B6","A33424","E5942D","357D89","DDD2BE","2A353D","182124","48565B"
+                "493432","6A5750","A29C90","C2BCAF","CDC1AC","957459","6D5040","413433",
+                "EEE9DA","603B30","AA8960","426161","D6CBBA","38383A","201F20","64605E"
             };
             var strip=Keep(new Texture2D(colors.Length,1,TextureFormat.RGBA32,false){name="Ibi · Quiosc",filterMode=FilterMode.Point});
             for(int j=0;j<colors.Length;j++) strip.SetPixel(j,0,Hex(colors[j]));
             strip.Apply(false,true);
-            fittings=Keep(new Material(Paint("FFFFFF")){name="Ibi · Carpintería y hierro"});
-            fittings.SetTexture("_BaseMap",strip);fittings.SetFloat("_Cull",0);
-            fittings.SetFloat("_Smoothness",.275f);
+            fittings=Finish(78,strip,true);
+            fittings.name="La Palla · Madera, chapa y hierro";
             foreach(var tree in trees) if(PlaneTree(tree)){
                 GraniteAndIron(tree.y);
                 TreeBench(tree);
@@ -577,6 +594,14 @@ namespace TT
                     frame.Rod(0,d*1.431f+Up*.41f,d*1.95f+Up*.414f,.033f);
                 }
             }
+            // The dark lattice overlaps the upper and lower rails.
+            for(int j=0;j<160;j++){
+                Vector3 a=Radial(j*Tau/160),b=Radial((j+3)*Tau/160);
+                frame.Rod(0,a*1.433f+Up*.52f,b*1.395f+Up*1.02f,.0095f,4);
+                frame.Rod(1,b*1.435f+Up*.52f,a*1.397f+Up*1.02f,.0095f,4);
+                frame.Rod(1,a*1.94f+Up*.08f,a*1.94f+Up*.43f,.014f,4);
+            }
+            frame.Ring(0,.071f,1.94f,.038f);
             frame.Flush();
         }
         void Inscription(string words,Vector3 p,Quaternion rotation,float height,string color)
@@ -590,79 +615,6 @@ namespace TT
             text.anchor=TextAnchor.MiddleCenter;text.color=Hex(color);
             var r=t.GetComponent<MeshRenderer>();r.sharedMaterial=text.font.material;
             r.shadowCastingMode=ShadowCastingMode.Off;
-        }
-        // The small kiosk is documented by Turismo Ibi. The shutters,
-        // placement and counter are an interpretation for this walkthrough.
-        void Newsstand(float altitude)
-        {
-            var p=V(8.7f,altitude,-23.1f);
-            var q=Quaternion.LookRotation(V(.47f,0,-.88f));
-            var s=new Furniture(this,"Quiosc de la Palla",fittings,p,q);
-            s.Block(13,0,.033f,0,3.05f,.175f,2.38f);
-            s.Block(1,0,.553f,0,2.92f,.93f,2.14f);
-            s.Block(0,0,1.701f,.991f,2.92f,1.49f,.118f);
-            s.Block(14,0,2.37f,0,3.11f,.141f,2.26f);
-            for(int i=-1;i<=1;i+=2){
-                for(int j=-1;j<=1;j+=2){
-                    s.Block(0,i*1.41f,1.29f,j*1.01f,.126f,2.58f,.126f);
-                    s.Block(5,i*1.41f,2.246f,j*1.01f,.169f,.058f,.169f);
-                }
-                s.Block(13,i*1.377f,1.68f,0,.086f,1.375f,2.01f);
-                for(int j=0;j<15;j++)
-                    s.Block(j%2==0?1:2,i*1.436f,1.062f+.083f*j,0,.055f,.076f,1.965f);
-                s.Block(1,i*1.48f,2.548f,0,.12f,.277f,2.15f);
-            }
-            for(int i=0;i<33;i++)s.Block(0,-1.34f+.084f*i,.562f,-1.079f,.012f,.788f,.024f);
-            for(int i=0;i<4;i++){
-                float h=.982f+.325f*i;
-                s.Block(7,0,h,.51f,2.78f,.048f,.76f);
-                s.Block(5,0,h,.124f,2.78f,.047f,.035f);
-                for(int j=0;j<14;j++){
-                    float x=-1.24f+.19f*j;
-                    float a=.158f+.125f*Cell(j,i,42);
-                    s.Block(8+(i*7+j*3)%5,x,h+a/2+.028f,.36f,.161f,a,.3f);
-                    s.Block(12,x,h+a*.52f,.205f,.14f,.061f,.02f);
-                }
-            }
-            s.Block(5,0,1.015f,-1.081f,3.15f,.087f,.69f);
-            s.Block(0,0,.957f,-1.081f,3.08f,.042f,.68f);
-            for(int i=0;i<10;i++){
-                float x=-1.221f+i*.273f;
-                int item=8+(i*4)%5;
-                s.Block(7,x,1.137f,-1.124f,.254f,.15f,.19f);
-                s.Block(item,x,1.278f,-1.095f,.24f,.287f,.062f);
-                s.Block(12,x,1.391f,-1.13f,.209f,.037f,.012f);
-                s.Block(0,x+.035f,1.323f,-1.131f,.129f,.068f,.011f);
-            }
-            s.Block(0,0,2.452f,-1.11f,3.142f,.40f,.134f);
-            s.Block(5,0,2.263f,-1.186f,3.07f,.022f,.018f);
-            s.Block(5,0,2.635f,-1.186f,3.07f,.022f,.018f);
-            Inscription("Q U I O S C    ·    L A   P A L L A",s.At(0,2.456f,-1.191f),q,.162f,"F5E9BA");
-            // Ribbed sheet roof with a ventilated clerestory.
-            s.Block(0,0,2.715f,0,3.54f,.138f,2.79f);
-            s.Block(2,0,2.747f,0,3.61f,.061f,2.858f);
-            for(int j=-1;j<=1;j+=2){
-                s.Panel(1,V(-1.77f,2.78f,1.39f*j),V(1.77f,2.78f,1.39f*j),V(.83f,3.111f,.484f*j),V(-.83f,3.111f,.484f*j));
-                s.Panel(1,V(1.77f*j,2.78f,1.39f),V(1.77f*j,2.78f,-1.39f),V(.83f*j,3.111f,-.484f),V(.83f*j,3.111f,.484f));
-                for(int i=-6;i<=6;i++){
-                    s.Rod(2,V(i*.295f,2.78f,1.39f*j),V(i*.138f,3.111f,.484f*j),.014f);
-                    s.Rod(2,V(1.77f*j,2.78f,i*.231f),V(.83f*j,3.111f,i*.0805f),.014f);
-                }
-            }
-            s.Block(0,0,3.134f,0,1.72f,.13f,.97f);
-            for(int i=-5;i<=5;i++)s.Block(2,.15f*i,3.16f,0,.017f,.13f,1.013f);
-            s.Block(2,0,3.25f,0,1.82f,.092f,1.12f);
-            for(int i=0;i<18;i++){
-                float x=-1.62f+i*.18f;
-                int dye=i%2==0?8:9;
-                s.Panel(dye,V(x,2.29f,-1.089f),V(x+.18f,2.29f,-1.089f),V(x+.18f,2.097f,-1.80f),V(x,2.097f,-1.80f));
-                s.Block(dye,x+.09f,2.039f,-1.79f,.18f,.128f,.017f);
-            }
-            s.Flush();
-            // The building footprint sits clear of the mission centre-lines.
-            var volume=Group(root,"Quiosc · mostrador",p+Up*1.24f);
-            volume.localRotation=q;
-            volume.gameObject.AddComponent<BoxCollider>().size=V(2.94f,2.50f,2.15f);
         }
     }
 }

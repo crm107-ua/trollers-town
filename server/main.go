@@ -20,19 +20,20 @@ import (
 )
 
 type packet struct {
-	Difficulty            int
-	Difficulties, Seeds   [maxRooms]int
-	Op                    string
-	Room, Id, Seed, Rev   int
-	Age                   float64
-	Rooms, Modes, Taken   [maxRooms]int
-	Mode, Wave, Remaining int
-	Over                  bool
-	Break                 float64
-	Zombies               []ZombieState
-	Players               []State `json:",omitempty"`
-	Loot                  []Drop  `json:",omitempty"`
-	Error                 string  `json:",omitempty"`
+	Difficulty                int
+	Difficulties, Seeds       [maxRooms]int
+	Op                        string
+	Room, Id, Seed, Rev, Host int
+	Age                       float64
+	Rooms, Modes, Taken       [maxRooms]int
+	Mode, Wave, Remaining     int
+	Over                      bool
+	Break                     float64
+	Zombies                   []ZombieState
+	Events                    []RoomEvent `json:",omitempty"`
+	Players                   []State     `json:",omitempty"`
+	Loot                      []Drop      `json:",omitempty"`
+	Error                     string      `json:",omitempty"`
 }
 type peer struct {
 	socket       *websocket.Conn
@@ -131,6 +132,13 @@ func (h *hub) status(op string, room *Room) packet {
 	}
 	if room != nil {
 		b.Room = room.Code
+		// IDs increase on admission. Derive ownership while holding the
+		// membership lock, never retaining an ID after its socket leaves.
+		for id := range room.players {
+			if b.Host == 0 || id < b.Host {
+				b.Host = id
+			}
+		}
 		b.Mode = room.Mode
 		b.Difficulty = room.Difficulty
 		if room.Mode == 1 {
@@ -277,6 +285,7 @@ func (h *hub) snapshot(r *Room, t float64) packet {
 	s.Age = t
 	s.Seed = r.Seed
 	s.Rev = r.Rev
+	s.Events = r.recent(t)
 	s.Players = make([]State, 0, len(r.players))
 	for _, p := range r.players {
 		s.Players = append(s.Players, p.State)
@@ -470,7 +479,7 @@ func (h *hub) handler(public string) http.Handler {
 		h.Unlock()
 		w.Header().Set("Content-Type", "application/json")
 		w.Header().Set("Cache-Control", "no-store")
-		json.NewEncoder(w).Encode(map[string]any{"version": "0.9.0", "rooms": seats, "capacity": maxPlayers, "limit": maxRooms})
+		json.NewEncoder(w).Encode(map[string]any{"version": "0.10.0", "rooms": seats, "capacity": maxPlayers, "limit": maxRooms})
 	})
 	downloads := make(chan struct{}, 10)
 	mux.HandleFunc("/", func(w http.ResponseWriter, r *http.Request) {
@@ -505,7 +514,11 @@ func (h *hub) handler(public string) http.Handler {
 		}
 		w.Header().Set("X-Content-Type-Options", "nosniff")
 		w.Header().Set("Content-Type", typ)
-		w.Header().Set("Cache-Control", "no-cache")
+		if path == "/index.html" {
+			w.Header().Set("Cache-Control", "no-store")
+		} else {
+			w.Header().Set("Cache-Control", "no-cache")
+		}
 		w.Header().Set("ETag", fmt.Sprintf("\"%x-%x\"", st.Size(), st.ModTime().UnixNano()))
 		if strings.HasSuffix(path, ".gz") {
 			w.Header().Set("Content-Encoding", "gzip")
@@ -535,6 +548,6 @@ func main() {
 	h := &hub{scene: scene, peers: map[*peer]bool{}}
 	go h.run()
 	srv := http.Server{Addr: *addr, Handler: h.handler(*root), ReadHeaderTimeout: 4 * time.Second, IdleTimeout: 30 * time.Second, WriteTimeout: 240 * time.Second, MaxHeaderBytes: 8192}
-	log.Printf("Trollers Town 0.9 · %s · %d ubicaciones · máximo %d salas de %d", *addr, len(scene.Spots), maxRooms, maxPlayers)
+	log.Printf("Trollers Town 0.10 · %s · %d ubicaciones · máximo %d salas de %d", *addr, len(scene.Spots), maxRooms, maxPlayers)
 	log.Fatal(srv.ListenAndServe())
 }

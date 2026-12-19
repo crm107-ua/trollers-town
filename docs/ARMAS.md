@@ -14,6 +14,12 @@ Los cinco modelos son utilería original del juego. La silueta y el acabado perm
 
 Los índices son compartidos con el resto del juego. Conserva su orden y usa `WeaponView.Name(id)` para el nombre corto. La presentación gráfica se puede revisar con independencia de las reglas del encuentro.
 
+## Impactos y sonido
+
+[WeaponMarks.cs](../Trollers%20Town/Assets/Trollers/Runtime/WeaponMarks.cs) reutiliza una malla para un máximo de 144 marcas y 192 partículas. Los bordes se comprueban antes de fijar la huella. Los efectos distinguen paredes, losas, asfalto, metal, madera, tierra y agua según la geometría física. La lluvia y la iluminación modifican la lectura de la superficie.
+
+Las cinco armas tienen impulsos, fogonazos y sonidos propios en [ArmasAudio.cs](../Trollers%20Town/Assets/Trollers/Runtime/ArmasAudio.cs). Los demás clientes reconstruyen el disparo a partir de la dirección aceptada por el servidor. Las marcas son temporales y locales. El decorado sin colisión independiente utiliza la superficie que hay detrás. Los impactos no derriban estructuras ni cambian la navegación o las líneas de tiro.
+
 ## Cámaras y miras
 
 **V** recorre tercera persona, primera libre y primera con mira fija. Con el botón derecho se apunta de manera temporal. [Camara.cs](../Trollers%20Town/Assets/Trollers/Runtime/Camara.cs) calcula la distancia de seguimiento con detección de paredes y adapta el campo de visión y la sensibilidad angular a cada visor. Ráfaga ofrece 1,6×, Martillo 1,3×, Centella 1,45×, Bruma 4,5× y Trueno 2,4×. Los dos últimos usan un aro óptico que se compone sobre la imagen de la cámara principal. No se renderiza una segunda escena.

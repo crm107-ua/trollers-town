@@ -5,7 +5,40 @@ namespace TT
     public sealed partial class Soundtrack
     {
         AudioSource[] calls;
+        AudioSource alley;
         int nextCall;
+        void HordeBed(bool audible,float volume)
+        {
+            if(!alley)return;
+            // Keep space for close calls and gunfire when the crowd closes in.
+            float gain=ended?.12f:resting?.91f:.75f-.48f*pressure;
+            Fade(alley,cooperative&&audible?volume*gain:0,.81f);
+        }
+        void Alley()
+        {
+            // A draught under a shutter, two metallic knocks with very
+            // different distances, then a slow answering wail in the alley.
+            Begin(19.7);
+            for(int j=0;j<7;j++){
+                double t=2.83*j+.8;
+                Air(t,6.7,.64,.0027,.046,1.08);
+                Note(t+.11,5.1,79.8+j%3*3,.115,69,.81);
+            }
+            for(int j=0;j<2;j++){
+                double t=4.79+j*.533,a=j==0?.79:.37;
+                Air(t,.33,a,.008,.14,.006);
+                Note(t,1.57,182,a*.31,172,.013,1);
+                Note(t+.013,3.8,377,a*.132,375,.018);
+                Note(t+.008,2.1,838,a*.067,827,.006);
+                Air(t+.117,.61,a*.29,.009,.16,.013);
+            }
+            Note(11.25,4.3,211,.109,139,.68,1);
+            Note(11.39,4.9,217,.124,113,.69,1);
+            Note(11.58,4.9,426,.034,206,.48);
+            Air(12.13,3.75,.4,.037,.119,.47);
+            Save("Persiana",.245f);
+            alley=Bus("Persiana");
+        }
         float lastCry=-2;
         // Parallel formants driven by a jittered double pulse and turbulent
         // breath. All buffers are generated once, not on the render path.
@@ -32,11 +65,13 @@ namespace TT
                 double noise=Rand()*2-1;
                 wind+=.38*(noise-wind);jitter+=.006*(noise-jitter);
                 double inhale=Math.Max(0,1-s*7);
-                double hz=pitch*(.85+.42*jaw+.053*Wave(4*t)+.06*Wave(29*t)+jitter*1.5);
+                double drop=variant==7?1.32-.91*s:variant==1||variant==5?1.31:variant==2?.82:1;
+                double hz=pitch*drop*(.85+.42*jaw+.053*Wave(4*t)+.06*Wave(29*t)+jitter*1.5);
                 phase+=hz*(strike?1.52:1)/Rate;
                 double pulse=Math.Pow(Math.Max(0,Wave(phase)),5)+.46*Wave(phase*.501);
                 double grain=1+.28*Wave(33*t)+.29*Wave(17*t)+.11*Wave(t*71);
-                double source=pulse*grain*(1-inhale)+wind*(.19+.38*inhale+.18*(1-jaw));
+                double rasp=.52+.48*Wave(phase*.25+variant);
+                double source=pulse*grain*(1-inhale)*(.82+.34*rasp)+wind*(.19+.41*inhale+.18*(1-jaw)+.15*rasp);
                 double vowel=throat.Filter(source,298+322*jaw+variant*9,250)
                     +mouth.Filter(source,1295-314*jaw+variant*58,355)*.76
                     +hiss.Filter(wind,2480+235*jaw,745)*(.10+inhale*.23);
@@ -73,6 +108,7 @@ namespace TT
             for(int i=0;i<4;i++)Note(i*.32,2.2,245-i*44,.45,72-i*10,.073,1);
             Air(.12,3,.32,.001,.1);Save("laststand",.62f,true);
             Begin(.49);Note(.004,.25,92,.68,39,.019);Note(.181,.26,83,.51,36,.024);Save("heart",.54f);
+            Alley();
             samples=null;
         }
         public void Growl(Vector3 pos,int variant,float volume)
@@ -90,6 +126,7 @@ namespace TT
         public void SilenceHorde()
         {
             if(calls==null)return;
+            if(alley){alley.Stop();alley.volume=0;}
             foreach(var voice in calls)if(voice)voice.Stop();
         }
     }

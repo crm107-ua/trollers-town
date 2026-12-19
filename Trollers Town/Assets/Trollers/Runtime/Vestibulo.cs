@@ -28,7 +28,7 @@ namespace TT
 #if !UNITY_WEBGL || UNITY_EDITOR
             if(Time.realtimeSinceStartup<shareUntil)return "Enlace copiado";
 #endif
-            return "I    Copiar invitación";
+            return "I    Compartir sala";
         }
         bool InviteLive()
         {
@@ -88,7 +88,7 @@ namespace TT
                     Center(rect.x,rect.y,90,42,Level(id),15,chosen?Ink:hot?mark:Ivory);
                     if(!joining&&GUI.Button(rect,GUIContent.none,GUIStyle.none)){desiredDifficulty=id;Sound("click");}
                 }
-            }else Text(x,251,529,37,"Hasta ocho jugadores. Cada uno con un personaje distinto.",16,Mist,false);
+            }else Text(x,251,529,37,"Hasta "+RoomCapacity+" jugadores por sala, cada uno con un personaje distinto.",16,Mist,false);
             for(int i=0;i<3;i++){
                 if(invited&&i+1!=inviteRoom)continue;
                 float y=312+(invited?0:i)*63;
@@ -99,12 +99,12 @@ namespace TT
                 bool expired=invited&&seats>=0&&!InviteLive();
                 bool coopRoom=seats>0&&lobbyModes!=null&&lobbyModes[i]==1;
                 string detail=seats<0?"—":expired?"Enlace caducado":seats==0?"Disponible":over?"Partida terminada":
-                    (coopRoom?(other?"Zombis":Level(lobbyDifficulties==null?0:lobbyDifficulties[i])):"Competitiva")+"   ·   "+seats+" / 8";
+                    (coopRoom?(other?"Zombis":Level(lobbyDifficulties==null?0:lobbyDifficulties[i])):"Competitiva")+"   ·   "+seats+" / "+RoomCapacity;
                 Box(x,y,526,1,Alpha(Ivory,.21f));
                 Text(x,y+3,116,57,"Sala  0"+(i+1),19,Ivory);
                 Text(x+124,y+3,210,57,detail,16,expired?Orange:seats>0?Mint:Mist,false);
-                if(seats<0||seats>=8||joining||other||expired||over)
-                    Center(x+350,y+11,176,41,expired||over?"Cerrada":seats>=8?"Completa":other?"Otro modo":"—",16,Mist);
+                if(seats<0||seats>=RoomCapacity||joining||other||expired||over)
+                    Center(x+350,y+11,176,41,expired||over?"Cerrada":seats>=RoomCapacity?"Completa":other?"Otro modo":"—",16,Mist);
                 else{
                     Rect zone=new Rect(x+350,y+11,176,41);
                     bool hot=zone.Contains(Event.current.mousePosition);
@@ -127,7 +127,7 @@ namespace TT
 #if !UNITY_WEBGL || UNITY_EDITOR
             if(!joining&&Button(x+323,bottom+66,201,41,localLink?"Servidor público":"Túnel local",false,15))OpenLobby(!localLink);
 #endif
-            Text(x,bottom+122,529,27,(localLink?"LOCAL   /   4644":"GAME.TROLLERS.ES")+"       ·       "+(invited?"Intro   Unirse":"1 – 3   Elegir sala"),13,mark);
+            Text(x,bottom+122,529,27,"TROLLERS TOWN"+"       ·       "+(invited?"Intro   Unirse":"1 – 3   Elegir sala"),13,mark);
         }
 
         void PlayerLine(NetState actor,int row)
@@ -135,7 +135,12 @@ namespace TT
             float y=227+row*40;
             Color color=actor.HP<=0?Ember:actor==myState?Mint:Ivory;
             Box(329,y,622,1,Alpha(Ivory,.16f));
-            Text(338,y,233,38,PlayerName(actor),16,color);
+            bool host=actor.Id==roomHost;
+            if(host){
+                Box(338,y+9,47,20,Copper);
+                Center(338,y+9,47,20,"HOST",11,Ink);
+            }
+            TagText(host?392:338,y,host?178:233,38,PlayerName(actor),16,color);
             Text(578,y,202,38,Names[actor.Actor],15,Mist,false);
             Center(795,y,72,38,actor.HP<=0?"Caído":actor.HP.ToString(),15,color);
             Center(881,y,64,38,actor.Score.ToString(),16,Ivory);
@@ -145,7 +150,7 @@ namespace TT
             int height=192+40*(opponents.Count+1);
             Box(301,123,678,height,Alpha(Ink,.95f));
             Text(331,141,630,35,"SALA  0"+roomNumber+"     /     "+(coOp?"ZOMBIS     ·     "+Level(roomDifficulty).ToUpperInvariant():"TODOS CONTRA TODOS"),20,coOp?Ember:Copper);
-            Text(338,186,230,31,"JUGADOR",13,Mist);
+            Text(338,186,230,31,"JUGADOR    ·    HOST = ANFITRIÓN",11,Mist);
             Text(578,186,202,31,"PERSONAJE",13,Mist);
             Center(795,186,72,31,"SALUD",13,Mist);
             Center(881,186,64,31,"BAJAS",13,Mist);

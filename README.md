@@ -4,17 +4,19 @@
 
 **Ibi, viernes, 20:00.** Recoge la cena, consigue las bebidas y monta la quedada en el Derramador. Tienes hasta las siete de la mañana para volver a la sede y cobrar. Si oyes dos chasquidos, enciende la linterna.
 
-**0.9.0** · Unity 6000.7.1f1 · Individual y multijugador · Teclado y ratón · macOS, Windows y WebGL
+**0.10.0** · Unity 6000.7.1f1 · Individual y multijugador · Teclado y ratón · macOS, Windows y WebGL
 
-[Jugar en el navegador](docs/WEB.md) · [Descargar el juego](Builds/README.md) · [Controles y misiones](LEEME.md) · [Arquitectura](docs/ARQUITECTURA.md) · [Guía para agentes](AGENTS.md) · [Próximas tareas](docs/CONTINUIDAD.md)
+[Jugar en game.trollers.es](https://game.trollers.es/) · [Guía del navegador](docs/WEB.md) · [Descargar el juego](Builds/README.md) · [Controles y misiones](LEEME.md) · [Arquitectura](docs/ARQUITECTURA.md) · [Guía para agentes](AGENTS.md) · [Próximas tareas](docs/CONTINUIDAD.md)
 
 ![La Palla en Unity con el nuevo arbolado, quiosco y pavimento](docs/imagenes/Plaza2.png)
 
 ## Jugar con amigos
 
-En **Todos contra todos** o **Zombis** elige una de las tres salas, escribe un apodo si quieres y pulsa **Crear**. La tecla **I** copia un enlace que abre esa partida en el navegador. Los invitados eligen personaje y pulsan **Unirse**. Si dejan el apodo vacío se muestra el nombre del personaje. Mantén **Tab** para consultar jugadores, salud y bajas. Cada sala admite ocho jugadores y se cierra al salir el último. Web, Mac y Windows usan el mismo servicio. La instalación pública apunta a [game.trollers.es](https://game.trollers.es/). Si la red muestra una página de verificación, consulta [la prueba local con servidor](server/README.md).
+En **Todos contra todos** o **Zombis** elige una de las tres salas de cinco plazas, escribe un apodo si quieres y pulsa **Crear**. Pulsa **Compartir sala** o **I** para copiar un enlace que abre esa partida en el navegador. Los invitados eligen personaje y pulsan **Unirse**. Si dejan el apodo vacío se muestra el nombre del personaje. Mantén **Tab** para consultar jugadores, salud y bajas. Cada sala admite cinco jugadores y se cierra al salir el último. Web, Mac y Windows usan el mismo servicio. La instalación pública apunta a [game.trollers.es](https://game.trollers.es/). Si la red muestra una página de verificación, consulta [la prueba local con servidor](server/README.md).
 
 En **Zombis** quien crea la sala elige **Fácil**, **Normal**, **Difícil** o **Extrema**. Si ves una cruz turquesa, recoge el botiquín con **E**. Puedes guardar dos y usar **F** junto a un aliado caído. Si todos caen, termina la partida aunque queden botiquines. Sobrevivid juntos, aprovechad el descanso entre rondas y vigilad los accesos a la plaza. Si queda alguien en pie, quienes hayan caído volverán al empezar la ronda siguiente. Los dos modos reservan un personaje distinto para cada jugador de la sala. Si aparece «Ya elegido», pulsa **P** para elegir otro.
+
+En el marcador superior izquierdo ves los puntos de cada participante y las bajas recientes. **HOST** identifica al anfitrión. Si se desconecta, le releva el jugador que más tiempo lleve conectado a esa sala. Al salir el último, el enlace deja de servir. Las etiquetas sobre los personajes muestran su apodo. En Zombis la partida empieza de noche y el radar da prioridad a tu equipo.
 
 Busca armas y cartuchos en el [radar 3D](docs/RADAR.md). Recoge con **E**, cambia con **1–5**, **G** o la rueda y recarga con **R**. El servidor decide quién llega primero. En línea el mundo sigue en marcha al abrir los menús.
 
@@ -55,7 +57,7 @@ python3 scripts/setup.py --open
 
 Si prefieres usar solo Unity Hub, ejecuta `git lfs install --local` y `git lfs pull` dentro del clon antes de abrir la carpeta del proyecto. El mapa y los rostros ya están preparados. Los cuatro ZIP se [descargan por separado](Builds/README.md) para aligerar el clon.
 
-**Prueba sin interfaz** con el editor del clon cerrado, ejecuta `python3 scripts/setup.py --rules`. El resultado esperado de la versión 0.9.0 es de **758 comprobaciones correctas**. [Montaje y solución de problemas](docs/MONTAJE.md) · [Pruebas, ensayos en Play y compilaciones](docs/PRUEBAS.md)
+**Prueba sin interfaz** con el editor del clon cerrado, ejecuta `python3 scripts/setup.py --rules`. El resultado esperado de la versión 0.10.0 es de **758 comprobaciones correctas**. [Montaje y solución de problemas](docs/MONTAJE.md) · [Pruebas, ensayos en Play y compilaciones](docs/PRUEBAS.md)
 
 ## Dónde está cada cosa
 
@@ -69,7 +71,7 @@ Si prefieres usar solo Unity Hub, ejecuta `git lfs install --local` y `git lfs p
 | Salas y despliegue | [Servidor Go y PM2](server/README.md) · [Cliente](Trollers%20Town/Assets/Trollers/Runtime/Salas.cs) · [Armas](docs/ARMAS.md) · [Radar](docs/RADAR.md) |
 | Pruebas y compilador | [Herramientas de Unity](Trollers%20Town/Assets/Trollers/Editor) · [Scripts de terminal](scripts) |
 | Diseño, historia y material de origen | [Índice de diseño](Trollers_Docs/00_EMPEZAR_AQUI.md) · [Archivo del grupo](Trollers_Docs/LORE/00_LEEME.md) |
-| Qué funciona, qué falta y cómo contribuir | [Estado 0.9](ESTADO.md) · [Continuidad](docs/CONTINUIDAD.md) · [Método de trabajo](CONTRIBUTING.md) |
+| Qué funciona, qué falta y cómo contribuir | [Estado 0.10](ESTADO.md) · [Continuidad](docs/CONTINUIDAD.md) · [Método de trabajo](CONTRIBUTING.md) |
 
 El diseño original 0.5 describe propuestas como Godot, el coche y el cooperativo. La implementación actual usa **Unity y C#**. Incluye una noche individual con tres encargos, dos amenazas, cinco decretos y quince mejoras, además del paseo libre, el combate local y las salas competitivas y cooperativas.
 

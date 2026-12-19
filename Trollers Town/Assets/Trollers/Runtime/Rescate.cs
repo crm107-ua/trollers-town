@@ -62,17 +62,6 @@ namespace TT
                 Box(412,524,456,46,Alpha(Ink,.92f));
                 Center(412,524,456,46,myState.Kits>0?"F    Revivir a "+PlayerName(target.state):"Necesitas un botiquín para revivir",18,myState.Kits>0?Mint:Orange);
             }
-            foreach(var o in opponents.Values){
-                if(o.state.HP>0||o==target)continue;
-                var screen=cam.WorldToViewportPoint(o.state.Position+Vector3.up*1.14f);
-                if(screen.z<.1f||screen.z>90||screen.x<0||screen.x>1||screen.y<0||screen.y>1)continue;
-                float x=(screen.x-.5f)*Max(1280,720*cam.aspect)+640;
-                float y=(.5f-screen.y)*Max(720,1280/cam.aspect)+360;
-                int distance=CeilToInt(Vector3.Distance(player.position,o.state.Position));
-                Box(x-112,y-26,224,29,Alpha(Ink,.89f));
-                Center(x-111,y-26,222,29,PlayerName(o.state)+"   ·   "+distance+" m",14,Ivory);
-                Box(x-3,y+8,6,20,Orange);Box(x-10,y+15,20,6,Orange);
-            }
         }
     }
 }

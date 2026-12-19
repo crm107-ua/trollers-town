@@ -38,6 +38,7 @@ namespace TT
             var mouse=Mouse.current;
             bool held=mouse!=null&&mouse.rightButton.isPressed;
             ChangeView(!phone&&Down(Key.V),held,dt);
+            RecoverAim(Clamp(dt,0,.25f));
         }
 
         // Separate the input sampling from the mode transition. Warps and the
@@ -101,6 +102,12 @@ namespace TT
             if(endOfWaves||encounter!=null&&encounter.online&&encounter.hp<=0)visible=false;
             if(avatar!=null&&avatar.root&&avatar.root.gameObject.activeSelf!=visible)
                 avatar.root.gameObject.SetActive(visible);
+            // Rotate around the eye after the boom collision test. The centre
+            // ray and weapon retain perfect alignment even through a scope.
+            if(sway&&encounter!=null&&encounter.hp>0){
+                float scale=third?.66f:LookScale*Lerp(1,.68f,focusWeight);
+                rot*=Quaternion.Euler(encounter.rise*scale);
+            }
             cam.transform.SetPositionAndRotation(eye,rot);
         }
 

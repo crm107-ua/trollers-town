@@ -79,7 +79,8 @@ namespace TT
             fx.volume = effectsVol;
             party.transform.position = source;
             float range = 1 - Mathf.InverseLerp(30, 47, Vector3.Distance(camera, source));
-            float lights = 1 - Mathf.InverseLerp(140, 240, minutes);
+            float lights = cooperative ? 0 : 1 - Mathf.InverseLerp(140, 240, minutes);
+            HordeBed(live,effectsVol);
             float audible = speaker && live && party.clip ? range : 0;
             Ensemble(title, live, musicVol, audible);
             if (party.clip) Fade(party, .83f * musicVol * audible, 1.24f);

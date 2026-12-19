@@ -286,6 +286,7 @@ func (r *Room) shootZombie(p *Player, eye, aim Point, w Weapon, now float64) {
 	z.HP -= damage
 	if z.HP <= 0 {
 		p.Score++
+		r.record(now, infectedKill, p, nil)
 		r.removeEnemy(id)
 		if len(r.zombies) == 0 && r.waiting == 0 {
 			r.prepareWave(now, 7)

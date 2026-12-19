@@ -13,8 +13,52 @@ namespace TT
         int inviteRoom,inviteSeed;
 
 #if UNITY_WEBGL && !UNITY_EDITOR
+        [DllImport("__Internal")] static extern void TTSetInvite(string link);
         [DllImport("__Internal")] static extern void TTCopyInvite(string link);
 #endif
+
+        static void PublishInvite(string link)
+        {
+#if UNITY_WEBGL && !UNITY_EDITOR
+            TTSetInvite(link);
+#endif
+        }
+
+        // Some WebGL hosts do not lock the pointer. The HUD is then a
+        // real button too, so pressing it must never fire the weapon.
+        Rect InviteArea=>new Rect(1000,coOp?116:78,242,40);
+        bool OnInvite(Vector2 screen)
+        {
+            if(roomNumber<=0||endOfWaves||Cursor.lockState==CursorLockMode.Locked)return false;
+            float scale=Mathf.Min(Screen.width/1280f,Screen.height/720f);
+            if(scale<=0)return false;
+            return InviteArea.Contains(new Vector2(640+(screen.x-Screen.width*.5f)/scale,
+                360-(screen.y-Screen.height*.5f)/scale));
+        }
+
+        void ShareControl(float x,float y,float width,float height,bool clickable)
+        {
+            var rect=new Rect(x,y,width,height);
+            bool hot=clickable&&rect.Contains(Event.current.mousePosition);
+            Box(x,y+3,width,height,Alpha(Ink,.56f));
+            Box(x,y,width,height,hot?Ivory:Copper);
+            float mid=y+height*.5f, left=x+(clickable?35:18);
+            var origin=new Vector2(left,mid);
+            Line(origin,origin+new Vector2(14,-8),Ink,2);
+            Line(origin,origin+new Vector2(14,8),Ink,2);
+            Box(left-3,mid-3,6,6,Ink);
+            Box(left+11,mid-11,6,6,Ink);
+            Box(left+11,mid+5,6,6,Ink);
+            string label="Compartir sala";
+#if !UNITY_WEBGL || UNITY_EDITOR
+            if(Time.realtimeSinceStartup<shareUntil)label="Enlace copiado";
+#endif
+            Center(x+36,y,width-79,height,label,clickable?22:17,Ink);
+            float key=x+width-(clickable?60:39);
+            Box(key,mid-12,26,24,Ink);
+            Center(key,mid-12,26,24,"I",16,Ivory);
+            if(clickable&&GUI.Button(rect,GUIContent.none,GUIStyle.none)){Sound("click");ShareRoom();}
+        }
 
         static string InviteUrl(int room,int seed,bool coop)
         {

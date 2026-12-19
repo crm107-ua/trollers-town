@@ -38,6 +38,30 @@ namespace TT
                 Add(spot,true);
             }
             int central=places.spots.Count;
+            // Keep existing spawn/pickup IDs stable when correcting the
+            // walkable rim. Rehome only slots that intersect a new solid.
+            var plane=Array.Find(city.trees,p=>Mathf.Abs(p.x-2.56f)<1.9f && Mathf.Abs(p.z+27.91f)<1.9f);
+            PlazaSolids.Install(city.transform,plane.y);
+            Physics.SyncTransforms();
+            for(int i=0;i<central;i++){
+                var site=places.spots[i];
+                if(!Physics.CheckCapsule(site+Vector3.up*.51f,site+Vector3.up*1.52f,.47f,1))continue;
+                if(i<8)throw new Exception("Aparición bloqueada en "+i);
+                bool moved=false;
+                for(int ring=1;ring<=45&&!moved;ring++)for(int k=0;k<32;k++){
+                    float a=k*Mathf.PI/16;
+                    var point=site+new Vector3(Mathf.Cos(a),0,Mathf.Sin(a))*(ring*.65f);
+                    if(Mathf.Abs(point.x)>7.2f || point.z> -3 || point.z< -36)continue;
+                    // The single capsule only tests the destination. Also
+                    // require a clear approach from a known outdoor anchor.
+                    if(Physics.Linecast(places.spots[1]+Vector3.up,point+Vector3.up,1) || !Add(point,true))continue;
+                    places.spots[i]=places.spots[central];
+                    places.spots.RemoveAt(central);
+                    moved=true;
+                    break;
+                }
+                if(!moved)throw new Exception("Sin sitio libre para "+i);
+            }
             foreach(var road in city.roads){
                 for(int j=1;j<road.points.Length;j++){
                     var a=road.points[j-1];var b=road.points[j];

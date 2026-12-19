@@ -31,11 +31,11 @@ func TestRooms(t *testing.T) {
 	if first.room != nil {
 		t.Fatal("sala duplicada")
 	}
-	for i := 0; i < 7; i++ {
+	for i := 0; i < maxPlayers-1; i++ {
 		h.handle(&peer{out: make(chan []byte, 2)}, Command{Op: "join", Room: 1, Actor: i + 1})
 	}
 	h.handle(first, Command{Op: "join", Room: 1, Actor: 8})
-	if first.room != nil || h.vacancies() != [3]int{8, 1, 1} {
+	if first.room != nil || h.vacancies() != [3]int{5, 1, 1} {
 		t.Fatal("tope")
 	}
 	h.handle(first, Command{Op: "join", Room: 3, Actor: 8})
@@ -43,7 +43,7 @@ func TestRooms(t *testing.T) {
 		t.Fatal("unión")
 	}
 	h.detach(first)
-	if h.vacancies() != [3]int{8, 1, 1} {
+	if h.vacancies() != [3]int{5, 1, 1} {
 		t.Fatal("salida")
 	}
 	for _, p := range h.rooms[2].players {
@@ -118,12 +118,26 @@ func TestWorld(t *testing.T) {
 	if b.HP == 100 {
 		t.Fatal("impacto")
 	}
+	if len(r.recent(31)) != 0 || a.DZ != 1 {
+		t.Fatal("impacto no letal o dirección incorrectos")
+	}
 	first := b.HP
 	r.apply(a, shot, 31.01)
 	if b.HP != first {
 		t.Fatal("cadencia")
 	}
+	a.Nick = "Álex"
+	b.Actor = 8
 	r.apply(a, shot, 33)
+	a.Nick = "Otro"
+	b.Actor = 9
+	events := h.snapshot(r, 33.05).Events
+	if len(events) != 1 || events[0] != (RoomEvent{Seq: 1, Kind: playerKill, At: 33, Gun: 3, Source: a.Id, Target: b.Id, FromNick: "Álex", FromActor: a.Actor, ToActor: 8}) {
+		t.Fatal("identidades de baja cambiantes", events)
+	}
+	if len(h.snapshot(r, 39.1).Events) != 0 {
+		t.Fatal("baja sin caducar")
+	}
 	if b.HP != 0 || a.Score != 1 {
 		t.Fatal("baja")
 	}
@@ -190,4 +204,101 @@ func TestSocket(t *testing.T) {
 		time.Sleep(time.Millisecond)
 	}
 	t.Fatal("la sala sigue abierta")
+}
+
+func TestEventWindow(t *testing.T) {
+	var r Room
+	a := &Player{State: State{Id: 42, Actor: 7, Nick: "🦉"}}
+	for i := 0; i < 20; i++ {
+		r.record(1+float64(i)/10, infectedKill, a, nil)
+	}
+	v := r.recent(3)
+	if len(v) != 6 || v[0].Seq != 15 || v[5].Seq != 20 || v[5].Source != 42 || v[5].FromNick != "🦉" {
+		t.Fatal(v)
+	}
+	if len(r.recent(9)) != 0 {
+		t.Fatal("la sala conserva avisos caducados")
+	}
+}
+
+func TestPlazaCover(t *testing.T) {
+	scene := world(t)
+	for _, pair := range [][2]Point{
+		{{-.2, 0, -18}, {1.4, 0, -18}},
+		{{4.92, 0, -15}, {4.92, 0, -19}},
+		{{6, 0, -23}, {9, 0, -23}},
+	} {
+		if scene.clear(pair[0], pair[1]) {
+			t.Fatal("acceso al pretil o al quiosco", pair)
+		}
+	}
+	if !scene.blocked(Point{3, 1.48, -14}, Point{3, 1.48, -20}) || scene.blocked(Point{1.7, 1.48, -14}, Point{1.7, 1.48, -20}) {
+		t.Fatal("la columna bloquea el tiro, el pretil permite tirar por encima")
+	}
+	for i, p := range scene.Spots[:scene.Central] {
+		x, z := (p.X-3)/2.37, (p.Z+18)/1.8
+		if x*x+z*z < 1 {
+			t.Fatal("suministro en el agua", i, p)
+		}
+	}
+}
+
+// A network disconnect must use the same path as an explicit departure.
+// The remaining peers can see only the oldest still-attached player as host.
+func TestHostSocketLoss(t *testing.T) {
+	for _, mode := range []int{0, 1} {
+		h := &hub{scene: world(t), peers: map[*peer]bool{}}
+		srv := httptest.NewServer(h.handler(t.TempDir()))
+		defer srv.Close()
+		url := "ws" + strings.TrimPrefix(srv.URL, "http") + "/v1"
+		var peers []*websocket.Conn
+		var members []int
+		check := func(count int, host int) {
+			t.Helper()
+			deadline := time.Now().Add(2 * time.Second)
+			for time.Now().Before(deadline) {
+				h.Lock()
+				r := h.rooms[0]
+				ok := count == 0 && r == nil
+				if count > 0 && r != nil && len(r.players) == count {
+					got := h.snapshot(r, 0)
+					ok = got.Host == host && r.players[got.Host] != nil && got.Mode == mode
+				}
+				h.Unlock()
+				if ok {
+					return
+				}
+				time.Sleep(time.Millisecond)
+			}
+			t.Fatalf("modo %d, esperados %d jugadores y anfitrión %d", mode, count, host)
+		}
+		for i := 0; i < 3; i++ {
+			ws, _, err := websocket.DefaultDialer.Dial(url, nil)
+			if err != nil {
+				t.Fatal(err)
+			}
+			defer ws.Close()
+			var state packet
+			ws.SetReadDeadline(time.Now().Add(time.Second))
+			if err = ws.ReadJSON(&state); err != nil || state.Op != "lobby" {
+				t.Fatal("saludo", err)
+			}
+			op := "join"
+			if i == 0 {
+				op = "create"
+			}
+			if err = ws.WriteJSON(Command{Op: op, Room: 1, Actor: 7 - i, Mode: mode}); err != nil {
+				t.Fatal(err)
+			}
+			peers = append(peers, ws)
+			members = append(members, i+1)
+			check(i+1, members[0])
+		}
+		peers[1].Close()
+		check(2, members[0])
+		peers[0].Close()
+		check(1, members[2])
+		peers[2].Close()
+		check(0, 0)
+	}
 }

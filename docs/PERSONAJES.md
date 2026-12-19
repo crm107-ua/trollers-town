@@ -9,6 +9,12 @@ El proyecto mantiene dos familias de modelos. El reparto jugable utiliza las ref
 | Transeúntes | `Walker` con estilo propio | [Pedestrians](../Trollers%20Town/Assets/Trollers/Runtime/Pedestrians.cs) |
 | Rivales | `Walker` con `enemy=true` | [Combate](../Trollers%20Town/Assets/Trollers/Runtime/Combate.cs) |
 
+## Lectura a escala de juego
+
+El personaje con ID 0 usa el nombre visible **El Limón** cuando el jugador no escribe un apodo. Su clave de recursos sigue siendo `Eduardo_Paya` para conservar fotos y partidas. Los 18 personajes conservan su fotografía proyectada. [Expression.cs](../Trollers%20Town/Assets/Trollers/Runtime/Expression.cs) articula los párpados y las córneas. [Retrato.shader](../Trollers%20Town/Assets/Trollers/Resources/Retrato.shader) distingue tejido, piel, pelo, ojos y lentes. Contrasta los bordes de la mandíbula y las gafas girando el modelo. Una sola foto frontal deja sin documentar el perfil y la nuca.
+
+Los peatones y las seis variantes de infectado comparten únicamente la base facial genérica de [Anatomia.cs](../Trollers%20Town/Assets/Trollers/Runtime/Anatomia.cs), derivada de la malla canónica de MediaPipe bajo Apache 2.0. Las proporciones y la superficie cambian con el estilo. El infectado añade mandíbula articulada y dos niveles de detalle. La sombra de contacto sigue los tobillos y las cajas con una máscara local reutilizable de 256 × 256 en equipos con textura R8.
+
 ## Del material original al retrato
 
 Para jugar basta con el recurso preparado `Assets/Trollers/Resources/Rostros.asset`. Si falta o solo contiene un puntero de Git LFS, consulta [Montaje](MONTAJE.md). Regenerar las caras es una operación de producción separada.

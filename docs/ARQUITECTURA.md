@@ -11,6 +11,8 @@ El prototipo de Unity ofrece una noche para un jugador con tres encargos, 18 per
 
 En partida, el reloj arranca al salir del radio de 8,5 m de la sede. `Friday.Update` evalúa primero el estado de la noche. Si vence el plazo, cierra la partida antes de procesar entregas. Después actualiza movimiento, cámara, servicios, encargos, amenazas y ruta. `FixedUpdate` mueve la carga física mediante `Cargo.FixedTick`. El móvil bloquea el control del personaje mientras el reloj y las amenazas siguen activos. La pausa y la elección de cartas detienen la simulación.
 
+[Portada.cs](../Trollers%20Town/Assets/Trollers/Runtime/Portada.cs) muestra la marca y abre la web de Trollers. El arranque del navegador vive en [index.html](../scripts/web/index.html). Al distribuir una compilación web nueva, actualiza la revisión de los cuatro recursos y publica juntos la portada y los archivos de Unity.
+
 ## Partidas en red
 
 [Salas.cs](../Trollers%20Town/Assets/Trollers/Runtime/Salas.cs) ofrece los tres huecos de sala. Al recibir el primer estado construye la misma plaza con el personaje elegido. Cada jugador tiene un identificador de sesión y un número de vida. La cámara responde localmente, el servidor valida las órdenes y el cliente interpola a los rivales. Al abrir el menú, el servidor continúa y `RoomPump` sigue leyendo estados. Se desactiva el grupo de peatones locales en este modo para no confundirlos con contrincantes.
@@ -18,6 +20,10 @@ En partida, el reloj arranca al salir del radio de 8,5 m de la sede. `Friday.Upd
 [RoomLink.cs](../Trollers%20Town/Assets/Trollers/Runtime/RoomLink.cs) implementa WebSocket nativo y [TTBridge.jslib](../Trollers%20Town/Assets/Plugins/WebGL/TTBridge.jslib) utiliza la conexión del navegador. La ruta es `/v1`. El [servidor Go](../server/README.md) conserva las salas en memoria y publica los archivos de WebGL en el mismo puerto.
 
 [Suministros.cs](../Trollers%20Town/Assets/Trollers/Runtime/Suministros.cs) conserva el catálogo de puntos y materializa solo las cajas a menos de 42 m. El [radar](RADAR.md) comparte posiciones con ese catálogo. [Combate.cs](../Trollers%20Town/Assets/Trollers/Runtime/Combate.cs) lee los controles y presenta las [armas](ARMAS.md). Solo la partida individual usa los impactos locales contra rivales ficticios. El cliente de red envía posición y dirección al servidor, que comprueba el inventario, la cadencia y los obstáculos.
+
+El anfitrión se calcula en [main.go](../server/main.go) buscando el menor identificador de los participantes que siguen en la sala. El último en salir libera la sala. La simulación permanece en el VPS y cada cliente lee `Host` en la siguiente actualización. [feed.go](../server/feed.go) conserva hasta seis eventos recientes con los nombres y los personajes del momento. [Marcador.cs](../Trollers%20Town/Assets/Trollers/Runtime/Marcador.cs) los distingue por secuencia y presenta las bajas, rescates, puntos y nombres sobre el reparto.
+
+[WeaponMarks.cs](../Trollers%20Town/Assets/Trollers/Runtime/WeaponMarks.cs) dibuja humo de boca, partículas y marcas por superficie. En línea, `ConfirmContacts` se ejecuta en [Salas.cs](../Trollers%20Town/Assets/Trollers/Runtime/Salas.cs) antes de sustituir el estado anterior del jugador. Esa comparación permite sincronizar la reacción visual con el impacto que valida el servidor.
 
 ### Cooperativo y exclusividad
 
@@ -70,6 +76,8 @@ El perfil guarda recibos y totales en `Application.persistentDataPath/viernes.js
 ### Personajes
 
 Añade cada personaje al final de [Cabinet](../Trollers%20Town/Assets/Trollers/Runtime/Cabinet.cs). Los recibos y la preferencia `tt_actor` guardan índices numéricos. Actualiza `Count`, las tablas de habilidades, los límites del vestuario y los tres arrays de `FaceBank` en el mismo orden. Revisa [CastCheck](../Trollers%20Town/Assets/Trollers/Editor/CastCheck.cs) para incluir al nuevo personaje. `SwitchActor` debe conservar la noche, posición, cámara e inventario y cambiar también el aspecto del doble.
+
+El nombre **El Limón** corresponde al índice 0. La clave de referencia `Eduardo_Paya` se conserva para el modelo y los archivos anteriores. La animación de apoyo está en [Figure.cs](../Trollers%20Town/Assets/Trollers/Runtime/Figure.cs) y [Walker.cs](../Trollers%20Town/Assets/Trollers/Runtime/Walker.cs). [Puro.cs](../Trollers%20Town/Assets/Trollers/Runtime/Puro.cs) sitúa la brasa y el humo en el extremo del puro.
 
 ### Ciudad
 

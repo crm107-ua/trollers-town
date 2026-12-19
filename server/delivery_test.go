@@ -55,7 +55,7 @@ func TestAllSeats(t *testing.T) {
 	h := &hub{scene: world(t)}
 	var peers []*peer
 	for room := 1; room <= 3; room++ {
-		for i := 0; i < 8; i++ {
+		for i := 0; i < 5; i++ {
 			p := &peer{out: make(chan []byte, 2)}
 			op := "join"
 			if i == 0 {
@@ -68,12 +68,12 @@ func TestAllSeats(t *testing.T) {
 			peers = append(peers, p)
 		}
 	}
-	if h.vacancies() != [3]int{8, 8, 8} {
+	if h.vacancies() != [3]int{5, 5, 5} {
 		t.Fatal("aforo")
 	}
 	for i := 1; i <= 4; i++ {
 		overflow := &peer{out: make(chan []byte, 2)}
-		h.handle(overflow, Command{Op: "join", Room: i})
+		h.handle(overflow, Command{Op: "join", Room: i, Actor: 5})
 		if overflow.room != nil {
 			t.Fatal("exceso de aforo")
 		}

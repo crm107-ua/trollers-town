@@ -108,18 +108,41 @@ namespace TT
             GUI.matrix=saved*Matrix4x4.TRS(new Vector3(-dx,720+dy),Quaternion.Euler(0,0,-90),Vector3.one);
             GUI.DrawTexture(new Rect(0,0,218+dy,1280+2*dx),fade);
             GUI.matrix=saved;GUI.color=White;
-            Box(-dx,-dy,1280+2*dx,17+dy,night);Box(-dx,703,1280+2*dx,17+dy,night);
+            // Keep the 3D view visible to all four edges on tall browser windows.
         }
         void Headline(float x,float y,float width,string title,int size,Color tone)
         {
             masthead.fontSize=size;masthead.normal.textColor=tone;
             GUI.Label(new Rect(x,y,width,size*1.52f),title,masthead);
         }
+        Texture2D studioMark;
+#if !UNITY_WEBGL && !UNITY_EDITOR
+        float brandTime;
+#endif
         void Cover(float dx,float dy)
         {
+            if(!studioMark)studioMark=Resources.Load<Texture2D>("TrollersMarca");
+#if !UNITY_WEBGL && !UNITY_EDITOR
+            if(brandTime<1.12f){
+                if(Event.current.type==EventType.Repaint)brandTime+=Mathf.Min(.08f,Time.unscaledDeltaTime);
+                Box(-dx,-dy,1280+dx*2,720+dy*2,Ink);
+                GUI.color=Color.white;
+                GUI.DrawTexture(new Rect(568,244,144,144),studioMark,ScaleMode.ScaleToFit);
+                Center(360,414,560,42,"Un juego de trollers.es",24,Copper);
+                if(Event.current.type==EventType.MouseDown)brandTime=2;
+                return;
+            }
+#endif
             Shade(dx,dy);
             Color mark=Color.Lerp(Copper,Ember,heat);
             float x=82-(sway?21*Mathf.Exp(-4*openingAge):0);
+            var site=new Rect(1006,44,190,43);
+            bool visit=site.Contains(Event.current.mousePosition);
+            Box(site.x,site.y,site.width,site.height,Alpha(Ink,visit?.94f:.72f));
+            GUI.color=Color.white;
+            GUI.DrawTexture(new Rect(site.x+7,site.y+5,33,33),studioMark,ScaleMode.ScaleToFit);
+            Text(site.x+52,site.y,135,43,"www.trollers.es",16,visit?Copper:Ivory);
+            if(GUI.Button(site,GUIContent.none,GUIStyle.none))Application.OpenURL("https://www.trollers.es/");
             Box(x,72,26,1.5f,mark);
             Text(x+39,59,480,28,"O N E   M O R E   F R I D A Y",13,mark);
             Headline(x-3,95,604,"TROLLERS TOWN",81,Ivory);

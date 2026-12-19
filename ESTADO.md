@@ -1,10 +1,18 @@
-# Estado de producción · One More Friday 0.9.0
+# Estado de producción · One More Friday 0.10.0
 
 Juego en desarrollo con modos individuales, competitivos y cooperativos para macOS universal, Windows x64, Windows ARM64 y navegador de escritorio con WebGL 2. Proyecto en Unity 6000.7.1f1 con URP y el nuevo Input System. Las dos escenas comparten la ciudad y permiten recorrerla a pie.
 
-## Cambios de la versión 0.9
+## Cambios de la versión 0.10
 
-**Todos contra todos** y **Zombis** reúnen a los jugadores de las cuatro compilaciones en la plaza. Hay tres salas públicas de hasta ocho jugadores. Cada partida usa un reparto aleatorio e independiente. Al quedar vacía se borra. Las recogidas, el inventario, las recargas, los impactos, la puntuación y la reaparición se resuelven en el servidor. La campaña del viernes y sus recibos siguen siendo individuales. El combate sin conexión conserva los tres rivales de la plaza.
+La plaza gana un plátano de tronco dividido, banco de celosía, quiosco y terrazas. Los portales, persianas y balcones de los barrios siguen reglas de estilo. El alzado real de cada calle aún no se ha documentado. Se revisaron las caras del reparto, la anatomía de vecinos e infectados y el contacto de los pies con la calle.
+
+El nombre de juego de Eduardo es **El Limón**. El puro tiene brasa animada y humo. Se ajustaron zancada, pisada y frenada, recuperación de la cámara tras el disparo y la reacción a impactos. La portada incluye el enlace a Trollers.
+
+El anfitrión es el miembro conectado más antiguo de la sala. Se recalcula en el servidor después de cada salida o desconexión. Cuando se va el último jugador se retira la sala.
+
+Las salas tienen **Compartir sala**, nombres sobre los personajes, puntos y avisos de bajas y reanimaciones. Los compañeros tienen prioridad en el radar. Zombis abre con luz de noche, bruma, farolas con oscilación de intensidad y nuevos sonidos. Los impactos distinguen superficies y dejan marcas temporales sin destrucción estructural.
+
+**Todos contra todos** y **Zombis** reúnen a los jugadores de las cuatro compilaciones en la plaza. Hay tres salas públicas de hasta cinco jugadores. Cada partida usa un reparto aleatorio e independiente. Al quedar vacía se borra. Las recogidas, el inventario, las recargas, los impactos, la puntuación y la reaparición se resuelven en el servidor. La campaña del viernes y sus recibos siguen siendo individuales. El combate sin conexión conserva los tres rivales de la plaza.
 
 La portada distingue campaña, competición, cooperativo y paseo. Un personaje solo se puede reservar una vez por sala. La pantalla de selección muestra «Ya elegido» y el servidor también rechaza las peticiones simultáneas. Soltar Mayús permite recuperar energía.
 
@@ -21,9 +29,10 @@ Se han añadido cinco modelos originales con materiales, visores, guantes, pieza
 ### Pruebas y alcance
 
 - Se comprobó el ciclo de tres vistas y el apuntado temporal en los cinco modos en Play. En una copia de Unity se completaron 758 comprobaciones, 108 poses, el paseo, los dos encuentros, el clima y la revisión de 18.572 fachadas. La altura mínima de acceso medible fue de 3,4 cm. Hay 128 vanos periféricos sin acera representada.
+- En el VPS se ocuparon las cinco plazas de una sala, se rechazó un sexto cliente y se le admitió tras una salida. Se comprobó el relevo sucesivo del anfitrión hasta cerrar la sala en ambos modos. Las pruebas automáticas de Go incluyen la pérdida de conexión del anfitrión.
 - Se probó el arranque en macOS con Metal en un M1 Pro. El Editor se conectó por WebSocket al servidor de prueba, recibió 691 suministros y detectó a un segundo jugador. Las pruebas de Go verificaron el máximo de salas y la exclusión de recogidas simultáneas. Dos clientes en el VPS confirmaron el bloqueo de personajes duplicados, seis bajas cooperativas en la primera ronda, ocho enemigos en la segunda y la derrota al quedarse sin supervivientes. En el modo competitivo observaron las mismas recogidas, daño, baja y reaparición. Se conectaron también dos clientes WebGL desde una invitación a través del túnel. Se comprobó el apodo frente al nombre por defecto, el marcador y «Ya elegido». En el navegador se recogió un botiquín y se confirmó la derrota con uno en reserva. Las sondas de red probaron la reanimación durante una ronda, el gasto de un solo botiquín, la conservación del inventario y el rechazo de enlaces caducados. El ensayo se hizo mediante un túnel de pruebas.
-- La conexión pública requiere un certificado y una ruta WebSocket operativos para game.trollers.es. Los clientes nativos necesitan conectarse sin una página intermedia de verificación. Si no está disponible, los tres modos individuales siguen funcionando.
-- El aforo es un límite configurado. No se ha medido el rendimiento del VPS con 24 jugadores reales, ni se ha probado el arranque en equipos Windows o Mac Intel. La simulación de red valida movimiento y líneas de tiro con geometría simplificada. No hay cuentas, emparejamiento, historial persistente ni compensación de latencia.
+- En el navegador se comprobó la entrada, la creación de una sala y la copia del enlace en game.trollers.es. Cloudflare solicitó una verificación automática. Los clientes sin sesión web recibieron HTTP 403 en las comprobaciones directas. Los clientes nativos necesitan conectarse sin una página intermedia de verificación. Si no está disponible, los tres modos individuales siguen funcionando.
+- El aforo es un límite configurado. No se ha medido el rendimiento del VPS con 15 jugadores reales, ni se ha probado el arranque en equipos Windows o Mac Intel. La simulación de red valida movimiento y líneas de tiro con geometría simplificada. No hay cuentas, emparejamiento, historial persistente ni compensación de latencia.
 
 ## Cambios de la versión 0.8
 
@@ -131,4 +140,4 @@ En la carpeta `Tools` del proyecto están los generadores opcionales para recrea
 
 Con Play detenido, **Trollers → Compilar** genera las aplicaciones de escritorio en `Builds/Mac`, `Builds/Windows` o `Builds/Windows-ARM64` junto al proyecto. Para web usa `python3 scripts/unity.py web` desde la raíz del repositorio y `python3 scripts/web.py --local --open`. Para generar Windows x64 desde Mac se utiliza Windows Build Support (Mono).
 
-El cooperativo de 0.9 se limita a Zombis. El viernes, el paseo y el combate de la plaza siguen siendo individuales. Quedan fuera los vehículos y una campaña cooperativa de encargos.
+El cooperativo de 0.10 se limita a Zombis. El viernes, el paseo y el combate de la plaza siguen siendo individuales. Quedan fuera los vehículos y una campaña cooperativa de encargos.

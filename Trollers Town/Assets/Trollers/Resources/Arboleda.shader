@@ -50,14 +50,14 @@ Shader "Trollers/Ibi/Arboleda"
                 o.world=p;o.positionCS=TransformWorldToHClip(p);o.uv=uv;
                 float3 trunk=TransformObjectToWorld(float3(0,0,0));
                 float3 radial=p-trunk;
-                float total=distance(trunk.xz,float2(2.56,-27.91))<1.6?11.8:5.7;
+                float total=distance(trunk.xz,float2(2.56,-27.91))<1.6?13.15:5.7;
                 float high=saturate(radial.y/total);
                 float exposed=saturate(length(radial.xz)*3/total);
                 float mixHue=frac(dot(trunk.xz,float2(.17345,.52769)));
                 float variety=.12*sin(dot(p,float3(1.39,1.71,2.52)))+.095*cos(dot(p,float3(3.84,.77,.71)));
                 float hue=saturate(.17+.49*mixHue+variety+.15*high);
-                float3 pigment=lerp(float3(.64,.859,1.21),float3(1.38,1.06,.699),hue);
-                pigment*=(.73+.24*high+.13*exposed)*(.83+.25*uv.y)*(1-.18*_IbiWeather.y);
+                float3 pigment=lerp(float3(.65,.73,.96),float3(1.19,.88,.68),hue);
+                pigment*=(.52+.28*high+.26*exposed)*(.78+.30*uv.y)*(1-.18*_IbiWeather.y);
                 half3 n=normalize(TransformObjectToWorldNormal(normal)+float3(radial.x*.2,.21,radial.z*.2));
                 half3 sun=_MainLightPosition.xyz;
                 half3 view=normalize(p-_WorldSpaceCameraPos);

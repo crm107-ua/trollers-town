@@ -1,6 +1,6 @@
-# Servidor de Trollers Town · 0.9.0
+# Servidor de Trollers Town · 0.10.0
 
-Un binario de Go sirve la [compilación WebGL](../docs/WEB.md) y mantiene **3 salas de hasta 8 jugadores cada una** compartidas por **Todos contra todos** y **Zombis**. Al crear una sala se fija su modo. Cada personaje solo puede estar reservado por un jugador en esa sala. Las salas viven en memoria y se liberan al salir el último jugador o, en Zombis, como máximo 50 segundos después de la derrota. Reiniciar el proceso corta las conexiones y pierde las partidas activas. Usa una sola instancia de PM2 para que todas las conexiones compartan las salas.
+Un binario de Go sirve la [compilación WebGL](../docs/WEB.md) y mantiene **3 salas de hasta 5 jugadores cada una** compartidas por **Todos contra todos** y **Zombis**. Al crear una sala se fija su modo. Cada personaje solo puede estar reservado por un jugador en esa sala. Las salas viven en memoria y se liberan al salir el último jugador o, en Zombis, como máximo 50 segundos después de la derrota. Reiniciar el proceso corta las conexiones y pierde las partidas activas. Usa una sola instancia de PM2 para que todas las conexiones compartan las salas.
 
 ## Prueba local
 
@@ -24,12 +24,12 @@ Las pruebas de [partidas](game_test.go), [entrega web y aforo](delivery_test.go)
 | `TestSocket` | Dos clientes contra un servidor HTTP temporal. Reciben el saludo, crean una sala, se unen y liberan la sala al desconectar. |
 | `TestWebGL` | Respuestas de portada y estado, tipos MIME, gzip, longitud comprimida y lecturas parciales de los recursos de Unity. Rechazo de archivos ajenos a la lista pública. |
 | [`TestDetour`](cmd/revive/nav_test.go) | La sonda de reanimación alcanza los dos puntos de reunión desde las 87 posiciones centrales y desde una esquina junto a un obstáculo. Usa la geometría del servidor. |
-| `TestAllSeats` | Ocupación de las 24 plazas, arma inicial, rechazo de nuevas entradas al llenarse las salas y liberación tras salir. |
+| `TestAllSeats` | Ocupación de las 15 plazas, arma inicial, rechazo de nuevas entradas al llenarse las salas y liberación tras salir. |
 | `TestReplenish` | Descarte de una orden de otra vida, recogida de munición, aumento de reserva y reposición en su momento. |
 | `TestReservations` | Exclusividad en ambos modos, dos cambios simultáneos al mismo personaje, liberación y modo de la sala. |
 | `TestSprint` | Consumo de energía al correr, límite de velocidad al agotarse y recuperación al caminar. |
 | `TestCoop` | Cuenta atrás, suministros, paredes, ausencia de fuego amigo, daño, caída y reaparición de un compañero al comenzar la siguiente ronda. |
-| `TestHordeDefeat` | Derrota con uno, dos y ocho jugadores quietos. Una partida terminada rechaza nuevas entradas. |
+| `TestHordeDefeat` | Derrota con uno, dos y cinco jugadores quietos. Una partida terminada rechaza nuevas entradas. |
 | `TestHordeNavigation` y `TestHordeDistricts` | Rodeo de un muro, acceso desde distintas calles y límites de la horda en rondas avanzadas. |
 | `TestCoopAwayFromPlaza` | Reaparición del compañero e infectados cerca de quien sobrevive fuera de la plaza. Derrota al caer el último jugador tras una desconexión. |
 | `TestHordeStyles` | Presencia de los seis estilos de infectado y límites de velocidad y salud en la primera ronda. |
@@ -69,7 +69,7 @@ La tabla recoge las rutas previstas para la publicación. El cliente web intenta
 | Ruta pública configurada | Respuesta esperada |
 |---|---|
 | `https://game.trollers.es/` | Portada y recursos incluidos en la lista `mimeOf`. Los estáticos admiten GET y HEAD. |
-| `https://game.trollers.es/health` | JSON sin caché. Por ejemplo, `{"version":"0.9.0","rooms":[2,0,1],"capacity":8,"limit":3}`. Cada posición de `rooms` cuenta jugadores conectados. |
+| `https://game.trollers.es/health` | JSON sin caché. Por ejemplo, `{"version":"0.10.0","rooms":[2,0,1],"capacity":5,"limit":3}`. Cada posición de `rooms` cuenta jugadores conectados. |
 | `wss://game.trollers.es/v1` | Mensajes JSON de texto. En desarrollo local usa `ws://127.0.0.1:4644/v1`. |
 
 Al conectar se recibe `lobby` y, mientras se permanezca en la antesala, una actualización por segundo. Los mensajes `lobby`, `error` y `state` incluyen cinco listas de tres elementos. Para una sala `Room` de 1 a 3, usa el índice `i = Room - 1`.
@@ -105,7 +105,7 @@ Un rechazo devuelve `Op: "error"` y el motivo en `Error`. Si otro jugador ya ocu
 
 `Nick` se fija al crear la partida o unirse. El servidor elimina las etiquetas, reúne los espacios consecutivos y admite letras, números, punto, guion y guion bajo, hasta 16 caracteres Unicode. Si queda vacío, Unity muestra el nombre del personaje. El jugador puede cambiar de personaje conservando su apodo. Para identificarlo se usa `Id`.
 
-En una partida en línea, **Tab** muestra los jugadores mientras se mantiene pulsada. **I** o **Esc → Copiar invitación** copian una dirección como `https://game.trollers.es/?sala=1&partida=123456789&modo=1`. Si el navegador bloquea el portapapeles, [la página](../scripts/web/index.html) muestra el enlace seleccionado y admite **Ctrl+C** o **⌘C**. Para reproducir la invitación en un servidor local, sigue la [guía web](../docs/WEB.md#elegir-servidor).
+En una partida en línea, **Tab** muestra los jugadores mientras se mantiene pulsada. **I** o **Esc → Compartir sala** copian una dirección como `https://game.trollers.es/?sala=1&partida=123456789&modo=1`. Si el navegador bloquea el portapapeles, [la página](../scripts/web/index.html) muestra el enlace seleccionado y admite **Ctrl+C** o **⌘C**. Para reproducir la invitación en un servidor local, sigue la [guía web](../docs/WEB.md#elegir-servidor).
 
 [Invitar.cs](../Trollers%20Town/Assets/Trollers/Runtime/Invitar.cs) lee `sala`, `partida` y `modo`. La aplicación de escritorio admite la URL pública completa entre comillas como argumento o con `--invite="URL"`. [El vestíbulo](../Trollers%20Town/Assets/Trollers/Runtime/Vestibulo.cs) contrasta el modo y la partida con `Modes` y `Seeds` y pide confirmar la entrada. Si el usuario pulsa **Unirse**, [el cliente](../Trollers%20Town/Assets/Trollers/Runtime/Salas.cs) envía `partida` como `Seed` en la orden de entrada.
 
@@ -122,6 +122,29 @@ La simulación emite `state` hasta **16 veces por segundo**. Cada mensaje identi
 `Energy` va de 0 a 100. El servidor calcula el gasto al correr según la distancia recorrida y recupera energía al caminar o parar. `Shield` indica los segundos de protección restantes. Disparar cancela el escudo únicamente en **Todos contra todos**. `Reload` indica la fracción de recarga pendiente. En **Todos contra todos**, `Dead` cuenta los segundos hasta la reaparición.
 
 Cuando cambia `Rev`, sustituye la lista de objetos por `Loot`. Entre revisiones conserva la anterior. Cada entrada asocia `Site`, índice desde cero en `spots`, con `Kind`. Los tipos 0 a 4 son armas, el 5 es munición y el 6 es un botiquín exclusivo de **Zombis**. El servidor programa la reposición ordinaria tras 18 a 30 segundos. En **Zombis**, los suministros adicionales se renuevan al comenzar cada ronda. Si el cliente se retrasa, puede saltarse fotogramas de estado.
+
+### Relevo del anfitrión
+
+El servidor ordena los identificadores por admisión y calcula `Host` como el menor `Id` aún presente en la sala. El campo se emite en cada estado. No depende del apodo, el personaje, la salud ni la persona que conserva la pestaña en primer plano. El cliente no puede enviar una orden para convertirse en anfitrión.
+
+Tanto `leave` como el cierre del WebSocket liberan el personaje y transfieren la insignia sin cambiar semilla, dificultad, inventario ni oleada. Si la red se corta sin avisar, la comprobación de actividad puede tardar hasta 25 segundos. El último participante retira la sala. El servidor sigue siendo responsable de la simulación.
+
+`TestHostSocketLoss` interrumpe conexiones reales y la sonda de invitación comprueba el relevo sucesivo en los dos modos.
+
+### Clasificación y avisos en directo
+
+[feed.go](feed.go) conserva en la sala los seis últimos sucesos durante seis segundos. Los clientes reciben el mismo campo opcional `Events` y deduplican por `Seq` dentro de la partida. El campo `At` usa el reloj `Age`. Tanto el apodo como el índice de personaje se copian al producirse el suceso para soportar cambios y desconexiones.
+
+| Kind | Acción | Source | Target |
+| --- | --- | --- | --- |
+| 1 | Baja en competición | Tirador | Jugador abatido |
+| 2 | Infectado abatido | Tirador | 0 |
+| 3 | Mordedura mortal | 0 | Jugador caído |
+| 4 | Reanimación con botiquín | Ayudante | Compañero reanimado |
+
+`Score` cuenta las bajas. `Saves` cuenta los rescates que hizo el jugador y `Revives` las veces que volvió a la partida cooperativa. Los rechazos no puntúan. El cliente solo dibuja los últimos avisos y obtiene la clasificación de `Players`. `DX`, `DY` y `DZ` representan la dirección validada del último disparo y permiten reproducir efectos al aumentar `Shots`.
+
+La sonda `go run ./cmd/invite -url ws://127.0.0.1:4644/v1` comprueba además en ambos modos que cinco jugadores pueden entrar, que el sexto recibe «Sala completa.» y que puede ocupar una plaza liberada sin reutilizar otra partida.
 
 ### Dificultad de Zombis
 
@@ -171,7 +194,7 @@ Hay 42 conexiones simultáneas como máximo, incluida la antesala. El límite de
 ```
 
 - [Armeros.json](../Trollers%20Town/Assets/Trollers/Resources/Armeros.json) contiene 6416 puntos en la exportación actual. Los primeros 87 forman la zona central y los primeros 8 se reservan para aparecer. La exportación comprueba suelo, pendiente y espacio libre. Las posiciones 12 y 17 se desplazaron al acceso de la sede para que no quedaran tras la fachada noreste. Al volver a exportar comprueba las rutas con `go test ./cmd/revive` desde esta carpeta.
-- [paredes.bin](paredes.bin) contiene 68 958 segmentos. Cada registro ocupa 24 bytes con seis enteros de 32 bits con signo en orden de bytes little-endian. Los valores son `x1, z1, x2, z2, altura mínima, altura máxima` en centímetros. El servidor los indexa en celdas de 24 m.
+- [paredes.bin](paredes.bin) contiene 68 986 segmentos. Cada registro ocupa 24 bytes con seis enteros de 32 bits con signo en orden de bytes little-endian. Los valores son `x1, z1, x2, z2, altura mínima, altura máxima` en centímetros. El servidor los indexa en celdas de 24 m.
 
 Después de exportar, repite las pruebas y reconstruye el cliente. Publica el cliente y ambos archivos de la misma revisión para que los índices de objetos coincidan.
 
@@ -180,7 +203,7 @@ Después de exportar, repite las pruebas y reconstruye el cliente. Publica el cl
 Los comandos suponen una compilación nativa en Linux, PM2 disponible y permiso de escritura en la carpeta de publicación. Desde la raíz del proyecto, prepara la versión privada y copia únicamente la salida web y sus atribuciones al directorio público. El servidor lee los datos de geometría desde la versión privada.
 
 ```sh
-release="$HOME/.local/share/trollers-town/0.9.0"
+release="$HOME/.local/share/trollers-town/0.10.0"
 public="/var/www/html/trollers-town"
 install -d -m 750 "$release"
 (cd server && CGO_ENABLED=0 go build -mod=readonly -trimpath -o "$release/trollers-server" .)

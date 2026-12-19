@@ -1,4 +1,4 @@
-# Relevo de desarrollo · 0.9.0
+# Relevo de desarrollo · 0.10.0
 
 **Punto de entrada** · Abre `Trollers Town` con Unity 6000.7.1f1 y selecciona **Trollers → Abrir el viernes**. Usa la semilla **2712**. En un equipo nuevo consulta [Montaje](MONTAJE.md). Para continuar con un asistente, empieza por [AGENTS.md](../AGENTS.md).
 
@@ -9,14 +9,20 @@
 | Partida | De 20:00 a 07:00, tres encargos, mejoras, decretos, dos amenazas y cobro único | [Guía de juego](../LEEME.md) y [reglas](../Trollers%20Town/Assets/Trollers/Editor/RulesTests.cs) |
 | Personajes | 18 avatares, doble correspondiente, habilidades, vista previa y relevo durante la partida | [Ensayo A19](../Trollers%20Town/Assets/Trollers/Editor/CastCheck.cs) |
 | Ibi | 1.141 trazados, 6.171 contornos simplificados y ocho rutas a pie | [Estado del mapa](../ESTADO.md) y [StreetChecks](../Trollers%20Town/Assets/Trollers/Editor/StreetChecks.cs) |
-| Salas | Tres salas, ocho jugadores por sala, cinco armas, apodos, invitaciones, cuatro dificultades, botiquines y reanimación | [Servidor](../server/README.md) · [Armas](ARMAS.md) · [Radar](RADAR.md) |
+| Salas | Tres salas, cinco jugadores por sala, cinco armas, apodos, invitaciones, cuatro dificultades, botiquines y reanimación | [Servidor](../server/README.md) · [Armas](ARMAS.md) · [Radar](RADAR.md) |
 | Entrega | [WebGL](WEB.md), Mac universal, Windows x64 y Windows ARM64 | [Aplicaciones](../Builds/README.md) y [sumas de integridad](../Builds/Paquetes/SHA256SUMS) |
 
-## Prueba de entrega 0.9.0
+## Cambios que afectan a varios sistemas
+
+- **Salas y marcador**. El límite global es de tres salas y cada sala admite a cinco personas, incluido el anfitrión. Cambiarlo exige revisar servidor, interfaz, radar y pruebas. [feed.go](../server/feed.go) fija las identidades de la baja y [Marcador.cs](../Trollers%20Town/Assets/Trollers/Runtime/Marcador.cs) presenta el resultado.
+- **Gráficos**. Al revisar personajes compara [los retratos](PERSONAJES.md) con la misma luz. En [La Palla](DIRECCION-ARTISTICA.md) usa el encuadre fijo. Comprueba los impactos en suelo inclinado y esquinas. Los efectos de balas son locales y la puntuación se decide en el servidor.
+- **Audio e iluminación**. Comprueba una partida de Zombis sin tocar la luz. Vuelve al paseo y asegúrate de que conserva la hora elegida.
+
+## Prueba de entrega 0.10.0
 
 Para probar en una red local, extrae el ZIP WebGL en `Builds/Web/` y ejecuta `go run .` desde `server/`. Abre [el servidor local](http://127.0.0.1:4644/) en el navegador. El botón **Túnel local** de escritorio usa también ese puerto. En ambos clientes elige **Todos contra todos** o **Zombis** y selecciona el mismo número. Para un ensayo automatizado usa [la sonda competitiva](../server/cmd/probe/main.go), [la cooperativa](../server/cmd/horde/main.go), [la de reanimación](../server/cmd/revive/main.go) y [la de invitaciones](../server/cmd/invite/main.go). La campaña sigue disponible sin red.
 
-La prueba con dos clientes al VPS y la verificación de Unity se realizaron mediante túnel. En la primera comprobación externa hubo un desafío HTTP 403 en el dominio y en la apertura del WebSocket. El certificado visto en origen no cubría el nombre del juego. En cada entrega comprueba HTTP 200 para la portada y `/health`, y HTTP 101 con una primera lista de salas para `/v1`. Distingue la medición del origen de la del dominio público. Una página de desafío no permite jugar desde las aplicaciones nativas.
+En la 0.10 el editor, un segundo jugador y las sondas se conectaron al VPS por un túnel de pruebas. En ambos modos se verificó la rotación del anfitrión y la liberación de la última plaza. El navegador abrió la versión pública, creó una sala y copió su invitación. Fuera del navegador, Cloudflare respondió con un desafío HTTP 403 tanto en la portada como al abrir el WebSocket. En la comprobación inicial, el certificado visto directamente en el origen no cubría el nombre del juego. En cada entrega comprueba HTTP 200 para la portada y `/health`, y HTTP 101 con una primera lista de salas para `/v1`. Distingue la medición del origen de la del dominio público. Una página de desafío no permite jugar desde las aplicaciones nativas.
 
 ## Referencia anterior
 

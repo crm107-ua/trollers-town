@@ -103,8 +103,8 @@ namespace TT
                     if(Button(x,592,309,42,"Y   Clima · "+WeatherName))NextWeather();
                     if(Button(x+323,592,309,42,"U   Luz · "+LightName))NextLight();
                     if(roomNumber>0){
-                        if(Button(x,232,305,56,"Continuar",true))Resume();
-                        if(Button(x+320,232,312,56,ShareLabel()))ShareRoom();
+                        if(Button(x,232,248,56,"Continuar"))Resume();
+                        if(!endOfWaves)ShareControl(x+263,232,369,56,true);
                     }else if(Button(x,232,w,56,"Continuar",true))Resume();
                     if(Button(x,305,w,56,"Cambiar personaje    /    P"))OpenRoster();
                     if(Button(x,524,w,56,"Cómo jugar"))Open(ScreenMode.Instructions);

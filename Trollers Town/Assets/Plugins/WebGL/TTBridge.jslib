@@ -1,4 +1,7 @@
 mergeInto(LibraryManager.library, {
+  TTSetInvite: function(link) {
+    if (typeof window['ttSetInvite'] === 'function') window['ttSetInvite'](UTF8ToString(link));
+  },
   TTCopyInvite: function(link) {
     var url = UTF8ToString(link);
     if (typeof window['ttCopyInvite'] === 'function') {

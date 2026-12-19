@@ -73,6 +73,15 @@ En las pruebas por lotes de 0.8 en macOS, el índice de búsqueda del editor emi
 
 En una primera importación sin gráficos, Unity puede vaciar la lista temporal `m_RuntimeSettings.m_List` en `Assets/Settings/UniversalRenderPipelineGlobalSettings.asset`. Revisa el diff y deja ese cambio fuera de la propuesta si el trabajo no modifica el renderizado. Mantén siempre la configuración real de URP bajo control de versiones.
 
+## Entrega 0.10
+
+- **Anfitrión**. En cada modo crea una sala, completa sus cinco plazas e intenta entrar con un sexto cliente. Libera una plaza. Al salir el anfitrión debe cambiar la insignia sin cambiar de semilla. Cierra las demás conexiones y verifica en `/health` que la sala vuelva a cero.
+- **Marcador**. Compara los dos clientes al disparar y reanimar. Las sondas cotejan puntos, autor, víctima, arma, dirección y consumo de botiquines. Las muestras repetidas conservan el número de secuencia.
+- **Escenario**. [PlazaSolids.cs](../Trollers%20Town/Assets/Trollers/Runtime/PlazaSolids.cs) comparte el contorno físico del quiosco, el pretil y la columna. La nueva exportación cambió tres de los 87 sitios centrales. `TestPlazaCover` comprueba el acceso, la trayectoria y los suministros. `TestDetour` verifica ambos trayectos desde los 87 sitios.
+- **Presentación**. Prueba los 14 shaders en Unity y los cinco modos. Comprueba [la brasa de El Limón](imagenes/ElLimon.png), [cinco impactos en el mismo portal](imagenes/Impactos.png), el cambio de luz independiente en Zombis y la visibilidad de la clasificación.
+- **Navegador**. La sesión pública de prueba pasó la comprobación automática y llegó al menú. Se creó una sala y se comprobó el enlace. El lienzo ocupó el área de las ventanas de 1280 × 720, 1024 × 768 y 1550 × 690. Las comprobaciones sin sesión de navegador devolvieron 403.
+- **Editor**. La ejecución aislada completó la secuencia en Play con código 0. El registro contiene una excepción de indexación de Unity Search y un aviso de tubería cerrada del gestor de paquetes durante el apagado. Vigila que no aparezcan durante la partida en una compilación.
+
 ## Salas y suministros en 0.9
 
 En una copia cerrada, prepara [el servidor](../server/README.md) con los datos del mismo commit y ejecuta desde `server/` los comandos siguientes. Para el segundo bloque el servidor de QA debe estar escuchando en el puerto indicado. La sonda crea jugadores temporales en una sala vacía.

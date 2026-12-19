@@ -16,6 +16,8 @@ Camina con **WASD** y gira con el **ratón**. Pulsa **V** para cambiar de cámar
 | Cruz blanca en un círculo turquesa | Botiquín de reanimación en Zombis | 5 |
 | Rombo naranja con exclamación | Compañero caído en Zombis | 6 |
 
+En **Zombis** se reservan primero las marcas de los compañeros. El marcador de la esquina superior izquierda permite relacionar apodo, rescates y puntos. Los nombres de los compañeros se mantienen sobre el personaje. En competición la línea de visión decide si se muestra al rival.
+
 En **Zombis** busca la cruz blanca, recoge un botiquín y acércate al rombo naranja para ayudar a un compañero caído. El radar mantiene el botiquín y el caído más cercanos en el borde cuando quedan fuera del plano. Al acercarte mucho, una línea une cada símbolo con su posición para que puedas ver la flecha del jugador.
 
 La franja inferior indica la distancia al elemento más próximo de cada categoría activa. Admite cinco distancias. Si hay seis categorías de combate, la distancia al compañero caído sustituye a la del compañero en pie. Ambos siguen teniendo símbolo en el mapa. Cuando el objetivo coincide con el destino del móvil, se dibuja una línea turquesa por las calles y la distancia sigue el itinerario peatonal. En los demás casos se mide en línea recta sobre el plano, incluso si hay un edificio en medio. El radar puede omitir símbolos secundarios que taparían a otros. La ausencia de un marcador no garantiza que el camino esté despejado.

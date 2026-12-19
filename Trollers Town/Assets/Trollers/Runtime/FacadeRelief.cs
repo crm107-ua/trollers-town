@@ -6,7 +6,7 @@ namespace TT
 {
     // One vertex-coloured mesh per occupied street cell. All front elevations
     // are measured from the foot of the corresponding existing aperture.
-    internal sealed class FacadeRelief
+    internal sealed partial class FacadeRelief
     {
         readonly List<Vector3> pos=new List<Vector3>(), normal=new List<Vector3>();
         readonly List<Color32> colour=new List<Color32>();
@@ -22,7 +22,7 @@ namespace TT
         static readonly Vector3 U=Vector3.up;
         Vector3 o,r,f;
         float w,h;
-        int id,seed;
+        int id,seed,hingeSide;
         internal Mesh Build(List<IbiFacades.Opening> openings)
         {
             pos.Clear();normal.Clear();colour.Clear();uv.Clear();index.Clear();
@@ -31,6 +31,7 @@ namespace TT
                 o=element.centre;r=element.axis;f=Vector3.Cross(U,r);
                 w=element.width;h=element.height;id=element.id;
                 seed=(Mathf.RoundToInt(o.x*29+o.z*47+o.y*113)*7919)&0x7fffffff;
+                SetStreet();
                 if(id<80 || id>=92 && id<100)Threshold(element);
                 if(id>=112) Roof();
                 else if(id>=104)Services(element.cornice);
@@ -44,7 +45,7 @@ namespace TT
                     if(special>=0) Display(false,special);
                     else Garage();
                 }
-                else if(id>=88) Shutter();
+                else if(id>=88){hingeSide=element.leftHinge?-1:1;Shutter();}
                 else Door();
             }
             var mesh=new Mesh{name="Voladizos y carpintería"};
@@ -147,6 +148,7 @@ namespace TT
             if(cornice<2.8f || w<2.16f || w>43)return;
             int metal=seed%3==0?0x766456:seed%3==1?0x7E827F:0x656467;
             float eave=cornice-.164f;
+            Cornice(eave);
             if(seed%4!=3)
             {
                 Pipe(metal,P(-b,eave,.189f),P(b,eave,.189f),.078f);
@@ -233,20 +235,35 @@ namespace TT
         void Window()
         {
             bool ground=id>=100,tall=h>1.91f && !ground,warm=(id>=85 && id<88) || (ground && seed%4==0);
-            int casing=seed%5==1?Timber[id%4]:Chalk;
+            int casing=ground?Timber[id%4]:Frames[house];
             float b=w*.5f;
-            Face(Dark,0,0,.007f,w,h);
-            Face(Glass,0,.06f,.012f,w-.12f,h-.12f,warm?Warm:Pane);
-            Frame(casing,w,h,.067f,.058f,.005f,Wood);
-            Box(casing,0,.06f,.048f,.061f,h-.123f,.035f,Wood);
-            Face(casing,0,h*.68f,.042f,w-.12f,.044f,Wood);
-            Box(casing,0,0,.063f,w,.068f,.067f,Wood);
-            if(!tall)Box(Stone,0,-.077f,.137f,w+.2f,.077f,.19f,Marble);
-            if(id!=80 && !tall && seed%4!=0)
+            // Keep the frame consistent across a street elevation, but vary
+            // the room behind the glass independently for every aperture.
+            int paneKey=(seed^(seed>>8))&255;
+            Face(0x201E20,0,0,.008f,w,h);
+            Face(paneKey,0,.055f,.012f,w-.11f,h-.11f,warm?Warm:Pane);
+            Frame(casing,w,h,.067f,.069f,.005f,Wood);
+            float divider=house==4 && !ground?w*.14f:0;
+            Box(casing,divider,.06f,.053f,.059f,h-.123f,.035f,Wood);
+            Face(0x302E2B,divider+.032f,.066f,.041f,.011f,h-.133f);
+            if(ground || tall || (house&1)!=0)
             {
-                float drop=h*(seed%9==2?.61f:.095f+.041f*(seed%6));
-                Face(id==82?Pine:Stone,0,h-drop,.069f,w-.08f,drop,Slat);
-                Box(Shade,0,h-drop,.082f,w-.06f,.033f,.04f);
+                float rail=h*(house==7?.54f:tall?.75f:.69f);
+                Face(casing,0,rail,.044f,w-.12f,.044f,Wood);
+                if(!ground && (house==7 || tall))
+                    Face(casing,0,rail*.49f,.043f,w-.12f,.037f,Wood);
+            }
+            Box(casing,0,0,.067f,w,.068f,.067f,Wood);
+            if(!tall)Box(Stone,0,-.077f,.137f,w+.2f,.077f,.19f,Marble);
+            if(!ground)Lintel(b);
+            bool reed=!ground && !tall && historic && seed%8==4;
+            if(reed)CaneBlind();
+            else if(!tall && (ground?id!=100 && seed%4!=0:seed%9<6))
+            {
+                float amount=seed%9==2?.743f:.061f+.045f*((seed>>3)%10);
+                float drop=h*amount;
+                Face(Blinds[house],0,h-drop,.079f,w-.08f,drop,Slat);
+                Box(Shade,0,h-drop,.093f,w-.06f,.031f,.025f);
             }
             if(ground)
             {
@@ -303,33 +320,14 @@ namespace TT
                 if(!closed && id==100 && seed%3!=0 && h>1.735f)
                     HangingShade(.288f,0x346159);
             }
-            else if(tall)
-            {
-                float end=Mathf.Min(.905f,b+.2f);
-                Box(Iron,0,.759f,.502f,end*2+.042f,.057f,.069f,Zinc);
-                Box(Iron,0,.011f,.488f,end*2,.034f,.052f,Zinc);
-                for(int i=-2;i<=2;i++)
-                {
-                    float x=end*(i*.4f),d=end*.164f;
-                    for(int s=-1;s<=1;s+=2)
-                    {
-                        Stroke(Iron,x,.031f,x+d*s,.378f,.48f,.019f,Zinc);
-                        Stroke(Iron,x+d*s,.378f,x,.76f,.48f,.019f,Zinc);
-                    }
-                    Face(Brass,x,.36f,.483f,.04f,.04f,Metal);
-                }
-                for(int s=-1;s<=1;s+=2)
-                {
-                    Box(Iron,end*s,0,.489f,.041f,.797f,.042f,Zinc);
-                    Box(Iron,end*s,.76f,.461f,.052f,.05f,.465f,Zinc);
-                }
-                if(seed%4==0) Planter(-.27f,.565f,.62f);
-            }
+            else if(tall)Balcony(true);
             else
             {
-                if(seed%13==3 && h>1.33f)
-                    HangingShade(h*.56f,seed%2==0?0x874631:0x627966);
-                if(seed%6==0)
+                bool cage=historic && (house==3 || (seed>>4)%6==2);
+                if(!reed && h>1.3f && (seed>>5)%11==3)
+                    HangingShade(h*.42f,Stripes[(seed>>9)%4]);
+                if(cage)Balcony(false);
+                else if(seed%8==0)
                 {
                     Box(Stone,0,-.077f,.284f,.84f,.077f,.285f,Marble);
                     Planter(0,0,.29f);
@@ -338,25 +336,73 @@ namespace TT
         }
         void Planter(float x,float y,float z)
         {
-            Box(0x9E4932,x,y,z,.675f,.17f,.183f);
-            Box(0xC87851,x,y+.14f,z+.014f,.71f,.046f,.213f);
-            for(int i=0;i<13;i++)
+            // Tapered clay trough, lip and a shadowed layer of potting soil.
+            int clay=Terracotta[seed%4];
+            var a=P(x-.296f,y,z-.024f);var b=P(x-.334f,y+.137f,z);
+            var c=P(x+.334f,y+.137f,z);var d=P(x+.296f,y,z-.024f);
+            Quad(clay,a,b,c,d,8);
+            Vector3 depth=f*.179f;
+            Quad(clay,a-depth,b-depth,b,a,8);
+            Quad(clay,d,c,c-depth,d-depth,8);
+            Box(0xB9714B,x,y+.132f,z+.014f,.706f,.047f,.218f,8);
+            Box(0x392F24,x,y+.168f,z-.008f,.65f,.015f,.165f);
+            // Individual folded leaves at varied depth, including trailing
+            // stems over the lip. Each flower head is a cluster of petals.
+            int hue=Geranium[(seed>>4)%4];
+            int petals=hue==Ivory?0xE2CDA2:hue==0xB02351?0xE05C72:0xEF8C78;
+#if UNITY_WEBGL && !UNITY_EDITOR
+            const int count=14;
+#else
+            const int count=21;
+#endif
+            for(int i=0;i<count;i++)
             {
-                float at=x-.302f+i*.05f,tip=at+.093f*Mathf.Sin(i*2.7f),rise=y+.317f+.078f*Mathf.Sin(3.9f*i);
-                Stroke((i&1)==0?0x42613D:0x788647,at,y+.157f,tip,rise,z+.018f,.073f);
-                if(i%3==0)continue;
-                int col=Geranium[seed%4];
-                Stroke(col,tip-.033f,rise-.023f,tip+.034f,rise+.016f,z+.025f,.055f);
-                Stroke(col,tip-.024f,rise+.027f,tip+.011f,rise-.031f,z+.026f,.052f);
+                float t=(i+.5f)/count;
+                float angle=i*2.39996f+seed%9,cs=Mathf.Cos(angle),sn=Mathf.Sin(angle);
+                float at=x-.312f+t*.624f;
+                bool trail=i%5==1;
+                float px=at+.096f*cs,py=y+(trail?.05f:.314f)+.071f*sn;
+                float pz=z+(trail?.074f:-.035f+.099f*cs);
+                int green=i%3==0?0x4C663C:i%3==1?0x687D43:0x354E37;
+                var root=P(at,y+.178f,trail?z+.021f:z-.086f);
+                var tip=P(px,py,pz);var mid=(root+tip)*.5f+U*.026f;
+                var side=r*(.036f+.013f*cs)+f*(.041f*sn)-U*(.036f*cs);
+                Quad(green,root,mid-side,tip,mid+side);
+                Quad(green,root,mid+side,tip,mid-side);
+                if(i%3!=0 || trail)continue;
+                float rise=.047f+.023f*cs;
+                Stroke(0x485C39,at,y+.181f,px,py+rise,z-.033f,.009f);
+                float face=z+.024f+.035f*sn;
+                Stroke(hue,px-.036f,py+rise-.013f,px+.022f,py+rise+.017f,face,.048f);
+                Stroke(hue,px-.012f,py+rise+.034f,px+.014f,py+rise-.031f,face+.003f,.044f);
+                Stroke(petals,px-.017f,py+rise+.024f,px+.022f,py+rise+.01f,face+.007f,.019f);
             }
         }
         void Shutter()
         {
-            int paint=id==88?Pine:id==89?Walnut:id==90?0x52636B:0x914D30;
+            int paint=id==88?0x315349:id==89?0x67493B:id==90?0x596568:0x80503F;
+            // Preserve a shallow backing over the distant atlas quad. Angle
+            // the outer edge slightly forwards on its two working hinges.
+            Box(0x3D3B35,0,0,.012f,w,h,.037f,Wood);
+            Vector3 axis=r,front=f;
+            float amount=.074f+.023f*((seed>>9)%6);
+            // Stable hinge direction on each side of the sash.
+            bool left=hingeSide<0;
+            float lift=left?-amount:amount;
+            r=(axis+front*lift).normalized;
+            f=Vector3.Cross(U,r);
+            Vector3 save=o;o+=front*(.03f+.5f*w*amount);
             Box(paint,0,0,.029f,w,h,.054f,Wood);
-            Face(paint,0,.049f,.035f,w-.067f,h-.10f,Slat);
-            Face(paint,0,h*.48f,.041f,w,.064f,Wood);
-            for(int i=0;i<2;i++)Face(Iron,0,.16f+i*(h-.36f),.048f,w*.72f,.027f);
+            Face(paint,0,.052f,.035f,w-.074f,h-.108f,Slat);
+            Face(paint,0,h*.48f,.041f,w,.067f,Wood);
+            for(int i=0;i<2;i++)
+            {
+                float y=.137f+i*(h-.303f);
+                float edge=(left?1:-1)*w;
+                Face(Iron,edge*.236f,y,.047f,w*.51f,.025f,Zinc);
+                Face(0x898273,edge*.083f,y+.005f,.05f,.015f,.015f,Metal);
+            }
+            o=save;r=axis;f=front;
         }
         void Door()
         {
@@ -385,8 +431,9 @@ namespace TT
             Box(Stone,0,h+.062f,.136f,w+.21f,.047f,.195f,Marble);
             Box(Shade,0,h+.008f,.117f,w+.14f,.038f,.04f);
             Box(Stone,0,-.016f,.168f,w+.11f,.058f,.22f,Marble);
-            Face(Glass,0,h*.79f,.016f,w-.173f,h*.19f,Pane);
-            for(int i=-4;i<=4;i++)Face(Iron,i*w*.097f,h*.79f,.041f,.017f,h*.189f,Zinc);
+            Face((seed>>9)&255,0,h*.79f,.016f,w-.173f,h*.19f,Pane);
+            if(historic && w>1.07f && w<2.1f && seed%4!=3)Fanlight(col);
+            else for(int i=-4;i<=4;i++)Face(Iron,i*w*.097f,h*.79f,.041f,.017f,h*.189f,Zinc);
             Box(col,0,h*.766f,.078f,w-.114f,.085f,.046f,Wood);
             for(int s=-1;s<=1;s+=2)
             {
@@ -398,9 +445,16 @@ namespace TT
                     Box(col,x,y,.048f,leaf-.092f,span,.027f,Wood);
                     Face(Dark,x,y+.025f,.052f,leaf-.143f,span-.05f);
                     bool pane=j==1 && glass;
-                    Face(pane?Glass:col,x,y+.044f,.058f,leaf-.164f,span-.088f,pane?Pane:Wood);
+                    Face(pane?(seed>>13)&255:col,x,y+.044f,.058f,leaf-.164f,span-.088f,pane?Pane:Wood);
                     if(pane)for(int v=-1;v<=1;v++)
                         Face(Iron,x+v*leaf*.205f,y+.028f,.068f,.019f,span-.056f,Zinc);
+                }
+                if(!glass && w>1.21f && historic)
+                {
+                    float baseY=h*.274f+.077f, panel=h*.461f-.166f;
+                    int field=house==6?0x624137:col;
+                    RaisedPanel(x,baseY,leaf-.241f,panel,field);
+                    if(s>0 && seed%3!=0)Knocker(x,baseY+panel*.571f);
                 }
                 float px=s*.092f;
                 Box(Dark,px,h*.34f,.074f,.067f,.207f,.025f);
@@ -477,7 +531,7 @@ namespace TT
             int colour=brand==4?0x236B68:Stripes[brand];
             float b=w*.5f;
             Face(0x323539,0,0,.009f,w,h);
-            Face(0x7D8681,0,.299f,.015f,w-.16f,h-.371f,Shop);
+            Face((seed>>8)&255,0,.299f,.015f,w-.16f,h-.371f,Shop);
             Frame(colour,w,h,.084f,.115f,-.053f,Zinc);
             Box(colour,0,.006f,.128f,w,.329f,.172f,Wood);
             Box(Brass,0,.309f,.143f,w,.024f,.063f,Metal);

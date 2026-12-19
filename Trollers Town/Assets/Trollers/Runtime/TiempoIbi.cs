@@ -12,12 +12,22 @@ namespace TT
         static readonly string[] weatherModes={"Automático","Sol","Nublado","Lluvia","Aguacero"};
         static readonly string[] lightModes={"Automática","Atardecer","Noche","Amanecer","Día"};
         int weatherChoice,lightChoice;
+        // Each co-op run begins at night. A preview in this room is local
+        // to the current run and never overwrites the free-walk light.
+        Night lightRun;
+        int siegeLight;
+        int ActiveLight=>coOp&&n!=null?(lightRun==n?siegeLight:2):lightChoice;
         public string WeatherName=>weatherModes[weatherChoice];
-        public string LightName=>lightModes[lightChoice];
+        public string LightName=>lightModes[ActiveLight];
         public void SetWeather(int index)=>weatherChoice=Mathf.Clamp(index,0,weatherModes.Length-1);
-        public void SetLight(int index)=>lightChoice=Mathf.Clamp(index,0,lightModes.Length-1);
+        public void SetLight(int index)
+        {
+            index=Mathf.Clamp(index,0,lightModes.Length-1);
+            if(coOp && n!=null){lightRun=n;siegeLight=index;}
+            else lightChoice=index;
+        }
         public void NextWeather()=>SetWeather((weatherChoice+1)%weatherModes.Length);
-        public void NextLight()=>SetLight((lightChoice+1)%lightModes.Length);
+        public void NextLight()=>SetLight((ActiveLight+1)%lightModes.Length);
 
         Night weatherRun;
         float weatherTime,coverage,rain,soak,rainTravel;
@@ -129,6 +139,7 @@ namespace TT
             bool play=n!=null;
             bool changed=weatherRun!=n;
             if(changed){
+                if(lightRun!=n)lightRun=null;
                 weatherRun=n;weatherTime=rainTravel=0;
                 rain=soak=0;coverage=.26f;
             }
@@ -174,7 +185,7 @@ namespace TT
             low=twilight*(1-Rise(574,624,minutes));
             sunHeight=Mathf.Lerp(34.5f,5.3f,twilight)+dark*28+Rise(587,660,minutes)*9;
             if(minutes>660)sunHeight+=Rise(660,708,minutes)*37-Rise(708,756,minutes)*16.8f;
-            if(play)switch(lightChoice){
+            if(play)switch(ActiveLight){
                 case 1:minutes=91;low=1;dark=.074f;dawn=0;sunHeight=8;break;
                 case 2:minutes=388;low=1;dark=1;dawn=0;sunHeight=37;break;
                 case 3:minutes=640;low=0;dark=.174f;dawn=1;sunHeight=10;break;

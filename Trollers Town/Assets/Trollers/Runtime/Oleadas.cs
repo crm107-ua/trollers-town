@@ -38,7 +38,7 @@ namespace TT
             if(p.Over&&!endOfWaves){
                 if(mode==ScreenMode.Roster)CloseRoster(false);
                 if(!live)Resume();
-                Sound("laststand");endOfWaves=true;
+                Sound("laststand");endOfWaves=true;PublishInvite("");
                 encounter.weapon.root.gameObject.SetActive(false);
                 avatar.root.gameObject.SetActive(false);
                 Cursor.lockState=CursorLockMode.None;Cursor.visible=true;
@@ -140,7 +140,7 @@ namespace TT
             Text(37,639,182,21,"RONDA   "+round.ToString("00")+"    /    "+Level(roomDifficulty).ToUpperInvariant(),12,Ivory);
             Tally(44,664);
             Box(1000,34,242,73,Alpha(Ink,.81f));
-            Text(1008,42,221,24,"EQUIPO  "+(opponents.Count+1)+"/8   ·   "+zombieScore+" BAJAS",14,Ivory,true,TextAnchor.MiddleRight);
+            Text(1008,42,221,24,"EQUIPO  "+(opponents.Count+1)+"/"+RoomCapacity+"   ·   "+zombieScore+" BAJAS",14,Ivory,true,TextAnchor.MiddleRight);
             Text(1008,69,221,26,remaining+" INFECTADOS",16,Ember,true,TextAnchor.MiddleRight);
             if(endOfWaves){
                 Box(0,0,1280,720,Alpha(Studio.Hex("090B0D"),.76f));

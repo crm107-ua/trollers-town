@@ -42,6 +42,10 @@ type zombie struct {
 	Yaw, Speed, Stun float64
 }
 type packet struct {
+	Events []struct {
+		Seq, Kind, Source, Target, Gun int
+		At                             float64
+	}
 	Op, Error                             string
 	Room, Mode, Id, Seed, Wave, Remaining int
 	Age, Break                            float64
@@ -168,7 +172,7 @@ func (s *session) next() error {
 		}
 	}
 	x, y := a.last, b.last
-	if len(x.Players) != 2 || !slices.Equal(x.Players, y.Players) ||
+	if len(x.Players) != 2 || !slices.Equal(x.Events, y.Events) || !slices.Equal(x.Players, y.Players) ||
 		x.Remaining != y.Remaining || x.Wave != y.Wave || x.Over != y.Over || x.Break != y.Break || !slices.Equal(x.Zombies, y.Zombies) {
 		return fmt.Errorf("instantáneas distintas a los %.3f s", x.Age)
 	}
@@ -336,6 +340,9 @@ func (s *session) waves(idle time.Duration) error {
 			}
 		case 2:
 			if p.Break > 0 {
+				if !rest && (len(p.Events) == 0 || p.Events[len(p.Events)-1].Kind != 2) {
+					return errors.New("sin aviso compartido de último infectado")
+				}
 				rest = true
 				continue
 			}
@@ -362,6 +369,9 @@ func (s *session) waitForDefeat(start float64, idle time.Duration) error {
 		}
 		p := s.peers[0].last
 		if p.Over {
+			if len(p.Events) == 0 || p.Events[len(p.Events)-1].Kind != 3 {
+				return errors.New("derrota sin aviso de caída")
+			}
 			if s.members[0].HP != 0 || s.members[1].HP != 0 {
 				return errors.New("derrota con supervivientes")
 			}

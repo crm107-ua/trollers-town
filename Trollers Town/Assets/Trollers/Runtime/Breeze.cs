@@ -87,7 +87,7 @@ namespace TT
             string[] colors = {
                 "9E8370","C7AB8F","E9D1AB","62B5B0", // limestone, pool
                 "544338","476540","6C873C","A8AC57", // twigs and foliage
-                "CE6E39","DDA732","CA3735","248D94", // leaves and bunting
+                "CE6E39","DDA732","CA3735","248D94", // autumn leaves
                 "FAE3A7","79A09F","A0BBB9","D9E7E1"
             };
             swatches = new Texture2D(N,1,TextureFormat.RGBA32,false) { filterMode=FilterMode.Point };
@@ -97,7 +97,7 @@ namespace TT
             bright = MaterialFor(true);
             InstallFinish(parent);
             water = new Batch(this,"Corriente · Ondas y gotas",bright,true);
-            cloth = new Batch(this,"Ráfagas · Banderines",lit,true);
+            cloth = new Batch(this,"Ráfagas · Tendido",lit,true);
             string[] tints = {
                 "496030","687939","94A45D","ABBA72", "6B7F36","8E9C45","B6AD5F","C3CD83",
                 "9E843B","C6A257","DABB68","F5D778", "88522D","AC6B38","C58643","DEAE65"
@@ -119,8 +119,8 @@ namespace TT
                 }
                 for(int i=0;i<decorative.Count;i++) Basin(decorative[i],i==main);
             }
-            // Temporary festival bunting across the narrower end of Plaça de
-            // la Palla, anchored to two removable poles beside the façades.
+            // Overhead service wires across the narrower end of Plaça de
+            // la Palla, anchored to slim steel poles beside the façades.
             foreach(var tree in this.trees)
             {
                 if (!PlaneTree(tree)) continue;
@@ -128,7 +128,7 @@ namespace TT
                 var b=new Vector3(7.84f,tree.y,-12.56f);
                 foreach(var post in new[]{a,b})
                 {
-                    var iron=Group(root,"Banderoles",post);
+                    var iron=Group(root,"Tendido",post);
                     Shape(iron,"485953",0,2.7f,0,.082f,5.4f,.082f,2);
                     Shape(iron,"2B4540",0,.44f,0,.177f,.88f,.177f,2);
                     Shape(iron,"B88D45",0,5.412f,0,.178f,.19f,.178f,1);
@@ -391,31 +391,15 @@ namespace TT
             }
         }
 
-        void Bunting(Vector3 a,Vector3 b)
+        void Wire(Vector3 a,Vector3 b)
         {
             int steps=Mathf.CeilToInt((b-a).magnitude/.89f);
-            Vector3 across=Vector3.Cross((b-a).normalized,Up);
             var prior=a;
-            for(int i=1;i<=steps;i++)
-            {
+            for(int i=1;i<=steps;i++){
                 float u=i/(float)steps;
-                var point=Vector3.Lerp(a,b,u)-Up*(2.72f*u*(1-u));
-                cloth.Beam(prior,point,Up*.014f,4);
-                var left=Vector3.Lerp(prior,point,.18f);var right=Vector3.Lerp(prior,point,.82f);
-                var phase=time*4.4f-i*.93f;
-                float tilt=gust*(.55f+.32f*Mathf.Sin(phase)+.13f*Mathf.Sin(phase*2.4f));
-                var mid=(left+right)*.5f;
-                var hem=mid+across*Mathf.Sin(tilt)*.255f-Up*Mathf.Cos(tilt)*.255f;
-                float flap=tilt+.3f*Mathf.Sin(phase-.54f);
-                var tip=hem+across*Mathf.Sin(flap)*.255f-Up*Mathf.Cos(flap)*.255f;
-                var w=(right-left)*.25f;
-                int dye=9+i%4;
-                var fold=mid+across*(.047f*Mathf.Sin(phase*.79f));
-                var crease=hem+across*(.046f*Mathf.Sin(phase*.79f-.66f));
-                cloth.Quad(left,fold,crease,hem-w,dye);
-                cloth.Quad(fold,right,hem+w,crease,dye);
-                cloth.Quad(hem-w,crease,tip,tip,dye);
-                cloth.Quad(crease,hem+w,tip,tip,dye);
+                var point=Vector3.Lerp(a,b,u)-Up*(1.37f*u*(1-u));
+                point.x+=gust*.115f*u*(1-u);
+                cloth.Beam(prior,point,Up*.008f,4);
                 prior=point;
             }
         }
@@ -533,7 +517,7 @@ namespace TT
             ground=Mathf.MoveTowards(ground,targetGround,dt*1.25f);
             if(crowns.Count==0) foreach(var tree in near) Canopy(tree);
             for(int i=0;i<lines.Count;i+=2)
-                if((lines[i]-viewer).sqrMagnitude<58*58) Bunting(lines[i],lines[i+1]);
+                if((lines[i]-viewer).sqrMagnitude<58*58) Wire(lines[i],lines[i+1]);
             Debris(viewer);
             cloth.Flush();
             Water(viewer,vol);

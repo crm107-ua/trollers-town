@@ -63,7 +63,9 @@ Los poderes, los decretos de la partida y los sucesos de terror son ficción.
 
 MODELO FACIAL
 
-MediaPipe, Google. Modelo facial canónico adaptado para los personajes.
+Marca y logotipo de The Trollers. https://www.trollers.es/favicon/Logo2021.png
+
+MediaPipe, Google. Modelo facial canónico adaptado para los personajes, peatones e infectados.
 Licencia Apache 2.0.
 https://github.com/google-ai-edge/mediapipe
 https://www.apache.org/licenses/LICENSE-2.0

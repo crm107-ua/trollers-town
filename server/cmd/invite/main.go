@@ -17,5 +17,5 @@ func main() {
 		fmt.Fprintln(os.Stderr, err)
 		os.Exit(1)
 	}
-	fmt.Println("OK · sala 3 · enlace caducado rechazado · dos apodos Unicode · extrema · botiquines · sala liberada")
+	fmt.Println("OK · relevo del anfitrión hasta cerrar · 5 plazas en ambos modos · sexta entrada bloqueada y readmitida al liberarse una plaza · sala 3 · enlace caducado rechazado · dos apodos Unicode · extrema · botiquines · sala liberada")
 }

@@ -9,6 +9,7 @@ namespace TT
     {
         public readonly Transform root,head,body;
         public Vector3? loadPoint;
+        internal Transform Shoe(int i)=>bones[5+i*6];
         readonly Transform pelvis,neck;
         readonly Transform[] bones = new Transform[15];
         readonly Vector3[] feet = new Vector3[2];
@@ -30,7 +31,11 @@ namespace TT
         float turnRate, pitch, speedMemory, acceleration, impact, landing, airTime;
         float gazeShift, previousYaw, nextLook, targetLook;
         float headingAngle, turnSteps, pivoting, hipFacing, shoulderFacing;
-        float runBlend, hipHeight=Hip, hipSpring;
+        float runBlend, hipHeight=Hip, hipSpring, aim, sideForce;
+        float strideMemory=1.13f;
+        Vector3 momentum;
+        readonly Vector3[] residue=new Vector3[2];
+        readonly float[] plantYaw=new float[2];
         readonly float shoulderLevel=1.402f-Hip;
         bool inAir;
         int attention;
@@ -51,7 +56,7 @@ namespace TT
             pelvis=bones[1]=Studio.Group(root,"Pelvis",Vector3.up*Hip);
             body=bones[0]=Studio.Group(root,"Columna",Vector3.up*Hip);
             neck=bones[2]=Studio.Group(body,"Cervical",new Vector3(0,1.475f-Hip,.006f));
-            head=Studio.Group(neck,"Cabeza",new Vector3(0,.165f,.009f));
+            head=Studio.Group(neck,"Cabeza",new Vector3(0,who==2||who==6?.164f:.162f,.017f));
             for(int i=0;i<2;i++)
             {
                 float s=i==0?-1:1;
@@ -94,14 +99,16 @@ namespace TT
             float s=i==0?-1:1;
             float phase=Repeat(cycle+.5f*i,1);
             float swing=Clamp01((phase-duty)/(1-duty));
-            float arc=Sin(PI*swing);
+            // Zero vertical velocity at contact. Recover the heel early on a run.
+            float arc=Sin(PI*(swing+.09f*sprint*Sin(PI*swing)));
+            arc*=.38f+.62f*arc;
             float reach=stride*duty*.5f;
             // While planted, advance the foot backwards at the ground speed.
             // While airborne, curl the trailing heel, then extend the knee.
             float progress=Clamp01(phase/duty);
             float push=SmoothStep(0,1,InverseLerp(.65f,1,progress));
-            float toeOff=Lerp(18,36,sprint);
-            float strike=Lerp(-9,-5,sprint);
+            float toeOff=Lerp(21,39,sprint);
+            float strike=Lerp(-10,-2,sprint);
             // Hermite return. The toe continues backwards briefly after
             // push-off and is already travelling backwards at touchdown.
             float drift=Min(.9f,stride*(1-duty));
@@ -114,43 +121,51 @@ namespace TT
             float lateral=Abs(heading.x);
             var point=new Vector3(s*(spread+.024f*still-.021f*pace),Ankle,.044f*s*still);
             var step=heading*stance[i];
-            step.x*=.72f;
-            // Keep the crossing foot clear of the support knee during strafes.
-            float crossing=Max(0,-s*step.x);
-            step.z+=s*crossing*(.5f+.22f*arc);
+            // Open a second lane on sidesteps. Both shoes stay on their
+            // own side of the centre line even in a full-speed reversal.
+            float width=lateral*pace;
+            point.x+=s*(.136f*width+.019f*arc*pace);
             point+=step;
-            point.x+=s*.017f*arc*pace;
-            point.z+=s*.048f*lateral*pace;
+            point.x=s*Max(.052f,s*point.x);
+            point.z+=s*.062f*width;
             // Keep the contact point under the heel or forefoot as the ankle
             // rolls over the shoe. Match both endpoints on the swing arc.
             float pitch=phase<duty?
                 strike*(1-SmoothStep(0,1,progress*4.2f))+toeOff*push:
                 Lerp(toeOff,strike,SmoothStep(0,1,swing))+arc*Lerp(14,37,sprint)*Cos(PI*(swing-.14f));
             pitch*=pace*(1-.64f*lateral)*Lerp(1,-.42f,Clamp01(-heading.z));
-            float pivot=pitch>=0?.174f:-.068f;
+            float pivot=pitch>=0?.186f:-.069f;
             float rot=pitch*Deg2Rad;
             point.y+=pivot*Sin(rot)+Ankle*(Cos(rot)-1);
-            point.z+=pivot*(1-Cos(rot))+Ankle*Sin(rot);
-            point.y+=pace*arc*Lerp(.057f,.162f,sprint)*(1-.18f*Cos(PI*swing));
+            float roll=pivot*(1-Cos(rot))+Ankle*Sin(rot);
+            point.y+=pace*arc*Lerp(.055f,.225f,sprint)*(1+.27f*Cos(PI*swing));
             float toe=s*6+Atan2(heading.x,Abs(heading.z)+.48f)*Rad2Deg*.41f*pace;
             float swivel=Sin(Tau*(turnSteps+i*.5f));
             float raised=Max(0,swivel)*pivoting;
             point.y+=.052f*raised;
             point.z+=s*.044f*Sign(turnRate)*Cos(Tau*(turnSteps+i*.5f))*pivoting;
             toe+=Sign(turnRate)*pivoting*(-15+31*raised);
-            bool plant=phase<duty && pace>.72f && jump<.05f && sit<.1f && !ghost;
+            // Anchor the flat sole before applying the heel/toe pivot.
+            // Carry the residual into the swing so a turn never snaps the
+            // shoe back to its nominal trajectory on the release frame.
+            var planar=root.position-lastRoot;planar.y=0;
+            bool plant=phase<duty && pace>.35f && jump<.05f && sit<.1f && !ghost &&
+                planar.sqrMagnitude>1e-8f && planar.sqrMagnitude<.49f;
             if(plant){
-                // Preview rigs march in place. Only pin on real displacement.
-                var planar=root.position-lastRoot;planar.y=0;
-                if(planar.sqrMagnitude>1e-8f && planar.sqrMagnitude<.49f){
-                    if(!anchored[i])anchors[i]=root.TransformPoint(point);
-                    var locked=root.InverseTransformPoint(anchors[i]);
-                    locked.y=point.y;
-                    Vector3 correction=Vector3.ClampMagnitude(locked-point,.071f);
-                    point+=correction*(1-push)*SmoothStep(0,1,progress*4);
-                    anchored[i]=true;
-                }else anchored[i]=false;
-            }else anchored[i]=false;
+                if(!anchored[i]){
+                    anchors[i]=root.TransformPoint(point);
+                    plantYaw[i]=previousYaw+toe;
+                }
+                var locked=root.InverseTransformPoint(anchors[i]);
+                locked.y=point.y;
+                float grip=1-.62f*push;
+                residue[i]=Vector3.ClampMagnitude(locked-point,.115f)*grip;
+                toe+=Clamp(DeltaAngle(toe,plantYaw[i]-previousYaw),-23,23)*grip;
+            }else residue[i]*=Exp(-22*dt);
+            anchored[i]=plant;
+            point+=residue[i];
+            point.x=s*Max(.05f,s*point.x);
+            point+=new Vector3(Sin(toe*Deg2Rad)*roll,0,Cos(toe*Deg2Rad)*roll);
             point=Vector3.Lerp(point,new Vector3(s*.142f,Ankle,.402f+s*.039f),sit);
             float flight=SmoothStep(0,1,InverseLerp(.16f,.54f,airTime));
             var airborneFoot=new Vector3(s*.126f,Lerp(.28f+.061f*s,.182f+.017f*s,flight),
@@ -183,12 +198,17 @@ namespace TT
             float s=i==0?-1:1;
             float reach=wristCycle[i];
             var shoulder=root.InverseTransformPoint(bones[k].position);
-            float forward=reach*(.71f+.085f*sprint)+.081f+.137f*sprint+.024f*s*rest;
-            float crossing=Max(0,reach)*(.17f*sprint+.04f*pace);
-            float lift=Max(0,reach)*(.19f+.31f*sprint)+reach*reach*.37f;
-            var wrist=shoulder+new Vector3(s*(.053f+.018f*sprint+.006f*breathe-.04f*reach),
-                -.55f+.159f*sprint+lift+.029f*pace,forward);
-            wrist.x-=s*crossing;
+            // Drive the hand on an arc about the shoulder. Elbow flexion
+            // increases with effort and relaxes on the backswing.
+            float effort=.49f*runBlend+.51f*sprint;
+            float pump=reach/.36f;
+            float upper=(-5-19*effort+pump*(32+9*effort)+2*s*rest)*Deg2Rad;
+            float lower=upper+(24+57*effort+10*pump)*Deg2Rad;
+            float forward=Arm*Sin(upper)+Radius*Sin(lower);
+            float drop=Arm*Cos(upper)+Radius*Cos(lower);
+            var wrist=shoulder+new Vector3(s*(.055f+.006f*breathe-.046f*Max(0,pump)),
+                -drop,forward);
+            wrist.x-=s*Max(0,pump)*.046f*effort;
             wrist += rest*new Vector3(.009f*Sin(offset+t*.93f),.006f*breathe,.014f*Cos(t*1.1f+offset+i));
             wrist = Vector3.Lerp(wrist,new Vector3(s*.156f,.69f,.286f),sit);
             wrist = Vector3.Lerp(wrist,shoulder+new Vector3(s*.295f,-.265f,-.133f*s),jump);
@@ -196,15 +216,17 @@ namespace TT
             target.x = Clamp(target.x,-.23f,.23f);
             target.y = Clamp(target.y,1.01f,1.58f);
             target.z = Clamp(target.z,.29f,.636f);
-            wrist=Vector3.Lerp(wrist,target+new Vector3(s*.169f,-.053f,-.138f),hold);
+            var tray=target+new Vector3(s*.169f,-.053f,-.138f);
+            var grip=target+(i==0?new Vector3(.089f,-.043f,-.039f):new Vector3(.169f,-.061f,-.145f));
+            wrist=Vector3.Lerp(wrist,Vector3.Lerp(tray,grip,aim),hold);
             var elbow=new Vector3(s*(.31f+.14f*sprint),-.32f,-1);
-            elbow=Vector3.Lerp(elbow,new Vector3(s*.7f,-1,-.38f),Max(sit,hold));
+            elbow=Vector3.Lerp(elbow,new Vector3(s*(.7f-.32f*aim),-1,-.38f),Max(sit,hold));
             Solve(k,wrist,elbow,Arm,Radius);
             var hand=bones[k+2];
             var relaxed=bones[k+1].rotation*Quaternion.Euler(7+3*pace+8*reach-5*sprint,
                 s*(6+11*sprint-8*reach),-s*(4+2*pace));
 
-            var active=root.rotation*Quaternion.Euler(-78,-s*17,-s*53);
+            var active=root.rotation*Quaternion.Euler(-78+aim*pitch*.6f,-s*17,-s*53);
             hand.rotation=Quaternion.Slerp(relaxed,active,Max(hold,sit*.79f));
         }
 
@@ -240,7 +262,15 @@ namespace TT
             hold=Lerp(hold,carrying?1:0,blend);
             jump=Lerp(jump,airborne?1:0,1-Exp(-17*dt));
             sit=Lerp(sit,sitting?1:0,1-Exp(-8*dt));
+            // The common weapon anchor sits 4 cm to the left of the
+            // sternum. Trays are held to the right, with both palms level.
+            bool sight=carrying&&loadPoint.HasValue&&Abs(root.InverseTransformPoint(loadPoint.Value).x+.04f)<.012f;
+            aim=Lerp(aim,sight?1:0,blend);
             motion.y=0;
+            Vector3 desired=root.TransformDirection(motion);
+            momentum=Vector3.Lerp(momentum,desired,1-Exp(-7*dt));
+            var change=root.InverseTransformDirection(desired-momentum);
+            sideForce=Lerp(sideForce,Clamp(change.x,-2.3f,2.3f),1-Exp(-13*dt));
             float requested=motion.sqrMagnitude>.001f?Atan2(motion.x,motion.z)*Rad2Deg:0;
             if(walking)headingAngle=pace<.37f?requested:MoveTowardsAngle(headingAngle,requested,dt*625);
             heading=new Vector3(Sin(headingAngle*Deg2Rad),0,Cos(headingAngle*Deg2Rad));
@@ -249,29 +279,32 @@ namespace TT
             pivoting=Lerp(pivoting,planted*InverseLerp(33,135,Abs(turnRate)),1-Exp(-14*dt));
             // Short, loaded or sideways strides. Speed changes alter frequency
             // continuously rather than restarting the gait cycle.
-            float stride=Stride.Length(speed)*(1+.023f*Sin(offset));
+            strideMemory=Lerp(strideMemory,Stride.Length(speed),1-Exp(-21*dt));
+            float stride=strideMemory*(1+.023f*Sin(offset));
             stride*=1-.14f*Abs(heading.x)-.08f*hold-.09f*Max(0,-heading.z);
-            if(walking) cycle=Repeat(cycle+speed*dt/stride,1);
+            if(walking) cycle=Repeat(cycle+Min(2.23f,speed/stride)*dt,1);
             runBlend=Lerp(runBlend,InverseLerp(1.71f,3.34f,speed),1-Exp(-13*dt));
-            float duty=Lerp(Lerp(.583f,.397f,runBlend),.267f,sprint);
+            float duty=Lerp(Lerp(.586f,.37f,runBlend),.235f,sprint);
+            duty=Min(duty,.774f/stride);
             Footfall(0,dt,stride,duty);
             Footfall(1,dt,stride,duty);
             lastRoot=root.position;
             float wave=Cos(Tau*(cycle-duty*.5f))*pace;
             float torsion=Sin(Tau*(cycle-duty*.5f))*pace;
             float breathe=Sin(t*(1.72f+.08f*Sin(offset))+offset);
-            float idle=Cos(t*.76f+offset);
+            float idle=.73f*Cos(t*.73f+offset)+.27f*Sin(.37f*t+offset*2);
+            float preference=Sin(offset+1.91f);
             float rest=(1-pace)*(1-jump)*(1-sit);
-            float shift=rest*.022f*idle-wave*(.033f-.011f*runBlend-.009f*sprint);
+            float shift=rest*(.016f*idle+.015f*preference)-wave*(.033f-.011f*runBlend-.009f*sprint);
             float airbornePhase=-Cos(2*Tau*(cycle-duty*.5f));
             float height=Hip - pace*(.023f+.02f*runBlend+.016f*sprint)
                 +(.016f+.009f*runBlend+.013f*sprint)*pace*airbornePhase;
             height-=landing;
             height=Lerp(height,.538f,sit);
             height=Lerp(height,.895f,jump);
-            hipFacing=Lerp(hipFacing,heading.x*pace*16-turnRate*(.068f+.031f*planted),1-Exp(-12*dt));
+            hipFacing=Lerp(hipFacing,heading.x*pace*27-aim*8-turnRate*(.068f+.031f*planted),1-Exp(-12*dt));
             shoulderFacing=Lerp(shoulderFacing,-turnRate*.026f,1-Exp(-19*dt));
-            var hips=Quaternion.Euler(1.65f*pace*airbornePhase,hipFacing+torsion*(7.4f+1.6f*sprint)*heading.z,
+            var hips=Quaternion.Euler(1.65f*pace*airbornePhase,hipFacing-torsion*(8.4f+1.6f*sprint)*heading.z,
                 2.6f*wave-rest*idle*1.6f);
             // Lower the hips at heel strike to keep both IK chains reachable.
             for(int i=0;i<2;i++)
@@ -287,15 +320,15 @@ namespace TT
             hipHeight=Min(hipHeight,height);
             pelvis.localPosition=new Vector3(shift,hipHeight,0);
             pelvis.localRotation=hips;
-            float lean=2.3f+(4*pace+8.8f*sprint+2.42f*acceleration)*heading.z
+            float lean=1.5f+rest*(.55f+.93f*preference)+(4*pace+8.8f*sprint+2.42f*acceleration)*heading.z*(heading.z<0?.45f:1)+aim*pitch*.16f
                 +3*hold+9.7f*sit+3*jump+landing*75;
-            float twist=(-8.6f-4.8f*sprint)*torsion*(1-.69f*hold)*heading.z
-                +rest*idle*2+shoulderFacing;
-            float bank=-(turnRate*.029f+heading.x*(5+4*sprint))*pace;
+            float twist=-(9+pitch*.035f)*aim+(8.6f+4.8f*sprint)*torsion*(1-.69f*hold)*heading.z
+                +rest*(idle*2+4.1f*preference)+shoulderFacing;
+            float bank=-(turnRate*.029f+heading.x*(4+4*sprint))*pace-sideForce*2.7f;
             body.localPosition=pelvis.localPosition+Vector3.up*(.003f*breathe+.0024f*wave);
             body.localRotation=Quaternion.Euler(lean+.5f*breathe,twist,
-                bank-wave*2+rest*idle*1.86f);
-            float look=rest*(gazeShift+Cos(t*1.64f+offset)*1.6f);
+                bank-wave*2+rest*(idle*1.46f+1.55f*preference));
+            float look=rest*(1-aim)*(gazeShift+Cos(t*1.64f+offset)*1.6f);
             float tilt=ghost?-10:rest*2.1f*Sin(t*.53f+offset);
             neck.localRotation=Quaternion.Euler(pitch*.65f-lean*.67f+1.16f*breathe+3.1f*sit+2*hold,
                 look-twist*.74f+.18f*Rad2Deg*heading.x*pace+turnRate*.042f,tilt+1.6f*wave-bank*.56f);
@@ -306,12 +339,13 @@ namespace TT
                 var bend=Vector3.forward+Vector3.right*((i==0?-1:1)*.14f+heading.x*pace*.34f);
                 Solve(k,feet[i],bend,Upper,Lower);
                 bones[k+2].rotation=root.rotation*soles[i];
-                float swing=Sin(Tau*(cycle+i*.5f-duty*.5f+.023f));
+                float swing=Sin(Tau*(cycle+i*.5f-duty*.5f-.012f));
                 float amount=pace*Lerp(.335f,.407f,sprint)*(1-.29f*Abs(heading.x));
-                amount*=Lerp(.72f,1,runBlend)*(heading.z<0?-1:1);
-                float shoulder=swing*pace*(1-.82f*hold);
+                amount*=Lerp(.72f,1,runBlend)*Clamp(heading.z*1.35f+.38f*Abs(heading.x),-1,1);
+                float shoulder=swing*pace*(1-.82f*hold)*heading.z;
                 bones[k+3].localPosition=new Vector3((i==0?-breadth:breadth),
-                    shoulderLevel+shoulder*.009f+.0035f*breathe+.004f*rest*Cos(offset+t+i),.016f*shoulder);
+                    shoulderLevel+shoulder*.009f+.0035f*breathe+.004f*rest*Cos(offset+t+i)
+                        +(i==0?-1:1)*.006f*preference*rest,.016f*shoulder+.008f*rest);
                 wristCycle[i]=Lerp(wristCycle[i],swing*amount,1-Exp(-29*dt));
                 HandPose(i,breathe,rest);
             }

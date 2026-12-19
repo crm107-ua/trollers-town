@@ -1,4 +1,4 @@
-# Aplicaciones de One More Friday 0.9.0
+# Aplicaciones de One More Friday 0.10.0
 
 Elige una descarga y extrae el ZIP completo. Puedes jugar sin instalar Unity.
 

@@ -592,11 +592,11 @@ namespace TT
                 Vector2 from=me;
                 if(!Inset(ref from,ref p,11))return;
             }
-            if(rescue && important)
+            if((rescue || kind==Ally) && important)
             {
-                // Keep the closest rescue visible even at interaction distance.
+                // All teammates and the nearest kit take priority over loot.
                 // A short leader points back from the displaced icon to its true position.
-                if(beyond)
+                if(beyond||kind==Ally||kind==Down)
                 {
                     if(p.y<offset.y+31 && p.x>offset.x+MapW-74)p.y=offset.y+34;
                     if(p.y<offset.y+45 && p.x<offset.x+43)p.y=offset.y+46;
@@ -607,11 +607,14 @@ namespace TT
                 {
                     Vector2 aim=p-me;
                     aim=aim.sqrMagnitude>.04f?aim.normalized:Vector2.up;
-                    for(int i=0;i<8;i++)
+                    for(int i=0;i<24;i++)
                     {
                         float angle=(i%2==0?1:-1)*((i+1)/2)*Mathf.PI*.25f;
                         float c=Mathf.Cos(angle),s=Mathf.Sin(angle);
-                        Vector2 next=start+new Vector2(aim.x*c-aim.y*s,aim.x*s+aim.y*c)*20;
+                        Vector2 next=start+new Vector2(aim.x*c-aim.y*s,aim.x*s+aim.y*c)*(20+20*(i/8));
+                        if(next.y<offset.y+31 && next.x>offset.x+MapW-74 ||
+                           next.y<offset.y+45 && next.x<offset.x+43 ||
+                           next.y>offset.y+MapH-28 && next.x<offset.x+67)continue;
                         if(Mathf.Abs(next.x-centre.x)>MapW*.5f-11 || Mathf.Abs(next.y-centre.y)>MapH*.5f-11 || !Free(next,19))continue;
                         p=next;break;
                     }
@@ -754,12 +757,14 @@ namespace TT
             Instruments(x,y);
             var me=Project(game.player.position);
             occupied.Clear();occupied.Add(me);
+            foreach(var m in markers)if(m.kind==Down)Pin(m.point,Down,true,me);
+            foreach(var m in markers)if(m.kind==Ally)Pin(m.point,Ally,true,me);
             foreach(int kind in Priority)
-                if(ranges[kind]!=float.MaxValue)Pin(closest[kind],kind,true,me);
+                if(kind!=Ally&&kind!=Down&&ranges[kind]!=float.MaxValue)Pin(closest[kind],kind,true,me);
             for(int i=0;i<markers.Count;i++)
             {
                 var m=markers[i];
-                if(m.point==closest[m.kind])continue;
+                if(m.kind==Ally||m.kind==Down||m.point==closest[m.kind])continue;
                 Pin(m.point,m.kind,false,me);
             }
             if(Mathf.Abs(me.x-centre.x)<MapW*.5f-12 && Mathf.Abs(me.y-centre.y)<MapH*.5f-12)

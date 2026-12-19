@@ -131,7 +131,7 @@ namespace TT
         void OnDestroy()
         {
             Time.timeScale=1; Cursor.lockState=CursorLockMode.None; Cursor.visible=true;
-            DisconnectRoom();ReleaseScope();radar?.Dispose();ReleaseLens();audioKit?.Dispose();breeze?.Dispose();town?.Dispose();Studio.Release(); if(sky) Destroy(sky);if(letters) Destroy(letters);if(fade)Destroy(fade);
+            grounding?.Dispose();DisconnectRoom();ReleaseScope();radar?.Dispose();ReleaseLens();audioKit?.Dispose();breeze?.Dispose();town?.Dispose();Studio.Release(); if(sky) Destroy(sky);if(letters) Destroy(letters);if(fade)Destroy(fade);
         }
         void ResetRun()
         {

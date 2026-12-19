@@ -80,7 +80,7 @@ Shader "Trollers/Cielo"
             }
             float3 lunar(float3 d,float3 moon,float radius)
             {
-                float size=.0168;
+                float size=.0168+.0107*_Front.w;
                 float3 right=normalize(cross(float3(0,1,0),moon));
                 float2 uv=float2(dot(d,right),dot(d,cross(moon,right)))/size;
                 float z=sqrt(saturate(1-dot(uv,uv)));
@@ -89,7 +89,7 @@ Shader "Trollers/Cielo"
                 float rock=.68+.46*relief-.21*smoothstep(.43,.64,relief);
                 float disc=(1-smoothstep(size*.935,size*1.04,radius));
                 float halo=.23/(1+radius*radius*189)+.085/(1+radius*radius*19);
-                return float3(.68,.803,1)*(halo+disc*(.028+2.34*rock*phase));
+                return lerp(float3(.68,.803,1),float3(.74,.956,.93),_Front.w)*(halo+disc*(.028+2.34*rock*phase));
             }
             half4 SkyFragment(V input):SV_Target
             {
@@ -111,6 +111,7 @@ Shader "Trollers/Cielo"
                 float3 night=lerp(float3(.069,.084,.144),float3(.0019,.0044,.015),1-exp(-h*6.44));
                 // Muted amber glow below the mountain line from the valley.
                 night+=float3(.045,.021,.009)*exp(-h*17)*(.5+.5*sin(d.z*7+d.x*5));
+                night=lerp(night,night*float3(.64,1.02,.76)+float3(.108,.029,.012)*exp(-h*12)*saturate(d.x*.8+.17),_Front.w);
                 base=lerp(base,night,_Night);
 
                 float2 ground=d.xz/(h+.135);

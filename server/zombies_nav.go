@@ -149,6 +149,7 @@ func (r *Room) pursue(z *zombie, now, dt float64, search *bool) bool {
 				victim.Last = -z.Id
 				if victim.HP == 0 {
 					victim.Deaths++
+					r.record(now, infectedBite, nil, victim)
 					victim.reloading = 0
 					victim.protected = 0
 					r.updateTeam()

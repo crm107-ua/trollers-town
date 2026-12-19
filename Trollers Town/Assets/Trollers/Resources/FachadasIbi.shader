@@ -67,58 +67,72 @@ Shader "TT/FachadasIbi"
             float luminanceIbi(float3 c){return max(.008,dot(c,float3(.26,.65,.09)));}
             float rim(float2 uv){return min(min(uv.x,1-uv.x),min(uv.y,1-uv.y));}
 
+            // The blue vertex channel is a per-pane room number. A full
+            // pane shares one layout, including when a cell is streamed back in.
             void GlassIbi(float2 uv,float3 p,float3 n,float3 axis,float3 v,float kind,
-                          inout float3 colour,out float3 light)
+                          float roomKey,out float3 colour,out float3 light)
             {
-                float2 eye=float2(dot(axis,v),v.y)/max(.29,dot(n,v));
-                float2 rear=uv-eye*.28;
-                float2 curtain=uv-eye*.045;
-                float edge=rim(rear);
-                // Apparent depth: shadowed reveals, a rear wall with picture
-                // frames, and linen hung at a shallower plane than the room.
-                float3 ochre=float3(.78,.59,.395);
-                float3 room=lerp(ochre*.32,ochre,smoothstep(-.23,.43,edge));
-                room*=.47+.53*smoothstep(-.1,.06,rear.y);
-                room*=1-.56*smoothstep(.86,1.0,rear.y);
-                float picture=rim((rear-float2(.36,.44))/float2(.26,.23));
-                room=lerp(room,float3(.12,.154,.134)+.24*smoothstep(.03,.095,picture),
-                    smoothstep(.0,.015,picture));
-                float ceiling=length((rear-float2(.51,.81))*float2(1,1.5));
-                room+=float3(1,.79,.53)*(.78/(1+128*ceiling*ceiling));
-                float folds=abs(curtain.x-.5)+.22*abs(curtain.y-.4);
+                float3 variant=frac(roomKey*float3(43.19,79.7,101.3));
+                float2 eye=float2(dot(axis,v),v.y)/max(.26,dot(n,v));
+                float2 rear=uv-eye*float2(.7,.47)+float2(.13*(variant.x-.5),0);
+                float2 curtain=uv-eye*float2(.078,.051);
+                float wallEdge=rim(rear);
+                // Diffuse rear and side walls, shaded ceiling, a shelf,
+                // or an amber pendant at a different depth in each room.
+                float3 linen=lerp(float3(.71,.64,.50),float3(.44,.55,.57),variant.x);
+                float3 ochre=lerp(float3(.64,.42,.29),float3(.72,.67,.53),variant.z);
+                float3 room=lerp(ochre*.218,ochre,smoothstep(-.41,.31,wallEdge));
+                room*=.34+.66*smoothstep(-.09,.37,rear.y);
+                room*=1-.62*smoothstep(.83,1.15,rear.y);
+                float2 lampUV=(rear-float2(.186+.639*variant.x,.692+.19*variant.y))*float2(1,1.4);
+                float lamp=dot(lampUV,lampUV);
+                room+=float3(1,.82,.59)*((.38+.53*variant.z)/(1+156*lamp));
+                float shelfHeight=.21+.19*variant.x;
+                float shelf=(1-smoothstep(shelfHeight,shelfHeight+.017,rear.y))
+                    *smoothstep(.0,.018,wallEdge)*smoothstep(.14,.19,rear.x);
+                room*=1-shelf*.52;
+                float folds=abs(curtain.x-(.448+.1*variant.y))+.21*abs(curtain.y-.42);
                 float curtainPixel=max(.005,.51*fwidth(folds));
-                float cloth=smoothstep(.325-curtainPixel,.325+curtainPixel,folds);
-                float ripple=sin(99*curtain.x+5*curtain.y+sin(curtain.y*5));
+                float hem=variant.z<.24?-.05:.128+.39*variant.z;
+                float cloth=smoothstep(hem-curtainPixel,hem+curtainPixel,folds);
+                float ripple=sin((72+57*variant.x)*curtain.x+5*curtain.y+sin(curtain.y*5));
                 ripple*=1-smoothstep(.013,.052,fwidth(curtain.x));
-                room=lerp(room,ochre*(.85+.22*ripple),cloth*.89);
+                room=lerp(room,linen*(.89+.272*ripple),cloth*.91);
                 float internalLight=kind==4?HOUSE_LIGHTS:0;
                 if(kind==11)
                 {
-                    room=lerp(float3(.077,.048,.042),ochre*.52,smoothstep(.25,1,rear.y));
+                    room=lerp(float3(.045,.037,.034),ochre*.35,smoothstep(.25,1,rear.y));
                     float beads=length(float2(frac(rear.x*5)-.5,(rear.y-.794)*6));
                     room+=float3(1,.81,.56)*.39/(1+26*beads*beads);
                     internalLight=HOUSE_LIGHTS*.72;
+                    cloth=0;
                 }
-                // Reflected opposite frontage and the high sky move in the
-                // opposite direction to the interior, even at grazing angles.
+                // Reflected casements are stable across adjacent panes. The
+                // reflected ray points back towards the street, away from the
+                // recessed curtains. Stronger sky reflection at grazing angles.
                 float2 opposite=float2(dot(p,axis),p.y)-eye*7;
                 float bx=floor(opposite.x/7.3);
-                float parapet=4.2+fleck(float2(bx,1))*5.7;
-                float above=smoothstep(-.1,.13,-eye.y*7-parapet);
-                float wnd=smoothstep(.185,.24,rim(frac(opposite/float2(2.94,3.17))));
-                float3 street=lerp(float3(.33,.295,.286)*(.95-.72*wnd),float3(.57,.81,.98),above);
+                float block=fleck(float2(bx,1));
+                float parapet=4.2+block*5.7;
+                float above=smoothstep(-.22,.24,-eye.y*7-parapet);
+                float2 grid=opposite/float2(2.94,3.17);
+                float wnd=smoothstep(.218,.258,rim(frac(grid)));
+                float fade=1-smoothstep(.14,.41,max(fwidth(grid.x),fwidth(grid.y)));
+                float3 frontTone=lerp(float3(.29,.176,.132),float3(.44,.408,.35),block);
+                frontTone*=.83-.64*lerp(.24,wnd,fade);
+                float3 sky=lerp(float3(.63,.72,.74),float3(.26,.46,.74),saturate(-eye.y*.64));
+                float3 street=lerp(frontTone,sky,above);
                 float fresnel=pow(1-saturate(dot(n,v)),4);
                 float reveal=rim(uv);
-                float vignette=.47+.53*smoothstep(-.009,.086,reveal);
+                float vignette=.23+.77*smoothstep(-.009,.095,reveal);
                 float bead=(1-smoothstep(.003,.018,reveal))*(1-smoothstep(.006,.026,fwidth(reveal)));
-                // Glass is seated behind a narrow, dark glazing gasket.
-                // Preserve reflected sky on the most oblique panes.
-                vignette*=1-.56*bead;
-                float glint=saturate(.31+.58*fresnel+.073*_IbiWeather.y);
-                colour=vignette*lerp(room*float3(.22,.31,.39),street,glint);
-                light=vignette*(room*internalLight*float3(1.48,.93,.56)*(1-.83*fresnel)+street*.049);
-                light+=vignette*room*(kind==11?.16:.026)*(1-fresnel);
-                light+=cloth*float3(.023,.018,.009)*(1+.63*ripple);
+                vignette*=1-.51*bead;
+                float glint=saturate(.246+.68*fresnel+.073*_IbiWeather.y+.061*variant.z);
+                colour=vignette*lerp(room*float3(.137,.175,.2),street,glint);
+                light=vignette*(room*internalLight*float3(1.37,.896,.49)*(1-.83*fresnel)
+                    +street*(.021+.102*above)*(1-.87*_IbiWeather.z));
+                light+=vignette*room*(kind==11?.119:.016)*(1-fresnel);
+                light+=cloth*linen*.025*(1+.66*ripple);
             }
             half4 FacadeFragment(Varyings i,float4 pigment:TEXCOORD8):SV_Target
             {
@@ -148,7 +162,7 @@ Shader "TT/FachadasIbi"
                     #endif
                     if(kind==3 || kind==4 || kind==11)
                     {
-                        GlassIbi(uv,p,n,axis,input.viewDirectionWS,kind,c,glow);
+                        GlassIbi(uv,p,n,axis,input.viewDirectionWS,kind,pigment.b,c,glow);
                         gloss=.82;metal=.27;
                     }
                     else if(kind==1)
@@ -226,6 +240,30 @@ Shader "TT/FachadasIbi"
                         c=lerp(c,float3(.69,.626,.483),stripe);
                         c*=.936+.06*sin(uv.x*56.55);
                     }
+                    else if(kind==15)
+                    {
+                        float across=plane.y*48;
+                        float detail=1-smoothstep(.27,.75,fwidth(across));
+                        float reeds=sin(across*6.2832);
+                        float fibre=cloud(plane*float2(4,42));
+                        c*=.81+.34*fibre+.32*reeds*detail;
+                        n=normalize(n+up*.276*reeds*detail);
+                        gloss=.14;
+                    }
+                    else if(kind==16)
+                    {
+                        // Hand-laid clay cap on thin projecting stone slabs.
+                        float2 course=plane/float2(.226,.22);
+                        float sharp=1-smoothstep(.011,.096,max(pixelSpan.x,pixelSpan.y));
+                        float gap=smoothstep(.0,.025,rim(frac(course)));
+                        c*=(.73+.36*fleck(floor(course)))*lerp(1,.57+.43*gap,sharp);
+                    }
+                    else if(kind==17)
+                    {
+                        float weave=sin(plane.x*61+uv.y*1.6)+.53*sin(plane.x*95+uv.y);
+                        c*=.91+.108*weave+.18*(cloud(plane*87)-.5)*grainFade;
+                        n=normalize(n+axis*(weave*.097));
+                    }
                     else if(kind==14)
                     {
                         glow=c*(.089+2.35*HOUSE_LIGHTS);
@@ -290,6 +328,30 @@ Shader "TT/FachadasIbi"
                             c=lerp(c,float3(.21,.156,.132),peeling*ground*.49);
                             c=lerp(c,luminanceIbi(c).xxx,.094);
                             c+=float3(.018,.014,.009)*smoothstep(.53,.69,chipped);
+                            // Limewash has broader patches of repairs and
+                            // faint streaks beneath the roof and wall returns.
+                            float coat=cloud(plane*float2(.243,.378));
+                            float deposit=(1-smoothstep(.36,.697,coat+.137*age+.062*streak))*ground;
+                            c*=.93+.126*coat-.083*deposit;
+                            if(id==70)
+                            {
+                                // Narrow clay courses with recessed pale mortar
+                                // on some of the brick-red apartment blocks.
+                                float2 bond=plane/float2(.266,.073);
+                                bond.x+=.5*floor(bond.y);
+                                float2 edgeUV=frac(bond);
+                                float2 edgeD=min(edgeUV,1-edgeUV)*float2(.266,.073);
+                                float joint=min(edgeD.x,edgeD.y);
+                                float filterWidth=max(.001,max(pixelSpan.x,pixelSpan.y)*.51);
+                                float brickDetail=1-smoothstep(.012,.062,filterWidth);
+                                float clay=smoothstep(.004-filterWidth,.005+filterWidth,joint);
+                                float variation=fleck(floor(bond));
+                                float3 brick=c*float3(.92,.887,.826)*(.76+.39*variation);
+                                brick=lerp(brick,float3(.322,.247,.185),1-clay);
+                                c=lerp(c*.94,brick,brickDetail);
+                                float3 shoulder=edgeD.x<edgeD.y?axis*sign(edgeUV.x-.5):up*sign(edgeUV.y-.5);
+                                n=normalize(n+.31*shoulder*brickDetail*(1-smoothstep(.003,.011,joint)));
+                            }
                             float damp=_IbiWeather.y*ground*saturate(.74+.86*streak-.22*age);
                             c*=1-.21*damp;
                             gloss+=.18*damp;

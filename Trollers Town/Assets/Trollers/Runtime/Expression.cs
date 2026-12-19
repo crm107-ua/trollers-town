@@ -29,6 +29,9 @@ namespace TT
             lids=id!=0 && id!=4 && id!=14 && id!=17 && id!=8 && id!=12;
             blink=1.5f+Abs(Cos(seed))*2.4f;
             source=GetComponent<MeshFilter>().sharedMesh;
+            // Direct camera captures in the roster can happen before the first
+            // LateUpdate. Give even that initial frame the fitted eyelids.
+            if(source&&source.vertexCount==900)Refine();
         }
 
         readonly struct Edge
@@ -58,7 +61,7 @@ namespace TT
                     var q=uv[j];
                     float w=SmoothStep(0,1,InverseLerp(-.06f,-.069f,rest[j].y));
                     float side=q.x-.5f;
-                    q.x=.5f+Sqrt(side*side+w*.041f*.041f);
+                    q.x=Lerp(q.x,.5f+Sqrt(side*side+.041f*.041f),w*Clamp01(1-Abs(side)/.16f));
                     uv[j]=q;
                 }
             }
@@ -87,7 +90,8 @@ namespace TT
                     Vector3 b=rest[Face+j+4*n];
                     var p=Vector3.Lerp(a,b,t);
                     float bow=Sin(t*PI);
-                    p.y+=bow*(.013f*forehead-.009f*under);
+                    p.y+=bow*(.013f*forehead+.002f*under);
+                    p.z-=.004f*under*bow;
                     p.x+=bow*Sign(a.x)*.0032f*Clamp01(Abs(a.x)/.058f);
                     p.z+=bow*.008f*forehead;
                     rest[k]=p;
@@ -95,7 +99,7 @@ namespace TT
                 // Sample only the last few texels at the rim. A duplicate
                 // edge carries the flat skull UVs on the second strip.
                 uv[Face+j]=uv[i];
-                float extension=Lerp(.016f,-.02f,forehead);
+                float extension=Lerp(.016f+.027f*under,-.02f,forehead);
                 uv[Face+j+n]=uv[i]+(uv[i]-Vector2.one*.5f).normalized*extension;
             }
             // Duplicate the second ring at identical positions for a clean UV
@@ -160,6 +164,7 @@ namespace TT
             }
             animated.normals=normals;
             GetComponent<MeshFilter>().sharedMesh=animated;
+            Bounce();BuildEyes();
         }
 
         void RefinePose()
@@ -171,11 +176,127 @@ namespace TT
             }
         }
 
+        // Corneal patches use the actual upper and lower landmarks of each
+        // portrait. The pupil remains circular in head space during a blink.
+        const int EyeCols=17,EyeRows=7;
+        Mesh cornea;
+        MeshRenderer eyeView;
+        Material glass;
+        Vector3[] surf;
+        Vector2[] coords;
+        Vector2 gaze,target;
+        float glance;
+        Texture2D diffuse;
+        static readonly int[] outer={33,263},inner={133,362};
+        int Rim(int side,int k,bool upper)
+        {
+            if(k==0)return outer[side];
+            if(k==8)return inner[side];
+            return (upper?high:low)[side*7+k-1];
+        }
+        void BuildEyes()
+        {
+            if(!lids)return;
+            Shader shader=Resources.Load<Shader>("Retrato");
+            if(!shader||!shader.isSupported)return;
+            var white=Studio.Group(transform,"Mirada").gameObject;
+            white.layer=gameObject.layer;
+            cornea=new Mesh{name="Córneas · "+actor};
+            cornea.MarkDynamic();
+            white.AddComponent<MeshFilter>().sharedMesh=cornea;
+            eyeView=white.AddComponent<MeshRenderer>();
+            eyeView.shadowCastingMode=UnityEngine.Rendering.ShadowCastingMode.Off;
+            glass=new Material(shader){name="Iris · "+actor};
+            Color iris=Studio.Hex(actor==3||actor==6?"695139":actor==1||actor==10?"553B27":"493325");
+            iris.a=.3f;
+            glass.SetColor("_BaseColor",iris);
+            eyeView.sharedMaterial=glass;
+            surf=new Vector3[2*EyeCols*EyeRows];coords=new Vector2[surf.Length];
+            var colors=new Color32[surf.Length];
+            var normals=new Vector3[surf.Length];
+            var tri=new List<int>(1152);
+            for(int i=0;i<2;i++)for(int row=0;row<EyeRows;row++)for(int x=0;x<EyeCols;x++){
+                int k=(i*EyeRows+row)*EyeCols+x;
+                float t=row/(EyeRows-1f);
+                colors[k]=new Color(t,1,1,1);
+                normals[k]=new Vector3((i==0?1:-1)*(.46f-x*.041f),t*.46f-.2f,1).normalized;
+                if(row==0||x==0)continue;
+                int a=k-1-EyeCols,b=k-EyeCols,c=k-1;
+                tri.Add(a);tri.Add(i==0?c:b);tri.Add(i==0?b:c);
+                tri.Add(k);tri.Add(i==0?b:c);tri.Add(i==0?c:b);
+            }
+            EyePose(0);
+            cornea.SetColors(colors);cornea.normals=normals;
+            cornea.SetTriangles(tri,0);
+            cornea.bounds=new Bounds(new Vector3(0,.015f,.081f),new Vector3(.136f,.043f,.044f));
+        }
+
+        void EyePose(float shut)
+        {
+            if(!cornea)return;
+            if(age>glance){
+                glance=age+1.23f+.95f*Abs(Sin(4.1f*age+seed));
+                target=new Vector2(.00091f*Cos(3.11f*age+seed),.00041f*Sin(4.7f*age));
+            }
+            gaze=Vector2.Lerp(gaze,target,.33f);
+            for(int s=0;s<2;s++){
+                var centre=Vector3.Lerp(basePose[Rim(s,4,true)],basePose[Rim(s,4,false)],.442f);
+                centre.x+=(s==0?-1:1)*.00067f;
+                for(int x=0;x<EyeCols;x++){
+                    int m=x/2;
+                    var lo=pose[Rim(s,m,false)];var hi=pose[Rim(s,m,true)];
+                    if((x&1)!=0){
+                        lo=(lo+pose[Rim(s,m+1,false)])*.5f;
+                        hi=(hi+pose[Rim(s,m+1,true)])*.5f;
+                    }
+                    float dome=Sin(PI*x/(EyeCols-1));
+                    for(int y=0;y<EyeRows;y++){
+                        int k=(s*EyeRows+y)*EyeCols+x;
+                        float t=y/(EyeRows-1f);
+                        var p=Vector3.Lerp(lo,hi,t);
+                        p.z+=.00118f+dome*Sin(PI*t)*.00228f*(1-shut);
+                        surf[k]=p;
+                        coords[k]=new Vector2(.5f+(p.x-centre.x-gaze.x)/.029f,.5f+(p.y-centre.y-gaze.y)/.029f);
+                    }
+                }
+            }
+            cornea.SetVertices(surf,0,surf.Length,UnityEngine.Rendering.MeshUpdateFlags.DontRecalculateBounds);
+            cornea.SetUVs(0,coords);
+        }
+
+        // A low-frequency bounce map is local to the live face. Blending the
+        // baked atlas with its neighbours reduces hard shadows already present
+        // in group photographs. No change to the shared portrait assets.
+        void Bounce()
+        {
+            if(actor==12||!(view.sharedMaterial.GetTexture("_BaseMap") is Texture2D photo)||!photo.isReadable)return;
+            const int n=64;
+            var glow=new Color32[n*n];
+            var skin=Visage.Complexion(actor);
+            for(int y=0;y<n;y++)for(int x=0;x<n;x++){
+                float u=(x+.5f)/n,v=(y+.5f)/n;
+                var c=photo.GetPixelBilinear(u,v,3);
+                float jawLine=.084f+1.23f*(u-.5f)*(u-.5f);
+                float below=SmoothStep(0,1,InverseLerp(jawLine+.066f,jawLine-.009f,v));
+                c=Color.Lerp(c,skin,.18f+.53f*below);
+                c.a=1;
+                glow[y*n+x]=c;
+            }
+            diffuse=new Texture2D(n,n,TextureFormat.RGBA32,false){name="Luz difusa · "+actor,wrapMode=TextureWrapMode.Clamp};
+            diffuse.SetPixels32(glow);diffuse.Apply(false,true);
+            var block=new MaterialPropertyBlock();
+            view.GetPropertyBlock(block);
+            block.SetTexture("_EmissionMap",diffuse);
+            view.SetPropertyBlock(block);
+        }
+
         void LateUpdate()
         {
             if(!view||!view.isVisible||!source||source.vertexCount!=900)return;
             var cam=Camera.main;
-            if(!cam||(cam.transform.position-transform.position).sqrMagnitude>38)return;
+            bool close=cam&&(cam.transform.position-transform.position).sqrMagnitude<=38;
+            if(eyeView&&eyeView.enabled!=close)eyeView.enabled=close;
+            if(!close)return;
             if(!animated)Refine();
             if(actor==12)return;
             age+=Min(.08f,Time.unscaledDeltaTime);
@@ -213,8 +334,15 @@ namespace TT
                 pose[b]=basePose[b]+.22f*d;
             }
             RefinePose();
+            EyePose(shut);
             animated.SetVertices(pose,0,pose.Length,UnityEngine.Rendering.MeshUpdateFlags.DontRecalculateBounds);
         }
-        void OnDestroy(){if(animated)Destroy(animated);}
+        void OnDestroy()
+        {
+            if(animated)Destroy(animated);
+            if(glass)Destroy(glass);
+            if(cornea)Destroy(cornea);
+            if(diffuse)Destroy(diffuse);
+        }
     }
 }

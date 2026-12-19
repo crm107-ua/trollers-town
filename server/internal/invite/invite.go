@@ -1,4 +1,4 @@
-// Package invite is a two-client black-box check shared by go test and
+// Package invite is a multiplayer black-box check shared by go test and
 // cmd/invite. Only a fresh game created in the empty third slot is joined.
 package invite
 
@@ -18,11 +18,11 @@ type command struct {
 	Room, Actor, Mode, Difficulty, Seed int
 }
 type frame struct {
-	Op, Error                                         string
-	Room, Id, Mode, Difficulty, Seed, Wave, Remaining int
-	Rooms, Modes, Difficulties, Seeds, Taken          [3]int
-	Over                                              bool
-	Players                                           []struct {
+	Op, Error                                               string
+	Room, Id, Host, Mode, Difficulty, Seed, Wave, Remaining int
+	Rooms, Modes, Difficulties, Seeds, Taken                [3]int
+	Over                                                    bool
+	Players                                                 []struct {
 		Id, Actor, Kits int
 		Nick            string
 	}
@@ -73,7 +73,7 @@ func connect(ctx context.Context, address string) (*websocket.Conn, frame, error
 }
 
 func verify(m frame, seed, host, guest int) error {
-	if m.Room != 3 || m.Mode != 1 || m.Difficulty != 3 || m.Seed != seed || m.Over ||
+	if m.Host != host || m.Room != 3 || m.Mode != 1 || m.Difficulty != 3 || m.Seed != seed || m.Over ||
 		m.Seeds[2] != seed || m.Difficulties[2] != 3 || m.Modes[2] != 1 || m.Taken[2] != (1<<17|1) ||
 		m.Rooms[2] != 2 || m.Wave != 1 || m.Remaining != 9 || len(m.Players) != 2 {
 		return errors.New("la sala, los personajes o la primera oleada en extrema no coinciden")
@@ -187,6 +187,90 @@ func Run(address string) error {
 	}
 	if final.Rooms[2] != 0 || final.Seeds[2] != 0 || final.Difficulties[2] != 0 || final.Taken[2] != 0 {
 		return errors.New("sala 3 sin liberar")
+	}
+	for _, mode := range []int{0, 1} {
+		if err := checkCapacity(ctx, address, mode); err != nil {
+			return fmt.Errorf("aforo, modo %d: %w", mode, err)
+		}
+	}
+	return nil
+}
+
+// Always pin a join to the seed we created, even if a slot is reused.
+func checkCapacity(ctx context.Context, address string, mode int) error {
+	var clients [6]*websocket.Conn
+	var seed int
+	var ids [6]int
+	leave := command{Op: "leave"}
+	for i := range clients {
+		c, lobby, err := connect(ctx, address)
+		if err != nil {
+			return err
+		}
+		defer c.Close()
+		clients[i] = c
+		req := command{Op: "join", Room: 3, Mode: mode, Actor: i, Seed: seed}
+		if i == 0 {
+			if lobby.Rooms[2] != 0 {
+				return errors.New("sala 3 ocupada")
+			}
+			req.Op = "create"
+		}
+		if i == 5 {
+			rejected, err := exchange(c, req, "error")
+			if err != nil {
+				return err
+			}
+			if rejected.Error != "Sala completa." || rejected.Rooms[2] != 5 {
+				return errors.New("sexto jugador sin bloqueo de aforo")
+			}
+			if _, err = exchange(clients[4], leave, "lobby"); err != nil {
+				return err
+			}
+		}
+		state, err := exchange(c, req, "state")
+		if err != nil {
+			return err
+		}
+		if i == 0 {
+			seed = state.Seed
+		}
+		ids[i] = state.Id
+		if state.Host != ids[0] {
+			return errors.New("anfitrión inicial incorrecto")
+		}
+		if seed == 0 || state.Seed != seed || state.Mode != mode || len(state.Players) != min(i+1, 5) || state.Taken[2]&(1<<i) == 0 {
+			return fmt.Errorf("estado incorrecto al entrar el jugador %d", i+1)
+		}
+	}
+	// Each current host leaves. Verify the survivor receives a live
+	// snapshot of the same session and is promoted exactly once.
+	order := []int{0, 1, 2, 3, 5}
+	for pos, i := range order {
+		lobby, err := exchange(clients[i], leave, "lobby")
+		if err != nil {
+			return err
+		}
+		if pos+1 < len(order) {
+			next := order[pos+1]
+			for {
+				s, err := exchange(clients[next], command{}, "state")
+				if err != nil {
+					return err
+				}
+				// The socket can still have frames from before the sixth
+				// client entered. Match the exact post-leave reservation set.
+				if s.Taken[2] != lobby.Taken[2] || len(s.Players) != len(order)-pos-1 {
+					continue
+				}
+				if s.Seed != seed || s.Host != ids[next] || s.Mode != mode || s.Rooms[2] != len(order)-pos-1 {
+					return fmt.Errorf("relevo del anfitrión %d → %d", ids[i], s.Host)
+				}
+				break
+			}
+		} else if lobby.Rooms[2] != 0 || lobby.Seeds[2] != 0 || lobby.Host != 0 {
+			return errors.New("quedan jugadores tras salir")
+		}
 	}
 	return nil
 }

@@ -97,6 +97,7 @@ namespace TT
                 airLayer=layer.GetComponent<Renderer>();
                 airLayer.shadowCastingMode=ShadowCastingMode.Off;airLayer.receiveShadows=false;
                 airLayer.sharedMaterial=air=new Material(scattering);
+                air.SetTexture("_Ash",vapour);
             }
         }
         void ReleaseLens()
@@ -167,12 +168,31 @@ namespace TT
             webSeconds=0;webFrames=0;
         }
 #endif
+        bool alteredLamps;
+        void StreetLamps(float siege)
+        {
+            if(city.pool==null||(!alteredLamps && siege<=0))return;
+            alteredLamps=siege>0;
+            // Each fitting keeps its colour as the pool is reassigned nearby.
+            // A few failing sodium lamps dim slowly, never strobe.
+            foreach(var bulb in city.pool){
+                if(!bulb)continue;
+                var p=bulb.transform.position;
+                float phase=.379f*p.x+.572f*p.z;
+                float age=Mathf.Sin(phase);
+                float dip=age>.36f?Rise(.54f,1,Mathf.Sin(weatherTime*1.14f+phase)):0;
+                bulb.intensity=6.9f+siege*(.18f+.91f*age-3.85f*dip);
+                bulb.color=Color.Lerp(new Color(1,.722f,.471f),
+                    age<-.68f?new Color(.759f,.886f,1):new Color(1,.632f,.337f),siege);
+            }
+        }
         void Sky(float minutes)
         {
             #if UNITY_WEBGL && !UNITY_EDITOR
             WebResolution();
 #endif
             WeatherStep(Time.deltaTime,ref minutes,out float low,out float darkness,out float dawn,out float altitude);
+            float siege=coOp&&n!=null?Rise(.23f,.96f,darkness):0;
             float cloudDim=Rise(.18f,.95f,coverage);
             float amber=low*(1-darkness);
             float heading=-48+minutes*.24f;
@@ -182,13 +202,17 @@ namespace TT
             sky.SetVector("_SunDir",sunRay);
             sky.SetFloat("_Night",darkness);sky.SetFloat("_Dawn",dawn);
             sky.SetFloat("_Evening",low);
-            sky.SetVector("_Front",new Vector4(coverage,rain,soak,0));
+            sky.SetVector("_Front",new Vector4(coverage,rain,soak,siege));
 
             var dayColor=Color.Lerp(new Color(1,.876f,.711f),new Color(1,.583f,.32f),amber);
             dayColor=Color.Lerp(dayColor,new Color(1,.703f,.601f),dawn);
             dayColor=Color.Lerp(dayColor,new Color(.87f,.9f,.996f),cloudDim*.85f);
             sun.color=Color.Lerp(dayColor,new Color(.543f,.685f,1),darkness);
             sun.intensity=Mathf.Lerp(Mathf.Lerp(2.48f,1.79f,Mathf.Max(low,dawn)),.438f,darkness)*(1-.78f*cloudDim);
+            if(siege>0){
+                sun.color=Color.Lerp(sun.color,new Color(.537f,.807f,.918f),siege);
+                sun.intensity+=siege*(.124f+.108f*cloudDim);
+            }
             sun.shadowStrength=Mathf.Lerp(.845f,.767f,darkness)-.44f*cloudDim;
             Color zenith=Color.Lerp(new Color(.681f,.749f,.858f),new Color(.635f,.694f,.757f),cloudDim);
             Color horizon=Color.Lerp(new Color(.55f,.561f,.584f),new Color(.595f,.601f,.617f),cloudDim);
@@ -199,13 +223,18 @@ namespace TT
             var mist=Color.Lerp(new Color(.856f,.797f,.698f),new Color(.955f,.653f,.451f),amber);
             mist=Color.Lerp(mist,new Color(.581f,.639f,.719f),cloudDim);
             RenderSettings.fogColor=Color.Lerp(mist,new Color(.13f,.181f,.28f),darkness);
-            float density=Mathf.Lerp(.0036f,.008f,darkness)+rain*.0081f;
+            if(siege>0){
+                RenderSettings.ambientSkyColor=Color.Lerp(RenderSettings.ambientSkyColor,new Color(.225f,.342f,.408f),siege);
+                RenderSettings.ambientEquatorColor=Color.Lerp(RenderSettings.ambientEquatorColor,new Color(.244f,.268f,.294f),siege);
+                RenderSettings.fogColor=Color.Lerp(RenderSettings.fogColor,new Color(.168f,.254f,.273f),siege);
+            }
+            float density=Mathf.Lerp(.0036f,.008f,darkness)+rain*.0081f+siege*.0072f;
             RenderSettings.fogDensity=(n!=null && n.drift>=60)?.024f:density;
             grade.postExposure.Override(Mathf.Lerp(n==null?-.092f:.085f,.393f,darkness)+cloudDim*.25f);
             tones.highlights.value=new Vector4(1,.995f,.982f,Mathf.Lerp(-.065f,-.153f,darkness));
             if(bounce){
                 bounce.enabled=n!=null && (third||encounter!=null) && mode!=ScreenMode.Roster;
-                bounce.intensity=Mathf.Lerp(4.21f,2.1f,darkness)*(third?1f:.46f);
+                bounce.intensity=Mathf.Lerp(4.21f,2.1f+siege*.96f,darkness)*(third?1f:.46f+siege*.19f);
                 bounce.color=Color.Lerp(new Color(1,.943f,.869f),new Color(.77f,.842f,1),darkness);
             }
             if(n==null && keyLight && edgeLight){
@@ -217,10 +246,12 @@ namespace TT
                 float disc=Mathf.Clamp01(v.z*.022f)*(1-darkness)*(1-cloudDim);
                 air.SetVector("_Source",new Vector4(v.x,v.y,disc,cam.aspect));
                 air.SetFloat("_Twilight",darkness);
+                air.SetVector("_HordeFog",new Vector4(siege,player?player.position.y:0,weatherTime,0));
             }
             breeze?.Tick(Time.deltaTime,cam.transform.position,effectsVol,darkness);
             bool lit=minutes>=120&&minutes<636&&(n==null||n.decree!=3);
             town.LightUp(lit,darkness,cam.transform.position);
+            StreetLamps(siege);
             if(windowGlow && lit){
                 float warm=.67f+.48f*darkness;
                 windowGlow.SetColor("_EmissionColor",new Color(warm,warm*.872f,warm*.712f,1));

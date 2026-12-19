@@ -59,9 +59,9 @@ namespace TT
                 // for the opposite rendering of the Suplente.
                 var block=new MaterialPropertyBlock();
                 float lift=who==8||who==15||who==17?1.13f:who==2||who==10?1.075f:1f;
-                block.SetColor("_BaseColor",new Color(.86f*lift,.858f*lift,.858f*lift,1));
-                block.SetColor("_EmissionColor",new Color(.235f*lift,.22f*lift,.214f*lift,1));
-                block.SetFloat("_Smoothness",who==5||who==12?.115f:.215f);
+                block.SetColor("_BaseColor",new Color(.823f*lift,.828f*lift,.83f*lift,1));
+                block.SetColor("_EmissionColor",new Color(.276f*lift,.25f*lift,.235f*lift,1));
+                block.SetFloat("_Smoothness",who==5||who==12?.115f:.258f);
                 r.SetPropertyBlock(block);
             }else foreach(float side in new[]{-1f,1f})
                 Studio.Shape(head,"FFB456",side*.034f,.012f,.094f,.019f,.009f,.009f,1,true);

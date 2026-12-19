@@ -47,7 +47,7 @@ namespace TT
             internal Vector3 centre, axis;
             internal float width,height,cornice,foot,clearance;
             internal int id;
-            internal bool adjoining;
+            internal bool adjoining,leftHinge;
         }
         static readonly int Glow=Shader.PropertyToID("_Parallax");
         static readonly int Emission=Shader.PropertyToID("_EmissionColor");
@@ -162,6 +162,7 @@ namespace TT
         {
             Vector3 shopEdge=Vector3.positiveInfinity;
             int lastBrand=-1;
+            bool firstShutter=true;
             for(int i=0;i+3<uv.Count;i++)
             {
                 int id=Swatch(uv[i]);
@@ -182,7 +183,10 @@ namespace TT
                 var key=new Vector2Int(Mathf.FloorToInt(c.x/Cell),Mathf.FloorToInt(c.z/Cell));
                 if(!tiles.TryGetValue(key,out Tile tile))
                     tiles.Add(key,tile=new Tile{mid=new Vector2(key.x+.5f,key.y+.5f)*Cell});
-                bool adjoining=false;
+                bool adjoining=false,leftHinge=false;
+                // The original stream emits external leaves in left/right
+                // pairs, also when the pane is in the luminous mesh.
+                if(id>=88 && id<=91){leftHinge=firstShutter;firstShutter=!firstShutter;}
                 if(id>=96 && id<=99)
                 {
                     adjoining=lastBrand==id && (shopEdge-p).sqrMagnitude<.66f;
@@ -195,7 +199,7 @@ namespace TT
                     clearance=ground.roof-p.y;
                 }
                 tile.openings.Add(new Opening{centre=c,axis=v/w,width=w,height=h,cornice=cornice,
-                    foot=foot,clearance=clearance,id=id,adjoining=adjoining});
+                    foot=foot,clearance=clearance,id=id,adjoining=adjoining,leftHinge=leftHinge});
                 i+=3;
             }
         }

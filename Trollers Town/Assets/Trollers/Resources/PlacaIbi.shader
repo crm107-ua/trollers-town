@@ -29,6 +29,8 @@ Shader "Trollers/Ibi/Placa"
         TEXTURE2D(_IbiNoise); SAMPLER(sampler_IbiNoise);
         float4 _IbiWeather; // precipitation, retained water, darkness, cloud
         float4 _IbiHorizon;
+        TEXTURE2D(_FootShade);
+        float4 _FootFrame;
         TEXTURE2D(_IbiContacts);
         float4 _IbiContactFrame;
         float4 _IbiLamp[8];
@@ -240,7 +242,12 @@ Shader "Trollers/Ibi/Placa"
                             float sun=smoothstep(.64,.71,patch-.08*slit);
                             c=lerp(float3(.139,.111,.084),float3(.267,.254,.187),shadow);
                             c=lerp(c,float3(.437,.396,.316),sun);
-                            c*=.53+.47*smoothstep(.04,1.63,p.y-root.y);
+                            float ridge=mineral(q*float2(2.4,.74)+.05*wood.g).r;
+                            float furrow=smoothstep(.53,.69,ridge+.14*wood.b);
+                            float deep=smoothstep(.15,.55,abs(p.x-root.x)+.31*abs(p.z-root.z));
+                            c*= (.51+.49*smoothstep(.04,1.63,p.y-root.y))*(.21+.79*deep);
+                            c*= 1.14-.51*furrow;
+                            height-=.012*furrow;
                             height-=.008*(1-shadow);
                         }
                         c*=1+age*.89-.31*slit;
@@ -252,6 +259,24 @@ Shader "Trollers/Ibi/Placa"
                         float oxide=smoothstep(.35,.76,b.r+b.a*.18);
                         c*=lerp(float3(1,.75,.49),float3(.43,.88,.78),oxide)*(.87+age);
                         gloss=.48; metal=.62; height=.002*b.g;
+                    }
+                    else if(kind==78)
+                    {
+                        float slot=floor(i.uv.x*16);
+                        bool timber=slot>=5 && slot<=7;
+                        float2 grainUV=float2((p.x+p.z)*2.6,p.y*.19);
+                        float grain=mineral(grainUV+a.r*.086).g;
+                        float wear=smoothstep(.57,.84,b.g+.12*grain);
+                        c*=.93+age*.63+(b.a-.5)*.24;
+                        if(timber){
+                            c*=.7+.51*grain;
+                            c=lerp(c,float3(.26,.205,.157),wear*.29);
+                            gloss=.25;
+                        }else{
+                            c=lerp(c,float3(.141,.088,.054),wear*.28);
+                            metal=(slot==8 || slot==4)?0:.38;gloss=.41-.18*wear;
+                        }
+                        height=.0016*b.a+.002*a.g+.0019*grain;
                     }
                     else if(kind==76)
                     {
@@ -372,7 +397,12 @@ Shader "Trollers/Ibi/Placa"
                         // street furniture and the variegated shade of leaves.
                         float canopy=contact.b*(.66+.48*a.g+.22*(b.r-.5));
                         float grit=contact.g*(.46+.47*b.r+.13*a.a);
-                        float crevice=saturate(contact.r*1.12+grit*.17);
+                        float2 foot=(p.xz-_FootFrame.xy)*_FootFrame.z;
+                        float2 limit=min(foot,1-foot);
+                        float weight=saturate(min(limit.x,limit.y)*13)*_FootFrame.w;
+                        float occluder=SAMPLE_TEXTURE2D(_FootShade,sampler_IbiNoise,foot).r*weight;
+                        float crevice=saturate(contact.r*1.12+grit*.17+occluder);
+                        c*=1-.31*occluder;
                         c*=1-.49*crevice-.176*canopy;
                         ao*=1-.66*crevice-.18*canopy;
                         if(kind>=16 && kind<=23){

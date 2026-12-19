@@ -31,10 +31,14 @@ type command struct {
 type player struct {
 	Id, Actor, HP, Score, Deaths, Life, Gun, Shots, Hit, Bag, Ammo, Reserve, Last int
 	point
-	Yaw, Pitch, Dead, Shield float64
+	Yaw, Pitch, Dead, Shield, DX, DY, DZ float64
 }
 type drop struct{ Site, Kind int }
 type snapshot struct {
+	Events []struct {
+		Seq, Kind, Source, Target, Gun int
+		At                             float64
+	}
 	Op, Error           string
 	Room, Id, Seed, Rev int
 	Age                 float64
@@ -159,7 +163,7 @@ func (w *pair) sync() error {
 		}
 	}
 	if a.id == b.id || a.seed != b.seed || a.rev != b.rev ||
-		!slices.Equal(a.loot, b.loot) || len(a.last.Players) != 2 || !slices.Equal(a.last.Players, b.last.Players) {
+		!slices.Equal(a.last.Events, b.last.Events) || !slices.Equal(a.loot, b.loot) || len(a.last.Players) != 2 || !slices.Equal(a.last.Players, b.last.Players) {
 		return errors.New("los clientes no comparten la misma instantánea")
 	}
 	p, q := a.last.Players[0], a.last.Players[1]
@@ -237,7 +241,13 @@ func (w *pair) combat() error {
 	if w.q.HP != 0 || w.p.Score != p.Score+1 || w.q.Deaths != q.Deaths+1 || w.q.Dead <= 0 {
 		return errors.New("baja sin confirmar")
 	}
-	fmt.Printf("Daño sincronizado %v · puntuación %d · bajas recibidas %d\n", health, w.p.Score, w.q.Deaths)
+	if e := w.a.last.Events; len(e) != 1 || e[0].Kind != 1 || e[0].Source != p.Id || e[0].Target != q.Id || e[0].Gun != p.Gun || e[0].Seq != 1 {
+		return errors.New("aviso de baja ausente o desincronizado")
+	}
+	if v := w.p; v.DX*v.DX+v.DY*v.DY+v.DZ*v.DZ < .99 {
+		return errors.New("dirección de tiro ausente")
+	}
+	fmt.Printf("Aviso de baja compartido · dirección sincronizada · daño %v · puntuación %d · bajas recibidas %d\n", health, w.p.Score, w.q.Deaths)
 	when := w.a.last.Age
 	if err := w.until(func() bool { return w.q.Life > q.Life }); err != nil {
 		return err

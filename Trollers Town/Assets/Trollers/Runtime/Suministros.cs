@@ -131,7 +131,9 @@ namespace TT
                 foreach(var item in drops)radar.Mark(locations.spots[item.Site],item.Kind==6?5:item.Kind==5?1:0);
                 if(encounter.online){
                     foreach(var o in opponents.Values){
-                        if(o.state.HP>0)radar.Mark(o.pivot.position,coOp?4:2);
+                        if(o.state.HP>0){
+                            if(coOp||VisibleInRoom(o))radar.Mark(o.pivot.position,coOp?4:2);
+                        }
                         else if(coOp)radar.Mark(o.state.Position,6);
                     }
                     if(coOp)foreach(var z in swarm.Values)if(!z.falling)radar.Mark(z.body.root.position,2);

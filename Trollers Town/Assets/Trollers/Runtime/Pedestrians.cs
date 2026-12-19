@@ -31,6 +31,11 @@ namespace TT
         static float DistanceSquared(Vector3 p,Vector3 q)=>Flat(p-q).sqrMagnitude;
         float Range(float lo,float hi)=>lo+(hi-lo)*(float)random.NextDouble();
         public int Count{get;private set;}
+        internal void DrawContacts(Grounding map)
+        {
+            foreach(var resident in people)if(resident.active&&resident.model!=null)
+                map.Walker(resident.model);
+        }
 
         sealed class Resident
         {

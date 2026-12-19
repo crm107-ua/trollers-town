@@ -16,15 +16,22 @@ namespace TT
             public float X,Y,Z,Yaw,Pitch,DX,DY,DZ;
         }
 #pragma warning disable 0649 // Filled by JsonUtility from the room service.
+        [Serializable] sealed class RoomEvent
+        {
+            public int Seq,Kind,Source,Target,Gun,FromActor,ToActor;
+            public float At;
+            public string FromNick,ToNick;
+        }
         [Serializable] sealed class RoomPacket
         {
             public string Op,Error;
-            public int Room,Id,Seed,Rev;
+            public int Room,Id,Seed,Rev,Host;
             public float Age;
             public int[] Rooms,Modes,Taken,Difficulties,Seeds;
             public int Mode,Wave,Remaining,Difficulty;
             public float Break;
             public bool Over;
+            public RoomEvent[] Events;
             public ZombieState[] Zombies;
             public NetState[] Players;
             public Drop[] Loot;
@@ -32,8 +39,8 @@ namespace TT
         [Serializable] sealed class NetState
         {
             public string Nick;
-            public int Id,Actor,HP,Score,Deaths,Life,Gun,Shots,Hit,Bag,Ammo,Reserve,Magazine,Last,Kits;
-            public float X,Y,Z,Yaw,Pitch,Reload,Dead,Shield,Energy;
+            public int Id,Actor,HP,Score,Deaths,Life,Gun,Shots,Hit,Bag,Ammo,Reserve,Magazine,Last,Revives,Saves,Kits;
+            public float X,Y,Z,Yaw,Pitch,Reload,Dead,Shield,Energy,DX,DY,DZ;
             public Vector3 Position=>new Vector3(X,Y,Z);
         }
 #pragma warning restore 0649
@@ -49,7 +56,8 @@ namespace TT
         readonly List<int> gone=new List<int>();
         RoomLink socket;
         NetState myState;
-        int roomNumber;
+        const int RoomCapacity=5;
+        int roomNumber,roomHost;
         int[] lobbySeats,lobbyModes,takenMasks;
         int requestedMode,previewRoom;
         bool coOp,exhausted;
@@ -67,6 +75,7 @@ namespace TT
 
         void DisconnectRoom()
         {
+            roomHost=0;PublishInvite("");
             socket?.Dispose();socket=null;
             lobbySeats=lobbyModes=takenMasks=lobbyDifficulties=lobbySeeds=null;
             joining=editingNick=false;previewRoom=0;roomDifficulty=0;shareUntil=0;
@@ -87,7 +96,7 @@ namespace TT
         }
         void ConnectSlot(int slot)
         {
-            if(socket==null||!socket.Ready||joining||lobbySeats==null||slot<1||slot>3||lobbySeats[slot-1]>=8)return;
+            if(socket==null||!socket.Ready||joining||lobbySeats==null||slot<1||slot>3||lobbySeats[slot-1]>=RoomCapacity)return;
             if(inviteRoom!=0&&(slot!=inviteRoom||!InviteLive()))return;
             if(lobbySeats[slot-1]>0&&lobbySeeds!=null&&lobbySeeds[slot-1]==0)return;
             if(lobbySeats[slot-1]>0&&lobbyModes!=null&&lobbyModes[slot-1]!=requestedMode)return;
@@ -150,6 +159,7 @@ namespace TT
                 StartRun(p.Seed,me.Actor,true,true);
                 roomNumber=p.Room;joining=editingNick=false;coOp=p.Mode==1;
                 roomDifficulty=p.Difficulty;ClearInvite();
+                PublishInvite(InviteUrl(p.Room,p.Seed,coOp));
                 if(coOp)audioKit.Invasion();
                 run.name="Sala "+roomNumber;
                 Arm(encounter=new Encounter{online=true});
@@ -190,7 +200,10 @@ namespace TT
             if(me.HP<=0){avatar.root.gameObject.SetActive(false);e.weapon.root.gameObject.SetActive(false);}
             e.hp=me.HP;e.gun=me.Gun;e.hits=me.Score;e.bag=me.Bag;
             e.ammo=me.Ammo;e.reserve=me.Reserve;e.reload=me.Reload;
-            myState=me;
+            if(myState!=null)ConfirmContacts(p,me);
+            if(roomHost!=0&&roomHost!=p.Host&&p.Host==me.Id)Say("Ahora eres el anfitrión de la sala");
+            roomHost=p.Host;
+            TrackMatch(p);myState=me;
             if(coOp)IngestHorde(p);
             gone.Clear();
             foreach(var key in opponents.Keys)gone.Add(key);
@@ -209,7 +222,7 @@ namespace TT
                 if(o.state==null||actor.Life!=o.state.Life)o.pivot.SetPositionAndRotation(actor.Position,Quaternion.Euler(0,actor.Yaw,0));
                 if(o.state!=null&&actor.Shots>o.state.Shots){
                     o.recoil=1;
-                    if((actor.Position-player.position).sqrMagnitude<35*35)Sound(actor.Gun==1||actor.Gun==3?"boom":"snap");
+                    RemoteShot(actor);
                 }
                 o.state=actor;
             }
@@ -257,6 +270,7 @@ namespace TT
                 closest.y-=Clamp(closest.y,.21f,1.62f);
                 if(closest.sqrMagnitude<.34f*.34f)range=t;
             }
+            SurfaceShot(ray,range,hit);
             var direction=(ray.GetPoint(range)-player.position-Vector3.up*1.48f).normalized;
             SendPosition();SendOrder("fire",encounter.gun,direction:direction);
         }
@@ -265,8 +279,13 @@ namespace TT
             Box(55,94,224,3,Slate);
             Box(55,94,2.24f*myState.Energy,3,exhausted?Ember:Copper);
             if(coOp)HordeHud();
-            else Text(914,37,324,35,(opponents.Count+1)+" / 8     ·     "+myState.Deaths+" CAÍDAS",16,Ivory,true,TextAnchor.MiddleRight);
-            if(myState.Shield>0)Center(414,88,452,27,"Protección   "+CeilToInt(myState.Shield)+" s",17,Mint);
+            else Text(914,37,324,35,(opponents.Count+1)+" / "+RoomCapacity+"     ·     "+myState.Deaths+" CAÍDAS",16,Ivory,true,TextAnchor.MiddleRight);
+            if(!endOfWaves){
+                var rect=InviteArea;
+                ShareControl(rect.x,rect.y,rect.width,rect.height,Cursor.lockState!=CursorLockMode.Locked);
+            }
+            if(Event.current.type==EventType.Repaint&&(endOfWaves||!Held(Key.Tab)))ScoreHUD();
+            if(!endOfWaves&&myState.Shield>0)Center(414,88,452,27,"Protección   "+CeilToInt(myState.Shield)+" s",17,Mint);
             if(e.hp<=0){
                 if(coOp)return;
                 Box(412,304,456,110,Alpha(Ink,.89f));
@@ -274,17 +293,7 @@ namespace TT
                 Center(420,363,440,35,"Reaparición en "+Max(1,CeilToInt(myState.Dead))+" s",18,Mint);
                 return;
             }
-            foreach(var o in opponents.Values){
-                if(o.state.HP<=0)continue;
-                var top=o.pivot.position+Vector3.up*2.03f;
-                var screen=cam.WorldToViewportPoint(top);
-                if(screen.z<.1f||screen.z>48||Physics.Linecast(cam.transform.position,top,257))continue;
-                float x=(screen.x-.5f)*Max(1280,720*cam.aspect)+640;
-                float y=(.5f-screen.y)*Max(720,1280/cam.aspect)+360;
-                Box(x-33,y,66,4,Ink);Box(x-33,y,66*o.state.HP*.01f,4,coOp||o.state.Shield>0?Mint:Red);
-                Box(x-116,y-25,232,23,Alpha(Ink,.70f));
-                Center(x-116,y-25,232,23,PlayerName(o.state)+"   ·   "+o.state.Score,14,Ivory);
-            }
+            if(Event.current.type==EventType.Repaint&&!Held(Key.Tab)&&!endOfWaves)NamesHUD();
         }
     }
 }
