@@ -30,7 +30,7 @@ func (z *zombie) snapshot() ZombieState {
 
 const maxHorde = 24
 
-// Index 0 preserves the original round tuning for clients without Difficulty.
+// Index 0 selects normal difficulty for clients without Difficulty.
 // The active enemy cap, revival rules and pickup budgets are common to all.
 type difficultyLevel struct {
 	count, health, damage                   int // percentages
@@ -38,35 +38,36 @@ type difficultyLevel struct {
 }
 
 var difficultyLevels = [...]difficultyLevel{
-	{100, 100, 100, 1, 4.65, 1, 1.23},      // normal
-	{75, 78, 72, .82, 3.90, 1.24, 1.43},    // fácil
-	{125, 118, 129, 1.16, 4.95, .86, 1.11}, // difícil
-	{150, 141, 164, 1.33, 5.25, .72, .96},  // extrema
+	{100, 100, 100, 1, 5.25, .79, .98},    // normal
+	{75, 78, 72, .73, 4.10, 1.15, 1.34},   // fácil
+	{125, 118, 129, 1.14, 5.62, .68, .87}, // difícil
+	{150, 141, 164, 1.27, 5.92, .57, .77}, // extrema
 }
 
 func (r *Room) level() difficultyLevel { return difficultyLevels[r.Difficulty] }
 func (r *Room) waveCount() int {
-	base := 2 + 2*len(r.players) + (r.Wave-1)*(2+len(r.players)/3)
-	return min(160, max(1, base*r.level().count/100))
+	perPlayer := (4 + 2*max(0, r.Wave-1)) * r.level().count
+	return min(160, (perPlayer*len(r.players)+50)/100)
 }
 func (r *Room) strikeDamage() int {
 	return (min(29, 14+(r.Wave-1)/2)*r.level().damage + 50) / 100
 }
 
 type horde struct {
-	Wave                       int
-	Break                      float64
-	Over                       bool
-	releaseAt                  float64
-	kitSites                   map[int]bool
-	waiting, serial            int
-	ready, lastTick, nextSpawn float64
-	zombies                    []zombie
-	extra                      map[int]bool
+	Wave                                  int
+	Break                                 float64
+	Over                                  bool
+	releaseAt                             float64
+	kitSites                              map[int]bool
+	waiting, serial, eliminated, waveSize int
+	ready, lastTick, nextSpawn            float64
+	zombies                               []zombie
+	extra                                 map[int]bool
 }
 
 func (r *Room) prepareWave(now, delay float64) {
 	r.Wave++
+	r.eliminated, r.waveSize = 0, 0
 	if r.Mode == 1 && r.Wave == 1 {
 		r.placeKits()
 	}
@@ -95,8 +96,11 @@ func (r *Room) updateTeam() {
 		r.Break = 0
 		return
 	}
-	if r.Break > 0 {
-		r.waiting = r.waveCount()
+	// Rebudget only on membership changes. Downed players are still
+	// members. Never despawn live enemies or forget kills when someone leaves.
+	if r.Break > 0 || r.waveSize != len(r.players) {
+		r.waveSize = len(r.players)
+		r.waiting = max(0, r.waveCount()-r.eliminated-len(r.zombies))
 	}
 }
 func (r *Room) startWave(now float64) {
@@ -227,7 +231,7 @@ func (r *Room) spawnEnemy(now float64) {
 		hp := ((54+min(104, (r.Wave-1)*5))*level.health + 50) / 100
 		style := r.rng.Intn(6)
 		r.serial++
-		speed := min(level.maxSpeed, level.pace*(1.3+.2*float64(r.rng.Intn(4))+.115*float64(r.Wave-1)))
+		speed := min(level.maxSpeed, level.pace*(2.45+.32*float64(r.rng.Intn(4))+.135*float64(r.Wave-1)))
 		yaw := math.Atan2(p.X-v.X, p.Z-v.Z) * 180 / math.Pi
 		r.zombies = append(r.zombies, zombie{
 			ZombieState: ZombieState{Id: r.serial, HP: hp, MaxHP: hp, Style: style, X: v.X, Y: v.Y, Z: v.Z, Yaw: yaw, Speed: speed},
@@ -286,6 +290,7 @@ func (r *Room) shootZombie(p *Player, eye, aim Point, w Weapon, now float64) {
 	z.HP -= damage
 	if z.HP <= 0 {
 		p.Score++
+		r.eliminated++
 		r.record(now, infectedKill, p, nil)
 		r.removeEnemy(id)
 		if len(r.zombies) == 0 && r.waiting == 0 {

@@ -25,6 +25,8 @@ El anfitrión se calcula en [main.go](../server/main.go) buscando el menor ident
 
 [WeaponMarks.cs](../Trollers%20Town/Assets/Trollers/Runtime/WeaponMarks.cs) dibuja humo de boca, partículas y marcas por superficie. En línea, `ConfirmContacts` se ejecuta en [Salas.cs](../Trollers%20Town/Assets/Trollers/Runtime/Salas.cs) antes de sustituir el estado anterior del jugador. Esa comparación permite sincronizar la reacción visual con el impacto que valida el servidor.
 
+[ChatSala.cs](../Trollers%20Town/Assets/Trollers/Runtime/ChatSala.cs) trata el teclado antes de la simulación local. Mientras se escribe, sigue atendiendo la red y se conserva la gravedad. [chat.go](../server/chat.go) usa la identidad del socket y entrega las líneas a la sala activa sin guardarlas. Al desconectar se limpia la lista del cliente.
+
 ### Cooperativo y exclusividad
 
 Al crear una sala se fija su modo. Las aperturas y cambios de personaje se resuelven bajo el mismo bloqueo del servidor. `Taken` es una máscara de 18 bits por sala que usa los índices de `Cabinet`. El cliente previsualiza alternativas con **P** y solo aplica el cambio definitivo al recibir el estado autorizado. El movimiento nunca reasigna el personaje.

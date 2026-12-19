@@ -339,6 +339,7 @@ namespace TT
             if(art.decorative!=null)decorative.AddRange(art.decorative);
             benches.AddRange(art.benches);fountains.AddRange(art.fountains);toilets.AddRange(art.toilets);
             lamps.AddRange(art.lamps);labels.AddRange(art.signs);art.pool.CopyTo(lightPool,0);
+            RestoreChurch(art);
             mats[1]=new Material(art.windows);
             foreach(var r in art.GetComponentsInChildren<MeshRenderer>(true))
                 if(r.sharedMaterial==art.windows)r.sharedMaterial=mats[1];

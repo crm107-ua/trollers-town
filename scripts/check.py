@@ -101,8 +101,13 @@ def project(files, light):
 
 def presentation():
     resources = TT / "Resources"
-    for shader in ("FachadasIbi", "PlacaIbi", "Cielo", "Bruma", "Patina", "Polen", "Lluvia", "Armas", "Arboleda", "RadarIbi", "Infectado", "Retrato", "Huellas", "Puro"):
+    for shader in ("FachadasIbi", "PlacaIbi", "Cielo", "Bruma", "Patina", "Polen", "Lluvia", "Armas", "Arboleda", "RadarIbi", "Infectado", "Retrato", "Huellas", "Puro", "Sierra", "Parajes"):
         content(resources / (shader + ".shader"), 500, False)
+    for name in ("Alturas", "Bancales", "RelieveIbi"):
+        content(resources / (name + ".bytes"), 1024, False)
+    ring = re.findall(r"new Vector2[(](-?[0-9]+),(-?[0-9]+)[)]", read(TT / "Runtime/Termino.cs"))
+    backend = re.findall(r"[{](-?[0-9]+), (-?[0-9]+)[}]", read(ROOT / "server/termino.go"))
+    require(len(ring) >= 3 and ring == backend, "El perímetro de Ibi debe coincidir entre Unity y el servidor")
     sites = json.loads(read(resources / "Armeros.json"))
     require(24 <= sites["central"] < len(sites["spots"]), "Revisar el reparto y zona de aparición")
     require(all(set(spot) == {"x", "y", "z"} for spot in sites["spots"]), "Puntos de recogida incompletos")
@@ -130,7 +135,7 @@ def presentation():
     for row in signs:
         require(row["kind"] in {"stop", "give_way", "crossing", "bus_stop"}, f"Tipo de señal desconocido en {row['id']}")
         require(abs(row["ux"]**2 + row["uz"]**2 - 1) < .001, f"Orientación incorrecta en {row['id']}")
-    print(f"Presentación · 14 shaders, 4 pares de mapas y {len(signs)} referencias de señalización")
+    print(f"Presentación · 16 shaders, 4 pares de mapas y {len(signs)} referencias de señalización")
 
 
 def archives(files):

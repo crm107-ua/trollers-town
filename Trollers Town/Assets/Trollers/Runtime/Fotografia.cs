@@ -8,6 +8,7 @@ namespace TT
     public sealed partial class Friday
     {
         VolumeProfile optics;
+        Sierra sierra;
         Material streets, air, windowGlow;
         Light bounce;
         ShadowsMidtonesHighlights tones;
@@ -19,6 +20,7 @@ namespace TT
         void Optics()
         {
             ClimateSetup();
+            sierra=new Sierra(city,vapour);
             var lens=cam.GetUniversalAdditionalCameraData();
             cam.allowHDR=true;
             lens.renderPostProcessing=true;
@@ -102,6 +104,7 @@ namespace TT
         }
         void ReleaseLens()
         {
+            sierra?.Release();
             ClimateRelease();
             if(motes)Destroy(motes);
             if(streets)Destroy(streets);if(air)Destroy(air);
@@ -257,6 +260,7 @@ namespace TT
                 windowGlow.SetColor("_EmissionColor",new Color(warm,warm*.872f,warm*.712f,1));
             }
             WeatherScene(darkness);
+            sierra?.Frame(cam.transform.position,sunRay,sun.color,sun.intensity,Mathf.Max(amber,dawn));
         }
     }
 }

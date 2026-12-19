@@ -4,11 +4,17 @@
 
 **Ibi, viernes, 20:00.** Recoge la cena, consigue las bebidas y monta la quedada en el Derramador. Tienes hasta las siete de la mañana para volver a la sede y cobrar. Si oyes dos chasquidos, enciende la linterna.
 
-**0.10.0** · Unity 6000.7.1f1 · Individual y multijugador · Teclado y ratón · macOS, Windows y WebGL
+**0.11.0** · Unity 6000.7.1f1 · Individual y multijugador · Teclado y ratón · macOS, Windows y WebGL
 
 [Jugar en game.trollers.es](https://game.trollers.es/) · [Guía del navegador](docs/WEB.md) · [Descargar el juego](Builds/README.md) · [Controles y misiones](LEEME.md) · [Arquitectura](docs/ARQUITECTURA.md) · [Guía para agentes](AGENTS.md) · [Próximas tareas](docs/CONTINUIDAD.md)
 
 ![La Palla en Unity con el nuevo arbolado, quiosco y pavimento](docs/imagenes/Plaza2.png)
+
+## Novedades de 0.11
+
+En **Paseo libre**, pulsa **J** para ir a la plaza de la Iglesia y **K** para mirar el pueblo desde el norte. El radar avisa en el límite del recorrido. La nueva [guía visual](docs/DIRECCION-ARTISTICA.md) distingue la geometría cartográfica de los detalles recreados.
+
+En partida pulsa **Intro** para abrir el chat de tu sala, **Intro** otra vez para enviar o **Esc** para cancelar. En Zombis, la primera ronda normal suma cuatro infectados por participante. El ritmo de carrera y la recuperación de energía han aumentado en todos los modos con resistencia.
 
 ## Jugar con amigos
 
@@ -57,7 +63,7 @@ python3 scripts/setup.py --open
 
 Si prefieres usar solo Unity Hub, ejecuta `git lfs install --local` y `git lfs pull` dentro del clon antes de abrir la carpeta del proyecto. El mapa y los rostros ya están preparados. Los cuatro ZIP se [descargan por separado](Builds/README.md) para aligerar el clon.
 
-**Prueba sin interfaz** con el editor del clon cerrado, ejecuta `python3 scripts/setup.py --rules`. El resultado esperado de la versión 0.10.0 es de **758 comprobaciones correctas**. [Montaje y solución de problemas](docs/MONTAJE.md) · [Pruebas, ensayos en Play y compilaciones](docs/PRUEBAS.md)
+**Prueba sin interfaz** con el editor del clon cerrado, ejecuta `python3 scripts/setup.py --rules`. El resultado esperado de la versión 0.11.0 es de **758 comprobaciones correctas**. [Montaje y solución de problemas](docs/MONTAJE.md) · [Pruebas, ensayos en Play y compilaciones](docs/PRUEBAS.md)
 
 ## Dónde está cada cosa
 
@@ -71,7 +77,7 @@ Si prefieres usar solo Unity Hub, ejecuta `git lfs install --local` y `git lfs p
 | Salas y despliegue | [Servidor Go y PM2](server/README.md) · [Cliente](Trollers%20Town/Assets/Trollers/Runtime/Salas.cs) · [Armas](docs/ARMAS.md) · [Radar](docs/RADAR.md) |
 | Pruebas y compilador | [Herramientas de Unity](Trollers%20Town/Assets/Trollers/Editor) · [Scripts de terminal](scripts) |
 | Diseño, historia y material de origen | [Índice de diseño](Trollers_Docs/00_EMPEZAR_AQUI.md) · [Archivo del grupo](Trollers_Docs/LORE/00_LEEME.md) |
-| Qué funciona, qué falta y cómo contribuir | [Estado 0.10](ESTADO.md) · [Continuidad](docs/CONTINUIDAD.md) · [Método de trabajo](CONTRIBUTING.md) |
+| Qué funciona, qué falta y cómo contribuir | [Estado 0.11](ESTADO.md) · [Continuidad](docs/CONTINUIDAD.md) · [Método de trabajo](CONTRIBUTING.md) |
 
 El diseño original 0.5 describe propuestas como Godot, el coche y el cooperativo. La implementación actual usa **Unity y C#**. Incluye una noche individual con tres encargos, dos amenazas, cinco decretos y quince mejoras, además del paseo libre, el combate local y las salas competitivas y cooperativas.
 

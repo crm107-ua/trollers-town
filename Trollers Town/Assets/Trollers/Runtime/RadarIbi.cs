@@ -560,6 +560,26 @@ namespace TT
             if(goalIndex<0 || game.RadarTrack.Count<2)return false;
             return Planar(game.RadarTrack[game.RadarTrack.Count-1]-closest[Goal])<6.25f;
         }
+        void Perimeter()
+        {
+            var p=game.player.position;
+            float metres=Termino.Margin(p);
+            if(metres>88)return;
+            var ring=Termino.Ring;
+            for(int i=0;i<ring.Length;i++){
+                var from=ring[i];var to=ring[(i+1)%ring.Length];
+                Vector2 a=Project(new Vector3(from.x,p.y,from.y));
+                Vector2 b=Project(new Vector3(to.x,p.y,to.y));
+                if(!Inset(ref a,ref b,3))continue;
+                Line(a,b,5f,Ink);
+                Line(a,b,2.4f,Gold);
+            }
+            if(metres>48)return;
+            RectInk(475,133,330,31,Ink);
+            RectInk(475,133,3,31,Gold);
+            Label(490,134,310,28,metres<=2?"LÍMITE DE IBI    /    Vuelve al pueblo":
+                "LÍMITE DE IBI    /    "+Mathf.CeilToInt(metres)+" m",16,Gold);
+        }
         void Route()
         {
             if(!Following())return;
@@ -754,6 +774,7 @@ namespace TT
             RectInk(x+2,y+2,24,1.6f,Accent);
             RectInk(x+2,y+2,1.6f,16,Accent);
             Route();
+            Perimeter();
             Instruments(x,y);
             var me=Project(game.player.position);
             occupied.Clear();occupied.Add(me);

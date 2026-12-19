@@ -129,7 +129,7 @@ namespace TT
             if(r.xMax>960&&(r.y<164||r.yMax>536))return false;
             if(r.y<117&&(toastTime>0||myState.Shield>0)||r.yMax>516&&r.x<878&&r.xMax>402)return false;
             if(coOp&&(intermission>0||shoutTime>0)&&r.y<190&&r.xMax>442&&r.x<838)return false;
-            if(r.Overlaps(new Rect(609,329,62,62)))return false;
+            if(r.Overlaps(chatBounds)||r.Overlaps(new Rect(609,329,62,62)))return false;
             return true;
         }
 

@@ -13,6 +13,9 @@ func (r *Room) placeKits() {
 	for _, index := range r.rng.Perm(len(s.Spots) - s.Central) {
 		i := index + s.Central
 		v := s.Spots[i]
+		if !inTown(v, 2) {
+			continue
+		}
 		key := [2]int{int(math.Floor(v.X / 181)), int(math.Floor(v.Z / 181))}
 		if first, found := districts[key]; found {
 			if _, occupied := r.loot[first]; !occupied {

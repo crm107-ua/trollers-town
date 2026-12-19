@@ -1,6 +1,14 @@
-# Estado de producción · One More Friday 0.10.0
+# Estado de producción · One More Friday 0.11.0
 
 Juego en desarrollo con modos individuales, competitivos y cooperativos para macOS universal, Windows x64, Windows ARM64 y navegador de escritorio con WebGL 2. Proyecto en Unity 6000.7.1f1 con URP y el nuevo Input System. Las dos escenas comparten la ciudad y permiten recorrerla a pie.
+
+## Cambios de la versión 0.11
+
+- En toda partida en red, **Intro** abre y envía el chat de la sala. **Esc** cancela el mensaje. El anfitrión sigue pasando al participante conectado que entró antes.
+- El paso sube de 3,34 a 4,1 m/s y el esprint de 6 a 7,6 m/s. La resistencia base de campaña baja 7,5 puntos por segundo durante el esprint. Al dejar de correr, se recuperan 14 por segundo tras 0,6 s. En línea se cobra por distancia.
+- En Zombis normal hay cuatro infectados por jugador al comienzo y dos más por persona en cada ronda, hasta 160 en total y 24 simultáneos. El recuento responde también a entradas y salidas durante la ronda. El equipo conserva las bajas ya conseguidas. La velocidad inicial va de 2,45 a 3,41 m/s y llega hasta 5,25 m/s.
+- **J** y **K** en Paseo libre permiten comprobar la plaza de la Iglesia y el mirador norte. Cambian el templo, los remates de las fachadas, las alturas, el mobiliario y la vegetación. La sierra usa un campo de elevaciones de 36 × 36 km. La zona jugable queda acotada dentro de la malla de calles. Se han excluido del reparto los puntos del exterior.
+- Las capturas anteriores de Unity y los ensayos de escritorio de la entrega 0.10 son referencias históricas. La revisión jugable de 0.11 se centra en el navegador. La arquitectura y los acabados conservan partes interpretadas.
 
 ## Cambios de la versión 0.10
 
@@ -140,4 +148,4 @@ En la carpeta `Tools` del proyecto están los generadores opcionales para recrea
 
 Con Play detenido, **Trollers → Compilar** genera las aplicaciones de escritorio en `Builds/Mac`, `Builds/Windows` o `Builds/Windows-ARM64` junto al proyecto. Para web usa `python3 scripts/unity.py web` desde la raíz del repositorio y `python3 scripts/web.py --local --open`. Para generar Windows x64 desde Mac se utiliza Windows Build Support (Mono).
 
-El cooperativo de 0.10 se limita a Zombis. El viernes, el paseo y el combate de la plaza siguen siendo individuales. Quedan fuera los vehículos y una campaña cooperativa de encargos.
+El cooperativo de 0.11 se limita a Zombis. El viernes, el paseo y el combate de la plaza siguen siendo individuales. Quedan fuera los vehículos y una campaña cooperativa de encargos.

@@ -1,6 +1,6 @@
 # The Trollers · One More Friday
 
-**Versión 0.10.0** · Un jugador y salas en línea · Teclado y ratón · Unity 6000.7.1f1
+**Versión 0.11.0** · Un jugador y salas en línea · Teclado y ratón · Unity 6000.7.1f1
 
 Es viernes en Ibi. Son las 20:00. Tienes que recoger la cena, comprar bebidas y montar una quedada junto al estanque. **Vuelve a la sede y confirma el cobro antes de las 07:00** para conservar los puntos de la noche.
 
@@ -42,6 +42,10 @@ En **El viernes**, **Paseo libre** y todos los combates empiezas en tercera pers
 
 ## Probar la luz y el tiempo
 
+En **Paseo libre**, pulsa **J** para visitar la plaza de la Iglesia o **K** para ver la sierra desde el norte. Estos atajos solo están disponibles durante el paseo. Al acercarte al límite de Ibi aparece una línea dorada en el radar y una indicación de distancia. Puedes seguir caminando a lo largo del borde o dar la vuelta.
+
+El paso normal alcanza 4,1 m/s. Con **Mayús** puedes correr a 7,6 m/s. Suelta el esprint para recuperar energía. En campaña el hambre, la sed, tus cartas y el personaje también influyen.
+
 Con **Y** pasas por automático, sol, nubes, lluvia y aguacero. Con **U** eliges luz automática, atardecer, noche, amanecer o día. También puedes pulsar los dos botones de la pausa. Elige sol y noche para ver estrellas, o aguacero y noche para ver los charcos bajo las farolas. Deja unos segundos para que cambie el tiempo. En el paseo, la luz automática completa un ciclo en unos seis minutos. La hora límite del viernes se mantiene aunque cambies la iluminación.
 
 En el navegador de escritorio, abre el juego con `python3 scripts/web.py --open` desde el repositorio. Usa las teclas **Y** y **U**. El navegador puede reservar F5 para recargar. Haz clic dentro del juego para activar el sonido y capturar el ratón. Consulta la [guía web](https://github.com/crm107-ua/trollers-town/blob/main/docs/WEB.md).
@@ -54,6 +58,10 @@ En el navegador de escritorio, abre el juego con `python3 scripts/web.py --open`
 2. En **Zombis**, elige la dificultad antes de crear la sala. Pulsa **Crear** en una sala disponible. Tus compañeros deben pulsar **Unirse** en esa sala. También puedes usar las teclas **1**, **2** o **3**. Si ves **Otro modo**, vuelve a la portada y elige el modo que aparece en la fila.
 3. Cada jugador necesita un personaje distinto en esa sala. Pulsa **Ya elegido** para abrir el selector, confirma otro personaje con **Intro** y pulsa **Unirse**. Con **P** puedes cambiar de personaje tanto en la lista de salas como durante la partida. Conservas el apodo que escribiste al entrar.
 4. En ambos modos empiezas con **Centella** y un escudo de 3 segundos. Mantén **Mayús** para correr. Si agotas la energía, suelta la tecla y camina o detente para recuperarla. La partida sigue en marcha mientras consultas el menú o eliges personaje.
+
+### Chat de la sala
+
+En **Todos contra todos** y **Zombis** pulsa **Intro**, escribe y pulsa **Intro** de nuevo. **Esc** cancela la edición. El texto se muestra a la derecha con tu apodo o el nombre del personaje. Mientras escribes sigues en la partida y te pueden atacar. Puedes enviar 96 caracteres por mensaje, una vez por segundo. El historial local se borra al salir.
 
 ### Invitar a alguien
 
@@ -83,10 +91,12 @@ La primera ronda tiene estas cifras si hay **dos jugadores al terminar la cuenta
 
 | Dificultad | Infectados | Salud por infectado | Daño por golpe |
 |---|---:|---:|---:|
-| Fácil | 4 | 42 | 10 |
-| Normal | 6 | 54 | 14 |
-| Difícil | 7 | 64 | 18 |
-| Extrema | 9 | 76 | 23 |
+| Fácil | 6 | 42 | 10 |
+| Normal | 8 | 54 | 14 |
+| Difícil | 10 | 64 | 18 |
+| Extrema | 12 | 76 | 23 |
+
+En **Normal** hay cuatro infectados por jugador en la primera ronda, seis en la segunda y ocho en la tercera. Si cambia el número de participantes, se ajustan las apariciones pendientes. Los infectados que ya ves permanecen en la calle. Hay un máximo de 24 simultáneos y 160 por ronda.
 
 Protege a tus compañeros y elimina a todos los infectados. **En este modo puedes disparar sin dañar al equipo ni perder el escudo.** Abajo a la izquierda, las marcas de la ronda se agrupan de cinco en cinco. Arriba a la derecha aparecen las bajas del equipo y los infectados restantes, incluidos los que todavía tienen que aparecer.
 

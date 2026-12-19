@@ -1,18 +1,18 @@
-# Aplicaciones de One More Friday 0.10.0
+# Aplicaciones de One More Friday 0.11.0
 
 Elige una descarga y extrae el ZIP completo. Puedes jugar sin instalar Unity.
 
 | Equipo | Archivo | Qué abrir tras extraer |
 | --- | --- | --- |
-| Mac con Apple Silicon o Intel | [Mac universal](https://github.com/crm107-ua/trollers-town/raw/refs/heads/main/Builds/Paquetes/Trollers-Town-Mac.zip) · 151,1 MiB | `Builds/Mac/Trollers Town.app` |
-| PC Windows Intel o AMD | [Windows x64](https://github.com/crm107-ua/trollers-town/raw/refs/heads/main/Builds/Paquetes/Trollers-Town-Windows.zip) · 149,9 MiB | `Builds/Windows/Trollers Town.exe` |
-| PC Windows ARM64 | [Windows ARM64](https://github.com/crm107-ua/trollers-town/raw/refs/heads/main/Builds/Paquetes/Trollers-Town-Windows-ARM64.zip) · 145,9 MiB | `Builds/Windows-ARM64/Trollers Town.exe` |
+| Mac con Apple Silicon o Intel | [Mac universal](https://github.com/crm107-ua/trollers-town/raw/refs/heads/main/Builds/Paquetes/Trollers-Town-Mac.zip) · 151,9 MiB | `Builds/Mac/Trollers Town.app` |
+| PC Windows Intel o AMD | [Windows x64](https://github.com/crm107-ua/trollers-town/raw/refs/heads/main/Builds/Paquetes/Trollers-Town-Windows.zip) · 150,6 MiB | `Builds/Windows/Trollers Town.exe` |
+| PC Windows ARM64 | [Windows ARM64](https://github.com/crm107-ua/trollers-town/raw/refs/heads/main/Builds/Paquetes/Trollers-Town-Windows-ARM64.zip) · 146,7 MiB | `Builds/Windows-ARM64/Trollers Town.exe` |
 
 La carpeta superior de cada ZIP de escritorio incluye la [guía](../LEEME.md), el estado, el callejero, los créditos y la licencia del modelo facial. Conserva junto al ejecutable de Windows los archivos y carpetas que lo acompañan. Mac lleva firma local sin notarización. Se probó el arranque en un M1 Pro. Queda por probar la ejecución en Windows y en Mac Intel.
 
 ## Navegador
 
-Desde el clon ejecuta `python3 scripts/web.py --open`. Se descarga el [ZIP WebGL](https://github.com/crm107-ua/trollers-town/raw/refs/heads/main/Builds/Paquetes/Trollers-Town-Web.zip) de 69,9 MiB si hace falta. Si descargaste el ZIP directamente, extráelo y ejecuta `python3 web.py --open` desde esa carpeta. Se sirve por HTTP local con las cabeceras para gzip. Consulta la [guía web](../docs/WEB.md) para publicar o probar una compilación recién generada.
+Desde el clon ejecuta `python3 scripts/web.py --open`. Se descarga el [ZIP WebGL](https://github.com/crm107-ua/trollers-town/raw/refs/heads/main/Builds/Paquetes/Trollers-Town-Web.zip) de 70,7 MiB si hace falta. Si descargaste el ZIP directamente, extráelo y ejecuta `python3 web.py --open` desde esa carpeta. Se sirve por HTTP local con las cabeceras para gzip. Consulta la [guía web](../docs/WEB.md) para publicar o probar una compilación recién generada.
 
 ## Obtener los ZIP desde Git
 

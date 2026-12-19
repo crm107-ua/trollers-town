@@ -66,7 +66,7 @@ namespace TT
             RenderSettings.sun=sun;RenderSettings.fog=true;RenderSettings.fogMode=FogMode.ExponentialSquared;
             var cull=new float[32]; cull[0]=395;cull[8]=780;
 #if UNITY_WEBGL && !UNITY_EDITOR
-            cull[0]=170;cull[8]=420;
+            cull[0]=285;cull[8]=560;
 #endif
             cam.layerCullDistances=cull;
             cam.farClipPlane=3100;cam.nearClipPlane=.045f;cam.clearFlags=CameraClearFlags.Skybox;
@@ -85,9 +85,11 @@ namespace TT
             town.Attach(city);radar=new RadarIbi(this);
             int signCount=town.InstallRoadSigns(city);
             IbiFacades.Install(city,cam);
+            AmbienteUrbano.Install(city,cam);
             Optics();
             Debug.Log("[TT] "+Application.version+" • Ibi • "+city.roads.Length+" trazados • "+city.decorative.Length+" fuentes ornamentales • "+signCount+" señales");
             breeze=new Breeze(transform,town.decorative,town.trees,town.fountains,town.faces);
+            breeze.Plant(city,cam);
             letters=new Material(Resources.Load<Shader>("Letters"));
             letters.mainTexture=Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf").material.mainTexture;
             foreach(var t in GetComponentsInChildren<TextMesh>(true))t.GetComponent<MeshRenderer>().sharedMaterial=letters;
@@ -167,7 +169,7 @@ namespace TT
             Physics.SyncTransforms();
             gente=new Pedestrians(this,run,seed);
             Resume();
-            Say(walk?"Sigue las flechas hasta la plaza de la Iglesia. Tab abre el mapa.":"Viernes, 20:00. El reloj arranca al salir de la plaza. Tab abre tu móvil.");
+            Say(walk?"Paseo libre   ·   J  Iglesia   /   K  Mirador   /   Tab  Mapa":"Viernes, 20:00. El reloj arranca al salir de la plaza. Tab abre tu móvil.");
             UpdateRoute(); Sky(0);
         }
         public void Warp(Vector3 position,float yaw=0)
@@ -250,6 +252,7 @@ namespace TT
             RoomPump();
             audioKit.Score(encounter!=null&&encounter.online,coOp,NearbyThreat(),intermission,endOfWaves);
             audioKit.Tick(n==null,live && !walk && cargo.Music,live,n?.minutes??0,effectsVol,musicVol,cam.transform.position,cargo!=null && !walk?cargo.SpeakerPos:default);
+            if(ChatInput())return;
             if(mode==ScreenMode.Roster){UpdateRoster();return;}
             if(!endOfWaves&&(live || mode==ScreenMode.Title || mode==ScreenMode.Pause) && Down(Key.P)){OpenRoster();return;}
             if(n==null)Stage();
@@ -302,6 +305,15 @@ namespace TT
             if(encounter!=null&&encounter.online&&encounter.hp<=0){
                 CombatTick(dt);Sky(n.minutes);RefreshRadar(dt);return;
             }
+            if(walk && !phone && encounter==null && myState==null && (Down(Key.J)||Down(Key.K))){
+                // Panorama looking from the west over the fountain toward the nave.
+                bool hill=Down(Key.K);
+                var view=hill?new Vector3(-145.24f,93.22f,-968.76f):new Vector3(68.3f,7.58f,-208.1f);
+                view.y=Town.Ground(view)+.12f;
+                Warp(view,hill?9:79);
+                pitch=hill?5:-20;
+                Say(hill?"Mirador norte   ·   J   Volver a la iglesia":"Plaza de la Iglesia   ·   Iglesia de la Transfiguración");
+            }
             Move(dt);
             gente?.Tick(dt);
             TrackCamera();
@@ -346,14 +358,19 @@ namespace TT
         void TrackCamera()=>PlaceCamera();
         void Move(float dt)
         {
-            var axes=phone?Vector3.zero:new Vector3((Held(Key.D)?1:0)-(Held(Key.A)?1:0),0,(Held(Key.W)?1:0)-(Held(Key.S)?1:0)).normalized;
-            float speed=running?6:3.34f;
+            var axes=phone||chatOpen?Vector3.zero:new Vector3((Held(Key.D)?1:0)-(Held(Key.A)?1:0),0,(Held(Key.W)?1:0)-(Held(Key.S)?1:0)).normalized;
+            float speed=running?Stride.RunSpeed:Stride.WalkSpeed;
             if(motor.isGrounded){floorSpeed=-2;safe=player.position;
-                if(!phone && Down(Key.Space) && (walk || !cargo.Loaded))floorSpeed=5.1f;}
+                if(!phone && !chatOpen && Down(Key.Space) && (walk || !cargo.Loaded))floorSpeed=5.1f;}
             floorSpeed=Mathf.Max(-30,floorSpeed-dt*18);
-            if(phone)stride=default;
+            if(phone||chatOpen)stride=default;
             var travel=stride.Step(player.rotation*axes*speed,dt,motor.isGrounded,!walk&&cargo.Loaded);
+            travel=Termino.Slide(player.position,travel,dt);
+            var prior=player.position;
             motor.Move((travel+Vector3.up*floorSpeed)*dt);
+            // A glancing collision can push the controller sideways past the edge.
+            if(Termino.Margin(player.position)<.08f && Termino.Margin(prior)>=.08f)
+                motor.Move(prior-player.position);
             if(floorSpeed< -20 || player.position.y< -410)Warp(safe+Vector3.up*.16f,yaw);
             float pace=new Vector2(motor.velocity.x,motor.velocity.z).magnitude;
             if(third){

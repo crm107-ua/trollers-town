@@ -42,6 +42,8 @@ type peer struct {
 	player       *Player
 	revision     int
 	resultSentAt float64
+	nextChat     time.Time
+	chatWarned   bool
 }
 type hub struct {
 	sync.Mutex
@@ -425,7 +427,7 @@ func (h *hub) websocket(w http.ResponseWriter, r *http.Request) {
 	start := time.Now()
 	messages := 0
 	for {
-		var c Command
+		var c wireCommand
 		if ws.ReadJSON(&c) != nil {
 			return
 		}
@@ -437,7 +439,11 @@ func (h *hub) websocket(w http.ResponseWriter, r *http.Request) {
 		if messages > 80 {
 			return
 		}
-		h.handle(p, c)
+		if c.Op == "chat" {
+			h.chat(p, c.Text)
+		} else {
+			h.handle(p, c.Command)
+		}
 	}
 }
 func (p *peer) write() {
@@ -479,7 +485,7 @@ func (h *hub) handler(public string) http.Handler {
 		h.Unlock()
 		w.Header().Set("Content-Type", "application/json")
 		w.Header().Set("Cache-Control", "no-store")
-		json.NewEncoder(w).Encode(map[string]any{"version": "0.10.0", "rooms": seats, "capacity": maxPlayers, "limit": maxRooms})
+		json.NewEncoder(w).Encode(map[string]any{"version": "0.11.0", "rooms": seats, "capacity": maxPlayers, "limit": maxRooms})
 	})
 	downloads := make(chan struct{}, 10)
 	mux.HandleFunc("/", func(w http.ResponseWriter, r *http.Request) {
@@ -548,6 +554,6 @@ func main() {
 	h := &hub{scene: scene, peers: map[*peer]bool{}}
 	go h.run()
 	srv := http.Server{Addr: *addr, Handler: h.handler(*root), ReadHeaderTimeout: 4 * time.Second, IdleTimeout: 30 * time.Second, WriteTimeout: 240 * time.Second, MaxHeaderBytes: 8192}
-	log.Printf("Trollers Town 0.10 · %s · %d ubicaciones · máximo %d salas de %d", *addr, len(scene.Spots), maxRooms, maxPlayers)
+	log.Printf("Trollers Town 0.11 · %s · %d ubicaciones · máximo %d salas de %d", *addr, len(scene.Spots), maxRooms, maxPlayers)
 	log.Fatal(srv.ListenAndServe())
 }

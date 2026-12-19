@@ -28,6 +28,12 @@ func TestKitDistribution(t *testing.T) {
 			}
 			continue
 		}
+		if !inTown(v, 2) {
+			if _, ok := r.loot[i]; ok {
+				t.Fatal("suministro fuera de Ibi", i)
+			}
+			continue
+		}
 		key := [2]int{int(math.Floor(v.X / 181)), int(math.Floor(v.Z / 181))}
 		districts[key] = districts[key] || r.loot[i] == kitKind
 	}

@@ -1,8 +1,15 @@
 # Dirección artística · Ibi a pie de calle
 
-**Objetivo**. Que alguien de Ibi pueda reconocer su calle al entrar por una esquina, encontrar su portal y distinguir a los miembros del grupo por la cara, la silueta y la forma de caminar. El acabado buscado es fotorrealista tanto de cerca como en movimiento. La versión 0.10 sigue siendo una interpretación 3D. Las alturas de pisos, los accesorios de las fachadas y los perfiles faciales requieren más referencias.
+**Objetivo**. Que alguien de Ibi pueda reconocer su calle al entrar por una esquina, encontrar su portal y distinguir a los miembros del grupo por la cara, la silueta y la forma de caminar. El acabado buscado es fotorrealista tanto de cerca como en movimiento. La versión 0.11 sigue siendo una interpretación 3D. Las alturas de pisos, los accesorios de las fachadas y los perfiles faciales requieren más referencias.
 
 ![La Palla desde la entrada sur, en Play](imagenes/Plaza2.png)
+
+## Plaza de la Iglesia y montañas en 0.11
+
+- En **Paseo libre**, pulsa **J**. La fachada se ve desde el oeste de la plaza. [PlazaIglesia.cs](../Trollers%20Town/Assets/Trollers/Runtime/PlazaIglesia.cs) adapta el bloque del templo del prefab. Busca las columnas y el friso, el reloj, las dos torres y sus arcos abiertos. La cúpula se aprecia mejor desde el lateral. Se conservan las colisiones del edificio base. Se consultaron [fotografías locales](https://www.tuscasasrurales.com/que-ver-en-ibi-315.htm), [la restauración del templo](https://www.plazatio.com/es/proyecto/restauracion-iglesia-de-la-transfiguracion-del-senor) y [una propuesta urbanística para la plaza](https://www.blesarqestudio.com/es/proyectos/urbanismo/plaza-de-la-iglesia-ibi). Esta última representa un proyecto.
+- Pulsa **K**. La vista del norte usa [Sierra.cs](../Trollers%20Town/Assets/Trollers/Runtime/Sierra.cs) y el sombreado de [la sierra](../Trollers%20Town/Assets/Trollers/Resources/Sierra.shader). El modelo de elevaciones Copernicus cubre 36 × 36 km. La separación entre muestras aumenta de 50 a 100 y 300 m. La proyección comprime la distancia lejana para conservar el contorno sin recortar cumbres con el plano de cámara. El perímetro jugable es menor que el relieve visible.
+- El Catastro aporta 12.055 partes de edificios. Sobre la primera lectura de la planta predominante se recuperan 902 volúmenes superiores. Las plantas y la forma de esos salientes se apoyan en datos. Las 1.649 ventanas adicionales, los materiales y las alturas en metros se estiman. En web la distancia de dibujo de la capa principal sube de 170 a 285 m y el suelo de 420 a 560 m.
+- [AmbienteUrbano.cs](../Trollers%20Town/Assets/Trollers/Runtime/AmbienteUrbano.cs) distribuye aparcabicis, buzones, jardineras, bolardos y otros elementos sobre aceras despejadas. Son decorativos. [Parajes.cs](../Trollers%20Town/Assets/Trollers/Runtime/Parajes.cs) agrupa vegetación en celdas de 80 m. El archivo incluye 60.054 ubicaciones recreadas según usos del suelo y alineaciones de OpenStreetMap. Las posiciones de cada árbol y objeto son aproximadas.
 
 ## Revisión de los cinco modos en 0.10
 

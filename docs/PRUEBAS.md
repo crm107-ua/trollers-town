@@ -73,6 +73,12 @@ En las pruebas por lotes de 0.8 en macOS, el índice de búsqueda del editor emi
 
 En una primera importación sin gráficos, Unity puede vaciar la lista temporal `m_RuntimeSettings.m_List` en `Assets/Settings/UniversalRenderPipelineGlobalSettings.asset`. Revisa el diff y deja ese cambio fuera de la propuesta si el trabajo no modifica el renderizado. Mantén siempre la configuración real de URP bajo control de versiones.
 
+## Entrega 0.11 · Navegador
+
+1. Carga desde el dominio. Comprueba el logotipo, la entrada a la portada y el nombre predeterminado de El Limón. En Paseo libre pulsa **J** y **K**. Revisa la plaza, las cumbres y el aviso dorado. Acércate al borde en diagonal para comprobar el deslizamiento lateral.
+2. En dos pestañas crea una sala, copia la invitación y únete con otro personaje. Pulsa **Intro**, escribe con acentos y activa el envío. El otro jugador debe ver el nombre del remitente y el mensaje. Comprueba que **Esc** cancele únicamente el texto. Abandona la primera pestaña y confirma el relevo de anfitrión.
+3. En Zombis normal con dos jugadores cuenta ocho infectados al inicio. Si se desconecta uno, conserva los infectados visibles y las bajas y recalcula los pendientes. Revisa la velocidad, el gasto de energía y la derrota colectiva.
+
 ## Entrega 0.10
 
 - **Anfitrión**. En cada modo crea una sala, completa sus cinco plazas e intenta entrar con un sexto cliente. Libera una plaza. Al salir el anfitrión debe cambiar la insignia sin cambiar de semilla. Cierra las demás conexiones y verifica en `/health` que la sala vuelva a cero.

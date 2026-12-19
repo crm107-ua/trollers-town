@@ -46,7 +46,7 @@ namespace TT
                 throw new InvalidOperationException("El suelo de la Palla no coincide con el origen.");
             if(!game.cam.allowHDR||!game.cam.GetUniversalAdditionalCameraData().renderPostProcessing)
                 throw new InvalidOperationException("El posprocesado de cámara está desactivado.");
-            var shaders=new[]{"Cielo","FachadasIbi","PlacaIbi","Bruma","Patina","Polen","Lluvia","Armas","Arboleda","RadarIbi","Infectado","Retrato","Huellas","Puro"};
+            var shaders=new[]{"Cielo","FachadasIbi","PlacaIbi","Bruma","Patina","Polen","Lluvia","Armas","Arboleda","RadarIbi","Infectado","Retrato","Huellas","Puro","Sierra","Parajes"};
             foreach(string id in shaders){
                 var shader=Resources.Load<Shader>(id);
                 if(!shader||!shader.isSupported||ShaderUtil.ShaderHasError(shader))

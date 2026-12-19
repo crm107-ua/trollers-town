@@ -258,7 +258,7 @@ namespace TT
             float blend=1-Exp(-12*dt);
             bool walking=speed>.05f && !sitting && !airborne;
             pace=Lerp(pace,walking?Clamp01(speed/.9f):0,blend);
-            sprint=Lerp(sprint,walking?InverseLerp(3.43f,5.75f,speed):0,blend);
+            sprint=Lerp(sprint,walking?InverseLerp(Stride.WalkSpeed,Stride.RunSpeed-.25f,speed):0,blend);
             hold=Lerp(hold,carrying?1:0,blend);
             jump=Lerp(jump,airborne?1:0,1-Exp(-17*dt));
             sit=Lerp(sit,sitting?1:0,1-Exp(-8*dt));
@@ -283,7 +283,7 @@ namespace TT
             float stride=strideMemory*(1+.023f*Sin(offset));
             stride*=1-.14f*Abs(heading.x)-.08f*hold-.09f*Max(0,-heading.z);
             if(walking) cycle=Repeat(cycle+Min(2.23f,speed/stride)*dt,1);
-            runBlend=Lerp(runBlend,InverseLerp(1.71f,3.34f,speed),1-Exp(-13*dt));
+            runBlend=Lerp(runBlend,InverseLerp(1.71f,Stride.WalkSpeed,speed),1-Exp(-13*dt));
             float duty=Lerp(Lerp(.586f,.37f,runBlend),.235f,sprint);
             duty=Min(duty,.774f/stride);
             Footfall(0,dt,stride,duty);

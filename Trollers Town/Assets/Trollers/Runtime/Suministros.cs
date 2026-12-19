@@ -47,6 +47,7 @@ namespace TT
             }
             foreach(int i in order){
                 var p=locations.spots[i];
+                if(Termino.Margin(p)<2)continue;
                 if(cells.Add(new Vector2Int(FloorToInt(p.x/181),FloorToInt(p.z/181))))
                     drops.Add(new Drop{Site=i,Kind=random.Next(10)<4?5:random.Next(5)});
             }

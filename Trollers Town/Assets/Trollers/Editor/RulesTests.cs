@@ -197,11 +197,11 @@ namespace TT
             n.cards.AddRange(new[] { "C1", "C2", "R1" });
             Check(n.CanRun(true), "Fuerza ministerial");
             Step(n, 5, run: true);
-            Near(n.energy, 52, "Coste de Zapatillas de viernes");
+            Near(n.energy, 70, "Coste de Zapatillas de viernes");
             Step(n, 1);
-            Near(n.energy, 52, "Un segundo de recuperación diferida");
-            Step(n, 2);
-            Near(n.energy, 74.5f, "Regeneración con Poleo bendecido");
+            Near(n.energy, 77, "Recuperación tras seis décimas de espera");
+            Step(n, 1);
+            Near(n.energy, 94.5f, "Regeneración con Poleo bendecido");
             return $"Reglas de la noche · {assertions} comprobaciones correctas, 100 semillas, 3 ministros, 30 y 60 fps, perfil temporal.";
         }
     }

@@ -63,7 +63,7 @@ func (r *Room) entryPoint(p *Player) (Point, bool) {
 	var best Point
 	consider := func(v Point, penalty float64) {
 		dist := distance(origin, v)
-		if dist < 3.2 || dist > 33 {
+		if !inTown(v, 1) || dist < 3.2 || dist > 33 {
 			return
 		}
 		nearest := dist
@@ -80,7 +80,7 @@ func (r *Room) entryPoint(p *Player) (Point, bool) {
 				return
 			}
 		}
-		value := r.rng.Float64()*7 - math.Abs(15-dist) - 3*max(0, 8-nearest) - penalty
+		value := r.rng.Float64()*7 - math.Abs(13-dist) - 3*max(0, 8-nearest) - penalty
 		if value > score && r.scene.clear(v, origin) {
 			best, score = v, value
 		}
@@ -295,7 +295,7 @@ func (r *Room) teamSpawn(p *Player, plaza Point) Point {
 	best := math.Inf(1)
 	pos := at // valid accepted position if a narrow street has no other spot
 	consider := func(v Point) {
-		if math.Abs(v.Y-at.Y) > 3 || !r.scene.clear(at, v) {
+		if !inTown(v, .4) || math.Abs(v.Y-at.Y) > 3 || !r.scene.clear(at, v) {
 			return
 		}
 		for _, q := range r.players {

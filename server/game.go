@@ -52,6 +52,9 @@ func loadScene(path, walls string) (*Scene, error) {
 	}
 	s.sites = make(map[[2]int][]int)
 	for i, p := range s.Spots {
+		if !inTown(p, 2) {
+			continue
+		}
 		key := [2]int{cell(p.X), cell(p.Z)}
 		s.sites[key] = append(s.sites[key], i)
 	}
@@ -169,6 +172,9 @@ func newRoom(code, seed int, s *Scene) *Room {
 	for _, i := range r.rng.Perm(len(s.Spots) - s.Central) {
 		idx := i + s.Central
 		p := s.Spots[idx]
+		if !inTown(p, 2) {
+			continue
+		}
 		key := [2]int{int(math.Floor(p.X / 181)), int(math.Floor(p.Z / 181))}
 		if seen[key] {
 			continue
@@ -268,7 +274,7 @@ func (r *Room) tick(now float64) {
 			j := r.rng.Intn(len(r.scene.Spots)-r.scene.Central) + r.scene.Central
 			if d.site < r.scene.Central {
 				j = 8 + r.rng.Intn(r.scene.Central-8)
-			} else if distance(r.scene.Spots[j], r.scene.Spots[d.site]) > 180 {
+			} else if !inTown(r.scene.Spots[j], 2) || distance(r.scene.Spots[j], r.scene.Spots[d.site]) > 180 {
 				continue
 			}
 			if _, taken := r.loot[j]; !taken && !r.kitSites[j] {
@@ -321,7 +327,7 @@ func (r *Room) apply(p *Player, c Command, now float64) {
 	switch c.Op {
 	case "move":
 		v := Point{c.X, c.Y, c.Z}
-		if math.Abs(v.X) > 3000 || math.Abs(v.Z) > 3000 || math.Abs(v.Y) > 900 || math.Abs(c.Yaw) > 1e7 || math.Abs(c.Pitch) > 89 {
+		if !inTown(v, 0) || math.Abs(v.Y) > 900 || math.Abs(c.Yaw) > 1e7 || math.Abs(c.Pitch) > 89 {
 			return
 		}
 		r.move(p, v, now)
@@ -454,7 +460,7 @@ func (r *Room) apply(p *Player, c Command, now float64) {
 // The independent 3D allowance also covers the vertical part of a jump.
 func (p *Player) recoverEnergy(now float64) {
 	if dt := now - max(p.regenAt, p.energyAt); dt > 0 {
-		p.Energy = min(100, p.Energy+16*dt)
+		p.Energy = min(100, p.Energy+21*dt)
 	}
 	p.energyAt = now
 	if p.Energy >= 20 {
@@ -465,13 +471,13 @@ func (r *Room) move(p *Player, v Point, now float64) {
 	p.recoverEnergy(now)
 	dt := max(0, now-p.moveTime)
 	p.moveTime = now
-	p.budget = min(3.75, p.budget+dt*7.4)
-	p.walkBudget = min(1.8, p.walkBudget+dt*3.55)
-	speed := 6.35
+	p.budget = min(4.5, p.budget+dt*9.4)
+	p.walkBudget = min(1.85, p.walkBudget+dt*4.25)
+	speed := 7.92
 	if p.exhausted {
-		speed = 3.55
+		speed = 4.25
 	}
-	p.sprintBudget = min(3.4, p.sprintBudget+dt*speed)
+	p.sprintBudget = min(3.95, p.sprintBudget+dt*speed)
 	a := p.position()
 	d := distance(v, a)
 	horizontal := math.Hypot(v.X-a.X, v.Z-a.Z)
@@ -481,8 +487,8 @@ func (r *Room) move(p *Player, v Point, now float64) {
 	p.budget -= d
 	p.sprintBudget -= horizontal
 	if excess := horizontal - p.walkBudget; excess > 0 && !p.exhausted {
-		p.Energy = max(0, p.Energy-excess*6.8)
-		p.regenAt = now + .8
+		p.Energy = max(0, p.Energy-excess*2.35)
+		p.regenAt = now + .56
 		if p.Energy <= 0 {
 			p.exhausted = true
 			p.sprintBudget = min(p.sprintBudget, .75)

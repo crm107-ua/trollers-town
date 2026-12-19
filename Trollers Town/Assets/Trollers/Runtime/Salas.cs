@@ -24,7 +24,8 @@ namespace TT
         }
         [Serializable] sealed class RoomPacket
         {
-            public string Op,Error;
+            public string Op,Error,Text,Nick;
+            public int Actor;
             public int Room,Id,Seed,Rev,Host;
             public float Age;
             public int[] Rooms,Modes,Taken,Difficulties,Seeds;
@@ -75,6 +76,7 @@ namespace TT
 
         void DisconnectRoom()
         {
+            ClearChat();
             roomHost=0;PublishInvite("");
             socket?.Dispose();socket=null;
             lobbySeats=lobbyModes=takenMasks=lobbyDifficulties=lobbySeeds=null;
@@ -126,6 +128,7 @@ namespace TT
                 if(message==null)break;
                 lastEvent=time;
                 var packet=JsonUtility.FromJson<RoomPacket>(message);
+                if(packet.Op=="chat"||packet.Op=="chatWait"){ReadChat(packet);continue;}
                 if(packet.Difficulties!=null&&packet.Difficulties.Length==3)lobbyDifficulties=packet.Difficulties;
                 if(packet.Seeds!=null&&packet.Seeds.Length==3)lobbySeeds=packet.Seeds;
                 if(packet.Taken!=null&&packet.Taken.Length==3)takenMasks=packet.Taken;
@@ -156,6 +159,7 @@ namespace TT
             foreach(var actor in p.Players)if(actor.Id==p.Id)me=actor;
             if(me==null)return;
             if(myState==null){
+                ClearChat();
                 StartRun(p.Seed,me.Actor,true,true);
                 roomNumber=p.Room;joining=editingNick=false;coOp=p.Mode==1;
                 roomDifficulty=p.Difficulty;ClearInvite();
@@ -166,7 +170,7 @@ namespace TT
                 var crowd=run.Find("Vecindario");
                 if(crowd)crowd.gameObject.SetActive(false);
                 gente=null;
-                Say("I   Invitar     ·     Tab   Jugadores     ·     V   Cámara     ·     E   Recoger");
+                Say("Intro   Chat    ·    I   Invitar    ·    Tab   Jugadores    ·    V   Cámara");
             }
             if(me.Actor!=role){
                 SwitchActor(me.Actor);PlayerPrefs.SetInt("tt_actor",role);PlayerPrefs.Save();
@@ -241,7 +245,7 @@ namespace TT
             Vector3 velocity=(t.position-last)/Max(.001f,dt);velocity.y=0;
             Vector3 grip=t.TransformPoint(-.04f,1.35f-Sin(a.Pitch*Deg2Rad)*.36f,.577f-o.recoil*.09f);
             o.figure.loadPoint=grip;
-            o.figure.Animate(dt,Min(6,velocity.magnitude),true,false,t.InverseTransformDirection(velocity),false,a.Pitch);
+            o.figure.Animate(dt,Min(Stride.RunSpeed,velocity.magnitude),true,false,t.InverseTransformDirection(velocity),false,a.Pitch);
             o.gun.Select(a.Gun);
             o.gun.Pose(grip+t.rotation*new Vector3(.169f,.016f,-.087f),t.rotation*Quaternion.Euler(a.Pitch,0,0),o.recoil,a.Reload,flash&&o.recoil>.59f,false,false);
             o.recoil=Max(0,o.recoil-7*dt);
@@ -282,9 +286,10 @@ namespace TT
             else Text(914,37,324,35,(opponents.Count+1)+" / "+RoomCapacity+"     ·     "+myState.Deaths+" CAÍDAS",16,Ivory,true,TextAnchor.MiddleRight);
             if(!endOfWaves){
                 var rect=InviteArea;
-                ShareControl(rect.x,rect.y,rect.width,rect.height,Cursor.lockState!=CursorLockMode.Locked);
+                ShareControl(rect.x,rect.y,rect.width,rect.height,!chatOpen&&Cursor.lockState!=CursorLockMode.Locked);
+                ChatHUD();
             }
-            if(Event.current.type==EventType.Repaint&&(endOfWaves||!Held(Key.Tab)))ScoreHUD();
+            if(Event.current.type==EventType.Repaint&&(endOfWaves||chatOpen||!Held(Key.Tab)))ScoreHUD();
             if(!endOfWaves&&myState.Shield>0)Center(414,88,452,27,"Protección   "+CeilToInt(myState.Shield)+" s",17,Mint);
             if(e.hp<=0){
                 if(coOp)return;
@@ -293,7 +298,7 @@ namespace TT
                 Center(420,363,440,35,"Reaparición en "+Max(1,CeilToInt(myState.Dead))+" s",18,Mint);
                 return;
             }
-            if(Event.current.type==EventType.Repaint&&!Held(Key.Tab)&&!endOfWaves)NamesHUD();
+            if(Event.current.type==EventType.Repaint&&(chatOpen||!Held(Key.Tab))&&!endOfWaves)NamesHUD();
         }
     }
 }

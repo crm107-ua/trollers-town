@@ -1,4 +1,4 @@
-# Relevo de desarrollo · 0.10.0
+# Relevo de desarrollo · 0.11.0
 
 **Punto de entrada** · Abre `Trollers Town` con Unity 6000.7.1f1 y selecciona **Trollers → Abrir el viernes**. Usa la semilla **2712**. En un equipo nuevo consulta [Montaje](MONTAJE.md). Para continuar con un asistente, empieza por [AGENTS.md](../AGENTS.md).
 
@@ -18,7 +18,11 @@
 - **Gráficos**. Al revisar personajes compara [los retratos](PERSONAJES.md) con la misma luz. En [La Palla](DIRECCION-ARTISTICA.md) usa el encuadre fijo. Comprueba los impactos en suelo inclinado y esquinas. Los efectos de balas son locales y la puntuación se decide en el servidor.
 - **Audio e iluminación**. Comprueba una partida de Zombis sin tocar la luz. Vuelve al paseo y asegúrate de que conserva la hora elegida.
 
-## Prueba de entrega 0.10.0
+## Prueba de entrega 0.11.0
+
+Usa dos navegadores con personajes distintos. Prueba **Intro** para enviar un mensaje con acentos y comprueba la firma y el aislamiento de sala. Al cerrar el primer cliente el segundo debe recibir la insignia **HOST**. Al cerrar el último, el enlace queda caducado. En Zombis normal prueba el salto de cuatro a ocho infectados al incorporarse un segundo jugador antes de la primera oleada. Si ya hay bajas, comprueba los pendientes en [el servidor](../server/README.md).
+
+En Paseo libre usa **J** para revisar el templo y **K** para comprobar la continuidad de las montañas. En el mirador camina hacia el norte hasta ver el borde dorado. Repite al anochecer con **U**. El territorio de juego se edita en `Termino.cs` y `server/termino.go` de forma conjunta.
 
 Para probar en una red local, extrae el ZIP WebGL en `Builds/Web/` y ejecuta `go run .` desde `server/`. Abre [el servidor local](http://127.0.0.1:4644/) en el navegador. El botón **Túnel local** de escritorio usa también ese puerto. En ambos clientes elige **Todos contra todos** o **Zombis** y selecciona el mismo número. Para un ensayo automatizado usa [la sonda competitiva](../server/cmd/probe/main.go), [la cooperativa](../server/cmd/horde/main.go), [la de reanimación](../server/cmd/revive/main.go) y [la de invitaciones](../server/cmd/invite/main.go). La campaña sigue disponible sin red.
 

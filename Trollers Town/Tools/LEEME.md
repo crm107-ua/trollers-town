@@ -18,6 +18,14 @@ En `Tools/Cartografia` se usaron Python 3.14, shapely, networkx, pyproj, scipy, 
 
 Desde `Cartografia`, ejecuta `python generate.py`. Revisa `report.json`, los anclajes y los nombres de las rutas. En la copia del proyecto sustituye `Assets/Trollers/Runtime/AtlasRoads.cs` y `Assets/Trollers/Editor/IbiCartografia.bytes` por los archivos generados. Para reconstruir el prefab, usa nombres de salida nuevos para Model y Meshes en `Workshop.cs`. Con una escena guardada y la reproducción detenida, ejecuta `TT.Workshop.Install()` en el editor. Esta operación regenera las escenas Viernes y CascoAntiguo y actualiza la lista de compilación. Vuelve a verificar accesos, recogidas, servicios y recorrido en Play.
 
+## Plantas adicionales y horizonte
+
+Tras convertir los edificios y preparar la cartografía, ejecuta desde la carpeta del proyecto `python3 Tools/Volumenes.py Assets/Trollers Tools/Cartografia/buildings`. El script intersecta las partes que tienen más plantas con las cubiertas del mapa y produce `Resources/Alturas.bytes`. Usa Shapely 2.1, NumPy y mapbox-earcut. El archivo conserva índices de dibujo y alturas sin referencias de parcela.
+
+`Resources/RelieveIbi.bytes` contiene una cuadrícula de 289 × 289 con cinco bytes por muestra. [Sierra.cs](../Assets/Trollers/Runtime/Sierra.cs) define la distancia y escala. `Resources/Bancales.bytes` guarda la distribución de la vegetación descrita en la [guía visual](../../docs/DIRECCION-ARTISTICA.md). Los tres recursos se incluyen en el repositorio y no requieren una descarga al arrancar.
+
+Desde `Tools/Cartografia` ejecuta `python3 relieve.py` para la sierra y `python3 bancales.py` para la vegetación. Si quieres usar la cartografía recién generada, añade `--mapa ../Generado/Editor/IbiCartografia.bytes` al segundo comando. Ambos escriben por defecto en `Tools/Generado/Resources`. Consulta las entradas y las versiones de las dependencias en cada script. Estas dos herramientas se reconstruyeron a partir de las órdenes originales. Compara los resultados con los recursos de la entrega antes de sustituirlos.
+
 ## Señalización y cotas
 
 Desde la carpeta del proyecto usa `python3 Tools/Cartografia/signs.py Tools/Cartografia/base.json Tools/Generado/Senales.json` con el extracto OSM y la carpeta de salida ya creada. Compara tipos, posiciones y orientación antes de sustituir `Assets/Trollers/Resources/Senales.json`. Conserva su atribución y su metadato. El recurso distribuido contiene 172 referencias. Se instalan 168 tras el filtrado. La prueba **Comprobar todas las rasantes de Ibi** se puede ejecutar sobre el prefab sin regenerarlo. Consulta [fachadas](../../docs/FACHADAS.md).

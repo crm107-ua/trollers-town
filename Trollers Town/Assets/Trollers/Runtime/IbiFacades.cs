@@ -10,6 +10,7 @@ namespace TT
     public sealed class IbiFacades : MonoBehaviour
     {
         const float Cell=18, Reach=48, Retain=68;
+        readonly List<Mesh> upperFloors=new List<Mesh>();
         readonly List<Sector> sectors=new List<Sector>();
         readonly IbiGrade grade=new IbiGrade();
         sealed class Sector
@@ -90,6 +91,7 @@ namespace TT
                 }
                 mr.sharedMaterial=atlas;
             }
+            FacadeRelief.UpperFloors(transform,details,upperFloors);
             Refresh(new Vector2(cam.transform.position.x,cam.transform.position.z));
             for(int i=0;i<3 && pending.Count>0;i++) Construct();
         }
@@ -260,6 +262,7 @@ namespace TT
         {
             foreach(var t in active)if(t.mesh)Destroy(t.mesh);
             foreach(var sector in sectors)if(sector.shell)sector.Release();
+            foreach(var mesh in upperFloors)if(mesh)Destroy(mesh);
             if(atlas)Destroy(atlas);
             if(details)Destroy(details);
         }

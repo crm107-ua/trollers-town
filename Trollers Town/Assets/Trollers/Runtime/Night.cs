@@ -136,19 +136,19 @@ namespace TT
                 "Sed alta. Bebe de la cantimplora.");
             double exertion = running && actor == Cabinet.Juan ? .65
                 : moving && !running && actor == Cabinet.Pepe ? .60 : 1;
-            f = Increase(f, dt * (running ? 10 : 4) / 60 * exertion, "Cansancio alto. Busca un banco.");
+            f = Increase(f, dt * (running ? 7 : 4) / 60 * exertion, "Cansancio alto. Busca un banco.");
             b = Increase(b, dt * 2.5 / 60, "Vejiga llena. Busca un aseo.");
             if (running)
             {
-                stamina -= dt * 12 * (Has("C2") ? .8 : 1) * (thirst >= 85 ? 1.3 : 1)
+                stamina -= dt * 7.5 * (Has("C2") ? .8 : 1) * (thirst >= 85 ? 1.3 : 1)
                     * (actor == Cabinet.Martin ? .8 : 1);
-                regenAfter = seconds + dt + 1;
+                regenAfter = seconds + dt + .6;
                 if (stamina <= 0) winded = true;
             }
             else
             {
                 double active = Math.Max(0, seconds + dt - Math.Max(regenAfter, seconds));
-                stamina += active * 9 * (Has("C1") ? 1.25 : 1) * (hunger >= 85 ? .7 : 1)
+                stamina += active * 14 * (Has("C1") ? 1.25 : 1) * (hunger >= 85 ? .7 : 1)
                     * (actor == Cabinet.Ivan ? 1.25 : 1);
                 if (stamina >= 12) winded = false;
             }

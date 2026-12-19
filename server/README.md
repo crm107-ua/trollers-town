@@ -1,4 +1,4 @@
-# Servidor de Trollers Town · 0.10.0
+# Servidor de Trollers Town · 0.11.0
 
 Un binario de Go sirve la [compilación WebGL](../docs/WEB.md) y mantiene **3 salas de hasta 5 jugadores cada una** compartidas por **Todos contra todos** y **Zombis**. Al crear una sala se fija su modo. Cada personaje solo puede estar reservado por un jugador en esa sala. Las salas viven en memoria y se liberan al salir el último jugador o, en Zombis, como máximo 50 segundos después de la derrota. Reiniciar el proceso corta las conexiones y pierde las partidas activas. Usa una sola instancia de PM2 para que todas las conexiones compartan las salas.
 
@@ -69,7 +69,7 @@ La tabla recoge las rutas previstas para la publicación. El cliente web intenta
 | Ruta pública configurada | Respuesta esperada |
 |---|---|
 | `https://game.trollers.es/` | Portada y recursos incluidos en la lista `mimeOf`. Los estáticos admiten GET y HEAD. |
-| `https://game.trollers.es/health` | JSON sin caché. Por ejemplo, `{"version":"0.10.0","rooms":[2,0,1],"capacity":5,"limit":3}`. Cada posición de `rooms` cuenta jugadores conectados. |
+| `https://game.trollers.es/health` | JSON sin caché. Por ejemplo, `{"version":"0.11.0","rooms":[2,0,1],"capacity":5,"limit":3}`. Cada posición de `rooms` cuenta jugadores conectados. |
 | `wss://game.trollers.es/v1` | Mensajes JSON de texto. En desarrollo local usa `ws://127.0.0.1:4644/v1`. |
 
 Al conectar se recibe `lobby` y, mientras se permanezca en la antesala, una actualización por segundo. Los mensajes `lobby`, `error` y `state` incluyen cinco listas de tres elementos. Para una sala `Room` de 1 a 3, usa el índice `i = Room - 1`.
@@ -92,6 +92,7 @@ El ejemplo crea una partida de **Zombis** en dificultad Difícil en la primera s
 | `create` | Envía `Room`, `Actor` y `Mode`. Puedes añadir `Nick` y, en Zombis, `Difficulty`. El servidor crea la partida en una sala libre y asigna `Seed`. El modo predeterminado es 0. |
 | `join` | Envía `Room` y `Actor`. Admite `Nick` opcional y `Seed` al entrar por invitación. Conserva el modo y la dificultad originales. El primer `state` confirma la entrada o creación. |
 | `actor` | Envía `Actor` durante una partida. El cambio a un personaje libre deja disponible el anterior. Se confirma en `Players`. |
+| `chat` | Envía `Text` con hasta 96 caracteres. El servidor obtiene identidad y sala del socket. |
 | `move` | Envía `Life`, `X`, `Y`, `Z`, `Yaw` y `Pitch`. Posición en metros y orientación en grados. Se ignora `Actor`. |
 | `take` | Envía `Life` y `Site`. Se exige un objeto disponible a 2,65 m o menos y visibilidad hasta él. |
 | `revive` | Solo en Zombis. Envía tu `Life` actual y en `Target` el `Id` del compañero caído. |
@@ -123,6 +124,12 @@ La simulación emite `state` hasta **16 veces por segundo**. Cada mensaje identi
 
 Cuando cambia `Rev`, sustituye la lista de objetos por `Loot`. Entre revisiones conserva la anterior. Cada entrada asocia `Site`, índice desde cero en `spots`, con `Kind`. Los tipos 0 a 4 son armas, el 5 es munición y el 6 es un botiquín exclusivo de **Zombis**. El servidor programa la reposición ordinaria tras 18 a 30 segundos. En **Zombis**, los suministros adicionales se renuevan al comenzar cada ronda. Si el cliente se retrasa, puede saltarse fotogramas de estado.
 
+### Mensajes y límites
+
+[chat.go](chat.go) envía un mensaje a los miembros de la partida en curso. El emisor también recibe el mensaje confirmado. El campo `Op` vale `chat` y los campos de salida son `Room`, `Seed`, `Id`, `Actor`, `Nick` y `Text`. Hay un aviso `chatWait` si se supera un mensaje por segundo en una conexión. El servidor no almacena conversaciones.
+
+El perímetro convexo de [termino.go](termino.go) y [Termino.cs](../Trollers%20Town/Assets/Trollers/Runtime/Termino.cs) usa los mismos ocho vértices en metros. Se conservan los índices de Armeros y se omiten los sitios con menos de dos metros de margen. El cliente desliza al jugador a lo largo del borde. El servidor rechaza salidas, filtra apariciones y valida los desplazamientos con tolerancia de red sobre 4,1 y 7,6 m/s.
+
 ### Relevo del anfitrión
 
 El servidor ordena los identificadores por admisión y calcula `Host` como el menor `Id` aún presente en la sala. El campo se emite en cada estado. No depende del apodo, el personaje, la salud ni la persona que conserva la pestaña en primer plano. El cliente no puede enviar una orden para convertirse en anfitrión.
@@ -152,12 +159,12 @@ El valor de `Difficulty` se decide al crear una sala de Zombis. El valor predete
 
 | Nivel | `Difficulty` | Cantidad | Salud | Daño | Velocidad | Tope de velocidad | Intervalo de aparición | Intervalo entre golpes |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
-| Fácil | 1 | 75 % | 78 % | 72 % | 82 % | 3,90 m/s | 124 % | 1,43 s |
-| Normal | 0 | 100 % | 100 % | 100 % | 100 % | 4,65 m/s | 100 % | 1,23 s |
-| Difícil | 2 | 125 % | 118 % | 129 % | 116 % | 4,95 m/s | 86 % | 1,11 s |
-| Extrema | 3 | 150 % | 141 % | 164 % | 133 % | 5,25 m/s | 72 % | 0,96 s |
+| Fácil | 1 | 75 % | 78 % | 72 % | 73 % | 4,10 m/s | 115 % | 1,34 s |
+| Normal | 0 | 100 % | 100 % | 100 % | 100 % | 5,25 m/s | 79 % | 0,98 s |
+| Difícil | 2 | 125 % | 118 % | 129 % | 114 % | 5,62 m/s | 68 % | 0,87 s |
+| Extrema | 3 | 150 % | 141 % | 164 % | 127 % | 5,92 m/s | 57 % | 0,77 s |
 
-En todos los niveles hay un máximo de 160 infectados por ronda y 24 simultáneos. El intervalo de aparición tiene un mínimo de 0,21 segundos. Durante la cuenta atrás se recalcula la cantidad de infectados según el número de jugadores. Las reglas de reanimación y los límites de suministros se mantienen.
+En todos los niveles hay un máximo de 160 infectados por ronda y 24 simultáneos. El intervalo de aparición tiene un mínimo de 0,21 segundos. Cada vez que cambia la composición del grupo se recalculan las apariciones pendientes descontando bajas y enemigos visibles. Los caídos siguen contando mientras permanezcan en la sala. La cifra base es `jugadores × (4 + 2 × (ronda − 1))`. La velocidad base de los enemigos es 2,45–3,41 m/s más 0,135 m/s por ronda hasta el tope de cada nivel. Las reglas de reanimación y los límites de suministros se mantienen.
 
 ### Rondas de Zombis
 
@@ -203,7 +210,7 @@ Después de exportar, repite las pruebas y reconstruye el cliente. Publica el cl
 Los comandos suponen una compilación nativa en Linux, PM2 disponible y permiso de escritura en la carpeta de publicación. Desde la raíz del proyecto, prepara la versión privada y copia únicamente la salida web y sus atribuciones al directorio público. El servidor lee los datos de geometría desde la versión privada.
 
 ```sh
-release="$HOME/.local/share/trollers-town/0.10.0"
+release="$HOME/.local/share/trollers-town/0.11.0"
 public="/var/www/html/trollers-town"
 install -d -m 750 "$release"
 (cd server && CGO_ENABLED=0 go build -mod=readonly -trimpath -o "$release/trollers-server" .)

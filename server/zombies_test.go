@@ -103,20 +103,20 @@ func TestSprint(t *testing.T) {
 			r.tick(now)
 		}
 	}
-	walk(5*tickHz, 3.34)
-	if p.Energy != 100 || math.Abs(p.X-16.7) > .01 {
+	walk(5*tickHz, 4.1)
+	if p.Energy != 100 || math.Abs(p.X-20.5) > .01 {
 		t.Fatal("andar", p.State)
 	}
-	walk(7*tickHz, 6)
+	walk(13*tickHz+8, 7.6)
 	if !p.exhausted || p.Energy >= 20 {
 		t.Fatal("esprint sin límite", p.State)
 	}
 	x := p.X
-	walk(tickHz, 6)
-	if p.X-x >= 5 {
+	walk(tickHz, 7.6)
+	if p.X-x >= 5.25 {
 		t.Fatal("velocidad agotada")
 	}
-	walk(8*tickHz, 3.34)
+	walk(8*tickHz, 4.1)
 	if p.exhausted || p.Energy != 100 {
 		t.Fatal("no se recuperó", p.State)
 	}
@@ -139,11 +139,11 @@ func TestCoop(t *testing.T) {
 	a, b := r.players[1], r.players[2]
 	base := len(r.List)
 	r.tick(3)
-	if r.Break != 1 || r.waiting != 6 || r.Wave != 1 || len(r.zombies) != 0 {
+	if r.Break != 1 || r.waiting != 8 || r.Wave != 1 || len(r.zombies) != 0 {
 		t.Fatal("cuenta atrás")
 	}
 	r.tick(4)
-	if r.Break != 0 || len(r.zombies) != 1 || r.waiting != 5 || len(r.List) <= base || len(r.extra) > 24 {
+	if r.Break != 0 || len(r.zombies) != 1 || r.waiting != 7 || len(r.List) <= base || len(r.extra) > 24 {
 		t.Fatal("inicio")
 	}
 	// Deliberate shot through a partner cannot harm them.
@@ -196,7 +196,7 @@ func TestCoop(t *testing.T) {
 	if b.HP != 100 || b.Life != 2 || b.Revives != 1 || r.Break != 0 || b.Shield <= 0 {
 		t.Fatal("reanimación", b.State)
 	}
-	if r.zombies[0].MaxHP <= 54 || r.waiting+len(r.zombies) <= 6 {
+	if r.zombies[0].MaxHP <= 54 || r.waiting+len(r.zombies) != 12 {
 		t.Fatal("dificultad")
 	}
 	for k := 0; k < 200; k++ {
@@ -329,7 +329,7 @@ func TestCoopAwayFromPlaza(t *testing.T) {
 	a, b := r.players[1], r.players[2]
 	var remote Point
 	for _, p := range s.Spots {
-		if math.Hypot(p.X, p.Z) > 600 {
+		if inTown(p, 30) && math.Hypot(p.X, p.Z) > 600 {
 			remote = p
 			break
 		}
@@ -364,7 +364,7 @@ func TestHordeStyles(t *testing.T) {
 			t.Fatal("sin enemigo")
 		}
 		z := r.zombies[0]
-		if z.Style < 0 || z.Style > 5 || z.Speed < 1.3 || z.Speed > 1.901 || z.HP != 54 {
+		if z.Style < 0 || z.Style > 5 || z.Speed < 2.45 || z.Speed > 3.411 || z.HP != 54 {
 			t.Fatal("estilo o dificultad", z)
 		}
 		mask |= 1 << z.Style

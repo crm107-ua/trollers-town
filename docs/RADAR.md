@@ -2,6 +2,8 @@
 
 El minimapa muestra la calle desde arriba y gira con el personaje. La flecha turquesa indica tu posición. El extremo rojo de la brújula apunta al norte y la cifra de la esquina superior derecha indica el rumbo en grados. La barra inferior del plano mide 10 m en horizontal. La cámara está inclinada, así que las distancias verticales de la imagen se ven algo acortadas.
 
+El perímetro jugable se dibuja en dorado. El aviso numérico se activa al estar a menos de 48 m. Para verlo en el navegador pulsa **K** en Paseo libre. Si cambias el polígono, revisa [Termino.cs](../Trollers%20Town/Assets/Trollers/Runtime/Termino.cs) y [termino.go](../server/termino.go) en el mismo cambio.
+
 ## Cómo orientarse
 
 Camina con **WASD** y gira con el **ratón**. Pulsa **V** para cambiar de cámara sin alterar el rumbo del plano. Fuera del combate, **Tab** abre el móvil para consultar el itinerario completo. Consulta los [controles del juego](../LEEME.md) para el resto de acciones.
