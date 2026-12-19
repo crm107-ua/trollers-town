@@ -11,7 +11,7 @@
 | Ibi | 1.141 trazados, 6.171 contornos simplificados y ocho rutas a pie | [Estado del mapa](../ESTADO.md) y [StreetChecks](../Trollers%20Town/Assets/Trollers/Editor/StreetChecks.cs) |
 | Entrega | Mac universal, Windows x64 y Windows ARM64 | [Aplicaciones](../Builds/README.md) y [sumas de integridad](../Builds/Paquetes/SHA256SUMS) |
 
-En un clon sin caché previa, el editor completó las 758 comprobaciones de reglas con un perfil temporal. La validación en Play del hito incluyó 108 poses y 18 cambios con carga. Las simulaciones de recorrido largo desactivaron la IA y dirigieron la cámara automáticamente. La guía de [pruebas](PRUEBAS.md) separa estos ensayos de una partida humana.
+En un clon descargado por HTTPS desde GitHub, el editor completó las 758 comprobaciones de reglas con un perfil temporal. En una segunda copia se generó Windows ARM64 sin errores y se verificó la arquitectura del ejecutable. La ejecución en Windows sigue pendiente. La validación en Play del hito incluyó 108 poses y 18 cambios con carga. Las simulaciones de recorrido largo desactivaron la IA y dirigieron la cámara automáticamente. La guía de [pruebas](PRUEBAS.md) separa estos ensayos de una partida humana.
 
 ## Próximas tareas propuestas
 

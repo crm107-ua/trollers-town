@@ -6,7 +6,7 @@ Es viernes en Ibi. Son las 20:00. Tienes que recoger la cena, comprar bebidas y 
 
 ## Abrir el juego
 
-En el repositorio puedes [descargar la aplicación de tu plataforma](Builds/README.md). Si recibiste un ZIP, extrae todo su contenido antes de empezar.
+En el repositorio puedes [descargar la aplicación de tu plataforma](https://github.com/crm107-ua/trollers-town/blob/main/Builds/README.md). Si recibiste un ZIP, extrae todo su contenido antes de empezar.
 
 - **Mac con chip de Apple o procesador Intel**. Abre `Builds/Mac/Trollers Town.app`.
 - **Windows x64**. Abre `Builds/Windows/Trollers Town.exe`. Mantén el ejecutable, la carpeta de datos y las bibliotecas juntos.

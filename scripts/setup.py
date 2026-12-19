@@ -19,7 +19,7 @@ def main():
     mode.add_argument("--rules", action="store_true", help="ejecutar pruebas de reglas con el editor cerrado")
     parser.add_argument("--unity", help="ruta del ejecutable de Unity o de Unity.app")
     args = parser.parse_args()
-    root = subprocess.check_output(["git", "rev-parse", "--show-toplevel"], cwd=ROOT, text=True).strip()
+    root = subprocess.check_output(["git", "rev-parse", "--show-toplevel"], cwd=ROOT, encoding="utf-8").rstrip("\r\n")
     if Path(root).resolve() != ROOT:
         raise ValueError("Ejecuta este script en un clon de trollers-town.")
     run("git", "lfs", "version")
@@ -30,7 +30,7 @@ def main():
     run(sys.executable, "scripts/check.py", *(["--packages"] if args.packages else []))
     for action in ACTIONS:
         validate(action)
-    print("Preparado. Abre Trollers Town en Unity Hub y elige Trollers → Abrir el viernes.", flush=True)
+    print("Preparado. Abre Trollers Town en Unity Hub y elige Trollers / Abrir el viernes.", flush=True)
     if args.open or args.rules:
         if (PROJECT / "Temp/UnityLockfile").exists():
             raise ValueError("Hay un bloqueo de editor en este proyecto. Comprueba Unity Hub antes de volver a abrirlo.")

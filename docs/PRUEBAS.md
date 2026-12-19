@@ -57,6 +57,6 @@ La compilación no ejecuta el juego. Ábrelo en el sistema de destino, entra en 
 
 ## Qué cubre la integración continua
 
-El flujo [Estructura del proyecto](../.github/workflows/estructura.yml) ejecuta `python3 scripts/check.py --ci` en Linux. Revisa rutas y enlaces, GUID, metadatos de Unity, referencias de escenas, índices del reparto, documentos duplicados, versiones de paquetes, manifiestos y punteros LFS. No consume una licencia de Unity. El contenido de los recursos grandes se comprueba localmente con `python3 scripts/setup.py --packages`.
+El flujo [Estructura del proyecto](../.github/workflows/estructura.yml) ejecuta `python3 scripts/check.py --ci` en Linux, Windows y macOS. Se comprueba también que los tres asistentes de terminal puedan iniciarse. El flujo revisa rutas y enlaces, GUID, metadatos de Unity, referencias de escenas, índices del reparto, documentos duplicados, versiones de paquetes, manifiestos y punteros LFS. No consume una licencia de Unity. El contenido de los recursos grandes se comprueba localmente con `python3 scripts/setup.py --packages`.
 
 En una primera importación sin gráficos, Unity puede vaciar la lista temporal `m_RuntimeSettings.m_List` en `Assets/Settings/UniversalRenderPipelineGlobalSettings.asset`. Revisa el diff y deja ese cambio fuera de la propuesta si el trabajo no modifica el renderizado. Mantén siempre la configuración real de URP bajo control de versiones.

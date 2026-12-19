@@ -11,8 +11,14 @@ concurrency:
   cancel-in-progress: true
 jobs:
   comprobar:
-    name: Escenas, documentación, reparto y manifiestos
-    runs-on: ubuntu-latest
+    name: Proyecto en ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    env:
+      PYTHONUTF8: "1"
     timeout-minutes: 5
     steps:
       - name: Obtener el código sin descargar los binarios de LFS
@@ -23,7 +29,12 @@ jobs:
         env:
           GIT_LFS_SKIP_SMUDGE: "1"
       - name: Validar el repositorio y los scripts
+        shell: bash
         run: |
-          python3 -m compileall -q scripts "Trollers Town/Tools"
-          python3 scripts/check.py --ci
-          python3 scripts/unity.py --help
+          py=python3
+          if [[ "$RUNNER_OS" == "Windows" ]]; then py=python; fi
+          "$py" -m compileall -q scripts "Trollers Town/Tools"
+          "$py" scripts/check.py --ci
+          "$py" scripts/unity.py --help
+          "$py" scripts/setup.py --help
+          "$py" scripts/pack.py --help

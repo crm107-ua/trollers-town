@@ -1,5 +1,7 @@
 # Trollers Town · One More Friday
 
+[![Validación del repositorio](https://github.com/crm107-ua/trollers-town/actions/workflows/estructura.yml/badge.svg?branch=main)](https://github.com/crm107-ua/trollers-town/actions/workflows/estructura.yml)
+
 **Ibi, viernes, 20:00.** Recoge la cena, consigue las bebidas y monta la quedada en el Derramador. Tienes hasta las siete de la mañana para volver a la sede y cobrar. Si oyes dos chasquidos, enciende la linterna.
 
 **0.7.0** · Unity 6000.7.1f1 · Un jugador · Teclado y ratón · macOS y Windows
