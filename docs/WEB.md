@@ -14,7 +14,7 @@ cd trollers-town
 python3 scripts/web.py --open
 ```
 
-Si ya tienes la carpeta del juego, basta el último comando desde la raíz. También puedes abrir **Jugar en navegador.command** en macOS o **Jugar en navegador.cmd** en Windows. [El servidor](../scripts/web.py) pide únicamente el ZIP web si Git LFS dejó un puntero. Verifica el SHA-256 y sirve los archivos directamente desde el ZIP. Por defecto escucha en [el equipo local](http://127.0.0.1:8765/). Cierra la prueba con **Ctrl+C** en la terminal. Si el puerto está ocupado, usa `--port 8766`.
+Si ya tienes la carpeta del juego, basta el último comando desde la raíz. También puedes abrir **Jugar en navegador.command** en macOS o **Jugar en navegador.cmd** en Windows. [El servidor](../scripts/web.py) activa Git LFS solo en ese clon y pide únicamente el ZIP web si el archivo todavía es un puntero. Verifica el SHA-256 y sirve los archivos directamente desde el ZIP. Por defecto escucha en [el equipo local](http://127.0.0.1:8765/). Cierra la prueba con **Ctrl+C** en la terminal. Si el puerto está ocupado, usa `--port 8766`.
 
 1. Espera la portada con el personaje en la plaza. Haz clic dentro del juego para activar sonido y ratón. Con las flechas y **Intro** se puede navegar por el menú.
 2. En **Pasear por Ibi**, mueve al personaje con **WASD** y la cámara con el ratón. Usa **P** para elegir a otro miembro y **V** para alternar cámara. Usa **Y** para el tiempo y **U** para la luz.

@@ -81,6 +81,9 @@ def pack():
 
 def get_package():
     if not PACK.exists() or PACK.stat().st_size < 512:
+        # Git LFS may be on PATH without checkout filters configured for
+        # this clone. In that case pull alone only fills .git/lfs/objects.
+        subprocess.run(["git", "lfs", "install", "--local"], cwd=ROOT, check=True)
         subprocess.run(["git", "lfs", "pull", "--include=" + PACK.relative_to(ROOT).as_posix(), "--exclude="],
                        cwd=ROOT, check=True)
     if hashes().get(PACK.name) != sha(PACK):
