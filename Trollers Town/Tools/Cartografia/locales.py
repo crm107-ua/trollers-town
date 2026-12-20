@@ -116,7 +116,7 @@ def verify_front(card, fronts, index):
 
 
 def generate(cards, rects):
-    fronts = keyed(read(RES / "FrentesIbi.json")["frentes"], "code")
+    fronts = keyed(read(RES / "FrentesIbi.json")["frentes"] + read(RES / "FrentesAvenida.json")["frentes"], "code")
     kinds = keyed(read(TEMPLATES)["plantillas"], "tipo")
     pois = keyed(read(POIS)["pois"], "id")
     roads = keyed(read(ROADS)["tramos"], "id")
@@ -125,7 +125,7 @@ def generate(cards, rects):
     keyed(cards, "id")
     models = keyed([c for c in cards if c["modelo"] != "ficha"], "modelo")
     require(models.keys() == SUPPORT.keys(), "Revisar el catálogo de modelos y soportes")
-    references, artwork, result = set(), [], []
+    references, artwork, result = set(), ["ayto", "aytoEscudo"], []
     for card in cards:
         if card["tipo"] == "auto":
             ref = card["osm"]
@@ -155,7 +155,7 @@ def generate(cards, rects):
         else:
             require(fixture == SUPPORT[model], f"Soporte incoherente en {code}")
             require(art == ("" if model == "archivo" else model), f"Arte principal incorrecto en {code}")
-        extras = {"farmacia": ["botica"], "maseros": ["medallon"], "plata": ["plataH", "plataP"]}
+        extras = {"arge": ["argeNoche"], "farmacia": ["botica"], "maseros": ["medallon"], "plata": ["plataH", "plataP"]}
         require(card["auxiliares"] == extras.get(model, []), f"Arte auxiliar de {code}")
         require(kind != "unknown" or not card["nombre"], f"Nombre no documentado en {code}")
         if model == "aocd":

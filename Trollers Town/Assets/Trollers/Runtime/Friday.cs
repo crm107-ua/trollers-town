@@ -112,8 +112,9 @@ namespace TT
 #if UNITY_WEBGL && !UNITY_EDITOR
             cull[0]=285;cull[8]=560;
 #endif
+            cull[26]=37;
             cam.layerCullDistances=cull;
-            cam.farClipPlane=3100;cam.nearClipPlane=.045f;cam.clearFlags=CameraClearFlags.Skybox;
+            cam.farClipPlane=4700;cam.nearClipPlane=.045f;cam.clearFlags=CameraClearFlags.Skybox;
             town=new Town();
             if(!city || city.roads==null || city.roads.Length==0){Debug.LogError("La escena requiere el prefab geográfico de Ibi.");enabled=false;return;}
             // The navigation network, mission anchors and terrain use the same metre frame.
@@ -221,7 +222,7 @@ namespace TT
             Physics.SyncTransforms();
             gente=new Pedestrians(this,run,seed);
             Resume();
-            Say(walk?"Paseo libre   ·   J  Recorrer el centro   /   K  Mirador   /   Tab  Mapa":"Viernes, 20:00. El reloj arranca al salir de la plaza. Tab abre tu móvil.");
+            Say(walk?"Paseo libre   ·   J / Mayús J  Recorrer Ibi   /   K  Mirador   /   Tab  Mapa":"Viernes, 20:00. El reloj arranca al salir de la plaza. Tab abre tu móvil.");
             UpdateRoute(); Sky(0);
         }
         public void Warp(Vector3 position,float yaw=0)
@@ -366,7 +367,9 @@ namespace TT
             }
             if(walk && !phone && encounter==null && myState==null && (Down(Key.J)||Down(Key.K))){
                 // J recorre el sector en orden. K deja la iglesia como próxima parada.
-                puntoCentro=Down(Key.K)?-1:(puntoCentro+1)%16;
+                const int paradas=36;
+                bool volver=Held(Key.LeftShift)||Held(Key.RightShift);
+                puntoCentro=Down(Key.K)?-1:volver?(Mathf.Max(0,puntoCentro)+paradas-1)%paradas:(puntoCentro+1)%paradas;
                 Vector3 view;
                 float angle,tilt;
                 string place;
@@ -387,11 +390,31 @@ namespace TT
                     case 13:view=new Vector3(-2.57f,0,-26.83f);angle=-127;tilt=-8;place="La Palla   ·   Pastelería Rico";break;
                     case 14:view=new Vector3(-15.55f,0,16.3f);angle=23;tilt=-19;place="La Palla   ·   Hotel Plata";break;
                     case 15:view=new Vector3(-16.29f,0,29.24f);angle=15;tilt=-18;place="Sant Roc   ·   Hotel Plata";break;
+                    case 16:view=new Vector3(85.82f,0,-204.03f);angle=81f;tilt=-11f;place="Iglesia   ·   Escalinata";break;
+                    case 17:view=new Vector3(19.12f,0,-210.17f);angle=170f;tilt=-16f;place="Les Corts   ·   Los Arge";break;
+                    case 18:view=new Vector3(287.393f,0,-147.41f);angle=-14.433f;tilt=-12f;place="Les Eres   ·   Ayuntamiento";break;
+                    case 19:view=new Vector3(272.56f,0,-141.934f);angle=47.266f;tilt=-13f;place="Les Eres   ·   Ayuntamiento de perfil";break;
+                    case 20:view=new Vector3(300.13f,0,-189.96f);angle=158f;tilt=-6f;place="Joaquín Vilanova   ·   Subida";break;
+                    case 21:view=new Vector3(326.655f,0,-253.612f);angle=-106f;tilt=-6f;place="Vilanova   ·   La Morenilla";break;
+                    case 22:view=new Vector3(391.34f,0,-417.37f);angle=179f;tilt=-6f;place="Vilanova   ·   Hacia la sierra";break;
+                    case 23:view=new Vector3(700f,0,-105f);angle=-56f;tilt=-4f;place="Juan Carlos I   ·   Inicio";break;
+                    case 24:view=new Vector3(585f,0,-19f);angle=46f;tilt=-7f;place="Juan Carlos I   ·   Este";break;
+                    case 25:view=new Vector3(175f,0,257f);angle=57f;tilt=-6f;place="Juan Carlos I   ·   Centro";break;
+                    case 26:view=new Vector3(-88f,0,442f);angle=108f;tilt=-5f;place="Juan Carlos I   ·   Rafael Alberti";break;
+                    case 27:view=new Vector3(-245f,0,544f);angle=158f;tilt=-5f;place="Juan Carlos I   ·   Oeste";break;
+                    case 28:view=new Vector3(-448.93f,0,-145.24f);angle=-95f;tilt=-14f;place="San Miguel   ·   Camino";break;
+                    case 29:view=new Vector3(-660.99f,0,-96.82f);angle=-66.2f;tilt=-8f;place="San Miguel   ·   Curva";break;
+                    case 30:view=new Vector3(-620f,0,-155f);angle=-84.12f;tilt=-24.59f;place="San Miguel   ·   Explanada";break;
+                    case 31:view=new Vector3(-627f,0,-151f);angle=108f;tilt=3f;place="San Miguel   ·   Mirador";break;
+                    case 32:view=new Vector3(250.1f,0,-329.94f);angle=-174f;tilt=-19f;place="Santa Lucía   ·   Subida";break;
+                    case 33:view=new Vector3(241.23f,0,-383.2f);angle=-163f;tilt=-20f;place="Santa Lucía   ·   Última rampa";break;
+                    case 34:view=new Vector3(232f,0,-404f);angle=-174f;tilt=-25f;place="Santa Lucía   ·   Atrio";break;
+                    case 35:view=new Vector3(222.7f,0,-420.12f);angle=-29f;tilt=4f;place="Santa Lucía   ·   Mirador";break;
                     default:view=new Vector3(-145.24f,93.22f,-968.76f);angle=9;tilt=5;place="Mirador norte";break;
                 }
                 view.y=Town.Ground(view)+.12f;
                 Warp(view,angle);pitch=tilt;
-                Say(place+(puntoCentro<0?"   /   J   Iglesia":"   /   J   Siguiente"));
+                Say(place+(puntoCentro<0?"   /   J   Iglesia":"   /   J   Siguiente   ·   Mayús J   Anterior"));
             }
             Move(dt);
             gente?.Tick(dt);

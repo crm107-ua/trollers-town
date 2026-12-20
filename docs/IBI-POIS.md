@@ -84,7 +84,9 @@ Revisa los objetos nuevos, eliminados o con otra versión y cualquier cambio en 
 
 ## Del punto del mapa al vano de una fachada
 
-Las [12 fichas de locales y equipamientos](../Trollers%20Town/Tools/Cartografia/locales.json) vinculan un uso observado a un frente concreto. Hay once paños del [registro de fachadas](../Trollers%20Town/Assets/Trollers/Resources/FrentesIbi.json) y un edificio con malla propia. Dos fichas enlazan con objetos OSM por su identificador. En las otras diez el campo `osm` permanece en `null`. Ninguna ficha se asigna a una fachada solo porque quede cerca de ella.
+Las [26 fichas de locales y equipamientos](../Trollers%20Town/Tools/Cartografia/locales.json) vinculan un uso observado a un frente concreto. Hay trece paños del [centro y Vilanova](../Trollers%20Town/Assets/Trollers/Resources/FrentesIbi.json), doce de la [avenida](IBI-FRENTES-AVENIDA.md) y un edificio con malla propia. Dos fichas enlazan con objetos OSM por su identificador. En las otras veinticuatro el campo `osm` permanece en `null`. Ninguna ficha se asigna a una fachada solo porque quede cerca de ella.
+
+El [atlas](../Trollers%20Town/Tools/Cartografia/Rotulos.svg) contiene 32 recortes. En 0.11.3 se incorporan el escudo y el letrero del Ayuntamiento, la variante nocturna de Los Arge, dos piezas de La Morenilla y doce piezas del eje de Juan Carlos I. Cada registro nuevo enlaza la referencia catastral. En el número 50 se usa la [dirección oficial de Marvimundo](https://www.marvimundo.com/perfumerias/alicante/ibi/juan-carlos-i), pendiente de cotejar el letrero. No se asigna Telepizza mientras el punto del 68 y la [dirección del 32](https://turismoibi.net/restaurante/restaurante-ibi-copy-10/) discrepen.
 
 | Tramo | Frente y vano | Qué representa la ficha | Evidencia y límites |
 | --- | --- | --- | --- |

@@ -185,8 +185,26 @@
       const canvas = $("unity-canvas"), stage = $("stage"), expand = $("expand");
       $("year").textContent = String(new Date().getFullYear());
       let player, failed = false, previous = -1;
-      const revision = "0112-02";
+      const revision = "0113-01";
       const source = new URL(location.href);
+      // Muestra local y opcional. No se envían datos al servidor.
+      if (source.searchParams.get("perfil") === "1" && window.WebGL2RenderingContext) {
+        const proto = WebGL2RenderingContext.prototype;
+        let calls = 0, frames = 0, max = 0, sum = 0, last = performance.now();
+        for (const key of ["drawArrays", "drawElements", "drawArraysInstanced", "drawElementsInstanced"]) {
+          const draw = proto[key];
+          proto[key] = function(...args) { calls++; return draw.apply(this, args); };
+        }
+        requestAnimationFrame(function tick(t) {
+          if (calls > 0) { frames++; sum += calls; max = Math.max(max, calls); calls = 0; }
+          if (t - last > 4000) {
+            if (frames > 0) console.info("[TT] WebGL · " + frames + " fotogramas · " +
+              Math.round(sum / frames) + " dibujos por fotograma · pico " + max);
+            last = t; sum = max = frames = 0;
+          }
+          requestAnimationFrame(tick);
+        });
+      }
       const retried = source.searchParams.has("recargar");
       const file = name => "Build/" + name + "?v=" + revision +
         (retried ? "&retry=" + Date.now() : "");
@@ -377,7 +395,7 @@
         streamingAssetsUrl: "StreamingAssets",
         companyName: "Trollers",
         productName: "Trollers Town",
-        productVersion: "0.11.2",
+        productVersion: "0.11.3",
         autoSyncPersistentDataPath: true,
         matchWebGLToCanvasSize: false,
         devicePixelRatio: Math.min(1.5, window.devicePixelRatio || 1),

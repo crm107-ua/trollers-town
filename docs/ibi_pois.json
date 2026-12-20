@@ -3,7 +3,7 @@
   "procedencia": {"fecha_descarga":"2026-12-19","url":"https://api.openstreetmap.org/api/0.6/map.json?bbox=-0.619,38.598,-0.551,38.643","sha256_descarga":"2ddbded3b430b3a3f0ab69f33f234fcc7d7e25d9e0e01c4c2890eb8b4d60baaa","credito":"© OpenStreetMap contributors","atribucion":"https://www.openstreetmap.org/copyright","licencia":"https://opendatacommons.org/licenses/odbl/1-0/"},
   "radio_m": 35,
   "sha256_fuente": "0b1cebf699b26dded6a7a888615c3c6b17aaa959df6f713b3f19b794c88dce7f",
-  "sha256_plantillas": "7df1f7d17891a488193cfc3b675cf2b6cd8e864c80962855b714861c7319c379",
+  "sha256_plantillas": "788ad4ef7afaaa4b0c9eee24826b0c9807a144058fe2f7df10db0cb1262ab260",
   "criterio": "Propuestas de revisión por etiquetas y distancia al eje, sin asignar portales ni rótulos.",
   "resumen": {"tramos":5161,"tramos_con_propuesta":97,"poi":453,"con_nombre":149,"con_propuesta":112,"por_tipo":{"association":2,"bakery":2,"bar":3,"cafe":3,"church":5,"civic":9,"clinic":5,"crossing":136,"fountain":4,"fuel":6,"funeral":2,"green":56,"hairdresser":1,"hotel":2,"ice_cream":1,"information":41,"kebab":1,"market":1,"museum":4,"nightclub":1,"office":2,"parking":19,"pharmacy":1,"platform":6,"restaurant":8,"school":10,"shop":4,"sports":50,"square":24,"supermarket":5,"tree":1,"unknown":37,"workshop":1},"por_metodo":{"centro_sin_acceso":147,"direccion_ambigua":4,"direccion_sin_coincidencia":5,"direccion_y_proximidad":8,"distante":10,"fuera_de_radio":59,"proximidad":104,"proximidad_ambigua":116}},
   "pois": [

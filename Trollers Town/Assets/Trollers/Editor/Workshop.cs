@@ -47,7 +47,7 @@ namespace TT
             PlayerSettings.productName="Trollers Town";
             PlayerSettings.SplashScreen.show=false;
             PlayerSettings.SplashScreen.showUnityLogo=false;
-            PlayerSettings.bundleVersion="0.11.2";
+            PlayerSettings.bundleVersion="0.11.3";
             PlayerSettings.SetApplicationIdentifier(UnityEditor.Build.NamedBuildTarget.Standalone,"es.trollers.town");
             PlayerSettings.fullScreenMode=FullScreenMode.Windowed;
             PlayerSettings.defaultScreenHeight=720;PlayerSettings.defaultScreenWidth=1280;
@@ -114,17 +114,19 @@ namespace TT
         public static void Windows()=>Compile(BuildTarget.StandaloneWindows64, "x64", "Windows");
         [MenuItem("Trollers/Compilar/Windows ARM64")]
         public static void WindowsArm64()=>Compile(BuildTarget.StandaloneWindows64, "ARM64", "Windows-ARM64");
+        [MenuItem("Trollers/Compilar/Ubuntu x64")]
+        public static void Ubuntu()=>Compile(BuildTarget.StandaloneLinux64, "x64", "Ubuntu");
         static void Compile(BuildTarget target,string architecture,string destination)
         {
-            bool windows=target==BuildTarget.StandaloneWindows64;
+            bool windows=target==BuildTarget.StandaloneWindows64,linux=target==BuildTarget.StandaloneLinux64;
             if(Application.isPlaying)throw new InvalidOperationException("Detén la partida antes de compilar.");
             if(!BuildPipeline.IsBuildTargetSupported(BuildTargetGroup.Standalone,target))throw new Exception("Módulo no disponible "+target);
             // The editor can inherit ARM64 from the host even when building for Windows.
-            EditorUserBuildSettings.SetPlatformSettings("Standalone",windows?"Win":"OSXUniversal","Architecture",architecture);
+            if(!linux)EditorUserBuildSettings.SetPlatformSettings("Standalone",windows?"Win":"OSXUniversal","Architecture",architecture);
             string folder=Path.GetFullPath(Path.Combine(Application.dataPath,"../../Builds",destination));
             Directory.CreateDirectory(folder);
             var report=BuildPipeline.BuildPlayer(new BuildPlayerOptions{
-                scenes=new[]{Game,Tour},locationPathName=Path.Combine(folder,windows?"Trollers Town.exe":"Trollers Town.app"),
+                scenes=new[]{Game,Tour},locationPathName=Path.Combine(folder,windows?"Trollers Town.exe":linux?"Trollers Town.x86_64":"Trollers Town.app"),
                 target=target,options=BuildOptions.None});
             string result=target+" / "+report.summary.result+" / "+report.summary.totalErrors+" errores / "+report.summary.totalSize+" bytes";
             if(report.summary.totalErrors>0)foreach(var step in report.steps)foreach(var entry in step.messages)

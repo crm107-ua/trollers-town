@@ -16,8 +16,17 @@ namespace TT
             readonly float x0,z0,paso;
             readonly byte[] datos;
             readonly float referencia;
-            public CotaCasco(TextAsset asset)
+            readonly int xMin=-44,xMax=156,zMin=-267,zMax=-119;
+            readonly int cx,cz,radio,nucleo;
+            public CotaCasco(TextAsset asset,int monte)
             {
+                if(monte!=0){
+                    cx=monte==1?-640:232;cz=monte==1?-152:-430;
+                    radio=monte==1?108:68;nucleo=monte==1?21:18;
+                    xMin=cx-radio-8;xMax=cx+radio+8;
+                    zMin=FloorToInt((cz-radio-8+203)/4f)*4-203;
+                    zMax=CeilToInt((cz+radio+8+203)/4f)*4-203;
+                }
                 datos=asset.bytes;
                 using var r=new BinaryReader(new MemoryStream(datos));
                 if(r.ReadUInt32()!=0x315A5454)throw new InvalidDataException("CotasIbi · cabecera TTZ1");
@@ -45,8 +54,9 @@ namespace TT
             // Paso de representación de 4 m sobre la fuente IGN de 5 m.
             const int Paso=4;
             static float Margen(float x,float z)=>Max(Max(2-x,x-110),Max(-223-z,z+164));
-            static bool Toca(Vector3 lo,Vector3 hi)=>lo.x<156 && hi.x> -44 && lo.z< -119 && hi.z> -267;
-            static bool Dentro(Vector3 p)=>Margen(p.x,p.z)<46;
+            bool Toca(Vector3 lo,Vector3 hi)=>lo.x<xMax&&hi.x>xMin&&lo.z<zMax&&hi.z>zMin;
+            bool Dentro(Vector3 p)=>radio==0?Margen(p.x,p.z)<46:
+                (p.x-cx)*(p.x-cx)+(p.z-cz)*(p.z-cz)<(radio+5)*(radio+5);
 
             // Cada vértice de la retícula comparte una altura entre materiales.
             // La transición conserva la superficie anterior al llegar al borde.
@@ -55,6 +65,17 @@ namespace TT
             {
                 var llave=new Vector2Int(x,z);
                 if(nodos.TryGetValue(llave,out var previo))return previo;
+                if(radio>0){
+                    float d=Sqrt((x-cx)*(x-cx)+(z-cz)*(z-cz));
+                    if(d>=radio+Paso)return Vector2.zero;
+                    // MDT relativo al mismo cero altimétrico del pueblo. La
+                    // banda de empalme conserva una derivada nula en los bordes
+                    // sin concentrar la pendiente en mitad de la ladera.
+                    float y=Cota(x,z),t=Clamp01((d-nucleo)/(radio-nucleo));
+                    float k=t<.15f?t*t/.255f:t>.85f?1-(1-t)*(1-t)/.255f:(t-.075f)/.85f;
+                    if(k>0)y=Lerp(y,Ground(new Vector3(x,y,z)),k);
+                    return nodos[llave]=new Vector2(y,1);
+                }
                 float margen=Margen(x,z);
                 if(margen>=44)return Vector2.zero;
                 float h=Sites[4].y+(Cota(x,z)-referencia);
@@ -148,18 +169,18 @@ namespace TT
                 if(!Toca(lo,hi)){Emitir(b,a,c,d);return;}
                 baseTri[0]=a;baseTri[1]=c;baseTri[2]=d;
                 int nBase=3;
-                if(lo.x< -44)nBase=Borde(b,nBase,0,-44,true);
-                if(hi.x>156)nBase=Borde(b,nBase,0,156,false);
-                if(lo.z< -267)nBase=Borde(b,nBase,1,-267,true);
-                if(hi.z> -119)nBase=Borde(b,nBase,1,-119,false);
+                if(lo.x< xMin)nBase=Borde(b,nBase,0,xMin,true);
+                if(hi.x>xMax)nBase=Borde(b,nBase,0,xMax,false);
+                if(lo.z< zMin)nBase=Borde(b,nBase,1,zMin,true);
+                if(hi.z> zMax)nBase=Borde(b,nBase,1,zMax,false);
                 if(nBase<3)return;
-                int inicioX=Max(-44,FloorToInt(lo.x/Paso)*Paso);
-                int inicioZ=Max(-267,FloorToInt((lo.z+203)/Paso)*Paso-203);
-                for(int x=inicioX;x<hi.x&&x<156;x+=Paso){
+                int inicioX=Max(xMin,FloorToInt(lo.x/Paso)*Paso);
+                int inicioZ=Max(zMin,FloorToInt((lo.z+203)/Paso)*Paso-203);
+                for(int x=inicioX;x<hi.x&&x<xMax;x+=Paso){
                     int filas=Corte(baseTri,nBase,temp,0,x,true);
                     filas=Corte(temp,filas,franja,0,x+Paso,false);
                     if(filas<3)continue;
-                    for(int z=inicioZ;z<hi.z&&z< -119;z+=Paso){
+                    for(int z=inicioZ;z<hi.z&&z< zMax;z+=Paso){
                         int n=Corte(franja,filas,temp,1,z,true);
                         n=Corte(temp,n,celda,1,z+Paso,false);
                         if(n<3)continue;
@@ -313,7 +334,7 @@ namespace TT
                 filtro.sharedMesh=mesh;
             }
 
-            static Vector3[] Situar(Vector3[] original)
+            Vector3[] Situar(Vector3[] original)
             {
                 if(original==null)return null;
                 Vector3[] copia=null;
@@ -329,8 +350,8 @@ namespace TT
                 var filtros=art.GetComponentsInChildren<MeshFilter>(true);
                 Physics.SyncTransforms();
                 Anotar(art);
-                for(int x=-40;x<=152;x+=Paso)
-                for(int z=-263;z<=-123;z+=Paso)Nivel(x,z);
+                for(int x=xMin+Paso;x<xMax;x+=Paso)
+                for(int z=zMin+Paso;z<zMax;z+=Paso)Nivel(x,z);
                 foreach(var f in filtros){
                     var src=f.sharedMesh;
                     if(!src||!src.isReadable||f.gameObject.layer!=8||!Toca(src.bounds.min,src.bounds.max))continue;
@@ -373,7 +394,13 @@ namespace TT
         void AjustarCotas(BakedTown art)
         {
             var mdt=Resources.Load<TextAsset>("CotasIbi");
-            if(mdt)new CotaCasco(mdt).Aplicar(art,ownedMeshes);
+            if(mdt){
+                Physics.SyncTransforms();
+                var p=P(-674,-98);
+                float y=Ground(p);
+                for(int monte=0;monte<3;monte++)new CotaCasco(mdt,monte).Aplicar(art,ownedMeshes);
+                ReubicarErmitas(art,Ground(p)-y);
+            }
             else Debug.LogWarning("[TT] Falta CotasIbi. Se conserva el terreno del prefab.");
         }
     }

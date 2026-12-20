@@ -78,11 +78,35 @@ namespace TT
             int corregidos=0;
             for(int i=central;i<places.spots.Count;i++){
                 var site=places.spots[i];
-                if(site.x< -44 || site.x>156 || site.z< -267 || site.z> -119)continue;
-                if(!Physics.Raycast(new Vector3(site.x,1100,site.z),Vector3.down,out var hit,2200,1<<8)
-                    || hit.normal.y<.85f || Physics.CheckCapsule(hit.point+Vector3.up*.51f,
-                        hit.point+Vector3.up*1.52f,.47f,1))
-                    throw new Exception("Revisar el reparto en la nueva rasante de "+i+" · "+site);
+                var punto=new Vector2(site.x,site.z);
+                bool cerro=Vector2.Distance(punto,new Vector2(-640,-152))<116
+                    ||Vector2.Distance(punto,new Vector2(232,-430))<76;
+                if(!cerro&&(site.x< -44 || site.x>156 || site.z< -267 || site.z> -119))continue;
+                bool Libre(float x,float z,out RaycastHit suelo){
+                    if(!Physics.Raycast(new Vector3(x,1100,z),Vector3.down,out suelo,2200,1<<8)
+                        ||suelo.normal.y<.85f)return false;
+                    return !Physics.CheckCapsule(suelo.point+Vector3.up*.51f,suelo.point+Vector3.up*1.52f,.47f,1);
+                }
+                if(!Libre(site.x,site.z,out var hit)){
+                    bool libre=false;
+                    // Los índices forman parte del protocolo de red. Buscar la
+                    // primera repisa transitable sin cambiar el orden del mapa.
+                    for(int j=1;cerro&&j<=24&&!libre;j++)for(int k=0;k<32;k++){
+                        float ang=k*Mathf.PI/16;
+                        float x=Mathf.Round((site.x+j*.5f*Mathf.Cos(ang))*100)/100;
+                        float z=Mathf.Round((site.z+j*.5f*Mathf.Sin(ang))*100)/100;
+                        if(!Libre(x,z,out hit))continue;
+                        libre=true;
+                        for(int l=central;l<places.spots.Count;l++)if(l!=i){
+                            var otro=places.spots[l];
+                            if((otro.x-x)*(otro.x-x)+(otro.z-z)*(otro.z-z)<144){libre=false;break;}
+                        }
+                        if(!libre)continue;
+                        Debug.Log("[TT] Repisa "+i+" · "+site+" → "+hit.point);
+                        site.x=x;site.z=z;break;
+                    }
+                    if(!libre)throw new Exception("Revisar el reparto en la nueva rasante de "+i+" · "+site);
+                }
                 float y=Mathf.Round(hit.point.y*100)/100;
                 if(site.y!=y)corregidos++;
                 site.y=y;

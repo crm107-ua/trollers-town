@@ -31,8 +31,8 @@ namespace TT
         // dos extremos. No se toca el resto del lote ni sus colisionadores.
         public bool Sustituir(Vector3 a,Vector3 b)
         {
-            if(FacadeRelief.EnHotel(a,b))return true;
-            if(a.x< -30||a.x>90||a.z< -240||a.z>40)return false;
+            if(FacadeRelief.EnHotel(a,b)||FacadeRelief.EnAyuntamiento(a,b)||FacadeRelief.EnErmita(a,b))return true;
+            if(a.x< -820||a.x>850||a.z< -760||a.z>590)return false;
             a.y=b.y=0;
             foreach(var item in frentes)
                 if((item.A-a).sqrMagnitude<.0004f&&(item.B-b).sqrMagnitude<.0004f)return true;
@@ -60,33 +60,104 @@ namespace TT
         Transform raiz;
         float ancho;
         static int Pigmento(string s)=>Convert.ToInt32(s,16);
-        internal static RegistroIbi Centro(Transform parent, Material material, List<Mesh> owned, out Material tinta)
+        internal static RegistroIbi Centro(Transform parent, Material material, List<Mesh> owned, List<MeshRenderer> cercanos, out Material tinta)
         {
             tinta=null;
             var json=Resources.Load<TextAsset>("FrentesIbi");
             if(!json)return null;
             var registro=JsonUtility.FromJson<RegistroIbi>(json.text);
-            var g=new FacadeRelief{raiz=Studio.Group(parent,"Ibi · Iglesia, Corts y Major")};
-            g.LeerLocales();
-            int total=0;
-            foreach(var frente in registro.frentes){
-                g.Alzado(frente);
-                total+=frente.entry.Length;
+            var avenida=Resources.Load<TextAsset>("FrentesAvenida");
+            if(avenida){
+                var datos=new List<RegistroIbi.Frente>(registro.frentes);
+                datos.AddRange(JsonUtility.FromJson<RegistroIbi>(avenida.text).frentes);
+                registro.frentes=datos.ToArray();
             }
-            g.CalzadaCentro();
-            if(g.locales.TryGetValue("HOTEL",out var hotel)&&hotel.tipo=="hotel"&&hotel.modelo=="plata")g.HotelPlata();
+            var g=new FacadeRelief{raiz=Studio.Group(parent,"Ibi · Conjunto urbano")};
+            g.LeerLocales();
+            int total=0,vertices=0;
+            void Lote(string nombre,bool cercano=true,bool sendero=false)
+            {
+                if(g.pos.Count==0)return;
+                var mesh=new Mesh{name=nombre};
+                vertices+=g.pos.Count;
+                if(g.pos.Count>65534)mesh.indexFormat=IndexFormat.UInt32;
+                mesh.SetVertices(g.pos);mesh.SetNormals(g.normal);mesh.SetColors(g.colour);
+                mesh.SetUVs(0,g.uv);mesh.SetTriangles(g.index,0);mesh.UploadMeshData(true);
+                owned.Add(mesh);
+                var go=Studio.Group(g.raiz,nombre).gameObject;
+                go.AddComponent<MeshFilter>().sharedMesh=mesh;
+                var mr=go.AddComponent<MeshRenderer>();mr.sharedMaterial=material;
+                mr.lightProbeUsage=LightProbeUsage.Off;mr.reflectionProbeUsage=ReflectionProbeUsage.Off;
+                if(cercano)cercanos.Add(mr);
+                else {
+                    // Capa del horizonte sin el recorte de 285 m de los
+                    // edificios ni el de 560 m del suelo de WebGL.
+                    go.layer=9;
+                    var horizonte=new MaterialPropertyBlock();
+                    horizonte.SetFloat("_DetailNormalMapScale",3);mr.SetPropertyBlock(horizonte);
+                }
+                if(sendero){
+                    var props=new MaterialPropertyBlock();
+                    props.SetFloat("_DetailNormalMapScale",2);mr.SetPropertyBlock(props);
+                    mr.shadowCastingMode=ShadowCastingMode.Off;
+                }
+                g.pos.Clear();g.normal.Clear();g.colour.Clear();g.uv.Clear();g.index.Clear();
+            }
+            // Un solo atlas compartido. Los paños se agrupan por sector para
+            // que mirar a la iglesia no envíe toda la avenida a la GPU.
+            for(int zona=0;zona<5;zona++){
+                foreach(var frente in registro.frentes){
+                    int id=frente.code.StartsWith("JV")?1:!frente.code.StartsWith("JC")?0:
+                        frente.ax<85?2:frente.ax<422?3:4;
+                    if(id!=zona)continue;
+                    g.Alzado(frente);total+=frente.entry.Length;
+                }
+                if(zona==0){
+                    g.CalzadaCentro();
+                    if(g.locales.TryGetValue("HOTEL",out var hotel)&&hotel.tipo=="hotel"&&hotel.modelo=="plata")g.HotelPlata();
+                }
+                if(zona==1){g.Vilanova();g.AyuntamientoIbi();}
+                Lote(zona==0?"Iglesia, Corts y Major":zona==1?"Vilanova y les Eres":"Juan Carlos I · "+(zona-1));
+            }
+            g.AvenidaIbi();Lote("Viales · Juan Carlos I");
+            g.PerfilCerro(-640,-152,148);g.PerfilCerro(232,-430,128);
+            g.PinarIbi();g.Ermita(false,false);g.Ermita(true,false);
+            Lote("San Miguel y Santa Lucía · siluetas",false);
+            foreach(bool lucia in new[]{false,true}){
+                g.Ermita(lucia,true);g.SenderosIbi(lucia);
+                Lote(lucia?"Santa Lucía · acceso":"San Miguel · acceso",true,true);
+            }
             tinta=g.MontarRotulos(owned);
-            var mesh=new Mesh{name="Ibi · Alzados del sector 1"};
-            if(g.pos.Count>65534)mesh.indexFormat=IndexFormat.UInt32;
-            mesh.SetVertices(g.pos);mesh.SetNormals(g.normal);mesh.SetColors(g.colour);
-            mesh.SetUVs(0,g.uv);mesh.SetTriangles(g.index,0);mesh.UploadMeshData(true);
-            owned.Add(mesh);
-            var go=g.raiz.gameObject;
-            go.AddComponent<MeshFilter>().sharedMesh=mesh;
-            var mr=go.AddComponent<MeshRenderer>();mr.sharedMaterial=material;
-            mr.lightProbeUsage=LightProbeUsage.Off;mr.reflectionProbeUsage=ReflectionProbeUsage.Off;
-            Debug.Log("[TT] Sector 1 · "+registro.frentes.Length+" frentes · "+total+" huecos de calle");
+            Debug.Log("[TT] Ibi · "+registro.frentes.Length+" frentes · "+total+" huecos · "+vertices+" vértices en "+(cercanos.Count+1)+" lotes opacos");
             return registro;
+        }
+
+        // La Foia se dibuja a 50 m por muestra en el centro. Conservar la
+        // forma local debajo de las ermitas cuando se retiran los sectores de
+        // suelo. Se comparte la silueta y se evita otra llamada de dibujo.
+        void PerfilCerro(int cx,int cz,int radio)
+        {
+            const int paso=4;
+            int n=radio/paso+2;
+            var fila=new Vector3[2*n+1];
+            for(int j=-n;j<=n;j++){
+                var previo=Vector3.zero;
+                for(int i=-n;i<=n;i++){
+                    var p=new Vector3(cx+i*paso,0,cz+j*paso+1);
+                    float d=Sqrt(i*i+j*j)*paso;
+                    // El pie del perfil se prolonga hasta solapar la sierra
+                    // de 50 m. La copa más exterior conserva terreno debajo.
+                    p.y=Town.Ground(p)-.38f-45*SmoothStep(0,1,InverseLerp(radio-30,radio,d));
+                    var arriba=fila[i+n];
+                    if(i> -n&&j> -n&&d<radio+6){
+                        var iz=fila[i+n-1];
+                        int color=(i+j)%3==0?0x857754:0x797051;
+                        Quad(color,previo,iz,arriba,previo,22);
+                        Quad(color,iz,p,arriba,iz,22);
+                    }
+                    fila[i+n]=p;previo=arriba;
+                }
+            }
         }
 
         // Las abscisas son fracciones de la longitud real de cada paño.
@@ -97,6 +168,7 @@ namespace TT
             if(string.IsNullOrEmpty(texto))return;
             Box(fondo,x,y-alto*.5f,z,largo,alto,.082f,Marble);
             var t=Studio.Group(raiz,texto,P(x,y-alto*.055f,z+.023f));
+            t.gameObject.layer=26; // Placas legibles solo a pie de calle.
             t.rotation=Quaternion.LookRotation(-f);
             var m=t.gameObject.AddComponent<TextMesh>();
             m.anchor=TextAnchor.MiddleCenter;m.alignment=TextAlignment.Center;
@@ -111,7 +183,7 @@ namespace TT
         }
         void Acera(string code)
         {
-            if(code.StartsWith("M"))return; // calle de plataforma única
+            if(code.StartsWith("M")||code.StartsWith("JV")||code.StartsWith("JC"))return; // calle de plataforma única
             float fondo=code=="C1"?2.19f:code=="E2S"?.61f:1.15f;
             int pasos=CeilToInt(ancho/.54f);
             Vector3 Suelo(float x,float d,float dy){
@@ -219,14 +291,16 @@ namespace TT
                 }
             }
             float y=high+.087f;
-            float alto=Min(2.755f,3.10f-y);
+            float alto=casa.code=="JC63"?2.755f:Min(2.755f,3.10f-y);
             int cerco=casa.code=="E5"?0xDBCCB8:0xD5C6AE;
             bool reja=tipo=="reja"||tipo=="persiana";
             if(reja){y+=.74f;alto-=.84f;}
             else Box(Stone,x,low-.084f,.309f,b+.2f,y-low+.084f,.32f,Marble);
             int indice=Array.IndexOf(casa.entry,vano);
             if(BajoLocal(indice,x,y,b,alto))return;
+            if(tipo=="ojiva"){PortalVilanova(x,y,b,alto);return;}
             Marco(x,y,b,alto,cerco,tipo=="casal"||tipo=="archivo");
+            if(tipo=="vidrio")Vitrina(x,y,b,alto,0x444A4D,"escaparate");
             if(tipo=="reja"||tipo=="cancela"||tipo=="arge"){
                 Bastidor(x,y,b,alto,0x56362A,false);
                 Hierro(x,y,b,alto,.169f,true);
@@ -266,31 +340,88 @@ namespace TT
                     Face(Iron,x+t*b*.5f,h,.187f,.023f,.219f*Sqrt(1-t*t),Metal);
                 }
             }
+            if(casa.code=="C5")ForjaArge(x,y,b,alto,tipo=="arge");
             RemateLocal(indice,x,y,b,alto);
         }
         void PersianaCorts(float x,float y,float anchoHueco,float h,float vuelo)
         {
-            // Persiana alicantina apoyada sobre la baranda. La cara inferior
-            // se ve desde la acera, con las guías de madera en los extremos.
-            float z=.145f+vuelo;
-            float baseY=y+.96f;
-            float medio=y+h*.66f;
+            // Caída curvada hasta la barandilla, con guías y envés visto.
             float w=anchoHueco*.49f;
-            Face(0xB28A5D,x,medio,.139f,2*w,y+h-medio,Slat);
-            Vector3 a=P(x-w,baseY,z),b=P(x-w,medio,.139f),
-                    c=P(x+w,medio,.139f),d=P(x+w,baseY,z);
-            Quad(0xB28A5D,a,b,c,d,Slat);
-            Quad(0x78523B,d,c,b,a,Slat);
-            Pipe(0x67412B,a,b,.018f,5);Pipe(0x67412B,c,d,.018f,5);
-            Pipe(0x795137,a,d,.031f,6);
-            for(int k=-1;k<=1;k+=2){
-                float bx=x+k*w*.69f;
-                Pipe(0x7C5333,P(bx,baseY,z+.013f),P(bx,medio,.152f),.012f,4);
+            Vector3 Guia(float u,float t)=>P(x+u*w,y+h-(h-.738f)*t,.15f+vuelo*SmoothStep(0,1,Pow(t,1.67f)));
+            for(int j=0;j<12;j++){
+                float t=j/12f,q=(j+1)/12f;
+                Vector3 a=Guia(-1,q),b=Guia(-1,t),c=Guia(1,t),d=Guia(1,q);
+                Quad(0xB38D5F,a,b,c,d,Slat);Quad(0x715038,d,c,b,a,Slat);
+                for(int s=-1;s<=1;s+=2){
+                    Pipe(0x664A2D,Guia(s,t),Guia(s,q),.012f,4);
+                    Pipe(0x7F5E3A,Guia(s*.66f,t)+f*.007f,Guia(s*.66f,q)+f*.007f,.007f,3);
+                }
+            }
+            Pipe(0x664328,Guia(-1,1),Guia(1,1),.027f,6);
+        }
+
+        // Les Corts 5. Nueve arcos, impostas, pilastras y ménsulas bajo el
+        // vierteaguas. Los huecos se abren al mismo plano que las jambas.
+        void GaleriaArge(float y,float alto)
+        {
+            float paso=(ancho-1.42f)/9,radio=paso*.362f,h=alto-.56f-radio;
+            Box(Stone,0,y-.103f,.235f,ancho,.136f,.233f,Marble);
+            for(int i=0;i<9;i++){
+                float x=(i-4)*paso;
+                Face(0x231A18,x,y,.089f,2*radio,h,Pane);
+                Arco(x,y+h,radio,radio,0xF5E3C9,0x261E1B,.116f);
+                for(int j=0;j<12;j++){
+                    Vector3 B(int k,float z)=>P(x-radio*Cos(k*PI/12),y+h+radio*Sin(k*PI/12),z);
+                    Quad(0xB89A79,B(j,.113f),B(j,.222f),B(j+1,.222f),B(j+1,.113f),Marble);
+                }
+                Hierro(x,y+.045f,radio*1.95f,.48f,.229f,true);
+                for(int s=-1;s<=1;s+=2){
+                    Box(Stone,x+s*(radio+.04f),y,.223f,.084f,h,.17f,Marble);
+                    Box(Chalk,x+s*(radio+.05f),y+h-.048f,.257f,.153f,.062f,.136f,Marble);
+                }
+            }
+            for(int j=0;j<=9;j++){
+                float x=paso*(j-4.5f);
+                Box(0xE9D7BE,x,y,.238f,.17f,alto-.19f,.186f,Marble);
+                Box(Stone,x,y-.26f,.19f,.204f,.153f,.145f,Marble);
+                Box(Chalk,x,y-.36f,.134f,.119f,.113f,.102f,Marble);
+                for(int k=0;k<3;k++)Box(Stone,x,y+alto-.39f+k*.046f,.249f+k*.016f,.221f+.061f*k,.047f,.116f,Marble);
+            }
+        }
+
+        void ForjaArge(float x,float y,float b,float a,bool entrada)
+        {
+            int color=entrada?0x233541:0x282421;
+            if(entrada)Face(0x425C66,x,y,.132f,b-.075f,a-.026f,Metal);
+            for(int s=-1;s<=1;s+=2){
+                for(int j=0;j<7;j++){
+                    float v=y+j*a/7;
+                    Box(j%2==0?0xC5AC8B:0xD6BFA2,x+s*(b*.5f+.09f),v,.189f,.176f,a/7-.005f,.133f,Marble);
+                }
+                for(int j=0;j<6;j++){
+                    float u=x+s*(j+.5f)*b/12;
+                    Face(color,u,y,.223f,.019f,a-.023f,Metal);
+                    if(j%2==1)Face(0x795E3A,u,y+a*.28f,.238f,.038f,.077f,Metal);
+                }
+                for(int j=0;j<2;j++)for(int k=0;k<22;k++){
+                    Vector3 Voluta(int i){
+                        float t=i/22f,ang=t*PI*2.35f;
+                        return P(x+s*b*(.206f+.198f*(1-.79f*t)*Cos(ang)),y+a*(.52f+(j==0?1:-1)*.259f*(1-.65f*t)*Sin(ang)),.241f);
+                    }
+                    Pipe(color,Voluta(k),Voluta(k+1),.012f,4);
+                }
+            }
+            for(int k=0;k<20;k++){
+                float t=k*PI/10;
+                Stroke(0x85623D,x+.123f*Cos(t),y+a*.51f+.217f*Sin(t),
+                    x+.123f*Cos(t+PI/10),y+a*.51f+.217f*Sin(t+PI/10),.259f,.029f,Metal);
             }
         }
         void Plantas(RegistroIbi.Frente casa,string clase,float y,float alto)
         {
+            if(clase=="ojiva"){OjivasVilanova(casa,y,alto);return;}
             if(clase=="galeria"){
+                if(casa.code=="C5"){GaleriaArge(y,alto);return;}
                 int n=casa.code=="E2"?9:11;
                 float b=(ancho-.81f)/n;
                 Box(Stone,0,y-.095f,.18f,ancho,.12f,.181f,Marble);
@@ -305,6 +436,16 @@ namespace TT
             bool bajoTecho=clase=="camara",regular=clase=="ventana";
             bool corrido=clase=="corrido";
             if(corrido)Balcon(0,y,ancho*.921f,false);
+            if(casa.code=="C5"){
+                Box(0xAF8756,0,y-.125f,.816f,ancho*.923f,.043f,.057f,Marble);
+                for(int k=-39;k<=39;k++){
+                    float xx=k*ancho*.0114f;
+                    for(int i=0;i<8;i++){
+                        float t=i*.25f*PI,q=t+.25f*PI;
+                        Stroke(0x624838,xx+.054f*Cos(t),y+.14f+.081f*Sin(t),xx+.054f*Cos(q),y+.14f+.081f*Sin(q),.752f,.013f,Metal);
+                    }
+                }
+            }
             int count=casa.axes.Length;
             for(int j=0;j<count;j++){
                 float x=Eje(casa.axes[j]);
@@ -319,7 +460,10 @@ namespace TT
                     Face(0x763B29,x,bottom,.138f,b-.048f,a,Slat);
                     Face(0x45231B,x,bottom,.148f,.049f,a);
                 }
-                else if(casa.code=="C5")PersianaCorts(x,bottom,b,a,j==0?.528f:j==1?.585f:.483f);
+                else if(casa.code=="C5"){
+                    Arco(x,bottom+a-.06f,b*.49f,.123f,Stone,0x553A28,.159f);
+                    PersianaCorts(x,bottom,b,a,j==0?.568f:j==1?.585f:.554f);
+                }
                 else if(casa.code=="E5"||casa.code=="E11"||casa.code=="M1"||clase=="mirador"||clase=="mallorquina"){
                     float drop=clase=="mallorquina"?.97f:j==0?.79f:.36f;
                     Face(clase=="mirador"?0x776451:0xD3CDBE,x,bottom+a*(1-drop),.133f,b-.07f,a*drop,Slat);
@@ -344,8 +488,22 @@ namespace TT
             Acera(casa.code);
             // Carrier strip below grade closes the downhill end of long runs.
             Face(color,0,-3.3f,.029f,ancho,top+3.3f,casa.code=="E5"?Caravista:Revestimiento);
-            Face(pie,0,-3.31f,.046f,ancho,zocalo+3.31f,12);
-            Box(pie,0,zocalo,.062f,ancho,.065f,.081f,Marble);
+            bool largo=casa.code=="JC63";
+            if(largo){
+                // El bloque continuo del 63 salva casi siete metros. Cada
+                // escaparate conserva el dintel horizontal y su propio arranque.
+                for(int j=0;j<casa.entry.Length;j++){
+                    var actual=casa.entry[j];
+                    float iz=j==0?0:(casa.entry[j-1].x+actual.x)*.5f;
+                    float de=j+1==casa.entry.Length?1:(actual.x+casa.entry[j+1].x)*.5f;
+                    float u=Eje((iz+de)*.5f),w=(de-iz)*ancho,arranque=Piso(Eje(actual.x));
+                    Face(pie,u,arranque-2,.046f,w,5.21f,12);
+                    Box(Stone,u,arranque+3.21f,.113f,w,.088f,.131f,Marble);
+                }
+            }else{
+                Face(pie,0,-3.31f,.046f,ancho,zocalo+3.31f,12);
+                Box(pie,0,zocalo,.062f,ancho,.065f,.081f,Marble);
+            }
             if(casa.code=="E13"){
                 float x=Eje(.747f);
                 Face(0xEEDBC1,x,-1.7f,.06f,ancho*.5f,top+1.7f,Revestimiento);
@@ -365,7 +523,7 @@ namespace TT
                 return;
             }
             var plantas=casa.rows.Split(' ');
-            float y=3.48f,available=top-y-.298f;
+            float y=largo?6.75f:3.48f,available=top-y-.298f;
             bool attic=plantas[plantas.Length-1]=="camara";
             float cam=attic?1.81f:0;
             float paso=(available-cam)/(plantas.Length-(attic?1:0));
@@ -373,12 +531,13 @@ namespace TT
                 float alto=plantas[j]=="camara"?cam:paso;
                 Plantas(casa,plantas[j],y,alto);y+=alto;
             }
+            if(casa.code.StartsWith("JV"))FormasVilanova(casa,top);
             Box(0xB49D82,0,top-.278f,.163f,ancho,.162f,.174f,Marble);
             Box(Chalk,0,top-.137f,.297f,ancho,.122f,.308f,Marble);
             Box(0x986047,0,top-.013f,.354f,ancho,.126f,.36f,16);
-            Box(Stone,0,3.249f,.104f,ancho,.071f,.121f,Marble);
+            if(!largo)Box(Stone,0,3.249f,.104f,ancho,.071f,.121f,Marble);
             Pipe(0x685954,P(ancho*.5f-.098f,Piso(ancho*.5f-.098f),.134f),P(ancho*.5f-.098f,top-.16f,.134f),.047f,7);
-            for(int i=0;i<8;i++){
+            for(int i=0;!largo&&i<8;i++){
                 float t=i/8f,q=(i+1)/8f;
                 Stroke(Dark,Eje(t),3.171f-.118f*Sin(t*PI),Eje(q),3.171f-.118f*Sin(q*PI),.151f,.026f,Zinc);
             }
@@ -390,7 +549,7 @@ namespace TT
                 Box(Iron,x,3.888f,.71f,.421f,.073f,.377f,Zinc);
                 for(int k=-1;k<=1;k+=2)Box(Iron,x+k*.123f,3.55f,.657f,.025f,.341f,.028f,Zinc);
             }
-            Cartela(casa.number,Eje(casa.code=="M2"?.438f:casa.code=="M29"?.063f:.238f),2.975f,.143f,.186f,.229f,0xEDE6D1,0x283858);
+            if(!largo)Cartela(casa.number,Eje(casa.code=="M2"?.438f:casa.code=="M29"?.063f:.238f),2.975f,.143f,.186f,.229f,0xEDE6D1,0x283858);
             if(casa.code=="E11S"){
                 Prohibida(Eje(.906f),2.4f);
                 Cartela("CARRER EMPEDRAT",Eje(.826f),3.51f,.142f,.27f,1.43f,0xF5EFE1,0x284572);

@@ -1,8 +1,16 @@
-# Estado de producción · One More Friday 0.11.2
+# Estado de producción · One More Friday 0.11.3
 
-Juego en desarrollo con modos individuales, competitivos y cooperativos para macOS universal, Windows x64, Windows ARM64 y navegador de escritorio con WebGL 2. Proyecto en Unity 6000.7.1f1 con URP y el nuevo Input System. Las dos escenas comparten la ciudad y permiten recorrerla a pie.
+Juego en desarrollo con modos individuales, competitivos y cooperativos para macOS universal, Windows x64, Windows ARM64, Ubuntu x64 y navegador de escritorio con WebGL 2. Proyecto en Unity 6000.7.1f1 con URP y el nuevo Input System. Las dos escenas comparten la ciudad y permiten recorrerla a pie.
 
-## Cambios de la versión 0.11.2
+## Cambios de la versión 0.11.3
+
+En **Paseo libre**, **J** y **Mayús + J** recorren [36 vistas](docs/IBI-INSPECCION.md). La [auditoría](docs/IBI-AUDITORIA-0113.md) distingue las medidas de las reconstrucciones visuales. Se revisaron las huellas de la iglesia, los alcorques y la forja. Los Arge incorpora nueve arcos de galería, persianas curvas y un rótulo iluminado. El [Ayuntamiento](docs/IBI-AYUNTAMIENTO.md) tiene planta y alzado propios.
+
+Los [15 tramos de Vilanova](docs/IBI-VILANOVA.md) y [145 de Juan Carlos I](docs/IBI-AVENIDA.md) se añaden al recorrido. El recuento conjunto es de 175 paños y 538 vanos de calle. Hay 26 fichas y 32 recortes en el atlas. Las fotografías catastrales son de distintas fechas y no certifican la vigencia de cada negocio.
+
+Los cerros de [San Miguel y Santa Lucía](docs/IBI-ERMITAS.md) usan un núcleo del MDT05 y una transición a la malla anterior. Las [sendas](docs/IBI-SENDEROS.md) conservan la pendiente. Las salas comparten 6.416 ubicaciones de reparto y 69.010 segmentos. Tres ubicaciones se trasladan a repisas transitables sin renumerar el inventario.
+
+## Entrega anterior 0.11.2
 
 **Paseo libre** recorre 16 vistas con **J**. El [sector de la iglesia](docs/IBI-FRENTES.md) y [Carrer Major](docs/IBI-MAJOR.md) suman 57 paños medidos en la malla, 128 huecos a pie de calle y 12 fichas de intervención, incluido el [Hotel Plata](docs/IBI-HOTEL.md) modelado aparte en la esquina de Sant Roc. Las tres primeras calles se han revisado de nuevo y hay 34 paños adicionales hasta el Trinquet. La versión sigue usando el terreno sincronizado con las salas. Las diferencias de pendiente con MDT05, las fincas sin huella y las medidas sin confirmar constan en las fichas.
 
@@ -34,7 +42,7 @@ El anfitrión es el miembro conectado más antiguo de la sala. Se recalcula en e
 
 Las salas tienen **Compartir sala**, nombres sobre los personajes, puntos y avisos de bajas y reanimaciones. Los compañeros tienen prioridad en el radar. Zombis abre con luz de noche, bruma, farolas con oscilación de intensidad y nuevos sonidos. Los impactos distinguen superficies y dejan marcas temporales sin destrucción estructural.
 
-**Todos contra todos** y **Zombis** reúnen a los jugadores de las cuatro compilaciones en la plaza. Hay tres salas públicas de hasta cinco jugadores. Cada partida usa un reparto aleatorio e independiente. Al quedar vacía se borra. Las recogidas, el inventario, las recargas, los impactos, la puntuación y la reaparición se resuelven en el servidor. La campaña del viernes y sus recibos siguen siendo individuales. El combate sin conexión conserva los tres rivales de la plaza.
+**Todos contra todos** y **Zombis** reúnen a los jugadores de las cinco compilaciones en la plaza. Hay tres salas públicas de hasta cinco jugadores. Cada partida usa un reparto aleatorio e independiente. Al quedar vacía se borra. Las recogidas, el inventario, las recargas, los impactos, la puntuación y la reaparición se resuelven en el servidor. La campaña del viernes y sus recibos siguen siendo individuales. El combate sin conexión conserva los tres rivales de la plaza.
 
 La portada distingue campaña, competición, cooperativo y paseo. Un personaje solo se puede reservar una vez por sala. La pantalla de selección muestra «Ya elegido» y el servidor también rechaza las peticiones simultáneas. Soltar Mayús permite recuperar energía.
 

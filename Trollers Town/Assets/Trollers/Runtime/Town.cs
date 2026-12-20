@@ -341,6 +341,7 @@ namespace TT
             benches.AddRange(art.benches);fountains.AddRange(art.fountains);toilets.AddRange(art.toilets);
             lamps.AddRange(art.lamps);labels.AddRange(art.signs);art.pool.CopyTo(lightPool,0);
             RestoreChurch(art);
+            AlinearAccesoLucia(art);
             mats[1]=new Material(art.windows);
             foreach(var r in art.GetComponentsInChildren<MeshRenderer>(true))
                 if(r.sharedMaterial==art.windows)r.sharedMaterial=mats[1];
@@ -369,7 +370,9 @@ namespace TT
             if(Time.unscaledTime<nextUpdate && lastState==on) return;
             nextUpdate=Time.unscaledTime+.26f; lastState=on;
             mats[1].SetColor("_EmissionColor",on ? Color.white*(.8f+night01*1.25f) : Color.black);
-            foreach(var t in labels) if(t) t.gameObject.SetActive((t.transform.position-viewer).sqrMagnitude<100*100);
+            // Letters.shader llega a alfa cero a 80 m. No enviar a la GPU
+            // centenares de glifos que ya no pueden leerse a pie de calle.
+            foreach(var t in labels) if(t) t.gameObject.SetActive((t.transform.position-viewer).sqrMagnitude<68*68);
             for(int i=0;i<8;i++) distances[i]=6400;
             if(on) foreach(var pos in lamps) {
                 float d=(pos-viewer).sqrMagnitude;

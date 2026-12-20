@@ -2,6 +2,8 @@
 
 **Empieza por 1A en el carrer de les Eres, avanza por la plaza hacia Sant Antoni y sigue hasta Major.** En Paseo libre pulsa **J** para ir a la iglesia. El [inventario de tramos](ibi_progress.json) fija el sentido de recorrido. La izquierda y la derecha se determinan mirando hacia el final de cada tramo. Consulta la [ficha de la plaza](IBI-PLAZA.md) para el templo, la fuente y el arbolado. Las [fichas de fachadas](IBI-FRENTES.md) documentan los demás edificios y las referencias disponibles para el sector 1.
 
+En la versión 0.11.3 se han abierto revisiones para 189 de los 5.161 tramos. Consulta el [detalle de Juan Carlos I](IBI-AVENIDA.md), [Vilanova](IBI-VILANOVA.md) y los [accesos a las ermitas](IBI-SENDEROS.md). Los estados recogen el progreso y las mediciones pendientes. Ningún tramo se marca como verificado a escala 1:1.
+
 ## Sector 1 · De la iglesia a Major
 
 | Tramo | Eje | Recorrido en el sentido de inspección | Longitud horizontal | Cotas inicial y final | Pendiente media |

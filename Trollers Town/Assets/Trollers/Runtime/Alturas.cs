@@ -43,6 +43,11 @@ namespace TT
         }
         void Crown(BinaryReader input,Vector3[] points,int key,int floors,int outer,int indices)
         {
+            // La cubierta y la espadaña de Santa Lucía forman un único conjunto.
+            if(key==7616 && Mathf.Abs(points[0].x-220.18f)<.1f && Mathf.Abs(points[0].z+431.94f)<.1f){
+                input.BaseStream.Seek(indices*2+points.Length,SeekOrigin.Current);
+                return;
+            }
             int start=pos.Count,rgb=Terracotta[key%Terracotta.Length];
             foreach(var a in points){
                 pos.Add(a);normal.Add(U);

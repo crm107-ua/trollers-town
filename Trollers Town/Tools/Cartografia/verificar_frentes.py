@@ -174,6 +174,9 @@ def comprobar(datos, fichas, laterales, cubiertas, region):
             return (oeste <= p[0] <= este and norte <= p[1] <= sur
                     and math.dist(p, a) < .02 and math.dist(q, b) < .02)
 
+        if not (oeste <= a[0] <= este and norte <= a[1] <= sur):
+            fallos.append(f"{nombre} queda fuera de Sustituir en {a}")
+            continue
         resultado = [(i, j) for i, j in paños if coincide(i)]
         if len(resultado) != 1:
             fallos.append(f"{nombre} coincide con {len(resultado)} frentes")
@@ -225,7 +228,7 @@ def terreno_origen():
             indices = stream.read(cantidad()*4)
             x, _, z = struct.unpack_from("<fff", raw)
             # Piezas del horneado recortadas en celdas de 60 m.
-            if not (-115 <= x <= 180 and -330 <= z <= 80):
+            if not (-900 <= x <= 930 and -840 <= z <= 670):
                 continue
             puntos = list(struct.iter_unpack("<fff", raw))
             for i, j, k in struct.iter_unpack("<iii", indices):
@@ -262,9 +265,26 @@ def terreno():
     anterior = terreno_origen()
     mdt = Cotas()
     referencia = mdt.xz(84, -203)
+    codigo = (ASSETS / "Runtime" / "CotaCasco.cs").read_text(encoding="utf-8")
+    cerros = []
+    for nombre in ("cx", "cz", "radio", "nucleo"):
+        valores = re.search(rf"\b{nombre}=monte==1\?(-?\d+):(-?\d+)", re.sub(r"\s+", "", codigo))
+        if not valores:
+            raise ValueError(f"Revisar el parámetro {nombre} de CotaCasco.cs")
+        cerros.append(tuple(map(int, valores.groups())))
+    cerros = tuple(zip(*cerros))
 
     @lru_cache(maxsize=None)
     def nodo(x, z):
+        # Núcleo de cada ermita y transición radial de CotaCasco.Nivel.
+        for cx, cz, radio, nucleo in cerros:
+            d = math.hypot(x-cx, z-cz)
+            if d >= radio+4:
+                continue
+            t = min(1., max(0., (d-nucleo)/(radio-nucleo)))
+            k = t*t/.255 if t < .15 else 1-(1-t)**2/.255 if t > .85 else (t-.075)/.85
+            h = mdt.xz(x, z)-mdt.base
+            return h+(anterior(x,z)-h)*k, 1.
         margen = max(2-x, x-110, -223-z, z+164)
         if margen >= 44:
             return 0., 0.
@@ -315,7 +335,9 @@ def comprobar_huecos(f, altura, suplemento, reservas, fallos):
 
     def superficie(x, d):
         h = piso(x, d)
-        if nombre.startswith("M"):
+        # Major es plataforma única y Juan Carlos I conserva el terreno
+        # horneado bajo cada puerta. Vilanova sí añade una faja de 1,15 m.
+        if nombre.startswith(("M", "JC")):
             return h
         t = x / ancho * pasos
         i = min(pasos-1, math.floor(t))
@@ -338,7 +360,7 @@ def comprobar_huecos(f, altura, suplemento, reservas, fallos):
         fin = centro+b*.5
         suelo = max(piso(centro+b*(i/6-.5), .155+.27*j) for i in range(7) for j in range(2))
         umbral = suelo + suplemento
-        alto = min(2.755, 3.10-(umbral-referencia))
+        alto = 2.755 if nombre == "JC63" else min(2.755, 3.10-(umbral-referencia))
         ventana = vano["style"] in ("reja", "persiana")
         if ventana:
             umbral += .74
@@ -359,6 +381,9 @@ def comprobar_huecos(f, altura, suplemento, reservas, fallos):
 
 def main():
     fichas = json.loads(REGISTRO.read_text(encoding="utf-8"))["frentes"]
+    avenida = REGISTRO.with_name("FrentesAvenida.json")
+    if avenida.exists():
+        fichas.extend(json.loads(avenida.read_text(encoding="utf-8"))["frentes"])
     laterales, cubiertas, suplemento, region = parametros(RUNTIME.read_text(encoding="utf-8"))
     with MALLA.open("rb") as archivo, mmap.mmap(archivo.fileno(), 0, access=mmap.ACCESS_READ) as datos:
         if datos[:16] == b"version https://":

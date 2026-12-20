@@ -1,4 +1,4 @@
-# Servidor de Trollers Town · 0.11.2
+# Servidor de Trollers Town · 0.11.3
 
 Un binario de Go sirve la [compilación WebGL](../docs/WEB.md) y mantiene **3 salas de hasta 5 jugadores cada una** compartidas por **Todos contra todos** y **Zombis**. Al crear una sala se fija su modo. Cada personaje solo puede estar reservado por un jugador en esa sala. Las salas viven en memoria y se liberan al salir el último jugador o, en Zombis, como máximo 50 segundos después de la derrota. Reiniciar el proceso corta las conexiones y pierde las partidas activas. Usa una sola instancia de PM2 para que todas las conexiones compartan las salas.
 
@@ -55,7 +55,7 @@ go run -mod=readonly ./cmd/revive -url ws://127.0.0.1:4644/v1
 go run -mod=readonly ./cmd/invite -url ws://127.0.0.1:4644/v1
 ```
 
-- [probe](cmd/probe/main.go) coteja las vistas de ambos clientes en **Todos contra todos**. Comprueba daño, puntuación, reaparición con escudo y una recogida visible para ambos.
+- [probe](cmd/probe/main.go) coteja las vistas de ambos clientes en **Todos contra todos**. Comprueba daño, puntuación, reaparición con escudo y una recogida visible para ambos. Si el mobiliario corta la visual entre los puntos de aparición, el tirador da tres pasos laterales y espera la confirmación de ambos clientes antes de apuntar. El ensayo `TestFiringPosition` cubre las ocho combinaciones.
 - [horde](cmd/horde/main.go) comprueba en **ambos modos** los rechazos por personaje ocupado al crear, unirse y cambiar de personaje. Verifica los cambios válidos y la liberación del personaje anterior. En **Zombis** supera la primera ronda, confirma la cuenta atrás y el inicio de la segunda y deja quietos a los dos jugadores hasta la derrota compartida. Usa `-idle 0` para omitir la espera de la derrota. El valor predeterminado es `35s`.
 - [revive](cmd/revive/main.go) hace que ambos jugadores recojan un botiquín y se reúnan en la plaza. Cuando un infectado derriba a uno, el otro lo reanima. Los dos clientes comprueban el cambio de vida, los 65 puntos de salud, el escudo, la posición, el inventario conservado y el gasto de un solo botiquín.
 - [invite](cmd/invite/main.go) requiere la **sala 3 libre**. Crea y cierra una partida competitiva y vuelve a usar la sala para Zombis en Extrema. Prueba que se rechace la invitación anterior y se acepte la nueva. Coteja dos apodos Unicode, los personajes, la dificultad, los nueve infectados previstos para la primera ronda con dos jugadores, los botiquines y la liberación de la sala. El [cliente de prueba](internal/invite/invite.go) tiene un límite de 12 segundos.
@@ -71,7 +71,7 @@ La tabla recoge las rutas previstas para la publicación. El cliente web intenta
 | Ruta pública configurada | Respuesta esperada |
 |---|---|
 | `https://game.trollers.es/` | Portada y recursos incluidos en la lista `mimeOf`. Los estáticos admiten GET y HEAD. |
-| `https://game.trollers.es/health` | JSON sin caché. Por ejemplo, `{"version":"0.11.2","rooms":[2,0,1],"capacity":5,"limit":3}`. Cada posición de `rooms` cuenta jugadores conectados. |
+| `https://game.trollers.es/health` | JSON sin caché. Por ejemplo, `{"version":"0.11.3","rooms":[2,0,1],"capacity":5,"limit":3}`. Cada posición de `rooms` cuenta jugadores conectados. |
 | `wss://game.trollers.es/v1` | Mensajes JSON de texto. En desarrollo local usa `ws://127.0.0.1:4644/v1`. |
 
 Al conectar se recibe `lobby` y, mientras se permanezca en la antesala, una actualización por segundo. Los mensajes `lobby`, `error` y `state` incluyen cinco listas de tres elementos. Para una sala `Room` de 1 a 3, usa el índice `i = Room - 1`.
@@ -214,7 +214,7 @@ Después de exportar, repite las pruebas y reconstruye el cliente. Publica el cl
 Los comandos suponen una compilación nativa en Linux, PM2 disponible y permiso de escritura en la carpeta de publicación. Desde la raíz del proyecto, prepara la versión privada y copia únicamente la salida web y sus atribuciones al directorio público. El servidor lee los datos de geometría desde la versión privada.
 
 ```sh
-release="$HOME/.local/share/trollers-town/0.11.2"
+release="$HOME/.local/share/trollers-town/0.11.3"
 public="/var/www/html/trollers-town"
 install -d -m 750 "$release"
 (cd server && CGO_ENABLED=0 go build -mod=readonly -trimpath -o "$release/trollers-server" .)

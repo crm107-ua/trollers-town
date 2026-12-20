@@ -1,10 +1,14 @@
-# Relevo de desarrollo · 0.11.2
+# Relevo de desarrollo · 0.11.3
 
 **Punto de entrada** · Abre `Trollers Town` con Unity 6000.7.1f1 y selecciona **Trollers → Abrir el viernes**. Usa la semilla **2712**. En un equipo nuevo consulta [Montaje](MONTAJE.md). Para continuar con un asistente, empieza por [AGENTS.md](../AGENTS.md).
 
+## Centro, avenida y ermitas
+
+Las [vistas de control](IBI-INSPECCION.md) incluyen posición y orientación. Comprueba primero la [auditoría](IBI-AUDITORIA-0113.md) y las [20 direcciones pendientes o compartidas](IBI-FRENTES-AVENIDA.md). Una foto catastral de 2016 no acredita el negocio de hoy. Antes de extender el relieve por los ejes largos hay que ajustar los apoyos de edificios, las entradas y la física del servidor. Mantén juntos `Armeros.json` y `paredes.bin` tras ejecutar `TT.RoomBake.Export` en una copia de compilación.
+
 ## Ruta hasta La Palla y sonido
 
-En Paseo libre pulsa **J** hasta 16 veces y **K** para reiniciar las vistas. Lee el [plan](IBI-PLAN.md), la [identificación comercial](IBI-POIS.md), los [frentes](IBI-FRENTES.md), el [recorrido](IBI-MAJOR.md) y la [esquina del hotel](IBI-HOTEL.md). Una propuesta de OSM carece de validez para situar una enseña sin contraste de fachada. Revisa primero las dos aceras de `2-0352-06`, el encuentro con Sant Roc y las huellas ausentes de Major. Continúa por las fichas P1 en `ibi_progress.json`. Si amplías el núcleo del IGN, corrige conjuntamente cotas de suelo, suministros, zombis y muros en cliente y servidor. Hay diferencias medidas en IBI-MAJOR. Mantén el silencio maestro y los cuatro canales de audio al recargar.
+En Paseo libre pulsa **J** hasta 36 veces y **K** para reiniciar las vistas. Lee el [plan](IBI-PLAN.md), la [identificación comercial](IBI-POIS.md), los [frentes](IBI-FRENTES.md), el [recorrido](IBI-MAJOR.md) y la [esquina del hotel](IBI-HOTEL.md). Una propuesta de OSM carece de validez para situar una enseña sin contraste de fachada. Revisa primero las dos aceras de `2-0352-06`, el encuentro con Sant Roc y las huellas ausentes de Major. Continúa por las fichas P1 en `ibi_progress.json`. Si amplías el núcleo del IGN, corrige conjuntamente cotas de suelo, suministros, zombis y muros en cliente y servidor. Hay diferencias medidas en IBI-MAJOR. Mantén el silencio maestro y los cuatro canales de audio al recargar.
 
 ## Estado que se puede reproducir
 
@@ -14,13 +18,22 @@ En Paseo libre pulsa **J** hasta 16 veces y **K** para reiniciar las vistas. Lee
 | Personajes | 18 avatares, doble correspondiente, habilidades, vista previa y relevo durante la partida | [Ensayo A19](../Trollers%20Town/Assets/Trollers/Editor/CastCheck.cs) |
 | Ibi | 1.141 trazados, 6.171 contornos simplificados y ocho rutas a pie | [Estado del mapa](../ESTADO.md) y [StreetChecks](../Trollers%20Town/Assets/Trollers/Editor/StreetChecks.cs) |
 | Salas | Tres salas, cinco jugadores por sala, cinco armas, apodos, invitaciones, cuatro dificultades, botiquines y reanimación | [Servidor](../server/README.md) · [Armas](ARMAS.md) · [Radar](RADAR.md) |
-| Entrega | [WebGL](WEB.md), Mac universal, Windows x64 y Windows ARM64 | [Aplicaciones](../Builds/README.md) y [sumas de integridad](../Builds/Paquetes/SHA256SUMS) |
+| Entrega | [WebGL](WEB.md), Mac universal, Windows x64, Windows ARM64 y Ubuntu x64 | [Aplicaciones](../Builds/README.md) y [sumas de integridad](../Builds/Paquetes/SHA256SUMS) |
 
 ## Cambios que afectan a varios sistemas
 
 - **Salas y marcador**. El límite global es de tres salas y cada sala admite a cinco personas, incluido el anfitrión. Cambiarlo exige revisar servidor, interfaz, radar y pruebas. [feed.go](../server/feed.go) fija las identidades de la baja y [Marcador.cs](../Trollers%20Town/Assets/Trollers/Runtime/Marcador.cs) presenta el resultado.
 - **Gráficos**. Al revisar personajes compara [los retratos](PERSONAJES.md) con la misma luz. En [La Palla](DIRECCION-ARTISTICA.md) usa el encuadre fijo. Comprueba los impactos en suelo inclinado y esquinas. Los efectos de balas son locales y la puntuación se decide en el servidor.
 - **Audio e iluminación**. Comprueba una partida de Zombis sin tocar la luz. Vuelve al paseo y asegúrate de que conserva la hora elegida.
+
+## Prueba de entrega 0.11.3
+
+- Unity 6000.7.1f1 compiló WebGL, Mac universal, Windows x64, Windows ARM64 y Ubuntu x64 con cero errores. El editor local confirmó la recompilación sin errores ni avisos. Se comprobó el contenido y SHA-256 de los cinco ZIP. Solo se jugó en navegador.
+- La [auditoría de seis lugares](IBI-AUDITORIA-0113.md) separa las observaciones de las medidas pendientes. El registro conserva 5.161 tramos, 189 en revisión y ninguno certificado. Incluye los 145 de la avenida. La malla de fachadas lleva 175 frentes y 538 huecos en nueve lotes opacos. El menor margen sobre la acera es de 22,8 mm. El atlas de 32 piezas ocupa 2.048 × 1.024 píxeles.
+- El control de física de Unity completó 12 recorridos por tres caminos, en ambos sentidos, a pie y corriendo con frenada en curvas. Los empalmes 1A–1C dieron 8.067 muestras y un máximo de 4,4 mm entre muestras a 5 cm. Al topar con el acceso, el firme visible aún supera la base del controlador hasta 7 mm en Santa Lucía y 11,3 cm en San Miguel.
+- La portada pública cargó la 0.11.3. Se revisó la [ruta de inspección](IBI-INSPECCION.md) en WebGL, incluidos el Ayuntamiento nocturno, La Morenilla, el arranque de la avenida y la vista de Santa Lucía desde San Miguel. La revisión web es `0113-01`. El origen respondió 200 en portada, invitación y recursos, y 101 al abrir WebSocket. El servicio de PM2 quedó activo y habilitado.
+- En el VPS se probaron ambas modalidades con clientes de protocolo. Pasaron aforo, invitaciones, exclusión de personajes, relevo del anfitrión y cierre. Coincidieron 154 instantáneas de la prueba competitiva, 350 de las oleadas y 179 de la reanimación. Las tres salas quedaron libres. El tiro entre las apariciones 2 y 6 tropieza con el mobiliario. La sonda ahora comprueba la visual y se mueve antes de disparar. Se reprodujeron las dos semillas afectadas en un servidor local. Se mantuvieron las colisiones.
+- GitHub Actions comprueba estructura y scripts en tres sistemas y ejecuta las pruebas del servidor en Linux. Las compilaciones de Unity se generaron en el Mac.
 
 ## Prueba de entrega 0.11.2
 

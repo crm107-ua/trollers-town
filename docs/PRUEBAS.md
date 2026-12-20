@@ -2,6 +2,10 @@
 
 El proyecto de Unity está en `"Trollers Town"`. Ejecuta los comandos desde la raíz del repositorio, donde se encuentran `"scripts"` y `"docs"`. Usa Unity **6000.7.1f1** y Python 3.8 o posterior. El script solo usa la biblioteca estándar de Python.
 
+## Relieve y accesos · 0.11.3
+
+Sigue la [ruta de inspección](IBI-INSPECCION.md). El control estático de las sendas se ejecuta con `python3 -B "Trollers Town/Tools/Cartografia/verificar_senderos.py"`. El ensayo físico en una copia cerrada del proyecto usa Unity en modo batch, con `-nographics -quit -executeMethod TT.AccesosIbiQA.Run`. No abre el cliente nativo.
+
 ## Inspección comercial en WebGL · 0.11.2
 
 Ejecuta `python3 scripts/check.py --packages` y revisa las [fuentes de cada portal](IBI-POIS.md). El control de los [paños](IBI-FRENTES.md) compara los extremos y el margen de los umbrales con la acera. La geometría general y las colisiones del hotel se revisan aparte en [Hotel Plata](IBI-HOTEL.md).
@@ -89,9 +93,10 @@ Instala en Unity Hub el módulo de compilación del destino que quieras generar.
 | [WebGL](WEB.md) | `python3 scripts/unity.py web` | `Builds/Web/index.html` servido con `python3 scripts/web.py --local --open` |
 | macOS | `python3 scripts/unity.py mac` | `"Builds/Mac/Trollers Town.app"` |
 | Windows x64 | `python3 scripts/unity.py windows` | `"Builds/Windows/Trollers Town.exe"` |
+| Ubuntu x64 | `python3 scripts/unity.py ubuntu` | `"Builds/Ubuntu/Trollers Town.x86_64"` |
 | Windows ARM64 | `python3 scripts/unity.py windows-arm64` | `"Builds/Windows-ARM64/Trollers Town.exe"` |
 
-Los métodos `TT.Workshop.Web`, `TT.Workshop.Mac`, `TT.Workshop.Windows` y `TT.Workshop.WindowsArm64` registran el resultado de Unity. El script exige que el registro indique `Succeeded` y cero errores, y que exista la salida esperada. La web se genera con el script en una copia separada. Para compilar los otros destinos desde el editor, usa **Trollers → Compilar → macOS**, **Windows x64** o **Windows ARM64** con Play detenido.
+Los métodos `TT.Workshop.Web`, `TT.Workshop.Mac`, `TT.Workshop.Windows`, `TT.Workshop.WindowsArm64` y `TT.Workshop.Ubuntu` registran el resultado de Unity. El script exige que el registro indique `Succeeded` y cero errores, y que exista la salida esperada. La web se genera con el script en una copia separada. Para compilar los otros destinos desde el editor, usa **Trollers → Compilar → macOS**, **Windows x64** o **Windows ARM64** con Play detenido.
 
 La compilación no ejecuta el juego. Ábrelo en el sistema de destino, entra en una partida y comprueba el movimiento, el mapa y el regreso al menú. En Windows conserva el ejecutable junto al resto de la carpeta de compilación.
 

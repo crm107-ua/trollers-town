@@ -216,6 +216,7 @@ namespace TT
                     float t=Vector3.Dot(d,axis);
                     if(t>0 && t<length && Mathf.Abs(Vector3.Dot(d,normal))<.32f)Hide(night,k);
                 }
+                if(FacadeRelief.PortalAyuntamiento(a,b))Hide(day,start);
                 for(int k=start+4;k+3<end;k+=4)Hide(day,k);
                 return;
             }

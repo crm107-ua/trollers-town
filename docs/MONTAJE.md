@@ -22,7 +22,7 @@ El script ejecuta Git LFS en el ámbito de este repositorio, descarga la ciudad 
 | Abrir con instalación personalizada | `python3 scripts/setup.py --open --unity "/ruta/al/ejecutable/Unity"` |
 | Probar las reglas con el proyecto cerrado | `python3 scripts/setup.py --rules` |
 | Verificar sin conexión tras la descarga | `python3 scripts/check.py` |
-| Obtener los cuatro ZIP y comprobar su integridad | `python3 scripts/setup.py --packages` |
+| Obtener los cinco ZIP y comprobar su integridad | `python3 scripts/setup.py --packages` |
 | Ejecutar las comprobaciones ligeras de GitHub | `python3 scripts/check.py --ci` |
 
 En el Hub usa **Añadir proyecto desde disco** y selecciona `Trollers Town`. Debe contener `Assets`, `Packages` y `ProjectSettings`. Cuando termine la importación, abre `Assets/Scenes/Viernes.unity`. La escena de muestra se conserva fuera de la compilación.

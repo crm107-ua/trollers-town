@@ -13,7 +13,7 @@ def run(*args):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--packages", action="store_true", help="descargar y comprobar también los cuatro ZIP")
+    parser.add_argument("--packages", action="store_true", help="descargar y comprobar también los cinco ZIP")
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--open", action="store_true", help="abrir la escena Viernes en el editor de Unity")
     mode.add_argument("--rules", action="store_true", help="ejecutar pruebas de reglas con el editor cerrado")

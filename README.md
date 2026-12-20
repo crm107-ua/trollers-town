@@ -4,15 +4,17 @@
 
 **Ibi, viernes, 20:00.** Recoge la cena, consigue las bebidas y monta la quedada en el Derramador. Tienes hasta las siete de la mañana para volver a la sede y cobrar. Si oyes dos chasquidos, enciende la linterna.
 
-**0.11.2** · Unity 6000.7.1f1 · Individual y multijugador · Teclado y ratón · macOS, Windows y WebGL
+**0.11.3** · Unity 6000.7.1f1 · Individual y multijugador · Teclado y ratón · macOS, Windows, Ubuntu x64 y WebGL
 
 [Jugar en game.trollers.es](https://game.trollers.es/) · [Guía del navegador](docs/WEB.md) · [Descargar el juego](Builds/README.md) · [Controles y misiones](LEEME.md) · [Arquitectura](docs/ARQUITECTURA.md) · [Guía para agentes](AGENTS.md) · [Próximas tareas](docs/CONTINUIDAD.md)
 
 ![La Palla en Unity con el nuevo arbolado, quiosco y pavimento](docs/imagenes/Plaza2.png)
 
-## Novedades de 0.11.2
+## Novedades de 0.11.3
 
-En **Paseo libre**, pulsa **J** para recorrer 16 vistas desde la iglesia hasta el Hotel Plata. **K** vuelve al mirador. La ruta incluye el Casal Fester, la galería del Archivo, Los Arge, RNB, Maseros, Farmacia Olivares, Inmobiliaria Guillem, Boca Pizza y los toldos de La Palla. Consulta las [referencias de calle](docs/IBI-FRENTES.md), el [recorrido de Major](docs/IBI-MAJOR.md) y el [modelo del hotel](docs/IBI-HOTEL.md).
+En **Paseo libre**, avanza con **J** y retrocede con **Mayús + J**. **K** reinicia las 36 vistas. Para ver Santa Lucía directamente usa **K** y luego **Mayús + J**. Con **U** pasa del atardecer a la noche.
+
+El recorrido enlaza la escalinata de la iglesia y Los Arge con el [Ayuntamiento](docs/IBI-AYUNTAMIENTO.md), [Joaquín Vilanova](docs/IBI-VILANOVA.md), [Juan Carlos I](docs/IBI-AVENIDA.md) y los [senderos de las ermitas](docs/IBI-SENDEROS.md). Consulta las [vistas de prueba](docs/IBI-INSPECCION.md) y la [auditoría de fidelidad](docs/IBI-AUDITORIA-0113.md). Hay 175 paños individualizados, 538 huecos a ras de calle y 26 fichas. Quedan pendientes de medición las secciones de calle y parte de las alturas.
 
 El [inventario de Ibi](docs/IBI-POIS.md) clasifica 453 puntos y áreas con 38 plantillas. El equipo contrasta cada asignación con el portal y las imágenes antes de publicar un rótulo. El [registro por tramo](docs/ibi_progress.json) recoge las dudas y prioridades. Las fotografías disponibles son de fechas distintas y las medidas de detalle siguen en revisión.
 
@@ -44,7 +46,7 @@ En el clon puedes abrir **Jugar en navegador.command** en Mac o **Jugar en naveg
 
 ## Jugar en escritorio
 
-Descarga [Mac universal](https://github.com/crm107-ua/trollers-town/raw/refs/heads/main/Builds/Paquetes/Trollers-Town-Mac.zip), [Windows x64](https://github.com/crm107-ua/trollers-town/raw/refs/heads/main/Builds/Paquetes/Trollers-Town-Windows.zip) o [Windows ARM64](https://github.com/crm107-ua/trollers-town/raw/refs/heads/main/Builds/Paquetes/Trollers-Town-Windows-ARM64.zip). Extrae el ZIP completo y abre la aplicación de tu plataforma. Mac lleva firma local sin notarización. El arranque se ha probado en Apple Silicon. Quedan por validar Windows y Mac Intel en sus equipos de destino.
+Descarga [Mac universal](https://github.com/crm107-ua/trollers-town/raw/refs/heads/main/Builds/Paquetes/Trollers-Town-Mac.zip), [Windows x64](https://github.com/crm107-ua/trollers-town/raw/refs/heads/main/Builds/Paquetes/Trollers-Town-Windows.zip), [Windows ARM64](https://github.com/crm107-ua/trollers-town/raw/refs/heads/main/Builds/Paquetes/Trollers-Town-Windows-ARM64.zip) o [Ubuntu x64](https://github.com/crm107-ua/trollers-town/raw/refs/heads/main/Builds/Paquetes/Trollers-Town-Ubuntu.zip). Extrae el ZIP completo y abre la aplicación de tu plataforma. Mac lleva firma local sin notarización. El arranque se ha probado en Apple Silicon. Los paquetes de esta entrega se comprueban sin ejecutar las aplicaciones nativas.
 
 - **Enter** inicia el viernes. **Paseo libre** permite recorrer Ibi sin reloj ni enemigos.
 - **WASD** y ratón para moverte. **E** para interactuar. **F** para guardar o sacar objetos. **Tab** abre el mapa.

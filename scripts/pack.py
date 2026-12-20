@@ -8,7 +8,7 @@ from zipfile import ZIP_DEFLATED, ZipFile
 
 from check import PACKS, ROOT, digest
 
-DESTINATIONS = {"mac": "Mac", "windows": "Windows", "windows-arm64": "Windows-ARM64"}
+DESTINATIONS = {"ubuntu": "Ubuntu", "mac": "Mac", "windows": "Windows", "windows-arm64": "Windows-ARM64"}
 DOCS = ("LEEME.md", "CREDITOS.txt", "ESTADO.md", "Apache-2.0.txt", "Callejero-Ibi.geojson")
 
 
@@ -41,6 +41,14 @@ def build(target, temp):
         if sys.platform != "darwin":
             raise ValueError("El paquete de Mac se comprueba y prepara en macOS.")
         verify_mac(base / "Trollers Town.app")
+    elif target == "ubuntu":
+        for name in ("Trollers Town.x86_64", "UnityPlayer.so"):
+            with (base / name).open("rb") as binary:
+                header = binary.read(20)
+            if header[:6] != b"\x7fELF\x02\x01" or int.from_bytes(header[18:20], "little") != 62:
+                raise ValueError(f"Se esperaba ELF64 x86-64 en {name}")
+        exe = base / "Trollers Town.x86_64"
+        exe.chmod(exe.stat().st_mode | 0o111)
     else:
         verify_windows(base, target)
     with ZipFile(archive, "w", compression=ZIP_DEFLATED) as out:
@@ -55,7 +63,7 @@ def build(target, temp):
                 continue
             if target == "mac" and rel.parts[0] != "Trollers Town.app":
                 continue
-            if target != "mac" and rel.parts[0] not in ("D3D12", "MonoBleedingEdge", "Trollers Town_Data"):
+            if target.startswith("windows") and rel.parts[0] not in ("D3D12", "MonoBleedingEdge", "Trollers Town_Data"):
                 if len(rel.parts) != 1 or (path.suffix.lower() != ".dll" and
                                           path.name not in ("Trollers Town.exe", "UnityCrashHandler64.exe")):
                     continue

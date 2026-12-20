@@ -111,6 +111,21 @@ def presentation():
     sites = json.loads(read(resources / "Armeros.json"))
     require(24 <= sites["central"] < len(sites["spots"]), "Revisar el reparto y zona de aparición")
     require(all(set(spot) == {"x", "y", "z"} for spot in sites["spots"]), "Puntos de recogida incompletos")
+    # El contador debe corresponder al último destino y cada vista debe
+    # conservar su posición documentada. Funciona incluso sin descargar LFS.
+    friday = read(TT / "Runtime/Friday.cs")
+    points = re.findall(r'case (\d+):view=new Vector3\(([-.0-9]+)f?,[^,]+,([-.0-9]+)f?\);angle=([-.0-9]+)f?;tilt=([-.0-9]+)f?;place="([^"]+)"', friday)
+    route = read(ROOT / "docs/IBI-INSPECCION.md")
+    require(points and f"const int paradas={len(points)};" in friday, "Índice de paradas J desactualizado")
+    for idx, (pos, x, z, yaw, pitch, name) in enumerate(points):
+        title = " ".join(name.split())
+        expected = f"| {idx+1} | {title} | {x} | {z} | {yaw}° | {pitch}° |"
+        require(idx == int(pos) and expected in route, f"Vista J sin documentar o repetida {idx+1}")
+    rows = json.loads(read(ROOT / "docs/ibi_progress.json"))["tramos"]
+    avenue = [r for r in rows if r["via"] == "Avinguda de Juan Carlos I"]
+    require(len(avenue) == 145 and len({r["eje"] for r in avenue}) == 39 and
+            all(r["estado"] != "pendiente" and "grupo" in r["evidencia"] for r in avenue),
+            "Cobertura de los ejes de Juan Carlos I incompleta")
     walls = ROOT / "server/paredes.bin"
     require(walls.stat().st_size >= 12000 and walls.stat().st_size % 24 == 0, "Bloqueadores de disparos incompletos")
     bridge = read(ASSETS / "Plugins/WebGL/TTBridge.jslib")
@@ -171,8 +186,8 @@ def archives(files):
 def packages(full):
     lines = read(PACKS / "SHA256SUMS").splitlines()
     manifest = {line.split()[1]: line.split()[0] for line in lines if line.strip()}
-    require(set(manifest) == {f"Trollers-Town-{name}.zip" for name in ("Mac", "Windows", "Windows-ARM64", "Web")},
-            "El manifiesto debe incluir Mac, Windows x64, Windows ARM64 y Web")
+    require(set(manifest) == {f"Trollers-Town-{name}.zip" for name in ("Mac", "Windows", "Windows-ARM64", "Ubuntu", "Web")},
+            "El manifiesto debe incluir Mac, Windows x64, Windows ARM64, Ubuntu y Web")
     require(set(manifest) == {p.name for p in PACKS.glob("*.zip")}, "Lista de ZIP distinta del manifiesto")
     for name, checksum in manifest.items():
         if not re.fullmatch(r"Trollers-Town-[A-Za-z0-9-]+\.zip", name):
@@ -194,8 +209,13 @@ def packages(full):
                             with z.open(resource) as entry:
                                 require(entry.read(2) == b"\x1f\x8b", f"Gzip incorrecto en {resource}")
                     continue
+                if "Ubuntu" in name:
+                    exes = [n for n in z.namelist() if n.endswith("/Trollers Town.x86_64")]
+                    require(len(exes) == 1 and (z.getinfo(exes[0]).external_attr >> 16) & 0o111,
+                            "Binario Linux ausente o sin permiso de ejecución")
+                    require(any(n.endswith("/UnityPlayer.so") for n in z.namelist()), "Falta UnityPlayer.so")
                 for suffix in ["/level0", "/level1", "/Assembly-CSharp.dll", "/LEEME.md", "/CREDITOS.txt", "/Anton-OFL.txt", "/Senales.json",
-                               "/MacOS/Trollers Town" if "Mac" in name else "/Trollers Town.exe"]:
+                               "/MacOS/Trollers Town" if "Mac" in name else "/Trollers Town.x86_64" if "Ubuntu" in name else "/Trollers Town.exe"]:
                     require(any(n.endswith(suffix) for n in z.namelist()), f"Falta {suffix} en {name}")
     print(f"{len(manifest)} paquetes · " + ("integridad y contenido verificados" if full else "manifiesto y SHA-256 de archivos o punteros"))
 
@@ -222,7 +242,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--ci", action="store_true", help="aceptar punteros LFS del proyecto sin descargar los binarios")
-    mode.add_argument("--packages", action="store_true", help="leer también los cuatro ZIP descargados")
+    mode.add_argument("--packages", action="store_true", help="leer también los cinco ZIP descargados")
     args = parser.parse_args()
     files = set(git("ls-files", "-z").decode("utf-8").split("\0")) - {""}
     hygiene(files)
@@ -238,6 +258,7 @@ def main():
         print("Inventario de Ibi, locales, atlas y continuidad de tramos verificados.")
     if not args.ci and sys.version_info >= (3, 9):
         subprocess.run([sys.executable, "-B", str(cartography / "verificar_frentes.py")], check=True)
+        subprocess.run([sys.executable, "-B", str(cartography / "verificar_senderos.py")], check=True)
     archives(files)
     packages(args.packages)
     for problem in sorted(set(problems)):

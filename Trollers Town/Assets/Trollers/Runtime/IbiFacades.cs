@@ -10,6 +10,7 @@ namespace TT
     public sealed class IbiFacades : MonoBehaviour
     {
         const float Cell=18, Reach=48, Retain=68;
+        readonly List<MeshRenderer> cercanos=new List<MeshRenderer>();
         readonly List<Mesh> upperFloors=new List<Mesh>();
         readonly List<Sector> sectors=new List<Sector>();
         readonly IbiGrade grade=new IbiGrade();
@@ -91,7 +92,7 @@ namespace TT
                 }
                 mr.sharedMaterial=atlas;
             }
-            grade.registro=FacadeRelief.Centro(transform,details,upperFloors,out tinta);
+            grade.registro=FacadeRelief.Centro(transform,details,upperFloors,cercanos,out tinta);
             FacadeRelief.UpperFloors(transform,details,upperFloors);
             Refresh(new Vector2(cam.transform.position.x,cam.transform.position.z));
             for(int i=0;i<3 && pending.Count>0;i++) Construct();
@@ -256,7 +257,10 @@ namespace TT
             if(!eye || !details)return;
             details.SetFloat(Glow,lit && lit.HasProperty(Emission)?Mathf.Clamp01(lit.GetColor(Emission).r):0);
             var here=new Vector2(eye.transform.position.x,eye.transform.position.z);
-            if((last-here).sqrMagnitude>16)Refresh(here);
+            if((last-here).sqrMagnitude>16){
+                foreach(var mr in cercanos)mr.enabled=mr.bounds.SqrDistance(eye.transform.position)<320*320;
+                Refresh(here);
+            }
             if(pending.Count>0)Construct();
         }
         void OnDestroy()

@@ -195,13 +195,50 @@ func distance(a, b point) float64 {
 	return math.Hypot(math.Hypot(a.X-b.X, a.Z-b.Z), a.Y-b.Y)
 }
 
-func (w *pair) combat() error {
+// Do not assume the spawn points see each other across plaza furniture.
+func firingPosition(walls []byte, a, b point) (point, bool) {
+	torso := b
+	torso.Y += 1.32
+	for _, offset := range []float64{0, -1.5, 1.5} {
+		pos := a
+		pos.X += offset
+		eye := pos
+		eye.Y += 1.48
+		if clearSegment(walls, eye, torso, 0, 0) && (offset == 0 || clearRoute(walls, a, pos)) {
+			return pos, true
+		}
+	}
+	return point{}, false
+}
+
+func (w *pair) combat(walls []byte) error {
+	start := w.p.point
+	dest, ok := firingPosition(walls, start, w.q.point)
+	if !ok {
+		return errors.New("sin línea de tiro despejada en la plaza")
+	}
+	if dest != start {
+		for i := 1; i <= 3; i++ {
+			step := start
+			step.X += (dest.X - start.X) * float64(i) / 3
+			if err := w.a.send(command{Op: "move", Life: w.p.Life, Actor: w.p.Actor, point: step, Yaw: w.p.Yaw}); err != nil {
+				return err
+			}
+			ready := w.a.last.Age + .18
+			if err := w.until(func() bool { return w.a.last.Age >= ready }); err != nil {
+				return err
+			}
+			if distance(w.p.point, step) > .02 {
+				return errors.New("el servidor rechazó el desplazamiento lateral")
+			}
+		}
+		fmt.Println("Obstáculo confirmado en el mapa · línea de tiro libre tras tres pasos")
+	}
 	p, q := w.p, w.q
 	if p.HP != 100 || q.HP != 100 || p.Gun != 2 || p.Ammo < 4 {
 		return errors.New("equipo inicial inesperado")
 	}
-	// Both clients stay at their assigned spawns. Aim at the torso from
-	// normal eye height and wait out the initial invulnerability on both.
+	// Aim at the torso after both players lose spawn protection.
 	dx, dy, dz := q.X-p.X, q.Y+1.32-(p.Y+1.48), q.Z-p.Z
 	length := math.Hypot(math.Hypot(dx, dz), dy)
 	if length < 1 || length > 65 {
@@ -262,6 +299,9 @@ func (w *pair) combat() error {
 // Choose a test route that does not cross a railing or wall. Game clients
 // check this in Unity. The test only has the exported centimetre segments.
 func clearRoute(walls []byte, a, b point) bool {
+	return clearSegment(walls, a, b, .5, 1.05)
+}
+func clearSegment(walls []byte, a, b point, low, high float64) bool {
 	for i := 0; i+24 <= len(walls); i += 24 {
 		val := func(k int) float64 { return float64(int32(binary.LittleEndian.Uint32(walls[i+k*4:]))) * .01 }
 		x, z := val(0), val(1)
@@ -276,17 +316,13 @@ func clearRoute(walls []byte, a, b point) bool {
 			continue
 		}
 		y := a.Y + (b.Y-a.Y)*t
-		if y+.5 <= val(5) && y+1.05 >= val(4) {
+		if y+low <= val(5) && y+high >= val(4) {
 			return false
 		}
 	}
 	return true
 }
-func (w *pair) collect(world scene) error {
-	walls, err := os.ReadFile("paredes.bin")
-	if err != nil {
-		return err
-	}
+func (w *pair) collect(world scene, walls []byte) error {
 	a, b := w.a, w.b
 	var item drop
 	var target point
@@ -369,6 +405,13 @@ func run(address, path string) error {
 	if err = json.Unmarshal(raw, &world); err != nil || world.Central < 24 || world.Central > len(world.Spots) {
 		return errors.New("Armeros.json no válido")
 	}
+	walls, err := os.ReadFile("paredes.bin")
+	if err != nil {
+		return err
+	}
+	if len(walls) < 12000 || len(walls)%24 != 0 {
+		return errors.New("paredes.bin incompleto")
+	}
 	ctx, cancel := context.WithTimeout(context.Background(), 18*time.Second)
 	defer cancel()
 	a, err := connect(ctx, address)
@@ -409,10 +452,10 @@ func run(address, path string) error {
 		return err
 	}
 	fmt.Printf("Sala %d creada vacía · dos clientes · semilla %d · revisión %d · objetos %d\n", room, a.seed, a.rev, len(a.loot))
-	if err = w.combat(); err != nil {
+	if err = w.combat(walls); err != nil {
 		return fmt.Errorf("combate: %w", err)
 	}
-	if err = w.collect(world); err != nil {
+	if err = w.collect(world, walls); err != nil {
 		return fmt.Errorf("recogida: %w", err)
 	}
 	if err = b.leave(1); err != nil {

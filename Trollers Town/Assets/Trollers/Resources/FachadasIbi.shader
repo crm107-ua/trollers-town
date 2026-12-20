@@ -49,7 +49,18 @@ Shader "TT/FachadasIbi"
             Varyings FacadeVertex(Attributes v, float4 tint:COLOR0, out float4 pigment:TEXCOORD8)
             {
                 pigment=tint;
-                return LitPassVertex(v);
+                Varyings o=LitPassVertex(v);
+                if(_DetailNormalMapScale>2.5){
+                    // Misma transformación radial que Sierra.shader. De otro
+                    // modo el valle lejano tapa una torre más próxima a cámara.
+                    float3 ojo=GetCameraPositionWS();
+                    float3 r=TransformObjectToWorld(v.positionOS.xyz)-ojo;
+                    float longitud=max(.001,length(r));
+                    float resto=max(longitud-1024,0);
+                    float proy=min(longitud,1024)+resto*1860/(1860+resto);
+                    o.positionCS=TransformWorldToHClip(ojo+r*(proy/longitud));
+                }
+                return o;
             }
             float fleck(float2 p)
             {
@@ -291,6 +302,18 @@ Shader "TT/FachadasIbi"
                         c*=.91+.108*weave+.18*(cloud(plane*87)-.5)*grainFade;
                         n=normalize(n+axis*(weave*.097));
                     }
+                    else if(kind==21)
+                    {
+                        // La respuesta de las acículas depende del plano de la
+                        // rama, sin alterar la forma de la silueta lejana.
+                        float2 hoja=p.xz+float2(.73,.41)*p.y;
+                        float masa=cloud(hoja*2.7),aguja=cloud(hoja*19.3);
+                        float env=1-smoothstep(29.,148.,distance(_WorldSpaceCameraPos,p));
+                        c*=.77+.56*masa+env*(aguja-.5)*.81;
+                        n=normalize(n+float3(masa-.5,.36,aguja-.5)*.91);
+                        glow=c*float3(.07,.091,.032);
+                        gloss=.08;
+                    }
                     else if(kind==14)
                     {
                         glow=c*(.089+2.35*HOUSE_LIGHTS);
@@ -399,6 +422,52 @@ Shader "TT/FachadasIbi"
                         gloss=.387;metal=.36;
                     }
                 }
+                // Luz indirecta de los dos apliques, los focos de la
+                // balconada y las luminarias de acera. Solo Les Eres 48.
+                if (DETAIL_BATCH && HOUSE_LIGHTS>.001 && abs(p.x-283.405)<9 && abs(p.z+131.915)<6)
+                {
+                    float2 delta=p.xz-float2(283.405,-131.915);
+                    float ax=dot(delta,float2(.96843,.24925));
+                    float az=dot(delta,float2(.24925,-.96843));
+                    float ay=p.y-12.957;
+                    float2 aplique=float2(abs(ax)-5.91,(ay-9.48)*.82);
+                    float2 foco=float2(min(abs(abs(ax)-1.42),min(abs(abs(ax)-3.66),abs(abs(ax)-6.5))), (ay-4.64)*.63);
+                    float2 farola=float2(min(abs(ax-6.62),abs(ax+4.27)),az-2.95);
+                    float calido=.63/(1+1.66*dot(aplique,aplique))*saturate(1.38-az);
+                    calido+=.51/(1+1.24*dot(foco,foco))*saturate(5.58-ay);
+                    calido+=.31/(1+.43*dot(farola,farola))*saturate(2.4-ay);
+                    glow+=c*float3(1,.79,.53)*calido*HOUSE_LIGHTS;
+                }
+
+                // Rebote de los paños de piedra y el pórtico, sin luces
+                // dinámicas. Se limita al volumen de los dos monumentos.
+                if(DETAIL_BATCH && HOUSE_LIGHTS>.001 && kind!=21)
+                {
+                    if(abs(p.x+647)<11 && abs(p.z+152)<9 && p.y>48){
+                        float2 dm=p.xz-float2(-639.61,-152.975);
+                        float u=dot(dm,float2(.128,.992));
+                        float v=dot(dm,float2(.992,-.128));
+                        float frente=saturate(1.7-abs(v));
+                        float foco=1/(1+.24*pow(abs(abs(u)-4.3),2)+.052*pow(abs(p.y-51),2));
+                        float torre=smoothstep(56.,61.,p.y);
+                        glow+=c*float3(1,.72,.44)*(.047+frente*(.48*foco+.1)+torre*.22)*HOUSE_LIGHTS;
+                    }
+                    if(abs(p.x-228)<11 && abs(p.z+430)<14 && p.y>71.5){
+                        float2 dl=p.xz-float2(230.445,-419.995);
+                        float u=dot(dl,float2(-.979,.202));
+                        float v=dot(dl,float2(.202,.979));
+                        float lateral=saturate(2.-abs(v+2.25));
+                        float vano=1/(1+.57*pow(abs(p.y-74.72),2));
+                        float luz=saturate(1.-abs(v))*(.21+.13*cos((u+1.018)*2.887));
+                        glow+=c*float3(1,.77,.49)*(.04+.43*lateral*vano+luz*vano+.14*smoothstep(77.,80.,p.y))*HOUSE_LIGHTS;
+                    }
+                }
+                // Se conserva la geometría principal. Solo desaparece la segunda
+                // capa (mampuesto, vegetación y senderos) mediante trama de píxel.
+                if(_DetailNormalMapScale>1.5 && _DetailNormalMapScale<2.5){
+                    float umbral=frac(52.982*frac(dot(i.positionCS.xy,float2(.06711056,.00583715))));
+                    clip(275-distance(_WorldSpaceCameraPos,p)-umbral*68);
+                }
                 input.normalWS=normalize(n);
                 InitializeBakedGIData(i,input);
                 SurfaceData surface=(SurfaceData)0;
@@ -410,7 +479,22 @@ Shader "TT/FachadasIbi"
                 surface.alpha=1;
                 surface.normalTS=half3(0,0,1);
                 half4 color=UniversalFragmentPBR(input,surface,false,true,false,false,true,false,true);
-                return half4(ClampExposed(input.preExposureMultiplier*BlendDistanceFog(color.rgb,i.positionCS)),1);
+                float2 sm=p.xz-float2(-640,-152),sl=p.xz-float2(232,-430);
+                float cerro=min(dot(sm,sm)/11664.,dot(sl,sl)/4624.);
+                float relieveIbi=(1-smoothstep(.08,1.3,cerro))*.68;
+                if(_DetailNormalMapScale>2.5){
+                    float baseCerro=smoothstep(.12,1.12,cerro);
+                    // El recorte de la malla de primer plano no debe producir
+                    // una franja nítida entre el pueblo y la falda distante.
+                    float aire=lerp(.24,.56,baseCerro)*smoothstep(230.,980.,d);
+                    float luzHito=(kind==21 || kind==22)?0:.12;
+                    relieveIbi=saturate(.67+(.17-baseCerro*.43)-aire*.5+luzHito);
+                    if(kind==22){
+                        float tierra=cloud(p.xz*.19);
+                        color.rgb*=.91+.24*tierra;
+                    }
+                }
+                return half4(ClampExposed(input.preExposureMultiplier*lerp(BlendDistanceFog(color.rgb,i.positionCS),color.rgb,relieveIbi)),1);
             }
             ENDHLSL
         }

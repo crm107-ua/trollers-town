@@ -476,8 +476,26 @@ Shader "Trollers/Ibi/Placa"
                         gloss=saturate(gloss+.112*(patina-1)-.047*valley);
                     }
 
+                    // La cartografía antigua cubría roca y matorral con el
+                    // mismo pavimento gris que los descampados. Se conservan
+                    // los ejes asfaltados y las piezas de ambos senderos.
+                    if(kind==22 || kind==35){
+                        float2 sM=p.xz-float2(-640,-152),sL=p.xz-float2(232,-430);
+                        float monte=min(dot(sM,sM)/13225.,dot(sL,sL)/7569.);
+                        if(monte<1){
+                            float hierba=smoothstep(.35,.68,.67*d.g+.33*a.r+.2*(b.g-.5));
+                            float roca=saturate(1.83*(1-input.normalWS.y)+.41*(a.r-.38));
+                            float3 esparto=lerp(float3(.293,.219,.136),float3(.122,.142,.054),hierba);
+                            float3 caliza=lerp(float3(.193,.157,.127),float3(.531,.457,.346),a.g);
+                            float3 mat=lerp(esparto,caliza,roca);
+                            float veta=smoothstep(.28,.65,b.g+.12*sin(p.y*8.6+d.r*5));
+                            float t=1-smoothstep(.58,1.,monte);
+                            c=lerp(c,mat*(.69+.38*veta+.37*(a.g-.5)+.22*(b.r-.5)),t);
+                            gloss=lerp(gloss,.124,t);
+                        }
+                    }
                     float film=_IbiWeather.y;
-                    bool street=kind>=16 && kind<=23;
+                    bool street=kind>=16 && kind<=23 && kind!=22;
                     bool poolWater=kind==48 || fountain;
                     if(film>.001 && (street || kind>=70 || poolWater)){
                         float level=smoothstep(.80,.995,input.normalWS.y);
@@ -517,7 +535,10 @@ Shader "Trollers/Ibi/Placa"
                 surface.alpha=1;
                 surface.normalTS=half3(0,0,1);
                 half4 color=UniversalFragmentPBR(input,surface,false,true,false,false,true,false,true);
-                result=half4(ClampExposed(input.preExposureMultiplier*BlendDistanceFog(color.rgb,i.positionCS)),1);
+                float2 sm=p.xz-float2(-640,-152),sl=p.xz-float2(232,-430);
+                float cerro=min(dot(sm,sm)/11664.,dot(sl,sl)/4624.);
+                float relieveIbi=(1-smoothstep(.06,1.,cerro))*.68;
+                result=half4(ClampExposed(input.preExposureMultiplier*lerp(BlendDistanceFog(color.rgb,i.positionCS),color.rgb,relieveIbi)),1);
             }
             ENDHLSL
         }

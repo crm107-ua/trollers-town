@@ -25,54 +25,54 @@
       <path stroke="none" fill="white" d="M658 186H667Q604 253 611 259C599 250 646 203 658 186"/>
     </g>
   </defs>
-  <svg id="plata" x="8" y="8" width="1296" height="240" viewBox="0 0 660 132" preserveAspectRatio="none">
+  <svg id="plata" x="6" y="6" width="1011" height="187" viewBox="0 0 660 132" preserveAspectRatio="none">
     <rect width="660" height="132" fill="#080807"/><use xlink:href="#letras"/>
   </svg>
-  <svg id="casal" x="1320" y="8" width="520" height="240" viewBox="0 0 260 120">
+  <svg id="casal" x="1030" y="6" width="406" height="187" viewBox="0 0 260 120">
     <rect width="260" height="120" fill="url(#piedra)"/><rect x="6" y="6" width="248" height="108" fill="none" stroke="#a78b63" stroke-width="3"/>
     <use xlink:href="#blasón" x="20" y="36"/><use xlink:href="#blasón" transform="translate(239 36)scale(-1 1)"/>
     <g font-family="Georgia" font-size="24" font-weight="bold" fill="#523b28"><text x="130" y="55">CASAL</text><text x="130" y="82">FESTER</text></g>
   </svg>
-  <svg id="plataH" x="1856" y="8" width="84" height="524" viewBox="0 0 84 524">
+  <svg id="plataH" x="1448" y="6" width="66" height="409" viewBox="0 0 84 524">
     <rect width="84" height="524" fill="#080807"/><text font-family="Snell Roundhand" font-weight="bold" font-size="80" fill="white"><tspan x="38" y="88">H</tspan><tspan x="39" y="189">o</tspan><tspan x="38" y="284">t</tspan><tspan x="40" y="382">e</tspan><tspan x="37" y="482">l</tspan></text>
   </svg>
-  <svg id="plataP" x="1952" y="8" width="84" height="524" viewBox="0 0 84 524">
+  <svg id="plataP" x="1523" y="6" width="66" height="409" viewBox="0 0 84 524">
     <rect width="84" height="524" fill="#080807"/><text font-family="Snell Roundhand" font-weight="bold" font-size="80" fill="white"><tspan x="38" y="88">P</tspan><tspan x="40" y="189">l</tspan><tspan x="38" y="284">a</tspan><tspan x="37" y="382">t</tspan><tspan x="38" y="482">a</tspan></text>
   </svg>
-  <svg id="arge" x="8" y="264" width="480" height="318" viewBox="0 0 240 159">
+  <svg id="arge" x="6" y="206" width="374" height="248" viewBox="0 0 240 159">
     <path d="M18 1H222L239 18V142L222 158H18L1 142V18Z" fill="#efb91b" stroke="#613713" stroke-width="2"/>
     <g font-family="Arial Black" transform="skewX(-11)" stroke="#191513" stroke-linejoin="round"><text x="132" y="67" font-size="74" fill="#eeb416" stroke-width="4">LOS</text><text x="142" y="130" font-size="67" fill="#191513" letter-spacing="-3">ARGE</text></g>
   </svg>
-  <svg id="aocd" x="504" y="264" width="764" height="156" viewBox="0 0 382 78">
+  <svg id="aocd" x="393" y="206" width="596" height="122" viewBox="0 0 382 78">
     <rect width="382" height="78" fill="#d7d0bc"/><text x="191" y="65" font-family="Arial Narrow" font-weight="bold" font-size="70" fill="#345381" letter-spacing="3">A.O.C.D-IBI</text>
   </svg>
-  <svg id="rnb" x="1284" y="264" width="358" height="318" viewBox="0 0 179 159">
+  <svg id="rnb" x="1002" y="206" width="279" height="248" viewBox="0 0 179 159">
     <rect width="179" height="159" fill="#e2ded6"/>
     <path d="M32 13H13V85H32M147 13H166V85H147" fill="none" stroke="#232329" stroke-width="11"/>
     <path d="M39 78V46Q39 36 61 36M69 78V36H83Q99 36 99 52V78M111 12V74H125Q144 74 144 54Q144 31 113 37" fill="none" stroke="#bf1c25" stroke-width="10"/>
     <text font-size="20" fill="#24252a" font-weight="bold"><tspan x="89" y="113">correduría</tspan><tspan x="89" y="136">de seguros</tspan></text>
   </svg>
-  <svg id="guillem" x="504" y="436" width="764" height="146" viewBox="0 0 382 73">
+  <svg id="guillem" x="393" y="340" width="596" height="114" viewBox="0 0 382 73">
     <rect width="382" height="73" fill="url(#verde)"/>
     <path d="M296 0H382V73H302Z" fill="#222522"/><path d="M321 32L337 19L354 32V48H346V37H336V48H321Z" fill="white"/><path d="M315 31L337 14L358 31" fill="none" stroke="#942e27" stroke-width="4"/>
     <g fill="#f3f6e5" font-family="Georgia"><text x="53" y="62" font-size="75">G</text><text x="177" y="27" letter-spacing="3" font-size="18">Inmobiliaria</text><text x="167" y="62" font-size="41" letter-spacing="4">Guillem</text></g>
   </svg>
-  <svg id="maseros" x="1658" y="264" width="64" height="748" viewBox="0 0 64 748">
+  <svg id="maseros" x="1293" y="206" width="50" height="583" viewBox="0 0 64 748">
     <rect width="64" height="748" fill="#efe9d4"/>
     <text font-family="Arial Narrow" font-size="67" font-weight="bold" fill="#922e2a"><tspan x="32" y="63">B</tspan><tspan x="32" y="128">A</tspan><tspan x="32" y="193">R</tspan><tspan x="32" y="276">M</tspan><tspan x="32" y="341">A</tspan><tspan x="32" y="406">S</tspan><tspan x="32" y="471">E</tspan><tspan x="32" y="536">R</tspan><tspan x="32" y="601">O</tspan><tspan x="32" y="666">S</tspan></text>
   </svg>
-  <svg id="medallon" x="1740" y="548" width="296" height="296" viewBox="0 0 148 148">
+  <svg id="medallon" x="1357" y="427" width="231" height="231" viewBox="0 0 148 148">
     <circle cx="74" cy="74" r="73" fill="#262428"/><circle cx="74" cy="74" r="62" fill="#17161a" stroke="#dac49c" stroke-width="2"/>
     <path d="M22 96Q74 104 126 96Q74 165 22 96Z" fill="#b42735"/>
     <path d="M74 13L78 23L90 24L81 31L84 42L74 35L64 42L67 31L58 24L70 23Z" fill="#d2a35d"/>
     <text font-family="Georgia" font-weight="bold" fill="#f3ede1" transform="rotate(-5 74 74)"><tspan x="74" y="68" font-size="24">Estrella</tspan><tspan x="74" y="91" font-size="26">Galicia</tspan></text>
   </svg>
-  <svg id="botica" x="1736" y="264" width="100" height="266" viewBox="0 0 100 266">
+  <svg id="botica" x="1354" y="206" width="78" height="207" viewBox="0 0 100 266">
     <g transform="scale(2.4 1)" font-family="Arial" font-weight="bold" font-size="31" fill="#d9d7c6">
       <text x="21" y="26">F</text><text x="21" y="59">A</text><text x="21" y="92">R</text><text x="21" y="125">M</text><text x="21" y="158">A</text><text x="21" y="191">C</text><text x="21" y="224">I</text><text x="21" y="257">A</text>
     </g>
   </svg>
-  <svg id="pizza" x="8" y="598" width="788" height="208" viewBox="0 0 394 104">
+  <svg id="pizza" x="6" y="466" width="615" height="162" viewBox="0 0 394 104">
     <rect width="394" height="104" fill="url(#lima)"/>
     <path d="M78 14H228V41H273V89H124V61H78Z" fill="#176140" stroke="#513725" stroke-width="4"/>
     <path d="M326 0H394V104H342Z" fill="#6aca62"/>
@@ -83,17 +83,82 @@
       <text transform="translate(40 51)rotate(54)">BOCA PIZZA</text><text transform="translate(290 45)rotate(54)">PIZZERÍA</text>
     </g>
   </svg>
-  <svg id="farmacia" x="1284" y="598" width="358" height="358" viewBox="0 0 179 179">
+  <svg id="farmacia" x="1002" y="466" width="279" height="279" viewBox="0 0 179 179">
     <path id="led" d="M58 2H121V58H177V121H121V177H58V121H2V58H58Z" stroke="#064f2c" fill="#0ac852" stroke-width="4"/>
     <use xlink:href="#led" fill="url(#diodos)" opacity=".15"/>
     <path d="M62 7H117V62H172V117H117V172H62V117H7V62H62Z" fill="url(#diodos)" stroke="#34ef61" stroke-width="2"/>
     <path d="M80 27H99V80H152V99H99V152H80V99H27V80H80Z" fill="none" stroke="#56ff6b" stroke-width="3"/>
   </svg>
-  <svg id="rico" x="8" y="822" width="1260" height="160" viewBox="0 0 630 80">
+  <svg id="rico" x="6" y="641" width="983" height="125" viewBox="0 0 630 80">
     <rect width="630" height="80" fill="#ece7d9"/>
     <text x="315" y="53" font-family="Arial Narrow" font-weight="bold" fill="#1e5d50" font-size="34" letter-spacing="3.2">PASTELERÍA  RICO  BOMBONERÍA</text>
   </svg>
-  <svg id="cafe" x="812" y="598" width="456" height="208" viewBox="0 0 228 104">
+  <svg id="cafe" x="633" y="466" width="356" height="162" viewBox="0 0 228 104">
     <rect width="228" height="104" fill="#ece7d9"/><text x="114" y="66" font-size="29" font-family="Arial" letter-spacing="3" font-weight="bold" fill="#1e5d50">CAFETERÍA</text>
+  </svg>
+  <!-- Ampliación del núcleo, Vilanova y avenida. Grafismos reconstruidos para lectura en perspectiva. -->
+  <defs>
+    <radialGradient id="luzArge" cx=".49" cy=".03" r=".92">
+      <stop stop-color="#fff5c3"/><stop offset=".37" stop-color="#ffd353"/><stop offset=".73" stop-color="#be781d"/><stop offset="1" stop-color="#764010"/>
+    </radialGradient>
+    <g id="torreIbi"><path d="M0 0h6v5h5V0h6v5h5V0h6v11l-3 2v20l3 2v10H17v-8a3 3 0 0 0-6 0v8H0V35l3-2V13l-3-2z M8 14v5h3v-5z M17 14v5h3v-5z" fill-rule="evenodd"/></g>
+  </defs>
+  <svg id="aytoEscudo" x="1600" y="8" width="121" height="211" viewBox="0 0 108 190" preserveAspectRatio="none">
+    <g fill="#282527">
+      <path d="M20 59L13 34Q22 10 54 14Q86 10 95 34L88 59Q57 51 20 59Z M22 36L29 46L34 34L28 25Z M39 33L44 43L49 32L45 23Z M59 32L64 43L69 33L63 23Z M74 34L79 46L86 36L80 25Z" fill-rule="evenodd"/>
+      <path d="M54 2v14M48 7h12M15 61h78v63q0 33-39 40Q15 157 15 124zM54 62v61M15 122h78" fill="none" stroke="#282527" stroke-width="4"/>
+      <use xlink:href="#torreIbi" x="21" y="69"/><use xlink:href="#torreIbi" x="59" y="69"/>
+      <path d="M56 59l7 10-9 10-9-10 7-10z M35 136l5-3-3-6 7 3 6 6 17 2 7 7-10-4 4 9-5-3-6-4-10-1-6 7 2-9-3-5-6 4z"/>
+      <text x="21" y="173" font-size="24" font-family="Georgia">L</text><text x="87" y="173" font-size="24" font-family="Georgia">L</text>
+      <path d="M4 175Q54 186 104 175V184Q54 193 4 184z"/></g>
+  </svg>
+  <svg id="argeNoche" x="1732" y="9" width="306" height="206" viewBox="0 0 240 159" preserveAspectRatio="none">
+    <path d="M18 1H222L239 18V142L222 158H18L1 142V18Z" fill="url(#luzArge)" stroke="#613713" stroke-width="2"/>
+    <g font-family="Arial Black" transform="skewX(-11)" stroke="#191513" stroke-linejoin="round"><text x="132" y="67" font-size="74" fill="#f5bd45" stroke-width="4">LOS</text><text x="142" y="130" font-size="67" fill="#191513" letter-spacing="-3">ARGE</text></g>
+  </svg>
+  <svg id="ayto" x="8" y="804" width="788" height="51" viewBox="0 0 770 80" preserveAspectRatio="none">
+    <text x="385" y="68" font-family="Arial Black" font-size="79" fill="#29262a" letter-spacing="4">AJUNTAMENT</text>
+  </svg>
+  <svg id="morPuerta" x="1601" y="231" width="436" height="86" viewBox="0 0 400 80" preserveAspectRatio="none">
+    <rect width="400" height="80" fill="#ad1930"/><path d="M56 63H344M86 67H314" stroke="#fed3bd" stroke-width="1.5"/><text x="200" y="57" font-family="Georgia" font-size="49" fill="#f6cfc2" font-style="italic">La Morenilla</text>
+  </svg>
+  <svg id="morToldo" x="1601" y="327" width="436" height="86" viewBox="0 0 400 80" preserveAspectRatio="none">
+    <rect width="400" height="80" fill="#97192d"/><path d="M54 62H346" stroke="#fbcebd" stroke-width="2"/><text x="200" y="57" font-family="Georgia" font-size="47" fill="#f8ded0" font-style="italic">La Morenilla</text>
+  </svg>
+  <svg id="diaprox" x="1601" y="424" width="436" height="89" viewBox="0 0 400 80" preserveAspectRatio="none">
+    <rect width="400" height="80" fill="#f5f4dd"/><path d="M33 59L59 18L86 59H69L59 43L49 59Z" fill="#368739"/><path d="M50 13H68L59 28Z" fill="#d94232"/><text x="221" y="55" font-family="Arial" font-size="55" fill="#107236" font-weight="bold">diaprox</text>
+  </svg>
+  <svg id="umivale" x="1601" y="525" width="436" height="88" viewBox="0 0 400 80" preserveAspectRatio="none">
+    <rect width="400" height="80" fill="#f2eddb"/><path d="M50 18V46q0 32 37 1V18" fill="none" stroke="#27a4b8" stroke-width="12"/><circle cx="87" cy="12" r="7" fill="#ea9241"/><text x="225" y="57" font-family="Arial" font-size="56" fill="#247495" font-weight="bold">umivale</text>
+  </svg>
+  <svg id="marvi" x="1601" y="625" width="436" height="81" viewBox="0 0 400 80" preserveAspectRatio="none">
+    <rect width="400" height="80" fill="#e9eddf"/><circle cx="38" cy="37" r="22" fill="#bb286b"/><path d="M24 49V31q7-11 13 0q11-10 14 0v18m-14-18v18" stroke="white" fill="none" stroke-width="4"/><text x="225" y="57" font-family="Arial" font-size="51" fill="#b02463" font-weight="bold" letter-spacing="-2">marvimundo</text>
+  </svg>
+  <svg id="nouClavel" x="1601" y="719" width="436" height="71" viewBox="0 0 400 80" preserveAspectRatio="none">
+    <rect width="400" height="80" fill="#991524"/><path d="M11 40H62M338 40H389M1 74H399" stroke="#f6bf7d" stroke-width="2"/><text x="200" y="57" font-family="Georgia" font-size="51" fill="#fae1ac" font-style="italic">Nou Clavel</text>
+  </svg>
+  <svg id="continental" x="1601" y="801" width="436" height="91" viewBox="0 0 400 80" preserveAspectRatio="none">
+    <rect width="400" height="80" fill="#60261b"/><text x="200" y="22" font-size="16" letter-spacing="3" fill="#ebd397">BAR RESTAURANTE</text><text x="200" y="64" font-family="Georgia" font-size="41" fill="#f7cb81" font-weight="bold">CONTINENTAL</text>
+  </svg>
+  <svg id="kirch" x="1601" y="905" width="436" height="108" viewBox="0 0 400 80" preserveAspectRatio="none">
+    <rect width="400" height="80" fill="#2b241f"/><path d="M75 54Q31 13 85 11Q65 26 75 54Z" fill="#78a937"/><text x="203" y="63" font-family="Georgia" font-size="67" fill="#9dbc49" font-weight="bold" font-style="italic">Kirch!</text>
+  </svg>
+  <svg id="novaPizza" x="8" y="868" width="363" height="143" viewBox="0 0 400 80" preserveAspectRatio="none">
+    <rect width="400" height="80" fill="#1f2549"/><path d="M2 5H398M2 75H398" stroke="#d56d4c" stroke-width="4"/><text x="200" y="57" font-family="Georgia" font-size="57" fill="#fee6ad" font-style="italic">Nova Pizza</text>
+  </svg>
+  <svg id="domti" x="383" y="868" width="407" height="143" viewBox="0 0 400 80" preserveAspectRatio="none">
+    <rect width="400" height="80" fill="#1d3d74"/><circle cx="52" cy="40" r="24" fill="#e98727"/><path d="M37 40l12 11 19-25" stroke="white" fill="none" stroke-width="5"/><text x="226" y="64" font-family="Arial Black" font-size="64" fill="#f4eddd" font-weight="bold">DOMTI</text>
+  </svg>
+  <svg id="alAire" x="803" y="806" width="375" height="94" viewBox="0 0 400 80" preserveAspectRatio="none">
+    <rect width="400" height="80" fill="#252b32"/><text x="200" y="72" font-size="16" letter-spacing="3" fill="#e0b461">TAPAS Y COPAS</text><text x="200" y="49" font-family="Georgia" font-size="54" fill="#e7decf" font-style="italic">Al Aire</text>
+  </svg>
+  <svg id="optica" x="1190" y="806" width="394" height="94" viewBox="0 0 400 80" preserveAspectRatio="none">
+    <rect width="400" height="80" fill="#803230"/><g stroke="#ffedc7" fill="none" stroke-width="4"><circle cx="32" cy="40" r="21"/><circle cx="86" cy="40" r="21"/><path d="M53 39h12"/></g><text x="247" y="25" font-size="17" letter-spacing="6" fill="#fff5d5">ÓPTICA</text><text x="249" y="62" font-family="Arial" font-size="32" fill="#f6e8d0" font-weight="bold">REY DON JAIME</text>
+  </svg>
+  <svg id="macau" x="803" y="911" width="375" height="100" viewBox="0 0 400 80" preserveAspectRatio="none">
+    <rect width="400" height="80" fill="#211f22"/><text x="200" y="71" font-size="15" letter-spacing="7" fill="#efe9e9">MODA</text><text x="200" y="49" font-family="Georgia" font-size="50" fill="#f6f2e9" letter-spacing="8">MACAU</text>
+  </svg>
+  <svg id="caixa" x="1190" y="911" width="394" height="100" viewBox="0 0 400 80" preserveAspectRatio="none">
+    <rect width="400" height="80" fill="#222b30"/><path d="M17 33L47 34 62 4 58 36 84 44 55 47 45 76 41 50 12 61 34 42Z" fill="#3ba9ce"/><circle cx="30" cy="15" r="7" fill="#eb9c21"/><circle cx="19" cy="20" r="5" fill="#de3b34"/><text x="235" y="58" font-family="Georgia" font-size="52" fill="#fbfbed" font-weight="bold">CaixaBank</text>
   </svg>
 </svg>

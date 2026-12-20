@@ -14,6 +14,7 @@ namespace TT
             suelo.Reservas();
             suelo.Desagües();
             suelo.Bandas();
+            suelo.Encuentros();
         }
 
         sealed class PavimentoCentro
@@ -110,6 +111,26 @@ namespace TT
             {
                 var v=Perpendicular((b-a).normalized)*(ancho*.5f);
                 Pieza(a-v,b-v,b+v,a+v,nivel,rgb,clase);
+            }
+
+            internal void Encuentros()
+            {
+                var centro=new Vector2(93.76f,-202.94f);
+                var eje=new Vector2(.972f,.235f).normalized;
+                var lado=Perpendicular(eje);
+                // Las juntas se abren siguiendo el arco del frente de la
+                // escalinata y no cambian la superficie de paso.
+                Vector2 Pie(float t,float j)=>centro+lado*((3.27f+j*.14f)*t)+eje*(-3.593f+.325f*t*t-j*.38f);
+                for(int i=0;i<16;i++)for(int j=0;j<4;j++){
+                    float a=(i-8)*.125f,b=a+.123f;
+                    Pieza(Pie(a,j),Pie(a,j+.98f),Pie(b,j+.98f),Pie(b,j),.008f,Granito[(i+2*j)%5],Marble);
+                }
+                var fuente=new Vector2(83,-210);
+                Vector2 Anillo(float t,float r)=>fuente+r*new Vector2(Sin(t),Cos(t));
+                for(int j=0;j<2;j++)for(int i=0;i<36;i++){
+                    float a=(i+j*.5f)*PI/18,b=a+PI/18-.004f,d=1.469f+.258f*j;
+                    Pieza(Anillo(a,d),Anillo(a,d+.251f),Anillo(b,d+.251f),Anillo(b,d),.011f,Granito[(i+j*3)%5],Marble);
+                }
             }
 
             // Frente continuo de los números 12 y 11. Se respeta el hueco del

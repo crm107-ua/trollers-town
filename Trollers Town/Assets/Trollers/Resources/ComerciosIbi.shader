@@ -39,6 +39,7 @@ Shader "TT/ComerciosIbi"
                     return half4((hue+.14*glint)*(1-.8*night),fade*(.135+.47*edge*edge+.09*glint));
                 }
                 half4 c=SAMPLE_TEXTURE2D(_MainTex,sampler_MainTex,i.uv.xy);
+                if(i.uv.z>1.5)return half4(c.rgb*.94,c.a*fade*night);
                 half gain=lerp(.87,.094,night)+i.uv.z*(.33+.94*night);
                 if(i.uv.z>.9)gain*=1.24+.12*sin(2.6*_Time.y);
                 return half4(c.rgb*gain,c.a*fade);

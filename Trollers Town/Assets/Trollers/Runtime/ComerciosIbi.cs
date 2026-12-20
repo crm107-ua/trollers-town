@@ -67,7 +67,7 @@ namespace TT
                 u=(q.x+1f)/rotulos.width;w=(q.w-2f)/rotulos.width;
                 v=1-(q.y+q.h-1f)/rotulos.height;h=(q.h-2f)/rotulos.height;
             }
-            float emision=vidrio?-1:id=="farmacia"?1:id=="pizza"?.35f:id.StartsWith("plata")?.18f:0;
+            float emision=vidrio?-1:id=="argeNoche"?2:id=="farmacia"?1:id=="pizza"?.35f:id.StartsWith("plata")?.18f:0;
             int k=paneles.Count;
             var n=Vector3.Cross(derecha,arriba).normalized;
             void V(float a,float b){
@@ -141,7 +141,7 @@ namespace TT
             if(local.modelo=="ficha"){
                 if(i!=local.vano && i!=local.puerta)return false;
                 int tono=Pigmento(local.marco);
-                string m=local.tipo=="pharmacy"?"botica":local.tipo=="pastry"?"dulces":"despacho";
+                string m=local.tipo=="pharmacy"?"botica":local.tipo=="pastry"?"dulces":local.tipo=="shop"?"tienda":"despacho";
                 Vitrina(x,y,b,a,tono,i==local.puerta?"puerta":m);
                 if(i!=local.vano)return true;
                 float px=Eje(local.eje),h=y+local.cota,z=local.vuelo;
@@ -237,6 +237,7 @@ namespace TT
                     }
                     float h=2.60f;
                     Panel(local.arte,P(x,h,.57f),-r*1.064f,(U+.223f*f)*.684f);
+                    Panel("argeNoche",P(x,h,.574f),-r*1.064f,(U+.223f*f)*.684f);
                     for(int s=-1;s<=1;s+=2)Pipe(Dark,P(x+s*.382f,3.389f,.524f),P(x+s*.382f,h+.252f,.612f),.012f);
                     Pipe(Dark,P(x,3.352f,.473f),P(x,3.111f,.876f),.024f);
                     Box(Dark,x,3.018f,.919f,.261f,.115f,.192f,Metal);
@@ -279,6 +280,23 @@ namespace TT
                     Box(0x110E0C,x+s*b*.238f,y+.088f,d-.02f,b*.38f,.521f,.042f,Wood);
                     Box(marco,x+s*b*.238f,y+.109f,d-.005f,b*.36f,.483f,.05f,Wood);
                     Box(0xAC9D84,x+s*.098f,y+.882f,d+.071f,.031f,.374f,.088f,Metal);
+                }
+            }else if(interior=="escaparate"||interior=="tienda"){
+                // Dos planos de vidrio y una segunda crujía oscura, sin
+                // atribuir productos ni nombres a los huecos sin identificar.
+                Face(0x171C1D,x,y+.31f,.126f,b-.19f,a-.51f,Pane);
+                int n=Max(1,RoundToInt(b/1.26f));
+                for(int j=1;j<n;j++)Box(marco,x+b*(j/(float)n-.5f),y,d,.041f,a,.082f,Metal);
+                if(interior=="tienda"){
+                    for(int k=0;k<3;k++){
+                        float nivel=y+.45f+k*.43f;
+                        Box(0xA29984,x,nivel,.335f,b-.21f,.031f,.196f,Metal);
+                        for(int j=-4;j<=4;j++){
+                            float u=x+j*(b-.35f)/9,h=.134f+Abs((7*j+k*11)%4)*.042f;
+                            Box((j+k)%2==0?0xD4B682:0xBB9781,u,nivel+.033f,.273f,Min(.125f,b*.064f),h,.103f);
+                            Face(0xF2E4C0,u,nivel+.088f,.282f,Min(.113f,b*.062f),.055f);
+                        }
+                    }
                 }
             }else if(interior=="anuncios"){
                 for(int i=-2;i<=2;i++)for(int j=0;j<5;j++){
@@ -361,7 +379,8 @@ namespace TT
             float caida=arte==null?.43f:.489f;
             for(int j=0;j<n;j++){
                 float l=x-b*.5f+b*j/n,h=l+b/n;
-                int col=arte==null&&j%2==0?0xC4AD7B:0xE0DAD0;
+                int col=arte=="nouClavel"?(j%2==0?0x982129:0xA61D26):
+                    arte=="morToldo"?(j%2==0?0xA33043:0xE3BFA0):arte==null&&j%2==0?0xC4AD7B:0xE0DAD0;
                 var A=P(l,y,.107f);var B=P(l,y-caida,vuelo);
                 var C=P(h,y-caida,vuelo);var D=P(h,y,.107f);
                 Quad(col,A,B,C,D,Cloth);Quad(col,D,C,B,A,Cloth);

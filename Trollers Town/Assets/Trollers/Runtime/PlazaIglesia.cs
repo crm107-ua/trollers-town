@@ -130,9 +130,14 @@ namespace TT
                     var a=Edge(i,h,-.025f);var b=Edge(i+1,h,-.025f);
                     var aa=Edge(i,0,0);var bb=Edge(i+1,0,0);
                     aa.y=Min(o.y,Ground(aa))-.06f;bb.y=Min(o.y,Ground(bb))-.06f;
-                    Quad(Stone,aa,a,b,bb);
-                    Quad(Marble,a-U*.041f,a,b,b-U*.041f);
-                    Quad(i%3==0?Stone:Cement,a,Edge(i,h,.68f),Edge(i+1,h,.68f),b);
+                    var c=Edge(i,h,-.007f);var d=Edge(i+1,h,-.007f);
+                    // Bisel y goterón. Ninguna cara comparte plano con la
+                    // tabica y el remate inferior sigue la rasante del atrio.
+                    Quad(Stone,aa,a-U*.044f,b-U*.044f,bb);
+                    Quad(Marble,a-U*.044f,a-U*.014f,b-U*.014f,b-U*.044f);
+                    Quad(Lime,a-U*.014f,c,d,b-U*.014f);
+                    Quad(i%3==0?Stone:Cement,c,Edge(i,h,.68f),Edge(i+1,h,.68f),d);
+                    if(i>0&&i%2==0)Line(Cement,c+U*.002f,Edge(i,h+.002f,.52f),.005f);
                     if(i==0||i==19){
                         var t=i==0?a:b;
                         Quad(Cement,t,t+zAxis*.72f,t+zAxis*.72f-U*(h+.2f),t-U*(h+.2f));
@@ -374,7 +379,16 @@ namespace TT
             // share the animated canopy pool of other trees in the plaza.
             void TreePit(Vector3 p){
                 o=p;trees.Add(p);
-                Disk(17,0,-.052f,0,.55f,.52f,.064f,12);
+                Vector3 Reja(int j,float r){
+                    var q=p+(xAxis*Cos(j*PI/12)+zAxis*Sin(j*PI/12))*r;
+                    q.y=Ground(q)+.025f;return q;
+                }
+                for(int j=0;j<24;j++){
+                    var a=Reja(j,.59f);var b=Reja(j+1,.59f);
+                    Quad(17,p-U*.013f,a-U*.009f,b-U*.009f,p-U*.013f);
+                    Line(25,a,b,.023f);Line(25,Reja(j,.19f),a,.012f);
+                    for(int t=0;t<3;t++)Line(25,Reja(j,.19f+t*.128f),Reja(j+1,.19f+t*.128f),.013f);
+                }
                 Disk(39,0,-.026f,0,.113f,.076f,2.46f,9);
                 for(int i=0;i<8;i++){
                     var a=2.4f*i;
@@ -400,6 +414,21 @@ namespace TT
             // the two columns at the north side of the plaza.
             Lanterns(P(80.94f,-211.49f));
             Lanterns(P(92.63f,-214.02f));
+            // Herrajes de los asientos existentes, en la orientación exacta
+            // del collider. Las patas y tarimas originales conservan su uso.
+            foreach(var asiento in city.GetComponentsInChildren<BoxCollider>(true)){
+                var q=asiento.transform.position;
+                if(Abs(q.x-81)>16||Abs(q.z+204)>15||Abs(asiento.size.x-2.04f)>.01f||Abs(asiento.size.z-.58f)>.01f)continue;
+                o=q-U*.53f;zAxis=asiento.transform.forward;xAxis=asiento.transform.right;
+                for(int s=-1;s<=1;s+=2){
+                    for(int j=0;j<4;j++)Disk(25,s*.821f,.508f,-.24f+.14f*j,.018f,.012f,.008f,6);
+                    for(int j=0;j<10;j++){
+                        Vector3 Curva(int k)=>At(s*.821f,.64f+.108f*Sin(k*PI/10),-.045f-.248f*Cos(k*PI/10));
+                        Line(25,Curva(j),Curva(j+1),.027f);
+                    }
+                }
+            }
+            xAxis=Vector3.right;zAxis=Vector3.forward;
             Patroness(city);
             // Retain the tap, interaction distance and baked footprint. The
             // cast-iron bowls are above head height, clear of the player's path.
@@ -449,6 +478,11 @@ namespace TT
             o=foot+U*Ground(foot);
             Disk(25,0,-.07f,0,.216f,.141f,.51f);
             Disk(25,0,.44f,0,.137f,.089f,2.78f);
+            for(int k=0;k<4;k++){
+                float h=.364f+k*.054f;
+                Disk(k==1?28:25,0,h,0,.164f,.158f,.031f,16);
+                Disk(25,0,3.073f+k*.054f,0,.124f,.138f,.028f,16);
+            }
             Disk(25,0,3.22f,0,.141f,.071f,1.36f);
             for(int j=0;j<5;j++){
                 float h=j==0?4.56f:3.853f;

@@ -52,7 +52,7 @@ En **Paseo libre**, pulsa **J** sucesivamente para comprobar iglesia, eje de la 
 
 | Plano | Ancho | Altura | Niveles | Acabado | Referencia y adaptación |
 | --- | ---: | ---: | ---: | --- | --- |
-| [C5](https://ovc.catastro.meh.es/OVCServWeb/OVCWcfLibres/OVCFotoFachada.svc/RecuperarFotoFachadaGet?ReferenciaCatastral=1184901YH1718S) | 13.73 m | 10.6 m | 3 | `#E4D6BF` | Fachada histórica con galería de arcos, balcón continuo y rejería. Rótulo de fondo amarillo con LOS ARGE sobre la entrada y tres persianas alicantinas desplegadas hacia la baranda. Se reproduce la referencia visible de junio de 2025, no se afirma que siga abierto. |
+| [C5](https://ovc.catastro.meh.es/OVCServWeb/OVCWcfLibres/OVCFotoFachada.svc/RecuperarFotoFachadaGet?ReferenciaCatastral=1184901YH1718S) | 13.73 m | 10.6 m | 3 | `#E4D6BF` | Fachada histórica con galería de nueve arcos, ménsulas, pilastras, balcón continuo y rejería. Rótulo de fondo amarillo con LOS ARGE sobre la entrada y tres persianas alicantinas desplegadas hacia la baranda. Se reproduce la referencia visible de junio de 2025, no se afirma que siga abierto. |
 | [C4](https://ovc.catastro.meh.es/OVCServWeb/OVCWcfLibres/OVCFotoFachada.svc/RecuperarFotoFachadaGet?ReferenciaCatastral=1184115YH1718S) | 5.60 m | 11.3 m | 3 | `#E1C5A3` | Esquina hacia Santa Teresa, base de tonos rojizos y mirador. |
 | [C3](https://ovc.catastro.meh.es/OVCServWeb/OVCWcfLibres/OVCFotoFachada.svc/RecuperarFotoFachadaGet?ReferenciaCatastral=1184023YH1718S) | 11.16 m | 11.9 m | 3 | `#DFAB76` | Tonos albaricoque y teja, dos registros de miradores con persianas y rejas en el bajo. |
 

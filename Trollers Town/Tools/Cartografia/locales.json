@@ -77,7 +77,9 @@
       "modelo": "arge",
       "soporte": "placa",
       "arte": "arge",
-      "auxiliares": [],
+      "auxiliares": [
+        "argeNoche"
+      ],
       "osm": null,
       "correccion": "",
       "fuentes": [
@@ -381,6 +383,406 @@
         {
           "url": "https://ovc.catastro.meh.es/OVCServWeb/OVCWcfLibres/OVCFotoFachada.svc/RecuperarFotoFachadaGet?ReferenciaCatastral=1282023YH1718S",
           "observacion": "Vista catastral del número 1, con dos aletas verticales y cuatro líneas de ventanas."
+        }
+      ]
+    },
+    {
+      "id": "morPuerta",
+      "frente": "JV15C",
+      "tramo": "5-0309-04",
+      "vano": 0,
+      "estilo": "cancela",
+      "tipo": "shop",
+      "nombre": "La Morenilla",
+      "inscripcion": "La Morenilla",
+      "modelo": "ficha",
+      "soporte": "dintel",
+      "arte": "morPuerta",
+      "ancho": 2.52,
+      "alto": 0.46,
+      "cota": 2.77,
+      "vuelo": 0.49,
+      "eje": 0.5,
+      "marco": "AD1930",
+      "auxiliares": [],
+      "osm": null,
+      "correccion": "",
+      "fuentes": [
+        {
+          "url": "https://ovc.catastro.meh.es/OVCServWeb/OVCWcfLibres/OVCFotoFachada.svc/RecuperarFotoFachadaGet?ReferenciaCatastral=1485006YH1718S",
+          "observacion": "Composición del bajo y posición relativa del hueco. Identificación visual. Rótulo reinterpretado, vigencia pendiente."
+        }
+      ]
+    },
+    {
+      "id": "morToldo",
+      "frente": "JV15",
+      "tramo": "5-0309-04",
+      "vano": 1,
+      "estilo": "reja",
+      "tipo": "shop",
+      "nombre": "La Morenilla",
+      "inscripcion": "La Morenilla",
+      "modelo": "ficha",
+      "soporte": "toldo",
+      "arte": "morToldo",
+      "ancho": 3.17,
+      "alto": 0.54,
+      "cota": 1.94,
+      "vuelo": 0.59,
+      "eje": 0.53,
+      "marco": "97192D",
+      "auxiliares": [],
+      "osm": null,
+      "correccion": "",
+      "fuentes": [
+        {
+          "url": "https://ovc.catastro.meh.es/OVCServWeb/OVCWcfLibres/OVCFotoFachada.svc/RecuperarFotoFachadaGet?ReferenciaCatastral=1485006YH1718S",
+          "observacion": "Composición del bajo y posición relativa del hueco. Identificación visual. Rótulo reinterpretado, vigencia pendiente."
+        }
+      ]
+    },
+    {
+      "id": "umivale",
+      "frente": "JC14",
+      "tramo": "6-0546-03",
+      "vano": 3,
+      "estilo": "vidrio",
+      "tipo": "clinic",
+      "nombre": "Umivale",
+      "inscripcion": "Umivale",
+      "modelo": "ficha",
+      "soporte": "dintel",
+      "arte": "umivale",
+      "ancho": 2.4,
+      "alto": 0.51,
+      "cota": 2.73,
+      "vuelo": 0.49,
+      "eje": 0.882,
+      "marco": "247495",
+      "auxiliares": [],
+      "osm": null,
+      "correccion": "",
+      "fuentes": [
+        {
+          "url": "https://ovc.catastro.meh.es/OVCServWeb/OVCWcfLibres/OVCFotoFachada.svc/RecuperarFotoFachadaGet?ReferenciaCatastral=1783010YH1718S",
+          "observacion": "Composición del bajo y posición relativa del hueco. Identificación visual. Rótulo reinterpretado, vigencia pendiente."
+        }
+      ]
+    },
+    {
+      "id": "kirch",
+      "frente": "JC45",
+      "tramo": "8-0047-04",
+      "vano": 0,
+      "estilo": "metal",
+      "tipo": "shop",
+      "nombre": "Kirch!",
+      "inscripcion": "Kirch!",
+      "modelo": "ficha",
+      "soporte": "dintel",
+      "arte": "kirch",
+      "ancho": 3.2,
+      "alto": 0.69,
+      "cota": 2.7,
+      "vuelo": 0.49,
+      "eje": 0.145,
+      "marco": "28211E",
+      "auxiliares": [],
+      "osm": null,
+      "correccion": "",
+      "fuentes": [
+        {
+          "url": "https://ovc.catastro.meh.es/OVCServWeb/OVCWcfLibres/OVCFotoFachada.svc/RecuperarFotoFachadaGet?ReferenciaCatastral=1278410YH1717N",
+          "observacion": "Composición del bajo y posición relativa del hueco. Identificación visual. Rótulo reinterpretado, vigencia pendiente."
+        }
+      ]
+    },
+    {
+      "id": "continental",
+      "frente": "JC47",
+      "tramo": "8-0047-03",
+      "vano": 0,
+      "estilo": "vidrio",
+      "tipo": "restaurant",
+      "nombre": "Continental",
+      "inscripcion": "Continental",
+      "modelo": "ficha",
+      "soporte": "dintel",
+      "arte": "continental",
+      "ancho": 3.3,
+      "alto": 0.58,
+      "cota": 2.75,
+      "vuelo": 0.49,
+      "eje": 0.153,
+      "marco": "682B21",
+      "auxiliares": [],
+      "osm": null,
+      "correccion": "",
+      "fuentes": [
+        {
+          "url": "https://ovc.catastro.meh.es/OVCServWeb/OVCWcfLibres/OVCFotoFachada.svc/RecuperarFotoFachadaGet?ReferenciaCatastral=1278409YH1717N",
+          "observacion": "Composición del bajo y posición relativa del hueco. Identificación visual. Rótulo reinterpretado, vigencia pendiente."
+        }
+      ]
+    },
+    {
+      "id": "marvi",
+      "frente": "JC50",
+      "tramo": "8-0562-02",
+      "vano": 0,
+      "estilo": "vidrio",
+      "tipo": "shop",
+      "nombre": "Marvimundo",
+      "inscripcion": "Marvimundo",
+      "modelo": "ficha",
+      "soporte": "dintel",
+      "arte": "marvi",
+      "ancho": 3.48,
+      "alto": 0.58,
+      "cota": 2.76,
+      "vuelo": 0.49,
+      "eje": 0.155,
+      "marco": "B92966",
+      "auxiliares": [],
+      "osm": null,
+      "correccion": "",
+      "fuentes": [
+        {
+          "url": "https://ovc.catastro.meh.es/OVCServWeb/OVCWcfLibres/OVCFotoFachada.svc/RecuperarFotoFachadaGet?ReferenciaCatastral=1279902YH1717N",
+          "observacion": "Composición del bajo y posición relativa del hueco. Imagen anterior al negocio."
+        },
+        {
+          "url": "https://www.marvimundo.com/perfumerias/alicante/ibi/juan-carlos-i",
+          "observacion": "Dirección comercial. Pendientes foto nueva y posición exacta del rótulo."
+        }
+      ]
+    },
+    {
+      "id": "domti",
+      "frente": "JC56",
+      "tramo": "8-0566-03",
+      "vano": 2,
+      "estilo": "vidrio",
+      "tipo": "shop",
+      "nombre": "Domti",
+      "inscripcion": "Domti",
+      "modelo": "ficha",
+      "soporte": "dintel",
+      "arte": "domti",
+      "ancho": 2.35,
+      "alto": 0.67,
+      "cota": 2.74,
+      "vuelo": 0.49,
+      "eje": 0.49,
+      "marco": "24345D",
+      "auxiliares": [],
+      "osm": null,
+      "correccion": "",
+      "fuentes": [
+        {
+          "url": "https://ovc.catastro.meh.es/OVCServWeb/OVCWcfLibres/OVCFotoFachada.svc/RecuperarFotoFachadaGet?ReferenciaCatastral=1078601YH1717N",
+          "observacion": "Composición del bajo y posición relativa del hueco. Identificación visual. Rótulo reinterpretado, vigencia pendiente."
+        }
+      ]
+    },
+    {
+      "id": "diaprox",
+      "frente": "JC61",
+      "tramo": "8-0046-05",
+      "vano": 0,
+      "estilo": "vidrio",
+      "tipo": "supermarket",
+      "nombre": "Diaprox",
+      "inscripcion": "Diaprox",
+      "modelo": "ficha",
+      "soporte": "dintel",
+      "arte": "diaprox",
+      "ancho": 4.22,
+      "alto": 0.84,
+      "cota": 2.63,
+      "vuelo": 0.49,
+      "eje": 0.235,
+      "marco": "308B54",
+      "auxiliares": [],
+      "osm": null,
+      "correccion": "",
+      "fuentes": [
+        {
+          "url": "https://ovc.catastro.meh.es/OVCServWeb/OVCWcfLibres/OVCFotoFachada.svc/RecuperarFotoFachadaGet?ReferenciaCatastral=1177301YH1717N",
+          "observacion": "Composición del bajo y posición relativa del hueco. Identificación visual. Rótulo reinterpretado, vigencia pendiente."
+        }
+      ]
+    },
+    {
+      "id": "optica",
+      "frente": "JC63",
+      "tramo": "8-0046-02",
+      "vano": 0,
+      "estilo": "vidrio",
+      "tipo": "shop",
+      "nombre": "Óptica Rey Don Jaime",
+      "inscripcion": "Óptica Rey Don Jaime",
+      "modelo": "ficha",
+      "soporte": "dintel",
+      "arte": "optica",
+      "ancho": 2.88,
+      "alto": 0.55,
+      "cota": 2.74,
+      "vuelo": 0.49,
+      "eje": 0.032,
+      "marco": "87322F",
+      "auxiliares": [],
+      "osm": null,
+      "correccion": "",
+      "fuentes": [
+        {
+          "url": "https://ovc.catastro.meh.es/OVCServWeb/OVCWcfLibres/OVCFotoFachada.svc/RecuperarFotoFachadaGet?ReferenciaCatastral=1077801YH1717N",
+          "observacion": "Composición del bajo y posición relativa del hueco. Identificación visual. Rótulo reinterpretado, vigencia pendiente."
+        }
+      ]
+    },
+    {
+      "id": "novaPizza",
+      "frente": "JC69",
+      "tramo": "9-0037-04",
+      "vano": 0,
+      "estilo": "metal",
+      "tipo": "restaurant",
+      "nombre": "Nova Pizza",
+      "inscripcion": "Nova Pizza",
+      "modelo": "ficha",
+      "soporte": "dintel",
+      "arte": "novaPizza",
+      "ancho": 2.5,
+      "alto": 0.67,
+      "cota": 2.74,
+      "vuelo": 0.49,
+      "eje": 0.142,
+      "marco": "282442",
+      "auxiliares": [],
+      "osm": null,
+      "correccion": "",
+      "fuentes": [
+        {
+          "url": "https://ovc.catastro.meh.es/OVCServWeb/OVCWcfLibres/OVCFotoFachada.svc/RecuperarFotoFachadaGet?ReferenciaCatastral=0876908YH1707N",
+          "observacion": "Composición del bajo y posición relativa del hueco. Identificación visual. Rótulo reinterpretado, vigencia pendiente."
+        }
+      ]
+    },
+    {
+      "id": "alAire",
+      "frente": "JC71",
+      "tramo": "9-0037-04",
+      "vano": 2,
+      "estilo": "vidrio",
+      "tipo": "bar",
+      "nombre": "Al Aire",
+      "inscripcion": "Al Aire",
+      "modelo": "ficha",
+      "soporte": "dintel",
+      "arte": "alAire",
+      "ancho": 2.84,
+      "alto": 0.58,
+      "cota": 2.68,
+      "vuelo": 0.49,
+      "eje": 0.68,
+      "marco": "252933",
+      "auxiliares": [],
+      "osm": null,
+      "correccion": "",
+      "fuentes": [
+        {
+          "url": "https://ovc.catastro.meh.es/OVCServWeb/OVCWcfLibres/OVCFotoFachada.svc/RecuperarFotoFachadaGet?ReferenciaCatastral=0876907YH1707N",
+          "observacion": "Composición del bajo y posición relativa del hueco. Identificación visual. Rótulo reinterpretado, vigencia pendiente."
+        }
+      ]
+    },
+    {
+      "id": "macau",
+      "frente": "JC72",
+      "tramo": "9-0044-03",
+      "vano": 5,
+      "estilo": "vidrio",
+      "tipo": "shop",
+      "nombre": "Macau Moda",
+      "inscripcion": "Macau Moda",
+      "modelo": "ficha",
+      "soporte": "dintel",
+      "arte": "macau",
+      "ancho": 2.25,
+      "alto": 0.62,
+      "cota": 2.69,
+      "vuelo": 0.49,
+      "eje": 0.906,
+      "marco": "26252A",
+      "auxiliares": [],
+      "osm": null,
+      "correccion": "",
+      "fuentes": [
+        {
+          "url": "https://ovc.catastro.meh.es/OVCServWeb/OVCWcfLibres/OVCFotoFachada.svc/RecuperarFotoFachadaGet?ReferenciaCatastral=0877003YH1707N",
+          "observacion": "Composición del bajo y posición relativa del hueco. Identificación visual. Rótulo reinterpretado, vigencia pendiente."
+        }
+      ]
+    },
+    {
+      "id": "caixa",
+      "frente": "JC83",
+      "tramo": "9-0037-01",
+      "vano": 2,
+      "estilo": "vidrio",
+      "tipo": "bank",
+      "nombre": "CaixaBank",
+      "inscripcion": "CaixaBank",
+      "modelo": "ficha",
+      "soporte": "dintel",
+      "arte": "caixa",
+      "ancho": 2.201,
+      "alto": 0.66,
+      "cota": 2.7,
+      "vuelo": 0.49,
+      "eje": 0.865,
+      "marco": "222B30",
+      "auxiliares": [],
+      "osm": null,
+      "correccion": "",
+      "fuentes": [
+        {
+          "url": "https://ovc.catastro.meh.es/OVCServWeb/OVCWcfLibres/OVCFotoFachada.svc/RecuperarFotoFachadaGet?ReferenciaCatastral=0876901YH1707N",
+          "observacion": "Composición del bajo y posición relativa del hueco. Identificación visual. Rótulo reinterpretado, vigencia pendiente."
+        }
+      ]
+    },
+    {
+      "id": "nouClavel",
+      "frente": "JC96",
+      "tramo": "9-0745-01",
+      "vano": 1,
+      "estilo": "vidrio",
+      "tipo": "bar",
+      "nombre": "Nou Clavel",
+      "inscripcion": "Nou Clavel",
+      "modelo": "ficha",
+      "soporte": "toldo",
+      "arte": "nouClavel",
+      "ancho": 4.56,
+      "alto": 0.36,
+      "cota": 2.22,
+      "vuelo": 1.68,
+      "eje": 0.43,
+      "marco": "971825",
+      "auxiliares": [],
+      "osm": null,
+      "correccion": "",
+      "fuentes": [
+        {
+          "url": "https://ovc.catastro.meh.es/OVCServWeb/OVCWcfLibres/OVCFotoFachada.svc/RecuperarFotoFachadaGet?ReferenciaCatastral=0677203YH1707N",
+          "observacion": "Composición del bajo y posición relativa del hueco. Identificación visual. Rótulo reinterpretado, vigencia pendiente."
+        },
+        {
+          "url": "https://www.cylex.es/ibi/nou-clavel-14009439.html",
+          "observacion": "Dirección y actividad."
         }
       ]
     }
