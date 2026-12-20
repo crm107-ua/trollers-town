@@ -1,10 +1,10 @@
-# Relevo de desarrollo · 0.11.1
+# Relevo de desarrollo · 0.11.2
 
 **Punto de entrada** · Abre `Trollers Town` con Unity 6000.7.1f1 y selecciona **Trollers → Abrir el viernes**. Usa la semilla **2712**. En un equipo nuevo consulta [Montaje](MONTAJE.md). Para continuar con un asistente, empieza por [AGENTS.md](../AGENTS.md).
 
-## Sector 1 y sonido
+## Ruta hasta La Palla y sonido
 
-En Paseo libre pulsa **J** cinco veces para revisar la portada de la iglesia, las dos aceras, el Casal Fester, Los Arge y Major. Pulsa **K** para reiniciar las vistas. Lee [plan](IBI-PLAN.md), [plaza](IBI-PLAZA.md) y [frentes](IBI-FRENTES.md) antes de cambiar el mapa. El modelo solo reemplaza los paños identificados con dos extremos de parcela. Deja en revisión aquello que no cuente con medición o referencia actual. Continúa por el eje 352, tramo 2-0352-01. En audio comprueba el silencio maestro y los cuatro canales, la persistencia tras recargar y el regreso desde la pausa.
+En Paseo libre pulsa **J** hasta 16 veces y **K** para reiniciar las vistas. Lee el [plan](IBI-PLAN.md), la [identificación comercial](IBI-POIS.md), los [frentes](IBI-FRENTES.md), el [recorrido](IBI-MAJOR.md) y la [esquina del hotel](IBI-HOTEL.md). Una propuesta de OSM carece de validez para situar una enseña sin contraste de fachada. Revisa primero las dos aceras de `2-0352-06`, el encuentro con Sant Roc y las huellas ausentes de Major. Continúa por las fichas P1 en `ibi_progress.json`. Si amplías el núcleo del IGN, corrige conjuntamente cotas de suelo, suministros, zombis y muros en cliente y servidor. Hay diferencias medidas en IBI-MAJOR. Mantén el silencio maestro y los cuatro canales de audio al recargar.
 
 ## Estado que se puede reproducir
 
@@ -21,6 +21,14 @@ En Paseo libre pulsa **J** cinco veces para revisar la portada de la iglesia, la
 - **Salas y marcador**. El límite global es de tres salas y cada sala admite a cinco personas, incluido el anfitrión. Cambiarlo exige revisar servidor, interfaz, radar y pruebas. [feed.go](../server/feed.go) fija las identidades de la baja y [Marcador.cs](../Trollers%20Town/Assets/Trollers/Runtime/Marcador.cs) presenta el resultado.
 - **Gráficos**. Al revisar personajes compara [los retratos](PERSONAJES.md) con la misma luz. En [La Palla](DIRECCION-ARTISTICA.md) usa el encuadre fijo. Comprueba los impactos en suelo inclinado y esquinas. Los efectos de balas son locales y la puntuación se decide en el servidor.
 - **Audio e iluminación**. Comprueba una partida de Zombis sin tocar la luz. Vuelve al paseo y asegúrate de que conserva la hora elegida.
+
+## Prueba de entrega 0.11.2
+
+- Unity 6000.7.1f1 compiló WebGL, Mac universal y Windows x64 y ARM64 con cero errores. El editor local quedó actualizado. Los cuatro ZIP pasaron la validación del contenido y sus sumas SHA-256. Solo se jugó en navegador.
+- La prueba de malla localizó 57 frentes en tres lotes y 128 huecos. El menor margen sobre la acera es 22,8 mm en E4. Hay 12 fichas de intervención y 15 piezas de atlas. El hotel se comprueba por separado. El inventario conserva 11 tramos en revisión y ninguno certificado.
+- Se revisaron las paradas de **J**, la luz de noche, la transparencia de las vitrinas, los toldos y las banderolas. En la segunda pasada se corrigieron RNB, el medallón de Maseros, las letras de farmacia, los dos nuevos encuadres y la recepción. Los textos pequeños requieren acercarse a pie. El mobiliario y los indicadores de juego preexistentes siguen presentes.
+- El dominio público cargó la revisión `0112-02` en WebGL. Se abrió la sala 1 de Todos contra todos, se comprobó el anfitrión y se volvió al menú. En el paseo se verificaron Los Arge, Maseros, la farmacia, Rico y el hotel. Sin errores de Unity en la consola. Cloudflare continúa respondiendo con desafío y 403 a la consulta externa sin navegador.
+- El origen devolvió 200 en la portada, invitación y recursos, y 101 en WebSocket. PM2 quedó activo y habilitado. Las pruebas contra el servicio del VPS validaron los dos modos, relevo del anfitrión, aforo, invitaciones, recogida, bajas y reaparición. El contraste de dos clientes coincidió en 150 instantáneas y las tres salas quedaron libres.
 
 ## Prueba de entrega 0.11.1
 

@@ -70,9 +70,13 @@ En **Paseo libre**, pulsa **J** sucesivamente para comprobar iglesia, eje de la 
 
 | Plano | Ancho | Altura | Niveles | Acabado | Referencia y adaptación |
 | --- | ---: | ---: | ---: | --- | --- |
-| [M2](https://ovc.catastro.meh.es/OVCServWeb/OVCWcfLibres/OVCFotoFachada.svc/RecuperarFotoFachadaGet?ReferenciaCatastral=1184022YH1718S) | 7.80 m | 11.8 m | 3 | `#D2C0A2` | Embocadura de Major, tono piedra, persianas de metal y balcones de forja. A.O.C.D.-IBI sobre el cierre. |
+| [M2](https://ovc.catastro.meh.es/OVCServWeb/OVCWcfLibres/OVCFotoFachada.svc/RecuperarFotoFachadaGet?ReferenciaCatastral=1184022YH1718S) | 7.80 m | 11.8 m | 3 | `#D2C0A2` | Embocadura de Major, tono piedra, persianas de metal y balcones de forja. A.O.C.D-IBI en azul sobre panel claro y cierre gris con rejilla. La inscripción sigue sin actividad confirmada. |
 | [M4](https://ovc.catastro.meh.es/OVCServWeb/OVCWcfLibres/OVCFotoFachada.svc/RecuperarFotoFachadaGet?ReferenciaCatastral=1184021YH1718S) | 5.94 m | 12.3 m | 4 | `#D2B895` | Enlucido envejecido, base oscura, carpintería de madera, balcones y huecos superiores. |
-| [M6](https://ovc.catastro.meh.es/OVCServWeb/OVCWcfLibres/OVCFotoFachada.svc/RecuperarFotoFachadaGet?ReferenciaCatastral=1184020YH1718S) | 7.12 m | 15.5 m | 4 | `#ECB651` | Paño amarillo con recercado blanco y dos accesos. No se extrapola el rótulo antiguo a la actualidad. |
+| [M6](https://ovc.catastro.meh.es/OVCServWeb/OVCWcfLibres/OVCFotoFachada.svc/RecuperarFotoFachadaGet?ReferenciaCatastral=1184020YH1718S) | 7.12 m | 15.5 m | 4 | `#BC5D52` | Estuco salmón y aplacado claro en todo el bajo según la toma de 2025, posterior a la foto de Catastro. Dos vanos y banderola de RNB con corchetes oscuros y letras rojas. |
+
+## Control de locales en 1A–1C
+
+Las [fichas comerciales](IBI-POIS.md) distinguen la identificación de una fachada de la actividad presente. Las placas del Casal y de Los Arge se han redibujado en el atlas. Las tres arcadas de C1 tienen vidrio, molduras, mesas y caballete. La exposición interior es una interpretación. M2 conserva sus siglas sin asignación comercial y M6 incorpora la banderola de seguros. Los demás accesos conservan su estructura documentada mientras se investiga el uso. Una cancela cerrada no demuestra que haya una tienda. Los paños E9, E10, la trasera de E13 y los solares de Major necesitan referencias nuevas.
 
 ## Empalmes y límites de la evidencia
 

@@ -2,6 +2,25 @@
 
 El proyecto de Unity está en `"Trollers Town"`. Ejecuta los comandos desde la raíz del repositorio, donde se encuentran `"scripts"` y `"docs"`. Usa Unity **6000.7.1f1** y Python 3.8 o posterior. El script solo usa la biblioteca estándar de Python.
 
+## Inspección comercial en WebGL · 0.11.2
+
+Ejecuta `python3 scripts/check.py --packages` y revisa las [fuentes de cada portal](IBI-POIS.md). El control de los [paños](IBI-FRENTES.md) compara los extremos y el margen de los umbrales con la acera. La geometría general y las colisiones del hotel se revisan aparte en [Hotel Plata](IBI-HOTEL.md).
+
+En **Paseo libre**, pulsa **K** para reiniciar y avanza con **J**. Espera a que se retire el mensaje de la parada y camina hacia la fachada para comprobar los elementos pequeños. Cambia la luz con **U**.
+
+| Paradas | Comprobación |
+| --- | --- |
+| 1–3 | Iglesia y plaza, placa de piedra del Casal y puerta de dos hojas |
+| 4–5 | Placa Los Arge con foco y galería de tres arcadas del Archivo |
+| 6–7 | Siglas de M2, letrero de RNB hacia M4 y piedra del bajo de M6 |
+| 8–9 | Cambio de sentido, encuentros con las calles laterales y zócalos |
+| 10–11 | Bajo azul de Maseros, placa vertical, medallón, farmacia y brillo nocturno de la cruz por ambas caras |
+| 12–13 | Anuncios de Guillem y rótulo de Boca Pizza fijado al balcón |
+| 14 | Toldos de La Palla, vitrina y mesas |
+| 15–16 | Marquesina, vestíbulo, giro de Sant Roc y rótulos del hotel |
+
+Abre los registros del navegador. La compilación informa de 12 fichas, 15 recortes de atlas, 57 paños y 128 huecos. El paso siguiente a Sant Roc vuelve a la iglesia. Las vistas de **J** son de inspección y no acreditan medidas reales.
+
 ## Sector 1 y sonido en WebGL · 0.11.1
 
 1. Carga la página. El título precede al menú y el altavoz aparece a la izquierda de **trollers.es**. Comprueba el botón y la tecla **M**. En **Más opciones → Ajustes** silencia por separado Música, Ambiente, Sonidos y avisos y Efectos. Guarda una combinación y recarga. Verifica los cuatro niveles y vuelve a la mezcla inicial. Repite desde la pausa.

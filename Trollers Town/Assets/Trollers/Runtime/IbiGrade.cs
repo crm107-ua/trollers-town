@@ -157,6 +157,8 @@ namespace TT
             night.Clear();
             if(emissive)emissive.GetVertices(night);
             Correct(report);
+            if(registro!=null && primary.bounds.Intersects(new Bounds(new Vector3(-7,5,50),new Vector3(26,41,12))))
+                FacadeRelief.CoronarParking(day);
             if(registro!=null && primary.bounds.Intersects(new Bounds(new Vector3(80,13,-188),new Vector3(23,45,19)))){
                 for(int i=0;i<day.Count;i++){
                     var p=day[i];

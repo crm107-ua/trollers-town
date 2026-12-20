@@ -32,7 +32,7 @@ namespace TT
         readonly Dictionary<Vector2Int,Tile> tiles=new Dictionary<Vector2Int,Tile>();
         readonly List<Tile> active=new List<Tile>(), pending=new List<Tile>();
         readonly FacadeRelief builder=new FacadeRelief();
-        Material atlas, details, lit;
+        Material atlas, details, lit, tinta;
         Camera eye;
         Vector2 last;
         sealed class Tile
@@ -91,7 +91,7 @@ namespace TT
                 }
                 mr.sharedMaterial=atlas;
             }
-            grade.registro=FacadeRelief.Centro(transform,details,upperFloors);
+            grade.registro=FacadeRelief.Centro(transform,details,upperFloors,out tinta);
             FacadeRelief.UpperFloors(transform,details,upperFloors);
             Refresh(new Vector2(cam.transform.position.x,cam.transform.position.z));
             for(int i=0;i<3 && pending.Count>0;i++) Construct();
@@ -266,6 +266,7 @@ namespace TT
             foreach(var mesh in upperFloors)if(mesh)Destroy(mesh);
             if(atlas)Destroy(atlas);
             if(details)Destroy(details);
+            if(tinta)Destroy(tinta);
         }
     }
 }

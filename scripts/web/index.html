@@ -185,7 +185,7 @@
       const canvas = $("unity-canvas"), stage = $("stage"), expand = $("expand");
       $("year").textContent = String(new Date().getFullYear());
       let player, failed = false, previous = -1;
-      const revision = "0111-04";
+      const revision = "0112-02";
       const source = new URL(location.href);
       const retried = source.searchParams.has("recargar");
       const file = name => "Build/" + name + "?v=" + revision +
@@ -377,7 +377,7 @@
         streamingAssetsUrl: "StreamingAssets",
         companyName: "Trollers",
         productName: "Trollers Town",
-        productVersion: "0.11.1",
+        productVersion: "0.11.2",
         autoSyncPersistentDataPath: true,
         matchWebGLToCanvasSize: false,
         devicePixelRatio: Math.min(1.5, window.devicePixelRatio || 1),

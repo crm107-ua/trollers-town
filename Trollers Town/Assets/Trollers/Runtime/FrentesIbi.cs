@@ -18,7 +18,7 @@ namespace TT
         }
         [Serializable] internal sealed class Frente
         {
-            public string code,paint,@base,rows,plate,number;
+            public string code,paint,@base,rows,number;
             public float ax,az,bx,bz,roof;
             public float[] axes,lamps;
             public Bajo[] entry;
@@ -31,7 +31,8 @@ namespace TT
         // dos extremos. No se toca el resto del lote ni sus colisionadores.
         public bool Sustituir(Vector3 a,Vector3 b)
         {
-            if(a.x<7||a.x>90||a.z< -240||a.z> -170)return false;
+            if(FacadeRelief.EnHotel(a,b))return true;
+            if(a.x< -30||a.x>90||a.z< -240||a.z>40)return false;
             a.y=b.y=0;
             foreach(var item in frentes)
                 if((item.A-a).sqrMagnitude<.0004f&&(item.B-b).sqrMagnitude<.0004f)return true;
@@ -59,18 +60,22 @@ namespace TT
         Transform raiz;
         float ancho;
         static int Pigmento(string s)=>Convert.ToInt32(s,16);
-        internal static RegistroIbi Centro(Transform parent, Material material, List<Mesh> owned)
+        internal static RegistroIbi Centro(Transform parent, Material material, List<Mesh> owned, out Material tinta)
         {
+            tinta=null;
             var json=Resources.Load<TextAsset>("FrentesIbi");
             if(!json)return null;
             var registro=JsonUtility.FromJson<RegistroIbi>(json.text);
             var g=new FacadeRelief{raiz=Studio.Group(parent,"Ibi · Iglesia, Corts y Major")};
+            g.LeerLocales();
             int total=0;
             foreach(var frente in registro.frentes){
                 g.Alzado(frente);
                 total+=frente.entry.Length;
             }
             g.CalzadaCentro();
+            if(g.locales.TryGetValue("HOTEL",out var hotel)&&hotel.tipo=="hotel"&&hotel.modelo=="plata")g.HotelPlata();
+            tinta=g.MontarRotulos(owned);
             var mesh=new Mesh{name="Ibi · Alzados del sector 1"};
             if(g.pos.Count>65534)mesh.indexFormat=IndexFormat.UInt32;
             mesh.SetVertices(g.pos);mesh.SetNormals(g.normal);mesh.SetColors(g.colour);
@@ -219,19 +224,8 @@ namespace TT
             bool reja=tipo=="reja"||tipo=="persiana";
             if(reja){y+=.74f;alto-=.84f;}
             else Box(Stone,x,low-.084f,.309f,b+.2f,y-low+.084f,.32f,Marble);
-            if(tipo=="arco"){
-                float altura=Max(1.75f,3.33f-y-b*.5f);
-                Face(Glass,x,y,.095f,b,altura,Pane);
-                Arco(x,y+altura,b*.5f,b*.5f,Stone,Glass,.105f);
-                for(int s=-1;s<2;s+=2)Box(Stone,x+b*.52f*s,y,.159f,.123f,altura,.172f,Marble);
-                Box(Dark,x,y+.38f,.135f,b-.05f,.114f,.081f,Wood);
-                for(int i=-2;i<=2;i++){
-                    int k=Convert.ToInt32(vano.x*8)+i;
-                    Box(0x583D32,x+i*.38f,y+.51f,.126f,.287f,.38f,.026f,Wood);
-                    Face(k%2==0?0xA16343:0x70858B,x+i*.38f,y+.54f,.139f,.23f,.32f);
-                }
-                return;
-            }
+            int indice=Array.IndexOf(casa.entry,vano);
+            if(BajoLocal(indice,x,y,b,alto))return;
             Marco(x,y,b,alto,cerco,tipo=="casal"||tipo=="archivo");
             if(tipo=="reja"||tipo=="cancela"||tipo=="arge"){
                 Bastidor(x,y,b,alto,0x56362A,false);
@@ -241,7 +235,7 @@ namespace TT
             if(tipo=="madera"||tipo=="casal"||tipo=="porton"||tipo=="nogal"||tipo=="cuarterones")
                 Tablero(x,y,b,alto,tipo=="casal"?0x95623C:tipo=="porton"?0x84786C:0x633822,b>2.2f?5:2);
             if(tipo=="metal"||tipo=="asociacion"||tipo=="persiana"||tipo=="cerrado")
-                Face(tipo=="persiana"?0xD4C9B6:tipo=="cerrado"?0xEBE8E1:0x8B8A88,x,y,.104f,b,alto,tipo=="cerrado"?Revestimiento:Slat);
+                Face(casa.code=="M18B"?0xAD5031:tipo=="persiana"?0xD4C9B6:tipo=="cerrado"?0xEBE8E1:0x8B8A88,x,y,.104f,b,alto,tipo=="cerrado"?Revestimiento:Slat);
             if(tipo=="tablones"){
                 int n=CeilToInt(b/.154f);
                 for(int i=0;i<n;i++)
@@ -272,14 +266,7 @@ namespace TT
                     Face(Iron,x+t*b*.5f,h,.187f,.023f,.219f*Sqrt(1-t*t),Metal);
                 }
             }
-            if(tipo=="casal"){
-                Cartela(casa.plate,x+1.72f,y+1.38f,.167f,.37f,1.07f,0xC6B89C,0x514330);
-                Box(Stone,x,alto+y+.29f,.22f,.415f,.407f,.23f,Marble);
-            }
-            if(tipo=="arge")
-                Cartela(casa.plate,x,y+alto+.189f,.362f,.345f,1.54f,0xF5B731,0x11151C);
-            if(tipo=="asociacion")
-                Cartela(casa.plate,x,y+alto-.16f,.164f,.364f,b-.04f,0xE2DFCF,0x294975);
+            RemateLocal(indice,x,y,b,alto);
         }
         void PersianaCorts(float x,float y,float anchoHueco,float h,float vuelo)
         {
@@ -328,7 +315,11 @@ namespace TT
                 Marco(x,bottom,b,a,casa.code=="E11"?0xE0B363:0xDED0B8,
                     !bajoTecho&&(casa.code=="E2"||casa.code=="E12"||casa.code=="C5"));
                 Bastidor(x,bottom,b,a,0x613B2B,(j+(int)y)%3==0);
-                if(casa.code=="C5")PersianaCorts(x,bottom,b,a,j==0?.528f:j==1?.585f:.483f);
+                if(casa.code=="M17"){
+                    Face(0x763B29,x,bottom,.138f,b-.048f,a,Slat);
+                    Face(0x45231B,x,bottom,.148f,.049f,a);
+                }
+                else if(casa.code=="C5")PersianaCorts(x,bottom,b,a,j==0?.528f:j==1?.585f:.483f);
                 else if(casa.code=="E5"||casa.code=="E11"||casa.code=="M1"||clase=="mirador"||clase=="mallorquina"){
                     float drop=clase=="mallorquina"?.97f:j==0?.79f:.36f;
                     Face(clase=="mirador"?0x776451:0xD3CDBE,x,bottom+a*(1-drop),.133f,b-.07f,a*drop,Slat);
@@ -347,7 +338,8 @@ namespace TT
             int color=Pigmento(casa.paint),pie=Pigmento(casa.@base);
             bool obra=casa.rows.Length==0;
             float top=obra?10.51f-o.y:casa.roof-o.y;
-            float zocalo=casa.code=="E5"?3.42f:casa.code=="E2"?1.03f:.798f;
+            locales.TryGetValue(casa.code,out local);
+            float zocalo=AlturaZocalo(casa.code);
             seed=(int)(ancho*203);
             Acera(casa.code);
             // Carrier strip below grade closes the downhill end of long runs.
@@ -366,6 +358,7 @@ namespace TT
             if(casa.code=="E2"||casa.code=="E12"||casa.code=="E5"){
                 for(int j=1;j<=6;j++)Face(0x94816B,0,.402f+j*.421f,.074f,ancho,.018f);
             }
+            RevestirLocal(casa.code);
             foreach(var item in casa.entry)PlantaBaja(casa,item);
             if(obra){
                 Box(Chalk,0,top-.036f,.105f,ancho,.115f,.138f,Marble);
@@ -397,7 +390,7 @@ namespace TT
                 Box(Iron,x,3.888f,.71f,.421f,.073f,.377f,Zinc);
                 for(int k=-1;k<=1;k+=2)Box(Iron,x+k*.123f,3.55f,.657f,.025f,.341f,.028f,Zinc);
             }
-            Cartela(casa.number,Eje(.238f),2.975f,.143f,.186f,.229f,0xEDE6D1,0x283858);
+            Cartela(casa.number,Eje(casa.code=="M2"?.438f:casa.code=="M29"?.063f:.238f),2.975f,.143f,.186f,.229f,0xEDE6D1,0x283858);
             if(casa.code=="E11S"){
                 Prohibida(Eje(.906f),2.4f);
                 Cartela("CARRER EMPEDRAT",Eje(.826f),3.51f,.142f,.27f,1.43f,0xF5EFE1,0x284572);

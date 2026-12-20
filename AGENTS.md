@@ -38,6 +38,10 @@ Conserva las tres salas como límite global y un único proceso del servidor. Co
 - Antes de introducir nuevas fotos, datos personales o recursos externos, comprueba su procedencia y el alcance de su autorización. No uses capturas de terceros ni archivos de configuración personales como material de prueba.
 - Una tarea de desarrollo no incluye por sí sola el permiso para publicar, fusionar ramas o cambiar ajustes del repositorio. Sigue el alcance que haya dado el usuario.
 
+## Cambios de comercios y fachadas de Ibi
+
+Lee [el inventario](docs/IBI-POIS.md), [los avances de Major](docs/IBI-MAJOR.md) y el estado del tramo en [ibi_progress.json](docs/ibi_progress.json). Distingue la ficha de OSM de la posición del portal. Comprueba nombre y uso, fecha de la foto, soporte, rótulo y vanos. Cuando falte evidencia, registra la duda y conserva el hueco sin atribuir un negocio. Para edificios singulares documenta el volumen y la entrada de forma independiente. Regenera los JSON con los scripts de Cartografia y recorre el resultado en el navegador siguiendo [PRUEBAS](docs/PRUEBAS.md). Mantén en revisión los tramos con medidas pendientes.
+
 ## Entrega
 
 Ejecuta `python3 scripts/check.py` con los archivos nuevos añadidos al índice. Para cambios de lógica ejecuta `python3 scripts/unity.py rules` o su opción del menú. Si cambia el juego, pasa el ensayo en Play más próximo al cambio. Para arte e interfaz muestra una captura de Unity. Distingue una comprobación estructural de una compilación y de una partida real en el equipo de destino.

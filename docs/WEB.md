@@ -98,9 +98,9 @@ La carga HTML muestra el paisaje, el nombre del juego y el progreso. La marca ap
 
 Al publicar una nueva compilación incrementa `revision` en la plantilla. Los cuatro recursos de Unity reciben la misma versión en su URL. Si una descarga falla, el cargador reintenta una sola vez sin reutilizar las URL anteriores. Conserva los parámetros de invitación. La página puede distinguir fallos de memoria, pérdida del contexto gráfico y problemas de conexión. En redes con verificación de Cloudflare el acceso directo desde un cliente sin navegador puede recibir 403 aunque la página web funcione.
 
-## Qué comprobar en la versión 0.11.1
+## Qué comprobar en la versión 0.11.2
 
-En ambas modalidades en línea **Intro** abre el chat y envía lo escrito. **Esc** descarta el mensaje. Comprueba los acentos, los espacios y que las teclas de movimiento y disparo no se activen mientras escribes. Al volver al menú y cambiar de sala no debe aparecer el historial anterior. En Paseo libre usa **J** para revisar la plaza de la Iglesia y **K** para comprobar las montañas, la luz y el perímetro.
+En ambas modalidades en línea **Intro** abre el chat y envía lo escrito. **Esc** descarta el mensaje. Comprueba los acentos, los espacios y que las teclas de movimiento y disparo no se activen mientras escribes. Al volver al menú y cambiar de sala no debe aparecer el historial anterior. En Paseo libre usa **J** para revisar las 16 paradas entre la plaza de la Iglesia y el Hotel Plata. Comprueba la lectura en las dos direcciones de las banderolas, los soportes del balcón, los toldos y la transparencia del vidrio al caminar. Usa **K** para comprobar las montañas, la luz y el perímetro.
 
 El botón de la barra debe permanecer oculto en la portada, en la selección de sala y al terminar una partida. Aparece al recibir el primer estado con una identidad válida. En pantalla completa pulsa **I** o usa el menú de pausa. Al abrir el enlace desde otro cliente, comprueba el identificador de partida, el apodo o su valor por defecto y el mismo marcador tras una baja. El sexto cliente debe ver «Completa».
 

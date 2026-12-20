@@ -1,4 +1,4 @@
-"""Verifica los frentes del sector 1 sobre la malla horneada, sin abrir Unity.
+"""Verifica los frentes de Ibi sobre la malla horneada, sin abrir Unity.
 
 Ejecutar «python3 verificar_frentes.py» desde Tools/Cartografia. Requiere
 Python 3.9 o posterior. El lector aplica el formato de malla de este proyecto
@@ -44,7 +44,12 @@ def parametros(codigo):
     umbral = re.search(r"float\s+y\s*=\s*high\s*\+\s*([0-9.]+)f", codigo)
     if not umbral:
         raise ValueError("Revisar la altura del umbral en PlantaBaja")
-    return laterales, cubiertas, float(umbral[1])
+    limite = r"(-?[0-9.]+)f?"
+    region = re.search(r"\|\|".join(eje+limite for eje in (r"a\.x<", r"a\.x>", r"a\.z<", r"a\.z>")),
+                       re.sub(r"\s+", "", seleccion))
+    if not region:
+        raise ValueError("Revisar el límite de Sustituir en FrentesIbi.cs")
+    return laterales, cubiertas, float(umbral[1]), tuple(map(float, region.groups()))
 
 
 def revisar_solar(dia, cubiertas, referencias):
@@ -137,10 +142,11 @@ def xz(p):
     return p[0], p[2]
 
 
-def comprobar(datos, fichas, laterales, cubiertas):
-    dia, marcas = lote(datos, 0, -2, 0)
-    noche, _ = lote(datos, 0, -2, 1)
-    paños = list(frentes(dia, marcas))
+def comprobar(datos, fichas, laterales, cubiertas, region):
+    # Town.Frame agrupa cada fachada por el punto medio de su arista.
+    # Tanto los índices de cara como los de ventana son locales al lote.
+    lotes = {}
+    oeste, este, norte, sur = region
     ocupados = set()
     vidrios = set()
     fallos = []
@@ -154,11 +160,18 @@ def comprobar(datos, fichas, laterales, cubiertas):
     for f in fichas + extras:
         a, b = (f["ax"], f["az"]), (f["bx"], f["bz"])
         nombre = f["code"]
+        sector = tuple(math.floor((p+q)/(2*134)) for p, q in zip(a, b))
+        if sector not in lotes:
+            dia, marcas = lote(datos, *sector, 0)
+            noche, _ = lote(datos, *sector, 1)
+            lotes[sector] = dia, noche, list(frentes(dia, marcas))
+        dia, noche, paños = lotes[sector]
+
         def coincide(i):
             p, q = xz(dia[i]), xz(dia[i+3])
             if "roof" not in f:
                 return all(abs(u-v) < .012 for u, v in zip(p+q, a+b))
-            return (7 <= p[0] <= 90 and -240 <= p[1] <= -170
+            return (oeste <= p[0] <= este and norte <= p[1] <= sur
                     and math.dist(p, a) < .02 and math.dist(q, b) < .02)
 
         resultado = [(i, j) for i, j in paños if coincide(i)]
@@ -166,9 +179,9 @@ def comprobar(datos, fichas, laterales, cubiertas):
             fallos.append(f"{nombre} coincide con {len(resultado)} frentes")
             continue
         i, j = resultado[0]
-        if i in ocupados or (j-i) % 4:
+        if (sector, i) in ocupados or (j-i) % 4:
             fallos.append(f"{nombre} se solapa o corta una cara")
-        ocupados.add(i)
+        ocupados.add((sector, i))
         referencias[nombre] = i
         p, q = xz(dia[i]), xz(dia[i+3])
         longitud = math.dist(p, q)
@@ -186,16 +199,16 @@ def comprobar(datos, fichas, laterales, cubiertas):
             z = (noche[k][2]+noche[k+3][2])*.5-p[1]
             d = x*uz-z*ux
             if 0 < x*ux+z*uz < longitud and abs(d) < .32:
-                if k in vidrios:
+                if (sector, k) in vidrios:
                     fallos.append(f"{nombre} comparte el cristal {k}")
                 # El vidrio de Facade.Window queda a 51 mm del muro. Una
                 # coincidencia más alejada podría pertenecer a la otra finca.
                 if abs(d-.051) > .003:
                     fallos.append(f"{nombre} coincide con un cristal ajeno ({d:.3f} m)")
-                vidrios.add(k)
+                vidrios.add((sector, k))
     if not fallos:
-        revisar_solar(dia, cubiertas, referencias)
-        print(f"{len(fichas)} paños únicos y {len(extras)} medianeras · error máximo de extremo {1000*mayor_error:.3f} mm")
+        revisar_solar(lotes[0, -2][0], cubiertas, referencias)
+        print(f"{len(fichas)} paños únicos en {len(lotes)} lotes y {len(extras)} medianeras · error máximo de extremo {1000*mayor_error:.3f} mm")
     print(f"Selección de IbiGrade · {ocultas} caras de detalle · {len(vidrios)} vidrios luminosos")
     return fallos
 
@@ -205,14 +218,14 @@ def terreno_origen():
     with (ASSETS / "Editor" / "IbiCartografia.bytes").open("rb") as stream:
         def cantidad():
             return struct.unpack("<i", stream.read(4))[0]
-        tri = []
+        tri = {}
         for _ in range(cantidad()):
             stream.seek(1, 1)
             raw = stream.read(cantidad()*12)
             indices = stream.read(cantidad()*4)
             x, _, z = struct.unpack_from("<fff", raw)
             # Piezas del horneado recortadas en celdas de 60 m.
-            if not (-64 <= x <= 180 and -330 <= z <= -100):
+            if not (-115 <= x <= 180 and -330 <= z <= 80):
                 continue
             puntos = list(struct.iter_unpack("<fff", raw))
             for i, j, k in struct.iter_unpack("<iii", indices):
@@ -221,10 +234,19 @@ def terreno_origen():
                 r, s = c[0]-a[0], c[2]-a[2]
                 det = u*s-v*r
                 if abs(det) >= .00001:
-                    tri.append((a, b[1]-a[1], c[1]-a[1], s/det, -r/det, -v/det, u/det))
+                    cara = (a, b[1]-a[1], c[1]-a[1], s/det, -r/det, -v/det, u/det)
+                    # Índice espacial para muestrear también los umbrales del
+                    # extremo sur que quedan fuera de la retícula superpuesta.
+                    def casillas(eje):
+                        vs = [p[eje]/8 for p in (a, b, c)]
+                        return range(math.floor(min(vs)), math.floor(max(vs))+1)
+                    for ix in casillas(0):
+                        for iz in casillas(2):
+                            tri.setdefault((ix, iz), []).append(cara)
+
     def altura(x, z):
         hits = []
-        for a, hb, hc, sx, sz, tx, tz in tri:
+        for a, hb, hc, sx, sz, tx, tz in tri.get((math.floor(x/8), math.floor(z/8)), ()):
             d, e = x-a[0], z-a[2]
             s, t = sx*d+sz*e, tx*d+tz*e
             if min(s,t,1-s-t) >= -1e-6:
@@ -243,22 +265,31 @@ def terreno():
 
     @lru_cache(maxsize=None)
     def nodo(x, z):
-        y = 7.581 + (mdt.xz(x, z)-referencia)
         margen = max(2-x, x-110, -223-z, z+164)
+        if margen >= 44:
+            return 0., 0.
+        y = 7.581 + (mdt.xz(x, z)-referencia)
         if margen <= 0:
-            return y
-        if margen > 40:
-            raise ValueError("Fuera de la banda de transición del sector 1")
-        t = margen / 40
-        return y + (anterior(x,z)-y)*t*t*(3-2*t)
+            return y, 1.
+        t = min(margen / 40, 1.)
+        return y + (anterior(x,z)-y)*t*t*(3-2*t), 1.
 
     def altura(x, z):
         i = math.floor(x/4)*4
         j = math.floor((z+203)/4)*4-203
         s, t = (x-i)/4, (z-j)/4
         if s+t <= 1:
-            return (1-s-t)*nodo(i,j) + s*nodo(i+4,j) + t*nodo(i,j+4)
-        return (s+t-1)*nodo(i+4,j+4) + (1-s)*nodo(i,j+4) + (1-t)*nodo(i+4,j)
+            a, b, c = nodo(i,j), nodo(i+4,j), nodo(i,j+4)
+        else:
+            s, t = 1-s, 1-t
+            a, b, c = nodo(i+4,j+4), nodo(i,j+4), nodo(i+4,j)
+        h = (1-s-t)*a[0]+s*b[0]+t*c[0]
+        if a[1] == b[1] == c[1] == 1:
+            return h
+        # En la última fila esto estima el empalme interpolando la
+        # influencia sobre la cota anterior, sin volver a cortar la malla.
+        peso = (1-s-t)*a[1]+s*b[1]+t*c[1]
+        return h + (1-peso)*anterior(x,z)
     return altura
 
 
@@ -328,11 +359,11 @@ def comprobar_huecos(f, altura, suplemento, reservas, fallos):
 
 def main():
     fichas = json.loads(REGISTRO.read_text(encoding="utf-8"))["frentes"]
-    laterales, cubiertas, suplemento = parametros(RUNTIME.read_text(encoding="utf-8"))
+    laterales, cubiertas, suplemento, region = parametros(RUNTIME.read_text(encoding="utf-8"))
     with MALLA.open("rb") as archivo, mmap.mmap(archivo.fileno(), 0, access=mmap.ACCESS_READ) as datos:
         if datos[:16] == b"version https://":
             raise ValueError("Falta la malla de Git LFS. Ejecuta git lfs pull.")
-        fallos = comprobar(datos, fichas, laterales, cubiertas)
+        fallos = comprobar(datos, fichas, laterales, cubiertas, region)
     altura = terreno()
     reservas = []
     for ficha in fichas:

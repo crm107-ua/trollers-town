@@ -4,15 +4,17 @@
 
 **Ibi, viernes, 20:00.** Recoge la cena, consigue las bebidas y monta la quedada en el Derramador. Tienes hasta las siete de la mañana para volver a la sede y cobrar. Si oyes dos chasquidos, enciende la linterna.
 
-**0.11.1** · Unity 6000.7.1f1 · Individual y multijugador · Teclado y ratón · macOS, Windows y WebGL
+**0.11.2** · Unity 6000.7.1f1 · Individual y multijugador · Teclado y ratón · macOS, Windows y WebGL
 
 [Jugar en game.trollers.es](https://game.trollers.es/) · [Guía del navegador](docs/WEB.md) · [Descargar el juego](Builds/README.md) · [Controles y misiones](LEEME.md) · [Arquitectura](docs/ARQUITECTURA.md) · [Guía para agentes](AGENTS.md) · [Próximas tareas](docs/CONTINUIDAD.md)
 
 ![La Palla en Unity con el nuevo arbolado, quiosco y pavimento](docs/imagenes/Plaza2.png)
 
-## Novedades de 0.11.1
+## Novedades de 0.11.2
 
-Usa el altavoz junto a **trollers.es** para silenciar el juego. En **Más opciones → Ajustes** hay cuatro controles independientes. En **Paseo libre**, cada pulsación de **J** avanza por cinco vistas del [primer sector de Ibi](docs/IBI-PLAN.md). La [ficha de fachadas](docs/IBI-FRENTES.md) detalla las referencias utilizadas, los locales identificados y las lagunas por resolver.
+En **Paseo libre**, pulsa **J** para recorrer 16 vistas desde la iglesia hasta el Hotel Plata. **K** vuelve al mirador. La ruta incluye el Casal Fester, la galería del Archivo, Los Arge, RNB, Maseros, Farmacia Olivares, Inmobiliaria Guillem, Boca Pizza y los toldos de La Palla. Consulta las [referencias de calle](docs/IBI-FRENTES.md), el [recorrido de Major](docs/IBI-MAJOR.md) y el [modelo del hotel](docs/IBI-HOTEL.md).
+
+El [inventario de Ibi](docs/IBI-POIS.md) clasifica 453 puntos y áreas con 38 plantillas. El equipo contrasta cada asignación con el portal y las imágenes antes de publicar un rótulo. El [registro por tramo](docs/ibi_progress.json) recoge las dudas y prioridades. Las fotografías disponibles son de fechas distintas y las medidas de detalle siguen en revisión.
 
 ### Base de 0.11
 

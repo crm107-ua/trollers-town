@@ -1,0 +1,388 @@
+{
+  "formato": 1,
+  "locales": [
+    {
+      "id": "casal",
+      "frente": "E2",
+      "tramo": "1A",
+      "vano": 2,
+      "estilo": "casal",
+      "tipo": "association",
+      "nombre": "Casal Fester",
+      "inscripcion": "CASAL FESTER",
+      "modelo": "casal",
+      "soporte": "placa",
+      "arte": "casal",
+      "auxiliares": [],
+      "osm": null,
+      "correccion": "",
+      "fuentes": [
+        {
+          "url": "https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=38.6273736,-0.5754108&heading=3&pitch=7&fov=65",
+          "observacion": "Placa de piedra con escudos junto a la puerta de cuarterones.",
+          "fecha_imagen": "2025-06"
+        },
+        {
+          "url": "https://www.guiacomercialibi.com/contacto/",
+          "observacion": "La Comisión de Fiestas indica el número 2 de la plaza de la Iglesia."
+        },
+        {
+          "url": "https://ovc.catastro.meh.es/OVCServWeb/OVCWcfLibres/OVCFotoFachada.svc/RecuperarFotoFachadaGet?ReferenciaCatastral=1184602YH1718S",
+          "observacion": "Paño de piedra y estuco, acceso junto a las rejas.",
+          "fecha_imagen": "2016-03-21"
+        }
+      ]
+    },
+    {
+      "id": "archivo",
+      "frente": "C1",
+      "tramo": "1B",
+      "vano": -1,
+      "estilo": "",
+      "tipo": "archive",
+      "nombre": "Archivo Municipal de Ibi",
+      "inscripcion": "",
+      "modelo": "archivo",
+      "soporte": "galeria",
+      "arte": "",
+      "auxiliares": [],
+      "osm": null,
+      "correccion": "",
+      "fuentes": [
+        {
+          "url": "https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=38.6273287,-0.5758031&heading=93&pitch=7&fov=65",
+          "observacion": "Galería acristalada de tres arcos. Sin texto comercial añadido.",
+          "fecha_imagen": "2025-06"
+        },
+        {
+          "url": "https://www.ibi.es/ciudadania/archivo-municipal/",
+          "observacion": "Archivo Municipal en el número 1 de les Corts."
+        },
+        {
+          "url": "https://ovc.catastro.meh.es/OVCServWeb/OVCWcfLibres/OVCFotoFachada.svc/RecuperarFotoFachadaGet?ReferenciaCatastral=1183904YH1718S",
+          "observacion": "Arcos del inmueble de esquina.",
+          "fecha_imagen": "2016-03-21"
+        }
+      ]
+    },
+    {
+      "id": "arge",
+      "frente": "C5",
+      "tramo": "1B",
+      "vano": 1,
+      "estilo": "arge",
+      "tipo": "pub",
+      "nombre": "Los Arge",
+      "inscripcion": "LOS ARGE",
+      "modelo": "arge",
+      "soporte": "placa",
+      "arte": "arge",
+      "auxiliares": [],
+      "osm": null,
+      "correccion": "",
+      "fuentes": [
+        {
+          "url": "https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=38.6273969,-0.5757383&heading=15&pitch=7&fov=65",
+          "observacion": "Placa inclinada de fondo amarillo y foco, sobre el acceso central.",
+          "fecha_imagen": "2025-06"
+        },
+        {
+          "url": "https://www.todosbiz.es/los-arge-610-79-03-87",
+          "observacion": "Actividad de pub en el directorio, sin confirmar apertura actual."
+        },
+        {
+          "url": "https://ovc.catastro.meh.es/OVCServWeb/OVCWcfLibres/OVCFotoFachada.svc/RecuperarFotoFachadaGet?ReferenciaCatastral=1184901YH1718S",
+          "observacion": "Fachada histórica con galería y balconada.",
+          "fecha_imagen": "2016-03-21"
+        }
+      ]
+    },
+    {
+      "id": "aocd",
+      "frente": "M2",
+      "tramo": "1C",
+      "vano": 0,
+      "estilo": "asociacion",
+      "tipo": "unknown",
+      "nombre": "",
+      "inscripcion": "A.O.C.D-IBI",
+      "modelo": "aocd",
+      "soporte": "dintel",
+      "arte": "aocd",
+      "auxiliares": [],
+      "osm": null,
+      "correccion": "",
+      "fuentes": [
+        {
+          "url": "https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=38.6272024,-0.5757764&heading=260&pitch=7&fov=65",
+          "observacion": "Siglas azules sobre fondo claro junto a la persiana. Sin atribuir una actividad.",
+          "fecha_imagen": "2025-06"
+        },
+        {
+          "url": "https://ovc.catastro.meh.es/OVCServWeb/OVCWcfLibres/OVCFotoFachada.svc/RecuperarFotoFachadaGet?ReferenciaCatastral=1184022YH1718S",
+          "observacion": "Huecos de la embocadura de Major.",
+          "fecha_imagen": "2016-03-21"
+        }
+      ]
+    },
+    {
+      "id": "rnb",
+      "frente": "M6",
+      "tramo": "1C",
+      "vano": 1,
+      "estilo": "madera",
+      "tipo": "office",
+      "nombre": "RNB Correduría de Seguros",
+      "inscripcion": "[rnb] correduría de seguros",
+      "modelo": "rnb",
+      "soporte": "banderola",
+      "arte": "rnb",
+      "auxiliares": [],
+      "osm": null,
+      "correccion": "",
+      "fuentes": [
+        {
+          "url": "https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=38.6271011,-0.5757876&heading=210&pitch=7&fov=65",
+          "observacion": "Distintivo de la correduría en banderola junto al acceso.",
+          "fecha_imagen": "2025-06"
+        },
+        {
+          "url": "https://www.cylex.es/ibi/rnb-corredur%C3%ADa-de-seguros-11904746.html",
+          "observacion": "Nombre y actividad en directorio de empresas."
+        },
+        {
+          "url": "https://ovc.catastro.meh.es/OVCServWeb/OVCWcfLibres/OVCFotoFachada.svc/RecuperarFotoFachadaGet?ReferenciaCatastral=1184020YH1718S",
+          "observacion": "Dos accesos y recercado en el frente de Major.",
+          "fecha_imagen": "2016-03-21"
+        }
+      ],
+      "eje": 0.919
+    },
+    {
+      "id": "maseros",
+      "frente": "M27",
+      "tramo": "2-0352-04",
+      "vano": 1,
+      "estilo": "madera",
+      "tipo": "bar",
+      "nombre": "Bar Los Maseros",
+      "inscripcion": "BAR MASEROS",
+      "modelo": "maseros",
+      "soporte": "vertical",
+      "arte": "maseros",
+      "auxiliares": [
+        "medallon"
+      ],
+      "osm": null,
+      "correccion": "",
+      "fuentes": [
+        {
+          "url": "https://ovc.catastro.meh.es/OVCServWeb/OVCWcfLibres/OVCFotoFachada.svc/RecuperarFotoFachadaGet?ReferenciaCatastral=1182411YH1718S",
+          "observacion": "MASEROS en vertical entre reja y puerta. Banderola circular sobre la planta baja azul. El medallón y el prefijo BAR se recrean sin certificar la tipografía ni la marca del original.",
+          "fecha_imagen": "2016-03-21"
+        },
+        {
+          "url": "https://importacion.ibi.es/eniusimg/enius232/files/AHORA%20IBI%20POR%20BLOQUES%20BUENO.pdf#page=4",
+          "observacion": "El directorio municipal identifica el Bar Los Maseros."
+        },
+        {
+          "url": "https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=38.6260842,-0.5759419&heading=23&pitch=7&fov=90",
+          "fecha_imagen": "2018-11",
+          "observacion": "Medallón oscuro de Estrella Galicia con franja roja bajo el balcón."
+        }
+      ],
+      "entre": [
+        0,
+        1
+      ]
+    },
+    {
+      "id": "farmacia",
+      "frente": "M29",
+      "tramo": "2-0352-04",
+      "vano": 0,
+      "estilo": "cancela",
+      "tipo": "pharmacy",
+      "nombre": "Farmacia Olivares",
+      "inscripcion": "FARMACIA",
+      "modelo": "farmacia",
+      "soporte": "cruz",
+      "arte": "farmacia",
+      "auxiliares": [
+        "botica"
+      ],
+      "osm": null,
+      "correccion": "",
+      "fuentes": [
+        {
+          "url": "https://ovc.catastro.meh.es/OVCServWeb/OVCWcfLibres/OVCFotoFachada.svc/RecuperarFotoFachadaGet?ReferenciaCatastral=1182410YH1718S",
+          "observacion": "Cruz verde en el costado derecho sobre el bajo negro.",
+          "fecha_imagen": "2016-03-21"
+        },
+        {
+          "url": "https://www.guiacomercialibi.com/empresas/farmacia-olivares/",
+          "observacion": "Nombre y dirección de Farmacia Olivares."
+        },
+        {
+          "url": "https://www.farmaciaolivaresibifmas.com/about-us/",
+          "observacion": "Identificación del establecimiento por la propia farmacia."
+        },
+        {
+          "url": "https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=38.6260842,-0.5759419&heading=50&pitch=7&fov=90",
+          "fecha_imagen": "2018-11",
+          "observacion": "Letras verticales, cruz LED y terminal a pie de calle. Se omite la identidad comercial anterior al traspaso."
+        },
+        {
+          "url": "https://farmalevante.com/compraventa-farmacia-de-la-calle-mayor-29-alicante/",
+          "observacion": "Cambio de titular en 2024. Las fotos anteriores no acreditan el logotipo vigente."
+        }
+      ],
+      "eje": 0.861,
+      "puerta": 1
+    },
+    {
+      "id": "guillem",
+      "frente": "M35",
+      "tramo": "2-0352-05",
+      "vano": 1,
+      "estilo": "cancela",
+      "tipo": "office",
+      "nombre": "Inmobiliaria Guillem",
+      "inscripcion": "Inmobiliaria Guillem",
+      "modelo": "guillem",
+      "soporte": "escaparate",
+      "arte": "guillem",
+      "auxiliares": [],
+      "osm": null,
+      "correccion": "",
+      "fuentes": [
+        {
+          "url": "https://ovc.catastro.meh.es/OVCServWeb/OVCWcfLibres/OVCFotoFachada.svc/RecuperarFotoFachadaGet?ReferenciaCatastral=1182408YH1718S",
+          "observacion": "Escaparate a la derecha del acceso residencial, cartel verde y fichas con anuncios."
+        },
+        {
+          "url": "https://www.paginasamarillas.es/f/ibi/inmobiliaria-guillem_230984478_000000001.html",
+          "observacion": "Directorio de la inmobiliaria con dirección en Major."
+        },
+        {
+          "url": "https://www.inmobiliariaguillem.com/contact",
+          "observacion": "Contacto de la inmobiliaria en Major."
+        }
+      ]
+    },
+    {
+      "id": "pizza",
+      "frente": "M42",
+      "tramo": "2-0352-05",
+      "vano": 1,
+      "estilo": "tablones",
+      "tipo": "restaurant",
+      "nombre": "Boca Pizza",
+      "inscripcion": "BOCA PIZZA",
+      "modelo": "pizza",
+      "soporte": "balcon",
+      "arte": "pizza",
+      "auxiliares": [],
+      "osm": null,
+      "correccion": "",
+      "fuentes": [
+        {
+          "url": "https://ovc.catastro.meh.es/OVCServWeb/OVCWcfLibres/OVCFotoFachada.svc/RecuperarFotoFachadaGet?ReferenciaCatastral=1183012YH1718S",
+          "observacion": "Cartel verde en la barandilla del primer balcón. Puerta principal de tablones.",
+          "fecha_imagen": "2016-03-21"
+        },
+        {
+          "url": "https://ibi.es/wp-content/uploads/2024/07/DECRETO_MEMORIA_PAMRI_IBI_v4_aprobacion_definitiva_03042024.pdf#page=200",
+          "observacion": "Denominación en el inventario del Ayuntamiento."
+        }
+      ],
+      "eje": 0.5
+    },
+    {
+      "id": "rico",
+      "frente": "MPR19",
+      "tramo": "2-0352-05",
+      "vano": 0,
+      "estilo": "cancela",
+      "tipo": "pastry",
+      "nombre": "Pastelería Rico",
+      "inscripcion": "PASTELERÍA RICO BOMBONERÍA",
+      "modelo": "rico",
+      "soporte": "toldo",
+      "arte": "rico",
+      "auxiliares": [],
+      "osm": "node/7918207386",
+      "correccion": "La ficha OSM indica cafe y Calle Mayor 20. La dirección comercial y la foto del toldo identifican la pastelería en el frente MPR19. El toldo contiguo se conserva en MPR20 sin asignarle este nodo.",
+      "fuentes": [
+        {
+          "url": "https://ovc.catastro.meh.es/OVCServWeb/OVCWcfLibres/OVCFotoFachada.svc/RecuperarFotoFachadaGet?ReferenciaCatastral=1183017YH1718S",
+          "observacion": "Toldo claro con inscripción verde en la parcela de esquina con Trinquete 2.",
+          "fecha_imagen": "2016-03-21"
+        },
+        {
+          "url": "https://www.pasteleriarico.com/",
+          "observacion": "El negocio da como dirección la Plaça de la Palla 19."
+        }
+      ]
+    },
+    {
+      "id": "cafe",
+      "frente": "MPR20",
+      "tramo": "2-0352-05",
+      "vano": 0,
+      "estilo": "madera",
+      "tipo": "cafe",
+      "nombre": "",
+      "inscripcion": "CAFETERÍA",
+      "modelo": "cafe",
+      "soporte": "toldo",
+      "arte": "cafe",
+      "auxiliares": [],
+      "osm": null,
+      "correccion": "",
+      "fuentes": [
+        {
+          "url": "https://ovc.catastro.meh.es/OVCServWeb/OVCWcfLibres/OVCFotoFachada.svc/RecuperarFotoFachadaGet?ReferenciaCatastral=1183016YH1718S",
+          "observacion": "Toldo claro de cafetería sobre carpintería verde, a la izquierda del portal. El texto no determina un nombre comercial."
+        }
+      ]
+    },
+    {
+      "id": "plata",
+      "frente": "HOTEL",
+      "tramo": "2-0605-01",
+      "vano": -1,
+      "estilo": "",
+      "tipo": "hotel",
+      "nombre": "Hotel Plata",
+      "inscripcion": "HOTEL PLATA",
+      "modelo": "plata",
+      "soporte": "fachada",
+      "arte": "plata",
+      "auxiliares": [
+        "plataH",
+        "plataP"
+      ],
+      "osm": "node/1792379289",
+      "correccion": "El nodo OSM indica Plata y Calle san Roque 1. Se usa el nombre comercial Hotel Plata y el modelo especial de esquina hacia la Palla.",
+      "fuentes": [
+        {
+          "url": "https://www.hotel-plata.com/wp-content/uploads/2025/03/newportada1-768x461.jpg",
+          "observacion": "Referencia oficial del trazo del rótulo Hotel Plata."
+        },
+        {
+          "url": "https://www.hotel-plata.com/wp-content/uploads/2025/01/portada.jpg",
+          "observacion": "Vista del acceso por la plaza, con la indicación Plaza de la Palla Nº 10."
+        },
+        {
+          "url": "https://www.comunitatvalenciana.com/es/alacant-alicante/ibi/alojamientos/hoteles/plata",
+          "observacion": "Turisme Comunitat Valenciana documenta el alojamiento de San Roque 1."
+        },
+        {
+          "url": "https://ovc.catastro.meh.es/OVCServWeb/OVCWcfLibres/OVCFotoFachada.svc/RecuperarFotoFachadaGet?ReferenciaCatastral=1282023YH1718S",
+          "observacion": "Vista catastral del número 1, con dos aletas verticales y cuatro líneas de ventanas."
+        }
+      ]
+    }
+  ]
+}

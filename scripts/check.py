@@ -232,7 +232,10 @@ def main():
     if sys.version_info >= (3, 10):
         subprocess.run([sys.executable, "-B", str(cartography / "tramos.py"), "--check"],
                        check=True, stdout=subprocess.DEVNULL)
-        print("Inventario de Ibi y continuidad de tramos verificados.")
+        subprocess.run([sys.executable, "-B", str(cartography / "probar_locales.py")], check=True)
+        for script in ("pois.py", "locales.py"):
+            subprocess.run([sys.executable, "-B", str(cartography / script), "--check"], check=True)
+        print("Inventario de Ibi, locales, atlas y continuidad de tramos verificados.")
     if not args.ci and sys.version_info >= (3, 9):
         subprocess.run([sys.executable, "-B", str(cartography / "verificar_frentes.py")], check=True)
     archives(files)

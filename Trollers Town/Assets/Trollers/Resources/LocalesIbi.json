@@ -1,0 +1,33 @@
+{
+  "locales": [
+    {"frente":"E2","tipo":"association","modelo":"casal","arte":"casal","soporte":"placa","vano":2,"puerta":-1,"eje":0.5},
+    {"frente":"C1","tipo":"archive","modelo":"archivo","arte":"","soporte":"galeria","vano":-1,"puerta":-1,"eje":0.5},
+    {"frente":"C5","tipo":"pub","modelo":"arge","arte":"arge","soporte":"placa","vano":1,"puerta":-1,"eje":0.5},
+    {"frente":"M2","tipo":"unknown","modelo":"aocd","arte":"aocd","soporte":"dintel","vano":0,"puerta":-1,"eje":0.5},
+    {"frente":"M6","tipo":"office","modelo":"rnb","arte":"rnb","soporte":"banderola","vano":1,"puerta":-1,"eje":0.919},
+    {"frente":"M27","tipo":"bar","modelo":"maseros","arte":"maseros","soporte":"vertical","vano":1,"puerta":-1,"eje":0.5},
+    {"frente":"M29","tipo":"pharmacy","modelo":"farmacia","arte":"farmacia","soporte":"cruz","vano":0,"puerta":1,"eje":0.861},
+    {"frente":"M35","tipo":"office","modelo":"guillem","arte":"guillem","soporte":"escaparate","vano":1,"puerta":-1,"eje":0.5},
+    {"frente":"M42","tipo":"restaurant","modelo":"pizza","arte":"pizza","soporte":"balcon","vano":1,"puerta":-1,"eje":0.5},
+    {"frente":"MPR19","tipo":"pastry","modelo":"rico","arte":"rico","soporte":"toldo","vano":0,"puerta":-1,"eje":0.5},
+    {"frente":"MPR20","tipo":"cafe","modelo":"cafe","arte":"cafe","soporte":"toldo","vano":0,"puerta":-1,"eje":0.5},
+    {"frente":"HOTEL","tipo":"hotel","modelo":"plata","arte":"plata","soporte":"fachada","vano":-1,"puerta":-1,"eje":0.5}
+  ],
+  "rotulos": [
+    {"id":"plata","x":8,"y":8,"w":1296,"h":240},
+    {"id":"casal","x":1320,"y":8,"w":520,"h":240},
+    {"id":"plataH","x":1856,"y":8,"w":84,"h":524},
+    {"id":"plataP","x":1952,"y":8,"w":84,"h":524},
+    {"id":"arge","x":8,"y":264,"w":480,"h":318},
+    {"id":"aocd","x":504,"y":264,"w":764,"h":156},
+    {"id":"rnb","x":1284,"y":264,"w":358,"h":318},
+    {"id":"guillem","x":504,"y":436,"w":764,"h":146},
+    {"id":"maseros","x":1658,"y":264,"w":64,"h":748},
+    {"id":"medallon","x":1740,"y":548,"w":296,"h":296},
+    {"id":"botica","x":1736,"y":264,"w":100,"h":266},
+    {"id":"pizza","x":8,"y":598,"w":788,"h":208},
+    {"id":"farmacia","x":1284,"y":598,"w":358,"h":358},
+    {"id":"rico","x":8,"y":822,"w":1260,"h":160},
+    {"id":"cafe","x":812,"y":598,"w":456,"h":208}
+  ]
+}

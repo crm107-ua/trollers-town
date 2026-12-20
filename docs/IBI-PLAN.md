@@ -30,7 +30,7 @@ Para conservar el itinerario, 1A y 1B toman ejes completos y 1C toma las primera
 | 1B | 33,734 m | Santa Teresa `4-0324-01` |
 | 1C | 2,560 m y 31,395 m | Entrada y salida de la Mitja Volta, `2-0357-01` y `2-0357-02` |
 
-**Siguiente recorrido.** Desde el extremo sur de 1C sigue por `2-0352-01` y `2-0352-02` hacia La Palla. El primero mide solo 4,003 m porque alcanza el cruce con Pedro Montagur. Contrasta los dos lados de este cruce antes de avanzar. Usa la tabla de ramales para volver a la plaza y comprobar los empalmes laterales.
+**Continuación por Major.** [Cinco tramos](IBI-MAJOR.md) cubren desde la Mitja Volta hasta el Trinquet. El sexto conserva la plaza preexistente. El séptimo termina junto al [Hotel Plata](IBI-HOTEL.md), cuya entrada lateral enlaza con `2-0605-01`. Para la siguiente inspección, recorre ambos lados del sexto tramo, verifica las parcelas ausentes y contrasta las diferencias de cota antes de mover el terreno. Revisa las [prioridades comerciales](IBI-POIS.md) en el registro. Las propuestas por proximidad siguen pendientes de identificación visual.
 
 ## Cómo se organiza el resto del pueblo
 

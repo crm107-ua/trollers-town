@@ -47,7 +47,7 @@ namespace TT
             PlayerSettings.productName="Trollers Town";
             PlayerSettings.SplashScreen.show=false;
             PlayerSettings.SplashScreen.showUnityLogo=false;
-            PlayerSettings.bundleVersion="0.11.1";
+            PlayerSettings.bundleVersion="0.11.2";
             PlayerSettings.SetApplicationIdentifier(UnityEditor.Build.NamedBuildTarget.Standalone,"es.trollers.town");
             PlayerSettings.fullScreenMode=FullScreenMode.Windowed;
             PlayerSettings.defaultScreenHeight=720;PlayerSettings.defaultScreenWidth=1280;

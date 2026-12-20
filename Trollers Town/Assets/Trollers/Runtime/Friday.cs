@@ -366,7 +366,7 @@ namespace TT
             }
             if(walk && !phone && encounter==null && myState==null && (Down(Key.J)||Down(Key.K))){
                 // J recorre el sector en orden. K deja la iglesia como próxima parada.
-                puntoCentro=Down(Key.K)?-1:(puntoCentro+1)%5;
+                puntoCentro=Down(Key.K)?-1:(puntoCentro+1)%16;
                 Vector3 view;
                 float angle,tilt;
                 string place;
@@ -375,7 +375,18 @@ namespace TT
                     case 1:view=new Vector3(72.76f,7,-199.05f);angle=-113;tilt=-7;place="1A   ·   Plaça de l’Església";break;
                     case 2:view=new Vector3(49.6f,7,-209.55f);angle=-145;tilt=-14;place="1A   ·   Casal Fester y Sant Antoni";break;
                     case 3:view=new Vector3(19,6.8f,-209.6f);angle=170;tilt=-13;place="1B   ·   Plaça de les Corts";break;
-                    case 4:view=new Vector3(14.55f,6.8f,-196.4f);angle=-3;tilt=-8;place="1C   ·   Carrer Major";break;
+                    case 4:view=new Vector3(15.85f,0,-208.97f);angle=61;tilt=-6;place="1B   ·   Archivo Municipal";break;
+                    case 5:view=new Vector3(14.55f,6.8f,-196.4f);angle=-19;tilt=-6;place="1C   ·   Carrer Major";break;
+                    case 6:view=new Vector3(14.44f,0,-181.84f);angle=-42;tilt=-8;place="1C   ·   Major 6";break;
+                    case 7:view=new Vector3(12.18f,0,-162.04f);angle=-3.56f;tilt=-6;place="Major   ·   Pedro Montagur";break;
+                    case 8:view=new Vector3(9.74f,0,-122.87f);angle=176.4f;tilt=-9;place="Major   ·   Quatre Cantons";break;
+                    case 9:view=new Vector3(2.84f,0,-81.5f);angle=20;tilt=-12;place="Major   ·   Maseros y farmacia";break;
+                    case 10:view=new Vector3(1.05f,0,-67.31f);angle=146;tilt=-9;place="Major   ·   Farmacia Olivares";break;
+                    case 11:view=new Vector3(-1.88f,0,-58.56f);angle=23;tilt=-6;place="Major   ·   Inmobiliaria Guillem";break;
+                    case 12:view=new Vector3(-2.51f,0,-49.33f);angle=-153;tilt=-18;place="Major   ·   Boca Pizza";break;
+                    case 13:view=new Vector3(-2.57f,0,-26.83f);angle=-127;tilt=-8;place="La Palla   ·   Pastelería Rico";break;
+                    case 14:view=new Vector3(-15.55f,0,16.3f);angle=23;tilt=-19;place="La Palla   ·   Hotel Plata";break;
+                    case 15:view=new Vector3(-16.29f,0,29.24f);angle=15;tilt=-18;place="Sant Roc   ·   Hotel Plata";break;
                     default:view=new Vector3(-145.24f,93.22f,-968.76f);angle=9;tilt=5;place="Mirador norte";break;
                 }
                 view.y=Town.Ground(view)+.12f;
