@@ -76,6 +76,7 @@ namespace TT
             if(Down(Key.Escape)){if(more)Page(false);return;}
             int count=more?Extras.Length:Opening.Length;
             bool seed=more&&focus==3;
+            if(Down(Key.M)&&!seed){ToggleSound();return;}
             if(Down(Key.DownArrow)||Down(Key.UpArrow)){
                 focus=(focus+(Down(Key.DownArrow)?1:-1)+count)%count;
                 Sound("click");
@@ -116,32 +117,19 @@ namespace TT
             GUI.Label(new Rect(x,y,width,size*1.52f),title,masthead);
         }
         Texture2D studioMark;
-#if !UNITY_WEBGL && !UNITY_EDITOR
-        float brandTime;
-#endif
         void Cover(float dx,float dy)
         {
             if(!studioMark)studioMark=Resources.Load<Texture2D>("TrollersMarca");
-#if !UNITY_WEBGL && !UNITY_EDITOR
-            if(brandTime<1.12f){
-                if(Event.current.type==EventType.Repaint)brandTime+=Mathf.Min(.08f,Time.unscaledDeltaTime);
-                Box(-dx,-dy,1280+dx*2,720+dy*2,Ink);
-                GUI.color=Color.white;
-                GUI.DrawTexture(new Rect(568,244,144,144),studioMark,ScaleMode.ScaleToFit);
-                Center(360,414,560,42,"Un juego de trollers.es",24,Copper);
-                if(Event.current.type==EventType.MouseDown)brandTime=2;
-                return;
-            }
-#endif
             Shade(dx,dy);
             Color mark=Color.Lerp(Copper,Ember,heat);
             float x=82-(sway?21*Mathf.Exp(-4*openingAge):0);
-            var site=new Rect(1006,44,190,43);
+            var site=new Rect(1046,44,150,43);
+            MasterSoundButton(new Rect(site.x-51,site.y,43,43),true);
             bool visit=site.Contains(Event.current.mousePosition);
             Box(site.x,site.y,site.width,site.height,Alpha(Ink,visit?.94f:.72f));
             GUI.color=Color.white;
             GUI.DrawTexture(new Rect(site.x+7,site.y+5,33,33),studioMark,ScaleMode.ScaleToFit);
-            Text(site.x+52,site.y,135,43,"www.trollers.es",16,visit?Copper:Ivory);
+            Text(site.x+47,site.y,100,43,"trollers.es",16,visit?Copper:Ivory);
             if(GUI.Button(site,GUIContent.none,GUIStyle.none))Application.OpenURL("https://www.trollers.es/");
             Box(x,72,26,1.5f,mark);
             Text(x+39,59,480,28,"O N E   M O R E   F R I D A Y",13,mark);

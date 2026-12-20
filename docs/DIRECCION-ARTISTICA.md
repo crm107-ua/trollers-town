@@ -2,6 +2,8 @@
 
 **Objetivo**. Que alguien de Ibi pueda reconocer su calle al entrar por una esquina, encontrar su portal y distinguir a los miembros del grupo por la cara, la silueta y la forma de caminar. El acabado buscado es fotorrealista tanto de cerca como en movimiento. La versión 0.11 sigue siendo una interpretación 3D. Las alturas de pisos, los accesorios de las fachadas y los perfiles faciales requieren más referencias.
 
+El [plan por tramos](IBI-PLAN.md) determina cómo pasar del modelo anterior a una reconstrucción comprobable. Para cada fachada distingue las medidas topográficas, la planta catastral y la interpretación de la vista de calle. Registra el año de la referencia. Conserva el hueco observado si falta el nombre de un comercio y deja constancia de la duda en su ficha. Retira los rótulos por categoría al revisar un frente. El primer control visual es la [plaza de la Iglesia](IBI-PLAZA.md).
+
 ![La Palla desde la entrada sur, en Play](imagenes/Plaza2.png)
 
 ## Plaza de la Iglesia y montañas en 0.11

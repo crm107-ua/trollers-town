@@ -331,7 +331,14 @@ namespace TT
             }
         }
 
-        void Water(Vector3 viewer,float vol)
+        float streamGain;
+        public void SetAudioLevel(float level)
+        {
+            wind.volume=level*(.055f+.14f*gust);
+            stream.volume=level*streamGain;
+        }
+
+        void Water(Vector3 viewer)
         {
             float closest=19*19;
             Vector3 soundAt=viewer;
@@ -357,8 +364,8 @@ namespace TT
             }
             water.Flush(false);
             if(closest<19*19) stream.transform.position=soundAt;
-            float aim=vol*(small?.22f:.41f)*(1-Mathf.SmoothStep(0,1,Mathf.InverseLerp(1.5f,small?8:19,Mathf.Sqrt(closest))));
-            stream.volume=Mathf.MoveTowards(stream.volume,aim,Time.unscaledDeltaTime*2);
+            float aim=(small?.22f:.41f)*(1-Mathf.SmoothStep(0,1,Mathf.InverseLerp(1.5f,small?8:19,Mathf.Sqrt(closest))));
+            streamGain=Mathf.MoveTowards(streamGain,aim,Time.unscaledDeltaTime*2);
         }
 
         static bool PlaneTree(Vector3 p) => Mathf.Abs(p.x-2.56f)<1.9f && Mathf.Abs(p.z+27.91f)<1.9f;
@@ -493,13 +500,12 @@ namespace TT
             return audio;
         }
 
-        public void Tick(float dt,Vector3 viewer,float vol,float night01)
+        public void Tick(float dt,Vector3 viewer,float night01)
         {
             contacts?.Tick(viewer);
             time+=dt;
             gust=.56f+.23f*Mathf.Sin(time*.81f)+.16f*Mathf.Sin(time*1.23f+.31f)+.14f*night01;
             distance+=dt*(.31f+gust*1.58f);
-            wind.volume=vol*(.055f+.14f*gust);
             wind.panStereo=.34f*Mathf.Sin(time*.36f);
             wind.pitch=.83f+.21f*gust;
             if((check-=dt)<=0 || (viewer-last).sqrMagnitude>144)
@@ -520,7 +526,7 @@ namespace TT
                 if((lines[i]-viewer).sqrMagnitude<58*58) Wire(lines[i],lines[i+1]);
             Debris(viewer);
             cloth.Flush();
-            Water(viewer,vol);
+            Water(viewer);
         }
 
         public void Dispose()

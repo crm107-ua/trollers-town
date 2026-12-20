@@ -86,7 +86,7 @@ namespace TT
             var rot=Quaternion.Euler(pitch,yaw,flash&&glitch>0?Sin(glitch*56)*1.3f:0);
             bool visible=false;
             if(third){
-                Vector3 arm=rot*new Vector3(.77f,-.015f,-3.55f);
+                Vector3 arm=rot*new Vector3(-.77f,-.015f,-3.55f);
                 float wanted=arm.magnitude;
                 Vector3 axis=arm/wanted;
                 if(Physics.SphereCast(eye,.19f,axis,out var hit,wanted,257,QueryTriggerInteraction.Ignore))

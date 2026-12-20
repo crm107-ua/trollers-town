@@ -2,6 +2,18 @@
 
 El proyecto de Unity está en `"Trollers Town"`. Ejecuta los comandos desde la raíz del repositorio, donde se encuentran `"scripts"` y `"docs"`. Usa Unity **6000.7.1f1** y Python 3.8 o posterior. El script solo usa la biblioteca estándar de Python.
 
+## Sector 1 y sonido en WebGL · 0.11.1
+
+1. Carga la página. El título precede al menú y el altavoz aparece a la izquierda de **trollers.es**. Comprueba el botón y la tecla **M**. En **Más opciones → Ajustes** silencia por separado Música, Ambiente, Sonidos y avisos y Efectos. Guarda una combinación y recarga. Verifica los cuatro niveles y vuelve a la mezcla inicial. Repite desde la pausa.
+2. En **Paseo libre**, pulsa **J** una vez por vista y coteja los [cinco encuadres](IBI-FRENTES.md). Mirando de frente a la iglesia, el reloj debe quedar a la derecha. Comprueba que las placas se leen, **D** desplaza a la derecha y **→** gira en sentido horario. El rumbo del radar aumenta en ese giro. **K** salta al mirador y restablece el recorrido.
+3. Recorre ambos sentidos de 1A, 1B y 1C prestando atención a los bordillos, las esquinas de los solares y los desagües. Compara los desniveles con el [perfil](IBI-PLAN.md). Registra por separado los saltos de colisión, los de textura y las medidas pendientes.
+4. Desde la raíz, ejecuta las comprobaciones siguientes. La primera recorre los ejes y los nudos con la malla local del IGN. La segunda requiere el modelo completo de Git LFS y comprueba la correspondencia de frentes, las medianeras, los aleros y la altura del umbral en la malla. Ninguna de las dos acredita la exactitud de las referencias visuales.
+
+```sh
+python3 -B "Trollers Town/Tools/Cartografia/tramos.py" --check
+python3 -B "Trollers Town/Tools/Cartografia/verificar_frentes.py"
+```
+
 ## Preparar el clon
 
 1. Ejecuta `python3 scripts/setup.py` para instalar Git LFS en el clon y descargar los recursos antes de abrir el proyecto. El comando requiere tener Git LFS en el equipo.
@@ -75,7 +87,7 @@ En una primera importación sin gráficos, Unity puede vaciar la lista temporal 
 
 ## Entrega 0.11 · Navegador
 
-1. Carga desde el dominio. Comprueba el logotipo, la entrada a la portada y el nombre predeterminado de El Limón. En Paseo libre pulsa **J** y **K**. Revisa la plaza, las cumbres y el aviso dorado. Acércate al borde en diagonal para comprobar el deslizamiento lateral.
+1. Carga desde el dominio. Comprueba la carga, la entrada a la portada y el nombre predeterminado de El Limón. En Paseo libre pulsa **J** y **K**. Revisa la plaza, las cumbres y el aviso dorado. Acércate al borde en diagonal para comprobar el deslizamiento lateral.
 2. En dos pestañas crea una sala, copia la invitación y únete con otro personaje. Pulsa **Intro**, escribe con acentos y activa el envío. El otro jugador debe ver el nombre del remitente y el mensaje. Comprueba que **Esc** cancele únicamente el texto. Abandona la primera pestaña y confirma el relevo de anfitrión.
 3. En Zombis normal con dos jugadores cuenta ocho infectados al inicio. Si se desconecta uno, conserva los infectados visibles y las bajas y recalcula los pendientes. Revisa la velocidad, el gasto de energía y la derrota colectiva.
 

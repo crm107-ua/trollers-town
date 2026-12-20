@@ -207,7 +207,6 @@ namespace TT
             }
             if(rain>.01f&&!shower)RainSound();
             if(shower){
-                shower.volume=effectsVol*rain*.55f;
                 shower.pitch=.88f+.22f*rain;
                 if(rain>.005f && !shower.isPlaying)shower.Play();
                 if(rain<=.005f && shower.isPlaying)shower.Stop();

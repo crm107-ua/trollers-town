@@ -11,6 +11,7 @@ namespace TT
     // even with a kerb, a ramp or a crest between the ends of the opening.
     internal sealed class IbiGrade
     {
+        internal RegistroIbi registro;
         const float Cell=12f;
         readonly List<Vector3> triangles=new List<Vector3>();
         readonly Dictionary<Vector2Int,List<int>> grid=new Dictionary<Vector2Int,List<int>>();
@@ -156,6 +157,12 @@ namespace TT
             night.Clear();
             if(emissive)emissive.GetVertices(night);
             Correct(report);
+            if(registro!=null && primary.bounds.Intersects(new Bounds(new Vector3(80,13,-188),new Vector3(23,45,19)))){
+                for(int i=0;i<day.Count;i++){
+                    var p=day[i];
+                    if(p.y>10.51f&&RegistroIbi.Solar(p))SetY(day,i,10.51f);
+                }
+            }
         }
         internal void Correct(Review report)
         {
@@ -198,6 +205,18 @@ namespace TT
         {
             Vector3 a=day[start],b=day[start+3];
             axis=b-a;axis.y=0;axis.Normalize();
+            if(registro!=null && registro.Sustituir(a,b)){
+                // Ocultar también el vidrio luminoso, en el lote paralelo.
+                float length=(b-a).magnitude;
+                Vector3 normal=Vector3.Cross(Vector3.up,axis);
+                for(int k=0;k+3<night.Count;k+=4){
+                    Vector3 d=(night[k]+night[k+3])*.5f-a;
+                    float t=Vector3.Dot(d,axis);
+                    if(t>0 && t<length && Mathf.Abs(Vector3.Dot(d,normal))<.32f)Hide(night,k);
+                }
+                for(int k=start+4;k+3<end;k+=4)Hide(day,k);
+                return;
+            }
             bottom=a.y;roof=day[start+1].y;
             float height=roof-bottom;
             industrial=Tag(start)<64;

@@ -72,7 +72,7 @@ namespace TT
             }else{
                 float align=SmoothStep(0,1,focusWeight);
                 float y=e.gun==3?-.19f:e.gun==4?-.176f:-.139f;
-                Vector3 free=new Vector3(.165f,y,.406f);
+                Vector3 free=new Vector3(-.165f,y,.406f);
                 if(sway)free+=new Vector3(.0036f*Sin(.5f*gait),.006f*Sin(gait),0);
                 Vector3 held=Vector3.Lerp(free,e.weapon.SightPosition,align);
                 held.z-=Lerp(.041f,.018f,align)*e.recoil;
@@ -430,7 +430,7 @@ namespace TT
             if(!e.online)foreach(var a in e.group){
                 if(a.hp<=0)continue;
                 var p=a.model.root.position+Vector3.up*(a.model.height+.19f);
-                var screen=cam.WorldToViewportPoint(p);
+                var screen=PosicionHUD(p);
                 if(screen.z<.1f||Physics.Linecast(cam.transform.position,p,257))continue;
                 float x=(screen.x-.5f)*Max(1280,720*cam.aspect)+640;
                 float y=(.5f-screen.y)*Max(720,1280/cam.aspect)+360;

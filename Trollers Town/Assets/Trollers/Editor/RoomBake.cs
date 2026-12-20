@@ -70,6 +70,25 @@ namespace TT
                 }
             }
             if(central<24||places.spots.Count<500)throw new Exception("Faltan puntos de reparto");
+            // La selección conserva los índices de red y las coordenadas del
+            // callejero horneado. Ejecutamos después el ajuste del cliente para
+            // exportar los muros y las alturas de los objetos de la misma escena.
+            new Town().Attach(city);
+            Physics.SyncTransforms();
+            int corregidos=0;
+            for(int i=central;i<places.spots.Count;i++){
+                var site=places.spots[i];
+                if(site.x< -44 || site.x>156 || site.z< -267 || site.z> -119)continue;
+                if(!Physics.Raycast(new Vector3(site.x,1100,site.z),Vector3.down,out var hit,2200,1<<8)
+                    || hit.normal.y<.85f || Physics.CheckCapsule(hit.point+Vector3.up*.51f,
+                        hit.point+Vector3.up*1.52f,.47f,1))
+                    throw new Exception("Revisar el reparto en la nueva rasante de "+i+" · "+site);
+                float y=Mathf.Round(hit.point.y*100)/100;
+                if(site.y!=y)corregidos++;
+                site.y=y;
+                places.spots[i]=site;
+            }
+            Debug.Log("[TT] Red · "+corregidos+" cotas de reparto actualizadas");
             var outDir=Path.GetFullPath(Path.Combine(Application.dataPath,"../../server"));
             Directory.CreateDirectory(outDir);
             File.WriteAllText(Path.Combine(Application.dataPath,"Trollers/Resources/Armeros.json"),

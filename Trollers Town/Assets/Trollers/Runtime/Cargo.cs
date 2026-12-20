@@ -606,7 +606,7 @@ namespace TT
                     if (RotateHeld)
                     {
                         var v = mouse.delta.ReadValue();
-                        grip = Quaternion.Euler(-v.y * .36f, v.x * .36f, 0) * grip;
+                        grip = Quaternion.Euler(-v.y * .36f, -v.x * .36f, 0) * grip;
                     }
                     Hint = carried.Storable ? "F  ·  guardar     Clic  ·  soltar" : "Clic  ·  soltar     R  ·  enderezar";
                 }

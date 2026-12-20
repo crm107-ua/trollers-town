@@ -94,11 +94,11 @@ python3 scripts/check.py --packages
 
 ## Inicio y recuperación
 
-El logotipo y «Un juego de trollers.es» proceden de la pantalla HTML. El enlace de la parte inferior apunta a [Trollers](https://www.trollers.es/) y calcula el año al abrir la página. El menú del juego utiliza la misma marca en las cuatro plataformas. El mapa del móvil conserva la [atribución cartográfica](../CREDITOS.txt).
+La carga HTML muestra el paisaje, el nombre del juego y el progreso. La marca aparece al entrar en el menú, junto al botón de silencio general. El enlace de la parte inferior apunta a [Trollers](https://www.trollers.es/) y calcula el año al abrir la página. El menú del juego utiliza la misma marca en las cuatro plataformas. El mapa del móvil conserva la [atribución cartográfica](../CREDITOS.txt).
 
 Al publicar una nueva compilación incrementa `revision` en la plantilla. Los cuatro recursos de Unity reciben la misma versión en su URL. Si una descarga falla, el cargador reintenta una sola vez sin reutilizar las URL anteriores. Conserva los parámetros de invitación. La página puede distinguir fallos de memoria, pérdida del contexto gráfico y problemas de conexión. En redes con verificación de Cloudflare el acceso directo desde un cliente sin navegador puede recibir 403 aunque la página web funcione.
 
-## Qué comprobar en la versión 0.11.0
+## Qué comprobar en la versión 0.11.1
 
 En ambas modalidades en línea **Intro** abre el chat y envía lo escrito. **Esc** descarta el mensaje. Comprueba los acentos, los espacios y que las teclas de movimiento y disparo no se activen mientras escribes. Al volver al menú y cambiar de sala no debe aparecer el historial anterior. En Paseo libre usa **J** para revisar la plaza de la Iglesia y **K** para comprobar las montañas, la luz y el perímetro.
 
@@ -118,7 +118,7 @@ Las [pruebas locales del servidor](../server/README.md#prueba-local) permiten co
 ## Rendimiento y distribución
 
 - El lienzo ocupa toda la ventana, conserva la proporción real de la pantalla y limita el render a unos 2,07 millones de píxeles y una densidad de hasta 1,5. Los controles web flotan sobre el borde inferior. La pantalla completa del navegador se activa con su botón o con **Ctrl + Intro**. La escala interna del mundo empieza en 1,0. En partida activa se mide cada cinco segundos y baja en pasos de 0,14 hasta 0,72 por debajo de 26 FPS. Por encima de 48 FPS recupera detalle. El HUD conserva la resolución del lienzo. Web usa FXAA y omite la profundidad de campo en portada por compatibilidad con GLES3. El archivo `Assets/Trollers/link.xml` conserva los colisionadores que Unity crea dinámicamente. Las texturas de superficies se limitan a 1024 px frente a 2048 en escritorio.
-- La cámara web dibuja la capa general hasta 170 m y terreno hasta 420 m. Hay hasta 7 peatones y 1.250 gotas frente a 12 y 3.600 en escritorio. El mundo completo sigue formando parte de los datos iniciales. La primera visita puede tardar en descargar, descomprimir y preparar mallas.
+- La cámara web dibuja la capa general hasta 285 m y terreno hasta 560 m. Hay hasta 7 peatones y 1.250 gotas frente a 12 y 3.600 en escritorio. El mundo completo sigue formando parte de los datos iniciales. La primera visita puede tardar en descargar, descomprimir y preparar mallas.
 - Para medir cambios, anota navegador, GPU, tamaño del lienzo, memoria y tiempo hasta la primera interacción con caché vacía y caliente. Mide un minuto caminando alrededor de la Palla con sol y otro con lluvia. Comprueba giros bruscos, cambio de personaje, recarga y retorno al menú. Quedan pendientes pruebas en equipos modestos, navegación táctil y perfiles de rendimiento sostenido.
 - Para servir desde otro alojamiento, extrae el ZIP en una carpeta web. La ruta `Build/` queda junto a `index.html`. Usa HTTPS fuera del equipo local y las cabeceras de la tabla. El servidor de pruebas solo escucha en la interfaz local. Abrir el HTML con doble clic no permite cargar el motor.
 

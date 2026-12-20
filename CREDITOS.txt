@@ -90,3 +90,9 @@ Los modelos y las texturas del juego no incluyen panoramas ni teselas de Google.
 Anton Regular · The Anton Project Authors · SIL Open Font License 1.1
 https://github.com/google/fonts/tree/main/ofl/anton
 Licencia en docs/licencias/Anton-OFL.txt y Anton-OFL.txt en cada paquete.
+
+Altimetría y portales del casco histórico
+Obra derivada del modelo digital del terreno del servicio WCS del Sistema Cartográfico Nacional (PNOA-LiDAR, MDT de 5 m, CC BY 4.0, https://www.scne.es/). Remuestreo local, referencia vertical de la iglesia y enlace con la malla preexistente.
+https://servicios.idee.es/wcs-inspire/mdt?SERVICE=WCS&VERSION=2.0.1&REQUEST=GetCapabilities
+Dirección General del Catastro, INSPIRE Direcciones y Edificios de Ibi (03079), 21 de agosto de 2026. Posición de portales y frentes sobre geometría simplificada. Modelos originales del juego, sin fotografías integradas.
+https://www.catastro.hacienda.gob.es/INSPIRE/Addresses/03/03079-IBI/A.ES.SDGC.AD.03079.zip

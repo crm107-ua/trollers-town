@@ -143,6 +143,7 @@ namespace TT
         }
         void LensMode()
         {
+            OrientarLetras();
             bool portrait=n==null&&mode!=ScreenMode.Roster;
             focusPlane.active=portrait;
             falloff.intensity.value=portrait?.397f:.187f;
@@ -251,7 +252,7 @@ namespace TT
                 air.SetFloat("_Twilight",darkness);
                 air.SetVector("_HordeFog",new Vector4(siege,player?player.position.y:0,weatherTime,0));
             }
-            breeze?.Tick(Time.deltaTime,cam.transform.position,effectsVol,darkness);
+            breeze?.Tick(Time.deltaTime,cam.transform.position,darkness);
             bool lit=minutes>=120&&minutes<636&&(n==null||n.decree!=3);
             town.LightUp(lit,darkness,cam.transform.position);
             StreetLamps(siege);

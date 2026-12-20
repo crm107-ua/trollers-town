@@ -4,13 +4,17 @@
 
 **Ibi, viernes, 20:00.** Recoge la cena, consigue las bebidas y monta la quedada en el Derramador. Tienes hasta las siete de la mañana para volver a la sede y cobrar. Si oyes dos chasquidos, enciende la linterna.
 
-**0.11.0** · Unity 6000.7.1f1 · Individual y multijugador · Teclado y ratón · macOS, Windows y WebGL
+**0.11.1** · Unity 6000.7.1f1 · Individual y multijugador · Teclado y ratón · macOS, Windows y WebGL
 
 [Jugar en game.trollers.es](https://game.trollers.es/) · [Guía del navegador](docs/WEB.md) · [Descargar el juego](Builds/README.md) · [Controles y misiones](LEEME.md) · [Arquitectura](docs/ARQUITECTURA.md) · [Guía para agentes](AGENTS.md) · [Próximas tareas](docs/CONTINUIDAD.md)
 
 ![La Palla en Unity con el nuevo arbolado, quiosco y pavimento](docs/imagenes/Plaza2.png)
 
-## Novedades de 0.11
+## Novedades de 0.11.1
+
+Usa el altavoz junto a **trollers.es** para silenciar el juego. En **Más opciones → Ajustes** hay cuatro controles independientes. En **Paseo libre**, cada pulsación de **J** avanza por cinco vistas del [primer sector de Ibi](docs/IBI-PLAN.md). La [ficha de fachadas](docs/IBI-FRENTES.md) detalla las referencias utilizadas, los locales identificados y las lagunas por resolver.
+
+### Base de 0.11
 
 En **Paseo libre**, pulsa **J** para ir a la plaza de la Iglesia y **K** para mirar el pueblo desde el norte. El radar avisa en el límite del recorrido. La nueva [guía visual](docs/DIRECCION-ARTISTICA.md) distingue la geometría cartográfica de los detalles recreados.
 

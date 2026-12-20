@@ -140,12 +140,21 @@ namespace TT
                     }
                     break;
                 case ScreenMode.Settings:
-                    sensitivity=Slider("Sensibilidad del ratón",241,sensitivity,.03f,.28f);
-                    effectsVol=Slider("Ambiente y efectos",304,effectsVol,0,1);
-                    musicVol=Slider("Música",367,musicVol,0,1);
-                    if(Button(x,454,303,46,"Balanceo    "+(sway?"Sí":"No")))sway=!sway;
-                    if(Button(x+317,454,315,46,"Destellos    "+(flash?"Sí":"No")))flash=!flash;
-                    if(Button(x,553,w,52,"Guardar y volver",true)){SaveOptions();SetMode(previous);}
+                    if(audioMuted)Text(499,142,234,43,"Silencio general",16,Ember,true,TextAnchor.MiddleRight);
+                    MasterSoundButton(new Rect(754,142,202,43),false);
+                    ChannelRow("Música",204,ref music);
+                    ChannelRow("Ambiente",255,ref ambience);
+                    ChannelRow("Sonidos y avisos",306,ref notices);
+                    ChannelRow("Efectos",357,ref effects);
+                    Box(x,415,w,1,Alpha(Mist,.26f));
+                    sensitivity=Slider("Sensibilidad del ratón",430,sensitivity,.03f,.28f);
+                    if(Button(x,481,308,46,"Balanceo    "+(sway?"Sí":"No")))sway=!sway;
+                    if(Button(x+324,481,308,46,"Destellos    "+(flash?"Sí":"No")))flash=!flash;
+                    if(Button(x,557,245,52,"Restablecer audio")){
+                        audioMuted=false;
+                        music.Reset();ambience.Reset();notices.Reset();effects.Reset();
+                    }
+                    if(Button(x+261,557,w-261,52,"Guardar y volver",true)){SaveOptions();SetMode(previous);}
                     break;
                 case ScreenMode.Album:
                     Text(x,205,w,60,"30   Álbum     /     100   Mochila verde     /     200   Distintivo",19,Orange);
@@ -178,6 +187,62 @@ namespace TT
                     if(Button(x,553,w,52,"Volver",true))SetMode(previous);
                     break;
             }
+        }
+        // Draw the same speaker at every resolution without depending on
+        // an emoji font in WebGL. Silence remains legible without colour.
+        static void SpeakerIcon(float x,float y,Color ink,bool off)
+        {
+            Box(x-11,y-4,6,8,ink);
+            for(int i=0;i<6;i++)Box(x-6+i,y-4-i,1.15f,8+i*2,ink);
+            if(off){
+                Line(new Vector2(x+3,y-4),new Vector2(x+11,y+4),ink,2.1f);
+                Line(new Vector2(x+3,y+4),new Vector2(x+11,y-4),ink,2.1f);
+                return;
+            }
+            for(int j=0;j<2;j++){
+                float r=6+5*j;
+                Vector2 prev=new Vector2(x-1+r*.707f,y-r*.707f);
+                for(int i=-1;i<=2;i++){
+                    var next=new Vector2(x-1+r*Mathf.Cos(i*.3927f),y+r*Mathf.Sin(i*.3927f));
+                    Line(prev,next,ink,1.9f);
+                    prev=next;
+                }
+            }
+        }
+        void MasterSoundButton(Rect rect,bool compact)
+        {
+            bool off=SoundOff,hover=rect.Contains(Event.current.mousePosition);
+            var paper=off?Ember:Ivory;
+            var ink=hover?Ink:paper;
+            Box(rect.x,rect.y,rect.width,rect.height,hover?paper:compact?Alpha(Ink,.80f):Slate);
+            SpeakerIcon(rect.x+21,rect.center.y,ink,off);
+            string action=MixSilent?"Activar todos":off?"Activar sonido":"Silenciar todo";
+            if(!compact)Text(rect.x+47,rect.y,150,43,action,17,ink);
+            else if(hover){
+                Box(rect.xMax-176,rect.yMax+6,176,32,Alpha(Ink,.91f));
+                Center(rect.xMax-176,rect.yMax+6,176,32,action+"   ·   M",14,Ivory);
+            }
+            if(GUI.Button(rect,GUIContent.none,GUIStyle.none))ToggleSound();
+        }
+        void ChannelRow(string label,float y,ref AudioFader fader)
+        {
+            float next=GUI.HorizontalSlider(new Rect(506,y+13,242,27),fader.level,0,1);
+            // The displayed percentage is the saved position, not the
+            // result of multiplying it by the master and channel mutes.
+            if(next!=fader.level){
+                fader.level=next;
+                fader.muted=false;
+            }
+            bool off=fader.Gain<=0;
+            Text(324,y,179,39,label,18,off?Mist:White);
+            Text(753,y,55,39,Mathf.RoundToInt(fader.level*100)+"%",16,off?Mist:Mint,true,TextAnchor.MiddleRight);
+            var rect=new Rect(829,y,127,39);
+            bool hover=rect.Contains(Event.current.mousePosition);
+            var ink=hover?Ink:off?Ember:Peach;
+            Box(rect.x,rect.y,rect.width,rect.height,hover?Peach:Slate);
+            SpeakerIcon(rect.x+21,rect.center.y,ink,off);
+            Text(rect.x+43,y,84,39,off?"Activar":"Silenciar",16,ink);
+            if(GUI.Button(rect,GUIContent.none,GUIStyle.none))fader.Toggle();
         }
         float Slider(string s,float y,float value,float min,float max)
         {

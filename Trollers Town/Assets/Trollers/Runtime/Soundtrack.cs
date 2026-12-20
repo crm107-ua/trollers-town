@@ -12,7 +12,7 @@ namespace TT
         const double Tau = Math.PI * 2;
         readonly Dictionary<string, AudioClip> clips = new Dictionary<string, AudioClip>();
         readonly Transform mixer;
-        readonly AudioSource fx, menu, party, street, dark, strings, alarm;
+        readonly AudioSource fx, notices, menu, party, street, dark, strings, alarm;
         readonly System.Random rng = new System.Random(2712);
         readonly float[] sine = new float[4096];
         float[] samples;
@@ -31,6 +31,8 @@ namespace TT
             Ambience();
             samples = null;
             fx = Bus(null);
+            notices = Bus(null);
+            notices.name = "Menú y avisos";
             menu = Bus(null);
             strings = Bus(null);
             alarm = Bus(null);
@@ -63,7 +65,12 @@ namespace TT
                 if (Time.unscaledTime - lastBreath < .84f) return;
                 lastBreath = Time.unscaledTime;
             }
-            if (clips.TryGetValue(id, out var clip)) fx.PlayOneShot(clip);
+            var channel = id switch {
+                "click" or "switch" or "coin" or "radio" or "reward" or
+                "heart" or "bell" or "horde" or "laststand" => notices,
+                _ => fx
+            };
+            if (channel.volume > 0 && clips.TryGetValue(id, out var clip)) channel.PlayOneShot(clip);
         }
 
         static void Fade(AudioSource a, float target, float speed)
@@ -73,19 +80,55 @@ namespace TT
             if (a.volume <= 0 && target <= 0 && a.isPlaying) a.Stop();
         }
 
-        public void Tick(bool title, bool speaker, bool live, float minutes, float effectsVol,
-            float musicVol, Vector3 camera, Vector3 source)
+        // A shot or an infected voice may already be sounding when the
+        // player opens settings. Apply changes to active spatial voices too.
+        static void ScaleVoices(AudioSource[] channels, float scale)
         {
-            fx.volume = effectsVol;
+            if (channels == null) return;
+            foreach (var a in channels) {
+                if (!a) continue;
+                if (scale <= 0) a.Stop();
+                else if (a.isPlaying) a.volume *= scale;
+            }
+        }
+
+        // Apply preferences before processing incoming multiplayer events.
+        public void SetEffects(float effectsVol, float noticesVol)
+        {
+            float previous = fx.volume;
+            if (previous != effectsVol) {
+                if (previous > 0) {
+                    ScaleVoices(weaponChannels, effectsVol / previous);
+                    ScaleVoices(calls, effectsVol / previous);
+                }
+                if (effectsVol <= 0) fx.Stop();
+                fx.volume = effectsVol;
+            }
+            if (notices.volume != noticesVol) {
+                if (noticesVol <= 0) notices.Stop();
+                notices.volume = noticesVol;
+            }
+        }
+
+        public void Tick(bool title, bool speaker, bool live, float minutes,
+            float ambientVol, float musicVol, Vector3 camera, Vector3 source)
+        {
+            // Silence overrides slow musical crossfades immediately. Leave
+            // the three synchronized stems running at zero for re-entry.
+            if (musicVol <= 0) menu.volume = strings.volume = alarm.volume = party.volume = 0;
+            if (ambientVol <= 0) {
+                street.volume = dark.volume = 0;
+                if (alley) alley.volume = 0;
+            }
             party.transform.position = source;
             float range = 1 - Mathf.InverseLerp(30, 47, Vector3.Distance(camera, source));
             float lights = cooperative ? 0 : 1 - Mathf.InverseLerp(140, 240, minutes);
-            HordeBed(live,effectsVol);
+            HordeBed(live,ambientVol);
             float audible = speaker && live && party.clip ? range : 0;
             Ensemble(title, live, musicVol, audible);
             if (party.clip) Fade(party, .83f * musicVol * audible, 1.24f);
-            Fade(street, live ? effectsVol * lights : 0, .6f);
-            Fade(dark, live ? effectsVol * (1 - lights) * (1 - Mathf.InverseLerp(505, 540, minutes)) : 0, .6f);
+            Fade(street, live ? ambientVol * lights : 0, .6f);
+            Fade(dark, live ? ambientVol * (1 - lights) * (1 - Mathf.InverseLerp(505, 540, minutes)) : 0, .6f);
         }
 
         public void Dispose()

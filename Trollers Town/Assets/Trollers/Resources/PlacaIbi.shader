@@ -297,9 +297,11 @@ Shader "Trollers/Ibi/Placa"
                         bool plaza=kind==19;
                         bool walk=kind==20;
                         float2 q=p.xz;
+                        bool centro=plaza && q.x>9 && q.x<96 && q.y< -187 && q.y> -223;
+                        if(centro)q=float2(dot(q,float2(.89,.456)),dot(q,float2(-.456,.89)));
                         bool palla=plaza && abs(q.x)<16 && abs(q.y)<36;
                         if(palla) q=float2(dot(q,float2(.985,.172)),dot(q,float2(-.172,.985)));
-                        float2 sz=palla?float2(1.17,.515):plaza?float2(.86,.43):walk?float2(.375,.375):float2(.239,.139);
+                        float2 sz=centro?float2(.154,.104):palla?float2(1.17,.515):plaza?float2(.86,.43):walk?float2(.375,.375):float2(.239,.139);
                         // Evaluate the physical pixel footprint BEFORE staggering
                         // rows. Derivatives across the half-block offset otherwise
                         // remove every second pixel of the horizontal joint.
@@ -324,6 +326,7 @@ Shader "Trollers/Ibi/Placa"
                         // Analytic edge normals retain a rounded lip even under
                         // oblique views, without differentiating a discontinuity.
                         float2 slope=across*sign(frac(tile)-.5);
+                        if(centro)slope=float2(.89*slope.x-.456*slope.y,.456*slope.x+.89*slope.y);
                         if(palla)slope=float2(.985*slope.x-.172*slope.y,.172*slope.x+.985*slope.y);
                         stoneSlope=slope*ramp*fine*saturate(.009/aa)*(plaza?.29:.38);
                         float groove=0;
@@ -346,6 +349,7 @@ Shader "Trollers/Ibi/Placa"
                             ao*=.52+.48*smoothstep(2.36,2.77,rim);
                             ao*=.72+.28*smoothstep(.9,3.85,distance(p.xz,float2(2.56,-27.91)));
                         }
+                        if(centro)stone=lerp(float3(.092,.087,.089),float3(.172,.171,.178),.19+.56*heat);
                         float shade=(heat-.5)*fine;
                         stone*=1+age+(key-.5)*.265*fine-.193*pore;
                         stone*=float3(1+shade*.104,1,1-shade*.107);

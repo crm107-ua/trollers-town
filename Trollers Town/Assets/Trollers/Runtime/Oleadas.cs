@@ -165,7 +165,7 @@ namespace TT
             foreach(var z in swarm.Values){
                 if(z.falling||z.last.HP==z.last.MaxHP)continue;
                 var top=z.body.root.position+Vector3.up*1.96f;
-                var screen=cam.WorldToViewportPoint(top);
+                var screen=PosicionHUD(top);
                 if(screen.z<.15f||screen.z>32||Physics.Linecast(cam.transform.position,top,257))continue;
                 float x=(screen.x-.5f)*Max(1280,720*cam.aspect)+640;
                 float y=(.5f-screen.y)*Max(720,1280/cam.aspect)+360;

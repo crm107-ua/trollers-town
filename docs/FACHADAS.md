@@ -2,6 +2,12 @@
 
 En el juego, la **rasante** es la altura de la calle frente a un edificio. Una puerta que parece correcta en el extremo bajo de una manzana puede quedar enterrada varios metros al otro lado. El juego trata cada puerta, escaparate o ventana de planta baja como un vano independiente y conserva su dintel horizontal.
 
+## Primera reconstrucción por tramos
+
+En el [sector 1](IBI-PLAN.md), la malla de terreno, el colisionador y los detalles usan las mismas cotas de [CotaCasco.cs](../Trollers%20Town/Assets/Trollers/Runtime/CotaCasco.cs). La cuadrícula del IGN tiene un paso de 5 m. La reconstrucción usa triángulos de 4 m y una zona de empalme con el terreno anterior. Los 23 paños identificados en el [inventario de alzados](IBI-FRENTES.md) tienen sus propios portales, ventanas, balcones y materiales. La descripción de la generación anterior sigue aplicándose a los frentes que aún no tienen ficha individual.
+
+La geometría conserva +X hacia el este y +Z hacia el sur. [OrientacionIbi.cs](../Trollers%20Town/Assets/Trollers/Runtime/OrientacionIbi.cs) corrige la presentación de la calle antes del posprocesado, sin mover las colisiones ni el recorrido en red. Las inscripciones centradas compensan la inversión en el plano local de la placa. Los indicadores en pantalla, el radar, los controles de giro y la escucha estéreo comparten ese cambio de lado. El mapa del móvil ya coloca el norte arriba y la portada tiene su propio encuadre.
+
 ## Qué representa la ciudad
 
 | Elemento | Base y alcance |

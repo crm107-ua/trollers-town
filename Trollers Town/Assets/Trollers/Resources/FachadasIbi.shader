@@ -258,6 +258,33 @@ Shader "TT/FachadasIbi"
                         float gap=smoothstep(.0,.025,rim(frac(course)));
                         c*=(.73+.36*fleck(floor(course)))*lerp(1,.57+.43*gap,sharp);
                     }
+                    else if(kind==18 || kind==19 || kind==20)
+                    {
+                        // La escala está en metros, independiente del ancho de cada inmueble.
+                        float2 at=plane*.54;
+                        float pores=luminanceIbi(SAMPLE_TEXTURE2D(_Plaster,sampler_Plaster,at).rgb);
+                        float mean=luminanceIbi(SAMPLE_TEXTURE2D_LOD(_Plaster,sampler_Plaster,at,7).rgb);
+                        float3 detail=SAMPLE_TEXTURE2D(_PlasterN,sampler_PlasterN,at).xyz*2-1;
+                        float worn=cloud(plane*float2(1.7,.64));
+                        float stain=cloud(plane*float2(11,.76));
+                        c*=clamp(pores/mean,.45,1.71)*(.83+.212*worn+.115*stain);
+                        n=normalize(n+(axis*detail.x+up*detail.y)*.86);
+                        if(kind!=18)
+                        {
+                            float2 size=kind==19?float2(.26,.061):float2(.176,.176);
+                            float2 atTile=plane/size;
+                            if(kind==19)atTile.x+=floor(atTile.y)*.5;
+                            float2 delta=(.5-abs(frac(atTile)-.5))*size;
+                            float joint=min(delta.x,delta.y);
+                            float edge=max(.0006,.5*(delta.x<delta.y?pixelSpan.x:pixelSpan.y));
+                            float join=(1-smoothstep(.002-edge,.003+edge,joint))*saturate(.009/edge);
+                            c*=.84+.27*fleck(floor(atTile));
+                            c=lerp(c,kind==19?float3(.46,.31,.23):c*.35,join);
+                            gloss+=.19*_IbiWeather.y;
+                        }
+                        float nearEdge=1-smoothstep(0,.046,rim(uv));
+                        c*=1-.121*nearEdge-.087*_IbiWeather.y;
+                    }
                     else if(kind==17)
                     {
                         float weave=sin(plane.x*61+uv.y*1.6)+.53*sin(plane.x*95+uv.y);

@@ -16,6 +16,7 @@ namespace TT
             zAxis=P(.972f,.235f).normalized;
             xAxis=Vector3.Cross(U,zAxis);
             Vector3 first=At(-8,0,0),last=At(-8.56f,26.53f,4);
+            bool SameXZ(Vector3 a,Vector3 b)=>Abs(a.x-b.x)<.015f&&Abs(a.z-b.z)<.015f;
             foreach(var filter in city.GetComponentsInChildren<MeshFilter>(true)){
                 Mesh src=filter.sharedMesh;
                 if(!src||!src.isReadable||src.name!="Ibi 0 · -2 [0]"||src.vertexCount%4!=0)continue;
@@ -23,10 +24,9 @@ namespace TT
                 int start=-1,end=-1;
                 for(int i=0;i<v.Count;i+=4){
                     if(start<0){
-                        if((v[i]-first).sqrMagnitude<.001f&&
-                           (v[i+1]-At(-8,12.46f,0)).sqrMagnitude<.001f&&
-                           (v[i+3]-At(8,0,0)).sqrMagnitude<.001f)start=i;
-                    }else if((v[i]-last).sqrMagnitude<.001f&&(v[i+3]-last).sqrMagnitude<.001f){
+                        if(SameXZ(v[i],first)&&SameXZ(v[i+1],first)&&
+                           Abs(v[i+1].y-v[i].y-12.46f)<.03f&&SameXZ(v[i+3],At(8,0,0)))start=i;
+                    }else if(SameXZ(v[i],last)&&SameXZ(v[i+3],last)){
                         end=i+4;
                     }
                 }
@@ -39,10 +39,21 @@ namespace TT
                 b.uv.RemoveRange(start,end-start);
                 int keep=b.pos.Count;
                 for(int i=0;i<keep;i+=4){
+                    // Retire only the generic blue AIGUA board and pole. Leave the
+                    // interactive spout in place for Breeze and the water pickup.
+                    var point=(b.pos[i]+b.pos[i+1]+b.pos[i+2]+b.pos[i+3])*.25f;
+                    if(Abs(point.x-83)<.56f&&Abs(point.z+210.13f)<.084f&&
+                       point.y>8.38f&&point.y<10.76f){
+                        int tile=FloorToInt(b.uv[i].x*8)+8*FloorToInt(b.uv[i].y*16);
+                        if(tile==28||tile==25)for(int j=1;j<4;j++)b.pos[i+j]=b.pos[i];
+                    }
                     b.idx.Add(i);b.idx.Add(i+1);b.idx.Add(i+2);
                     b.idx.Add(i);b.idx.Add(i+2);b.idx.Add(i+3);
                 }
+                // Anchor the new flight at its centreline, not the old flat plaza.
+                o.y=Ground(At(0,0,-3.58f));
                 Parish();
+                Forecourt(city);
                 for(int i=keep;i<b.uv.Count;i++){var uv=b.uv[i];uv.y*=.5f;b.uv[i]=uv;}
                 var mesh=new Mesh{name=src.name};
                 if(v.Count>65534)mesh.indexFormat=IndexFormat.UInt32;
@@ -50,7 +61,12 @@ namespace TT
                 mesh.SetTriangles(b.idx,0);
                 ownedMeshes.Add(mesh);filter.sharedMesh=mesh;
                 batch=null;
-                foreach(var t in labels)if(t&&t.text=="L'ESGLÉSIA")t.text="";
+                foreach(var t in labels){
+                    if(!t)continue;
+                    var point=t.transform.position;
+                    if(t.text=="L'ESGLÉSIA"||(t.text=="AIGUA"&&Abs(point.x-83)<.2f&&Abs(point.z+210)<.2f))
+                        t.text="";
+                }
                 return;
             }
         }
@@ -102,12 +118,27 @@ namespace TT
                     Box(Stone,s*8,9.65f,z+1.79f,.26f,.13f,1.18f);
                 }
             }
-            // Five treads match the baked stair run. Projecting nosings and
-            // a landing close the gap between the last tread and timber door.
-            for(int i=0;i<5;i++){
-                float h=(i+1)*.134f,z=-3.3f+i*.54f;
-                Box(Stone,0,.5f*h-.18f,z,6.3f,h+.36f,.55f);
-                Box(Marble,0,h-.032f,z-.027f,6.36f,.065f,.57f);
+            // The surveyed front shows shallow, curved nosings. Retain the five
+            // levels of the collision mesh, tapering the last two to the jambs.
+            for(int j=0;j<5;j++){
+                float h=.134f*(j+1),w=3.27f-.205f*j;
+                Vector3 Edge(int i,float y,float lip){
+                    float t=(i-10)*.1f;
+                    return At(w*t,y,-3.575f+.54f*j+.325f*t*t+lip);
+                }
+                for(int i=0;i<20;i++){
+                    var a=Edge(i,h,-.025f);var b=Edge(i+1,h,-.025f);
+                    var aa=Edge(i,0,0);var bb=Edge(i+1,0,0);
+                    aa.y=Min(o.y,Ground(aa))-.06f;bb.y=Min(o.y,Ground(bb))-.06f;
+                    Quad(Stone,aa,a,b,bb);
+                    Quad(Marble,a-U*.041f,a,b,b-U*.041f);
+                    Quad(i%3==0?Stone:Cement,a,Edge(i,h,.68f),Edge(i+1,h,.68f),b);
+                    if(i==0||i==19){
+                        var t=i==0?a:b;
+                        Quad(Cement,t,t+zAxis*.72f,t+zAxis*.72f-U*(h+.2f),t-U*(h+.2f));
+                        Quad(Cement,t-U*(h+.2f),t+zAxis*.72f-U*(h+.2f),t+zAxis*.72f,t);
+                    }
+                }
             }
             Box(Stone,0,.25f,-.41f,6.28f,.84f,.92f);
             Box(Stone,0,.65f,-.08f,16,3.8f,.25f);
@@ -122,12 +153,14 @@ namespace TT
             // Double door. Studded inset panels and a limestone surround.
             Box(24,0,3.23f,-.21f,3.64f,5.23f,.22f);
             for(int s=-1;s<=1;s+=2){
-                Box(8,s*.8f,3.19f,-.34f,1.56f,5.01f,.096f);
+                Box(24,s*.8f,3.19f,-.34f,1.56f,5.01f,.096f);
                 for(int j=0;j<7;j++)for(int k=0;k<2;k++){
                     float x=s*(.405f+.776f*k),y=1.06f+j*.711f;
-                    Box(9,x,y,-.395f,.655f,.595f,.057f);
-                    Box(8,x,y,-.428f,.549f,.505f,.041f);
-                    Box(20,x,y,-.455f,.046f,.046f,.032f);
+                    Box(20,x,y,-.395f,.655f,.595f,.057f);
+                    Box(25,x,y,-.428f,.549f,.505f,.041f);
+                    for(int r=-1;r<=1;r+=2)for(int t=-1;t<=1;t+=2)
+                        Line(17,At(x+.183f*r,y,-.46f),At(x,y+.181f*t,-.46f),.022f);
+                    Box(20,x,y,-.455f,.061f,.061f,.032f);
                 }
                 Box(20,.132f*s,1.83f,-.49f,.057f,.34f,.078f);
                 Box(Marble,s*1.93f,3.63f,-.37f,.55f,5.91f,.41f);
@@ -148,6 +181,11 @@ namespace TT
             }
             Box(Marble,0,6.23f,-.37f,4.52f,.82f,.42f);
             Box(Stone,0,6.35f,-.61f,.41f,.65f,.14f);
+            for(int s=-1;s<=1;s+=2){
+                Box(Stone,s*1.08f,6.24f,-.591f,1.421f,.416f,.06f);
+                Box(Marble,s*1.08f,6.24f,-.624f,1.297f,.285f,.06f);
+                for(int i=0;i<4;i++)Box(Stone,s*(1.79f+.1f*i),4.09f,-.586f,.042f,3.36f,.076f);
+            }
             Pediment(2.46f,6.75f,.96f,-.53f,.17f,15);
             CrossFinial(0,7.77f,-.45f,1.16f,Stone);
             Box(Lime,0,10.03f,-.24f,15.92f,1.38f,.53f);
@@ -163,18 +201,24 @@ namespace TT
             // Enclose the clerestory behind the frieze, including both returns.
             Box(Lime,0,12.63f,1.93f,15.88f,3.98f,3.86f);
             for(int s=-1;s<=1;s+=2){
-                for(int j=0;j<2;j++){
-                    float a=s*(2.49f+j*3.13f);
-                    Box(Stone,a,12.57f,-.044f,1.53f,2.25f,.095f);
-                    Box(Lime,a,12.57f,-.11f,1.38f,2.11f,.085f);
-                    Box(Marble,a,11.44f,-.14f,1.6f,.077f,.25f);
-                }
+                float a=s*5.15f;
+                Box(Stone,a,12.57f,-.044f,3.025f,2.81f,.095f);
+                Box(Lime,a,12.57f,-.11f,2.824f,2.624f,.085f);
+                Box(Marble,a,11.122f,-.14f,3.61f,.077f,.25f);
+                Box(Marble,a,10.866f,-.502f,4.38f,.173f,1.234f);
+                Box(Stone,a,10.994f,-.493f,4.51f,.125f,1.306f);
             }
             Box(25,0,12.68f,-.055f,1.69f,2.69f,.12f);
             Box(26,0,12.68f,-.136f,1.42f,2.43f,.079f);
             for(int j=-2;j<=2;j++)Box(24,0,12.68f+j*.432f,-.202f,1.42f,.042f,.07f);
             for(int j=-1;j<=1;j++)Box(24,j*.39f,12.68f,-.202f,.046f,2.43f,.07f);
             for(int s=-1;s<=1;s+=2)Box(Marble,s*1.08f,12.68f,-.157f,.42f,3.41f,.4f);
+            for(int i=0;i<16;i++){
+                Vector3 Rose(int k,float r,float dz)=>At(Sin(k*PI/8)*r,13.13f+Cos(k*PI/8)*r,dz);
+                Quad(i%2==0?27:26,Rose(0,0,-.246f),Rose(i,.56f,-.246f),Rose(i+1,.56f,-.246f),Rose(0,0,-.246f));
+                Line(20,Rose(i,.564f,-.259f),Rose(i+1,.564f,-.259f),.032f);
+                Line(24,Rose(i,.172f,-.259f),Rose(i+1,.564f,-.259f),.017f);
+            }
             Box(Stone,0,14.23f,-.21f,16.51f,.35f,.73f);
             Pediment(8.06f,14.46f,4.32f,-.23f,.34f,35);
             for(int i=0;i<30;i++){
@@ -182,10 +226,10 @@ namespace TT
                 Line(Marble,Arch(i),Arch(i+1),.124f);
             }
             CrossFinial(0,18.86f,-.19f,1.27f,Oxide);
-            Belfry(-8.56f,4.86f,6.1f,false);
-            Belfry(9.9f,5.7f,6.3f,true);
+            Belfry(-8.56f,4.86f,6.1f,true);
+            Belfry(9.9f,5.7f,6.3f,false);
             Cupola();
-            ChurchSquare();
+
         }
 
         void CrossFinial(float x,float y,float z,float h,int m)
@@ -208,15 +252,21 @@ namespace TT
                 float span=j%2==0?.58f:.33f;
                 Box(Marble,x+s*(w-span)*.5f,3.18f+j*.816f,face-.051f,span,.77f,.125f);
             }
+            // The northern dial is a blind roundel. The other has a pale
+            // blue face, dark hour markers and a double stone surround.
+            for(int i=0;i<48;i++){
+                Vector3 Edge(int j,float r,float dz)=>At(x+r*Sin(j*PI/24),17.28f+r*Cos(j*PI/24),face-dz);
+                Quad(clock?27:Lime,Edge(0,0,.066f),Edge(i,1,.066f),Edge(i+1,1,.066f),Edge(0,0,.066f));
+                Line(Marble,Edge(i,1.076f,.08f),Edge(i+1,1.076f,.08f),.177f);
+                Line(Stone,Edge(i,1.222f,.08f),Edge(i+1,1.222f,.08f),.064f);
+                if(!clock)continue;
+                Line(24,Edge(i,.945f,.106f),Edge(i+1,.945f,.106f),.062f);
+                if(i%4==0)Line(24,Edge(i,.688f,.121f),Edge(i,.925f,.121f),.079f);
+                else Line(24,Edge(i,.862f,.121f),Edge(i,.925f,.121f),.029f);
+            }
             if(clock){
-                for(int i=0;i<48;i++){
-                    Vector3 Edge(int j,float r,float dz)=>At(x+r*Sin(j*PI/24),17.28f+r*Cos(j*PI/24),face-dz);
-                    Quad(25,Edge(0,0,.066f),Edge(i,1,.066f),Edge(i+1,1,.066f),Edge(0,0,.066f));
-                    Line(Marble,Edge(i,1.076f,.08f),Edge(i+1,1.076f,.08f),.17f);
-                    if(i%4==0)Line(23,Edge(i,.77f,.121f),Edge(i,.925f,.121f),.062f);
-                }
-                Line(23,At(x,17.28f,face-.17f),At(x-.43f,17.57f,face-.17f),.091f);
-                Line(23,At(x,17.28f,face-.19f),At(x+.44f,17.96f,face-.19f),.058f);
+                Line(24,At(x,17.28f,face-.17f),At(x-.43f,17.57f,face-.17f),.091f);
+                Line(24,At(x,17.28f,face-.19f),At(x+.44f,17.96f,face-.19f),.058f);
             }
             // Open through-arches. Each face has two jambs, a curved
             // soffit, voussoirs and an actual suspended bronze bell.
@@ -252,7 +302,7 @@ namespace TT
             o=oldO;xAxis=oldX;zAxis=oldZ;
             Box(Stone,x,25,4,w+.31f,.29f,d+.31f);
             Box(Marble,x,25.25f,4,w+.57f,.23f,d+.57f);
-            var tip=At(x,27.56f,4);
+            var tip=At(x,26.56f,4);
             Vector3 Corner(int a,int b)=>At(x+a*w*.53f,25.36f,4+b*d*.53f);
             for(int s=-1;s<=1;s+=2){
                 Quad(Glaze,Corner(s,s),tip,Corner(-s,s),Corner(s,s));
@@ -260,12 +310,23 @@ namespace TT
                 Line(26,Corner(s,s),tip,.122f);
                 Line(26,Corner(-s,s),tip,.122f);
             }
-            CrossFinial(x,27.52f,4,1.09f,Oxide);
+            CrossFinial(x,26.52f,4,1.09f,Oxide);
         }
 
         void Cupola()
         {
             Disk(Stone,0,13,27,7.26f,7.26f,4.53f,16);
+            for(int j=0;j<8;j++){
+                float angle=(j+.25f)*PI/4;
+                var dir=P(Sin(angle),Cos(angle));
+                var side=Vector3.Cross(U,dir);
+                var center=At(0,16.18f,27)+dir*7.26f;
+                Vector3 Port(int k)=>center+side*(1.076f*Sin(k*PI/10))+U*(.642f*Cos(k*PI/10));
+                for(int k=0;k<20;k++){
+                    Quad(24,center,Port(k+1),Port(k),center);
+                    Line(13,Port(k),Port(k+1),.124f);
+                }
+            }
             Disk(Marble,0,17.53f,27,7.34f,7.72f,.42f,16);
             for(int j=0;j<12;j++){
                 float a=j*PI/24,b=(j+1)*PI/24;
@@ -275,37 +336,96 @@ namespace TT
                     Line(23,Rib(a),Rib(b),.134f);
                 }
             }
-            Disk(Stone,0,24.42f,27,.83f,.57f,1.31f,12);
-            Disk(Glaze,0,25.73f,27,.69f,.16f,.61f,12);
-            CrossFinial(0,26.24f,27,1.34f,Oxide);
+            Disk(Glaze,0,24.42f,27,.36f,.118f,.31f,12);
+            Disk(Oxide,0,24.73f,27,.079f,.209f,.266f,12);
+            Disk(Oxide,0,24.996f,27,.209f,.07f,.245f,12);
+            CrossFinial(0,25.187f,27,1.63f,Oxide);
+            Line(Oxide,At(-.862f,25.64f,27),At(.741f,25.64f,27),.053f);
+            Quad(Oxide,At(-.862f,25.42f,27),At(-.862f,25.86f,27),At(-.525f,25.64f,27),At(-.862f,25.42f,27));
         }
 
-        void ChurchSquare()
+        void Forecourt(BakedTown city)
         {
-            // Limestone borders follow the surveyed slope instead of a
-            // horizontal pad. Leave the existing ground visible between bands.
-            for(int j=0;j<4;j++){
-                float h=j<2?-4.12f-j*.31f:-14.34f-(j-2)*.31f;
-                Vector3 Edge(float x,float z){
-                    var a=At(x,0,z);
-                    a.y=Ground(a)+.018f;
-                    return a;
-                }
-                var a=Edge(-8,h);var b=Edge(-8,h+.18f);
-                for(int k=1;k<=32;k++){
-                    var c=Edge(-8+k*.5f,h+.18f);var d=Edge(-8+k*.5f,h);
-                    Quad(j%2==0?Stone:17,a,b,c,d);
-                    a=d;b=c;
+            // Access from les Eres. Sample at each corner, including on slopes.
+            Vector3 Paint(float x,float z){
+                var p=At(x,0,z);
+                p.y=Ground(p)+.019f;
+                return p;
+            }
+            for(int i=0;i<5;i++){
+                float x=-15.92f+1.01f*i;
+                for(int j=0;j<5;j++){
+                    float a=-.85f+.46f*j;
+                    Quad(47,Paint(x,a),Paint(x,a+.46f),Paint(x+.51f,a+.46f),Paint(x+.51f,a));
                 }
             }
+            // The southern corner is on the other side of the crossing.
+            var entrance=P(94.20f,-187.21f);entrance.y=Ground(entrance);
+            var westTree=Paint(-5.09f,-2.16f);
+            var eastTree=Paint(5.13f,-2.23f);
+            var bollards=new[]{Paint(7.21f,-1.34f),Paint(8.69f,-1.34f),Paint(10.17f,-1.34f)};
+            o=entrance;
+            Box(17,0,2.37f,.274f,.046f,.064f,.63f);
+            PolygonSign(25,32,.369f,-.052f);
+            PolygonSign(45,32,.353f,-.063f);
+            Box(47,0,2.37f,-.075f,.523f,.132f,.014f);
+
+            // The pre-construction pair of trees. Their upper leaves
+            // share the animated canopy pool of other trees in the plaza.
+            void TreePit(Vector3 p){
+                o=p;trees.Add(p);
+                Disk(17,0,-.052f,0,.55f,.52f,.064f,12);
+                Disk(39,0,-.026f,0,.113f,.076f,2.46f,9);
+                for(int i=0;i<8;i++){
+                    var a=2.4f*i;
+                    var dir=xAxis*Sin(a)+zAxis*Cos(a);
+                    var tip=p+dir*(.53f+.116f*(i%3))+U*(2.63f+.34f*(i%4));
+                    var elbow=p+dir*.27f+U*(2.12f+.164f*(i%5));
+                    Line(39,p+U*(1.55f+.102f*i),elbow,.103f);
+                    Line(39,elbow,tip,.059f);
+                    float x=Vector3.Dot(tip-p,xAxis),z=Vector3.Dot(tip-p,zAxis);
+                    Disk(32+i%3,x,tip.y-p.y-.21f,z,.25f,.71f,.49f,7);
+                    Disk(34+i%3,x,tip.y-p.y+.28f,z,.71f,.16f,.74f,7);
+                }
+            }
+            foreach(var post in bollards){
+                o=post;
+                Disk(25,0,-.071f,0,.067f,.054f,.94f);
+                Disk(31,0,.785f,0,.058f,.058f,.036f);
+                Disk(25,0,.865f,0,.054f,.016f,.033f);
+            }
+            TreePit(westTree);TreePit(eastTree);
+            xAxis=Vector3.right;zAxis=Vector3.forward;
+            // Keep the baked points of light and embellish the ironwork around
+            // the two columns at the north side of the plaza.
+            Lanterns(P(80.94f,-211.49f));
+            Lanterns(P(92.63f,-214.02f));
+            Patroness(city);
             // Retain the tap, interaction distance and baked footprint. The
             // cast-iron bowls are above head height, clear of the player's path.
-            foreach(var p in fountains){
+            for(int j=0;j<fountains.Count;j++){
+                var p=fountains[j];
                 if(Abs(p.x-83)>.5f||Abs(p.z+210)>.5f)continue;
+                p.y=Ground(p);fountains[j]=p;
                 o=p;zAxis=Vector3.forward;xAxis=Vector3.right;
-                Disk(Stone,0,-.021f,0,.81f,.72f,.107f,16);
-                Disk(Cement,0,.085f,0,.646f,.526f,.163f,16);
-                Disk(25,0,.248f,0,.348f,.288f,.263f,16);
+                // Low stone basin, stepped footing and four cast finials.
+                Disk(Cement,0,-.42f,0,1.48f,1.48f,.456f,36);
+                Disk(Stone,0,.036f,0,1.364f,1.35f,.131f,36);
+                Disk(Stone,0,.167f,0,1.108f,1.042f,.111f,36);
+                Disk(Cement,0,.278f,0,1.042f,1.011f,.25f,36);
+                Disk(Stone,0,.528f,0,1.011f,1.106f,.14f,36);
+                Disk(Cement,0,.668f,0,1.106f,1.083f,.073f,36);
+                Disk(48,0,.742f,0,.97f,.97f,.008f,36);
+                for(int k=0;k<4;k++){
+                    float a=k*PI*.5f+PI*.25f,x=.913f*Cos(a),z=.913f*Sin(a);
+                    Disk(25,x,.74f,z,.114f,.081f,.122f);
+                    Disk(28,x,.862f,z,.078f,.044f,.19f);
+                    Disk(25,x,1.052f,z,.059f,.088f,.061f);
+                    Disk(25,x,1.113f,z,.088f,.029f,.092f);
+                }
+                Disk(Stone,0,.752f,0,.293f,.217f,.524f,12);
+                Disk(Cement,0,1.276f,0,.278f,.306f,.108f,12);
+                Disk(25,0,1.384f,0,.207f,.134f,.252f,12);
                 Disk(25,0,1.52f,0,.138f,.105f,.94f,12);
                 Disk(Oxide,0,2.4f,0,.23f,.914f,.38f,24);
                 Disk(20,0,2.78f,0,.942f,.956f,.064f,24);
@@ -314,11 +434,110 @@ namespace TT
                 Disk(25,0,3.42f,0,.177f,.518f,.22f,20);
                 Disk(20,0,3.64f,0,.522f,.532f,.062f,20);
                 Disk(25,0,3.7f,0,.121f,.044f,.47f,12);
+                Disk(28,0,4.17f,0,.05f,.122f,.18f,12);
+                Disk(28,0,4.35f,0,.122f,.003f,.326f,12);
                 for(int i=0;i<12;i++){
                     var n=P(Sin(i*PI/6),Cos(i*PI/6));
                     Line(20,p+U*2.39f+.23f*n,p+U*2.8f+.92f*n,.047f);
                     Line(49,p+U*3.67f+.51f*n,p+U*2.85f+.59f*n,.012f);
                 }
+            }
+        }
+
+        void Lanterns(Vector3 foot)
+        {
+            o=foot+U*Ground(foot);
+            Disk(25,0,-.07f,0,.216f,.141f,.51f);
+            Disk(25,0,.44f,0,.137f,.089f,2.78f);
+            Disk(25,0,3.22f,0,.141f,.071f,1.36f);
+            for(int j=0;j<5;j++){
+                float h=j==0?4.56f:3.853f;
+                var dir=P(Sin((j-.5f)*PI/2),Cos((j-.5f)*PI/2));
+                var p=j==0?Vector3.zero:dir*.744f;
+                if(j>0){
+                    Vector3 Bend(int i)=>o+U*(3.46f+.34f*Cos(i*PI/6))+dir*(.38f+.364f*Sin(i*PI/6));
+                    for(int i=0;i<6;i++)Line(25,Bend(i+3),Bend(i+4),.038f);
+                    Line(25,o+p+U*3.46f,o+p+U*h,.046f);
+                    Line(25,o+dir*.37f+U*3.125f,o+U*3.76f,.044f);
+                }
+                Disk(25,p.x,h,p.z,.094f,.187f,.083f,6);
+                Disk(41,p.x,h+.083f,p.z,.157f,.217f,.424f,6);
+                for(int i=0;i<6;i++){
+                    var n=P(Cos(i*PI/3),Sin(i*PI/3));
+                    Line(25,o+p+U*(h+.083f)+n*.157f,o+p+U*(h+.507f)+n*.217f,.019f);
+                }
+                Disk(25,p.x,h+.507f,p.z,.27f,.067f,.174f,6);
+                Disk(25,p.x,h+.681f,p.z,.064f,.009f,.124f,6);
+            }
+        }
+
+        // North court. A simplified bronze silhouette on a pink stone pedestal.
+        // Leave the through route in front of it and both side streets unobstructed.
+        void Patroness(BakedTown city)
+        {
+            var centre=P(97,-228);
+            centre.y=Ground(centre);
+            o=centre;zAxis=Vector3.back;xAxis=Vector3.left;
+            void Pier(string name,float x,float y,float z,float w,float h,float d){
+                var g=new GameObject(name);
+                g.transform.SetParent(city.transform,false);
+                g.transform.position=At(x,y,z);
+                g.AddComponent<BoxCollider>().size=new Vector3(w,h,d);
+            }
+            for(int i=0;i<3;i++){
+                float z=2.28f+i*.54f,h=1.41f+i*.83f;
+                Box(Stone,0,(h-1)*.5f,z,12.34f,h+1,.55f);
+                Box(Marble,0,h,z,12.53f,.12f,.653f);
+            }
+            Pier("Muro del monumento",0,1,2.83f,12.35f,3.77f,1.63f);
+            for(int i=0;i<4;i++){
+                float w=4.52f-.17f*i,h=.111f*(i+1);
+                Box(Stone,0,h-.422f,.04f,w,.844f,w*.86f);
+                Box(Marble,0,h,.04f,w+.025f,.036f,w*.86f+.025f);
+                Pier("Escalón",0,h-.412f,.04f,w,.858f,w*.86f);
+            }
+            Box(21,0,.59f,0,1.76f,.28f,1.43f);
+            Box(57,0,1.55f,0,1.54f,1.71f,1.275f);
+            Box(21,0,2.439f,0,1.62f,.068f,1.316f);
+            Pier("Monumento",0,2.17f,0,1.56f,3.35f,1.26f);
+            const int bronze=25;
+            Disk(bronze,0,2.468f,0,.464f,.811f,.27f,18);
+            for(int s=-1;s<=1;s+=2){
+                for(int i=0;i<10;i++){
+                    Vector3 Drape(int j,float r,float y){
+                        float a=j*PI*.065f;
+                        return At(s*r*(.61f+.58f*Sin(a)),y,-r*.51f*Cos(a));
+                    }
+                    var lo=Drape(i,1,2.88f);var next=Drape(i+1,1,2.88f);
+                    var top=Drape(i,.351f,4.61f);var last=Drape(i+1,.351f,4.61f);
+                    Quad(bronze,lo,next,last,top);
+                    Quad(bronze,top,last,next,lo);
+                    Quad(bronze,lo,At(0,2.61f,0),next,lo);
+                    Quad(bronze,next,At(0,2.61f,0),lo,next);
+                }
+                float x=s*.229f;
+                Disk(24,x,2.72f,-.342f,.206f,.149f,.734f,10);
+                Disk(17,x,3.454f,-.342f,.173f,.224f,.319f,10);
+                Disk(bronze,x,3.773f,-.342f,.136f,.122f,.21f,10);
+                Disk(17,x,3.983f,-.342f,.156f,.04f,.092f,10);
+                Line(bronze,At(2*x,3.737f,-.36f),At(x,3.391f,-.612f),.104f);
+                Line(20,At(x,3.49f,-.615f),At(x,2.765f,-.615f),.043f);
+                for(int j=0;j<2;j++){
+                    var p=At(s*(5.34f+.92f*j),0,.41f+.86f*j);
+                    float y=Ground(p)-o.y;
+                    Disk(39,s*(5.34f+.92f*j),y-.062f,.41f+.86f*j,.144f,.082f,1.4f,8);
+                    Disk(32,s*(5.34f+.92f*j),y+1.27f,.41f+.86f*j,.47f,.59f,2.41f,9);
+                    Disk(37,s*(5.34f+.92f*j),y+3.68f,.41f+.86f*j,.59f,.034f,5.08f-j,9);
+                }
+            }
+            Disk(bronze,0,4.207f,0,.464f,.18f,.412f,16);
+            Disk(bronze,0,4.619f,-.094f,.144f,.176f,.247f,12);
+            Disk(bronze,0,4.866f,-.094f,.168f,.214f,.263f,10);
+            Disk(bronze,.162f,4.488f,-.221f,.105f,.088f,.193f,10);
+            for(int i=0;i<24;i++){
+                Vector3 Halo(int index,float r)=>At(r*Cos(index*PI/12),4.883f+r*Sin(index*PI/12),.108f);
+                Line(20,Halo(i,.332f),Halo(i+1,.332f),.062f);
+                Line(20,Halo(i,.302f),Halo(i,i%2==0?.48f:.413f),.028f);
             }
         }
     }

@@ -1,6 +1,6 @@
 # The Trollers · One More Friday
 
-**Versión 0.11.0** · Un jugador y salas en línea · Teclado y ratón · Unity 6000.7.1f1
+**Versión 0.11.1** · Un jugador y salas en línea · Teclado y ratón · Unity 6000.7.1f1
 
 Es viernes en Ibi. Son las 20:00. Tienes que recoger la cena, comprar bebidas y montar una quedada junto al estanque. **Vuelve a la sede y confirma el cobro antes de las 07:00** para conservar los puntos de la noche.
 
@@ -42,7 +42,7 @@ En **El viernes**, **Paseo libre** y todos los combates empiezas en tercera pers
 
 ## Probar la luz y el tiempo
 
-En **Paseo libre**, pulsa **J** para visitar la plaza de la Iglesia o **K** para ver la sierra desde el norte. Estos atajos solo están disponibles durante el paseo. Al acercarte al límite de Ibi aparece una línea dorada en el radar y una indicación de distancia. Puedes seguir caminando a lo largo del borde o dar la vuelta.
+En **Paseo libre**, pulsa **J** varias veces para recorrer el templo, la plaza de la Iglesia, el Casal Fester, la plaza de les Corts y el inicio de Major. **K** lleva al mirador norte y reinicia el recorrido de **J**. Estos atajos solo están disponibles durante el paseo. Al acercarte al límite de Ibi aparece una línea dorada en el radar y una indicación de distancia. Puedes seguir caminando a lo largo del borde o dar la vuelta.
 
 El paso normal alcanza 4,1 m/s. Con **Mayús** puedes correr a 7,6 m/s. Suelta el esprint para recuperar energía. En campaña el hambre, la sed, tus cartas y el personaje también influyen.
 
@@ -218,7 +218,9 @@ Si oyes dos chasquidos, busca al **Suplente** y apunta la linterna hacia él dur
 | V | Pasar por tercera persona, primera persona y mira |
 | Tab y Esc | Abrir o cerrar el móvil y acceder a la pausa |
 
-En **Ajustes** puedes modificar la sensibilidad del ratón, los volúmenes, el balanceo y los destellos.
+Para silenciar todo, pulsa el **altavoz** junto a **trollers.es** o la tecla **M** en la portada. Vuelve a pulsar para recuperar la mezcla. El enlace abre la web de Trollers.
+
+En **Más opciones → Ajustes** o en **Pausa → Ajustes** puedes cambiar el volumen o silenciar cada canal por separado. **Música** controla la banda sonora y el altavoz de la misión. **Ambiente** incluye lluvia, viento, calle y fuentes. **Sonidos y avisos** incluye menús, señales, recompensas y los avisos de cambio de arma, cargador vacío y linterna. **Efectos** controla pasos, voces, objetos, disparos e impactos. El silencio general conserva el estado de cada canal. Si has apagado los cuatro por separado, el altavoz indica **Activar todos** y recupera los niveles guardados o el valor inicial de los canales que dejaste a cero. **Guardar y volver** o **Esc** recuerda los cambios en ese navegador. **Restablecer audio** recupera los niveles iniciales. También puedes cambiar la sensibilidad del ratón, el balanceo y los destellos.
 
 ## Progreso
 

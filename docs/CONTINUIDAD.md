@@ -1,6 +1,10 @@
-# Relevo de desarrollo · 0.11.0
+# Relevo de desarrollo · 0.11.1
 
 **Punto de entrada** · Abre `Trollers Town` con Unity 6000.7.1f1 y selecciona **Trollers → Abrir el viernes**. Usa la semilla **2712**. En un equipo nuevo consulta [Montaje](MONTAJE.md). Para continuar con un asistente, empieza por [AGENTS.md](../AGENTS.md).
+
+## Sector 1 y sonido
+
+En Paseo libre pulsa **J** cinco veces para revisar la portada de la iglesia, las dos aceras, el Casal Fester, Los Arge y Major. Pulsa **K** para reiniciar las vistas. Lee [plan](IBI-PLAN.md), [plaza](IBI-PLAZA.md) y [frentes](IBI-FRENTES.md) antes de cambiar el mapa. El modelo solo reemplaza los paños identificados con dos extremos de parcela. Deja en revisión aquello que no cuente con medición o referencia actual. Continúa por el eje 352, tramo 2-0352-01. En audio comprueba el silencio maestro y los cuatro canales, la persistencia tras recargar y el regreso desde la pausa.
 
 ## Estado que se puede reproducir
 
@@ -17,6 +21,14 @@
 - **Salas y marcador**. El límite global es de tres salas y cada sala admite a cinco personas, incluido el anfitrión. Cambiarlo exige revisar servidor, interfaz, radar y pruebas. [feed.go](../server/feed.go) fija las identidades de la baja y [Marcador.cs](../Trollers%20Town/Assets/Trollers/Runtime/Marcador.cs) presenta el resultado.
 - **Gráficos**. Al revisar personajes compara [los retratos](PERSONAJES.md) con la misma luz. En [La Palla](DIRECCION-ARTISTICA.md) usa el encuadre fijo. Comprueba los impactos en suelo inclinado y esquinas. Los efectos de balas son locales y la puntuación se decide en el servidor.
 - **Audio e iluminación**. Comprueba una partida de Zombis sin tocar la luz. Vuelve al paseo y asegúrate de que conserva la hora elegida.
+
+## Prueba de entrega 0.11.1
+
+- Unity 6000.7.1f1 compiló WebGL, Mac universal, Windows x64 y Windows ARM64 sin errores. Se verificaron los cuatro ZIP y sus sumas SHA-256. La prueba jugable de esta entrega se limitó a WebGL.
+- En el dominio público se cargaron los recursos `0111-04`. Se comprobó el altavoz, la tecla **M**, los cuatro silencios y el acceso desde Pausa. Tras guardar Música y Sonidos y avisos en silencio, otra instancia recuperó esos dos silencios con los niveles intactos. Se devolvieron los cuatro canales a su estado inicial. Queda por medir cada salida de audio por separado.
+- Las cinco vistas de **J** mostraron la iglesia con el reloj a la derecha, el eje de la plaza, el Casal Fester, la fachada de Los Arge y la entrada de Major. Se avanzó por Major sin errores de consola. En la copia local se contrastó el giro del radar de 106° a 146°. El control de malla da un mínimo de 22,8 mm libres sobre la acera en los 55 huecos ensayados. Los tres tramos siguen en revisión. Las dimensiones de las imágenes y el MDT05 no sustituyen el levantamiento de los umbrales.
+- El exportador mantuvo las 6416 posiciones en planta y modificó 22 cotas. El servidor usa 69 010 segmentos. Pasaron `go vet` y `go test -race`. En el VPS se cotejaron 14 archivos, HTTP 200 para la portada y los recursos en el origen y WebSocket 101. Las sondas por túnel comprobaron aforo, cierre, apodos y relevo de anfitrión en ambos modos. La sonda competitiva cotejó 148 estados, incluida una baja, la reaparición y un cambio de reparto. Las salas quedaron vacías.
+- El navegador pudo completar automáticamente la comprobación de Cloudflare. La petición pública con curl recibió HTTP 403 con `cf-mitigated: challenge`. Verifica por separado la compatibilidad de clientes nativos al cambiar esa configuración.
 
 ## Prueba de entrega 0.11.0
 

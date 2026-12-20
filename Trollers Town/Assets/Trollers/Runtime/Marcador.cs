@@ -140,7 +140,7 @@ namespace TT
                 bool fallen=o.state.HP<=0;
                 if(fallen&&!coOp||!fallen&&!o.pivot.gameObject.activeSelf||n==plates.Length)continue;
                 Vector3 head=fallen?o.state.Position+Vector3.up*1.14f:o.figure.head.position;
-                var p=cam.WorldToViewportPoint(head);
+                var p=PosicionHUD(head);
                 if(p.z<.1f||p.x<0||p.x>1||p.y<0||p.y>1||!coOp&&!VisibleInRoom(o))continue;
                 float px=(p.x-.5f)*Max(1280,720*cam.aspect)+640;
                 float py=(.5f-p.y)*Max(720,1280/cam.aspect)+360;

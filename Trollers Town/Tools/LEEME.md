@@ -2,6 +2,10 @@
 
 Los recursos ya están preparados. Para jugar, editar las escenas o compilar otra vez basta con el proyecto de Unity. Estas herramientas opcionales permiten modificar las entradas y reconstruir la geometría. Escriben en `Tools/Generado`. Trabaja en una copia del proyecto si vas a sustituir los recursos.
 
+## Ibi por tramos
+
+Consulta el [plan de inspección](../../docs/IBI-PLAN.md) y el [inventario de alzados](../../docs/IBI-FRENTES.md) antes de modificar el entorno. En Cartografia, `altimetria.py` consulta las cotas locales del MDT05 y permite generar una copia para comparar. `tramos.py` conserva la evidencia de cada inspección al actualizar el plan. `verificar_frentes.py` comprueba la selección de fachadas en el modelo de Git LFS.
+
 ## Personajes
 
 Las 18 carpetas originales de `PERSONAJES` y su índice JSON van junto a la carpeta del proyecto. En `Tools/Personajes`, usa Python 3.9 con mediapipe 0.10.21, numpy 1.26.4 y opencv-contrib-python 4.11.0.86. Ejecuta `python detect.py` para calcular las correspondencias locales y `python fit.py` para crear `Editor/Caras.bytes`. Revisa los encuadres de grupo si cambias las referencias. La máscara del arlequín utiliza coordenadas manuales. La malla de referencia `canonical.obj` proviene de google-ai-edge/mediapipe, modules/face_geometry/data/canonical_face_model.obj. Véanse la licencia Apache 2.0 adjunta y los créditos.

@@ -602,54 +602,7 @@ namespace TT
                     Stroke(Ivory,s*.067f,bottom-.102f,0,bottom-.039f,depth+.012f,.014f,Light);
                 }
             }
-            else
-            {
-                string word=brand==0?"FORN":brand==1?"FLORS":brand==2?"JOGUETS":brand==4?"GELATS":"CAFE";
-                Lettering(word,bottom-.163f,depth+.014f);
-                if(special>=0)
-                {
-                    Box(colour,0,h+.033f,.153f,w+.089f,.338f,.197f);
-                    Box(Brass,0,h+.335f,.161f,w+.112f,.035f,.177f,Metal);
-                    Lettering(word,h+.097f,.172f,.03f);
-                }
-            }
-        }
-
-        // Narrow painted capitals, so distant signs need neither a font nor
-        // per-label renderers. These are generic shop types, not real brands.
-        static string Glyph(char letter)
-        {
-            switch(letter)
-            {
-                case 'A':return "002626400242";
-                case 'C':return "460606000040";
-                case 'E':return "4606060000400333";
-                case 'F':return "000606460333";
-                case 'G':return "46060600004040434323";
-                case 'J':return "1646464040000002";
-                case 'L':return "06000040";
-                case 'N':return "000606404046";
-                case 'O':return "0006064646404000";
-                case 'R':return "00060646464343032340";
-                case 'S':return "46060603034343404000";
-                case 'T':return "06462620";
-                case 'U':return "060000404046";
-                default:return "";
-            }
-        }
-        void Lettering(string word,float y,float z,float cap=.0215f)
-        {
-            float scale=Mathf.Min(cap,w*.84f/(8*word.Length));
-            for(int i=0;i<word.Length;i++)
-            {
-                float x=scale*(i*8-word.Length*4+2);
-                string paths=Glyph(word[i]);
-                for(int j=0;j+3<paths.Length;j+=4)
-                    Stroke(Ivory,x+(paths[j]-'0')*scale,y+(paths[j+1]-'0')*scale,
-                        x+(paths[j+2]-'0')*scale,y+(paths[j+3]-'0')*scale,z,.86f*scale,Light);
-                if(word=="CAFE" && i==3)
-                    Stroke(Ivory,x+scale,y+7*scale,x+3*scale,y+8*scale,z,scale,Light);
-            }
+            // Las inscripciones se incorporan únicamente por dirección en FrentesIbi.
         }
     }
 }

@@ -228,6 +228,13 @@ def main():
     hygiene(files)
     project(files, args.ci)
     presentation()
+    cartography = PROJECT / "Tools/Cartografia"
+    if sys.version_info >= (3, 10):
+        subprocess.run([sys.executable, "-B", str(cartography / "tramos.py"), "--check"],
+                       check=True, stdout=subprocess.DEVNULL)
+        print("Inventario de Ibi y continuidad de tramos verificados.")
+    if not args.ci and sys.version_info >= (3, 9):
+        subprocess.run([sys.executable, "-B", str(cartography / "verificar_frentes.py")], check=True)
     archives(files)
     packages(args.packages)
     for problem in sorted(set(problems)):

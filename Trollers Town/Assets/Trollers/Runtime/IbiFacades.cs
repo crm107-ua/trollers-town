@@ -91,6 +91,7 @@ namespace TT
                 }
                 mr.sharedMaterial=atlas;
             }
+            grade.registro=FacadeRelief.Centro(transform,details,upperFloors);
             FacadeRelief.UpperFloors(transform,details,upperFloors);
             Refresh(new Vector2(cam.transform.position.x,cam.transform.position.z));
             for(int i=0;i<3 && pending.Count>0;i++) Construct();

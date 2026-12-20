@@ -1,6 +1,14 @@
-# Estado de producción · One More Friday 0.11.0
+# Estado de producción · One More Friday 0.11.1
 
 Juego en desarrollo con modos individuales, competitivos y cooperativos para macOS universal, Windows x64, Windows ARM64 y navegador de escritorio con WebGL 2. Proyecto en Unity 6000.7.1f1 con URP y el nuevo Input System. Las dos escenas comparten la ciudad y permiten recorrerla a pie.
+
+## Cambios de la versión 0.11.1
+
+La portada permite silenciar el juego con el altavoz o con **M**. Los niveles se guardan por separado en **Ajustes**. El sitio muestra **trollers.es** y la carga entra directamente desde el título.
+
+**Paseo libre** tiene cinco vistas sucesivas con **J**. La cámara y el radar corrigen los lados de la calle para que el este quede a la derecha al mirar al norte. Para el sector 1 se han interpretado 23 frentes y laterales individualmente, con 55 huecos de calle y ajustes en el templo, los materiales y las marcas del pavimento. El MDT05 del IGN sustituye la nivelación de los puntos de misión en esta zona y enlaza con la malla anterior. Las pendientes provienen del terreno a 5 m, con alturas de portal y sección de calle aún por medir. El plano detallado recorre 133,73 m de la Iglesia a Major. El resto de la ciudad conserva sus alzados anteriores salvo la retirada de textos comerciales generados por categorías. Se mantienen los negocios y puestos de la historia.
+
+El [plan de Ibi](docs/IBI-PLAN.md) y el [registro por tramo](docs/ibi_progress.json) distinguen el inventario geográfico de la comprobación a pie de calle. Hay obras en la plaza. No se certifica el estado actual de cada fachada, letrero o local.
 
 ## Cambios de la versión 0.11
 

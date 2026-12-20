@@ -222,7 +222,7 @@ namespace TT
             rememberedYaw=yaw;
             origin=p;
             Quaternion angle=Quaternion.Euler(Pitch,yaw,0);
-            right=angle*Vector3.right;up=angle*Vector3.up;
+            right=angle*Vector3.left;up=angle*Vector3.up;
             bearing=Quaternion.Euler(0,yaw,0)*Vector3.forward;
             var focus=new Vector3(p.x,Origin+p.y*Vertical,p.z)+bearing*Bank;
             survey.transform.SetPositionAndRotation(focus-angle*Vector3.forward*168,angle);
@@ -769,7 +769,7 @@ namespace TT
             offset=new Vector2(x+2,y+2);
             centre=offset+new Vector2(MapW*.5f,MapH*.5f);
             RectInk(x,y,Width,Height,Ink);
-            GUI.DrawTexture(new Rect(offset.x,offset.y,MapW,MapH),buffer,ScaleMode.StretchToFill,false);
+            GUI.DrawTextureWithTexCoords(new Rect(offset.x,offset.y,MapW,MapH),buffer,new Rect(1,0,-1,1),false);
             RectInk(x+2,y+MapH+2,MapW,1,Slate);
             RectInk(x+2,y+2,24,1.6f,Accent);
             RectInk(x+2,y+2,1.6f,16,Accent);

@@ -11,7 +11,7 @@ namespace TT
         }
         void Pointer(float x,float y,Vector3 direction,Color c,float size)
         {
-            float angle=Vector3.SignedAngle(player.forward,direction,Vector3.up)*Mathf.Deg2Rad;
+            float angle=-Vector3.SignedAngle(player.forward,direction,Vector3.up)*Mathf.Deg2Rad;
             var u=new Vector2(Mathf.Sin(angle),-Mathf.Cos(angle))*size;
             var v=new Vector2(-u.y,u.x);
             var p=new Vector2(x,y);
@@ -36,7 +36,7 @@ namespace TT
             if(range>3.1f){
                 Box(568,22,144,47,dark);Pointer(594,46,nextTurn-player.position,Mint,10);
                 Center(608,23,96,46,Mathf.RoundToInt(range)+" m",18,White);
-                Vector3 point=cam.WorldToViewportPoint(nextTurn+Vector3.up*1.83f);
+                Vector3 point=PosicionHUD(nextTurn+Vector3.up*1.83f);
                 float wx=(point.x-.5f)*Mathf.Max(1280,720*cam.aspect)+640;
                 float wy=(.5f-point.y)*Mathf.Max(720,1280/cam.aspect)+360;
                 if(point.z>0 && wx>28 && wx<1252 && wy>123 && wy<538){

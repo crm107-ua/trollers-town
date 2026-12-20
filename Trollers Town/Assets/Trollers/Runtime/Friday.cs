@@ -39,10 +39,54 @@ namespace TT
         Material sky;
         bool phone,started,third,walk,back,settled,endingBonus,skipLook;
         float pitch,yaw,floorSpeed,gait,stepDelay,invTimer,toastTime,serviceTime,totalTime,glitch;
+        int puntoCentro=-1;
         int role,walkStep,credits,readDecree;
         string seedField="2712",toast="",prompt="",service="";
         Vector3 safe;
-        float sensitivity,musicVol,effectsVol;
+        float sensitivity;
+        bool audioMuted;
+        AudioFader music, ambience, notices, effects;
+        // A temporary mute never overwrites the user's level. Older saves
+        // share tt_fx across every non-musical source until first adjustment.
+        struct AudioFader
+        {
+            readonly string key;
+            readonly float defaultLevel;
+            public float level;
+            public bool muted;
+            public AudioFader(string key,float defaultLevel,float fallback)
+            {
+                this.key=key;
+                this.defaultLevel=defaultLevel;
+                level=Mathf.Clamp01(PlayerPrefs.GetFloat(key,fallback));
+                muted=PlayerPrefs.GetInt(key+"_mute",0)!=0;
+            }
+            public float Gain=>muted?0:level;
+            public void Reset(){muted=false;level=defaultLevel;}
+            public void Toggle()
+            {
+                if(level<=0)Reset();
+                else muted=!muted;
+            }
+            public void Save()
+            {
+                PlayerPrefs.SetFloat(key,level);
+                PlayerPrefs.SetInt(key+"_mute",muted?1:0);
+            }
+        }
+        bool MixSilent=>music.Gain+ambience.Gain+notices.Gain+effects.Gain<=0;
+        bool SoundOff=>audioMuted||MixSilent;
+        float AmbienceGain=>audioMuted?0:ambience.Gain;
+        void ToggleSound()
+        {
+            if(MixSilent){
+                // If all four tracks were switched off separately the home
+                // speaker must still be able to bring back audible sound.
+                music.Toggle();ambience.Toggle();notices.Toggle();effects.Toggle();
+                audioMuted=false;
+            }else audioMuted=!audioMuted;
+            SaveOptions();
+        }
         bool sway,flash;
         static string[] Names=>Cabinet.Names;
         static string[] Roles=>Cabinet.Roles;
@@ -93,6 +137,7 @@ namespace TT
             letters=new Material(Resources.Load<Shader>("Letters"));
             letters.mainTexture=Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf").material.mainTexture;
             foreach(var t in GetComponentsInChildren<TextMesh>(true))t.GetComponent<MeshRenderer>().sharedMaterial=letters;
+            InstalarOrientacion();
             desk=Group(transform,"Sede · Registro");
             Shape(desk,"61433A",0,.45f,.34f,2.38f,.9f,.79f,0,false,true);
             Shape(desk,"C88F58",0,.94f,.34f,2.61f,.1f,.91f,0,false,true);
@@ -122,16 +167,23 @@ namespace TT
         void ReadOptions()
         {
             sensitivity=PlayerPrefs.GetFloat("tt_aim",.112f);
-            effectsVol=PlayerPrefs.GetFloat("tt_fx",.67f); musicVol=PlayerPrefs.GetFloat("tt_tune",.35f);
+            audioMuted=PlayerPrefs.GetInt("tt_mute",0)!=0;
+            music=new AudioFader("tt_tune",.35f,.35f);
+            effects=new AudioFader("tt_fx",.67f,.67f);
+            ambience=new AudioFader("tt_environment",.67f,effects.level);
+            notices=new AudioFader("tt_notices",.67f,effects.level);
             sway=PlayerPrefs.GetInt("tt_sway",1)==1; flash=PlayerPrefs.GetInt("tt_fxlight",1)==1;
         }
         void SaveOptions()
         {
-            PlayerPrefs.SetFloat("tt_aim",sensitivity); PlayerPrefs.SetFloat("tt_fx",effectsVol); PlayerPrefs.SetFloat("tt_tune",musicVol);
+            PlayerPrefs.SetFloat("tt_aim",sensitivity);
+            PlayerPrefs.SetInt("tt_mute",audioMuted?1:0);
+            music.Save();ambience.Save();notices.Save();effects.Save();
             PlayerPrefs.SetInt("tt_sway",sway?1:0); PlayerPrefs.SetInt("tt_fxlight",flash?1:0); PlayerPrefs.Save();
         }
         void OnDestroy()
         {
+            UnityEngine.Rendering.RenderPipelineManager.beginCameraRendering-=PrepararCamara;
             Time.timeScale=1; Cursor.lockState=CursorLockMode.None; Cursor.visible=true;
             grounding?.Dispose();DisconnectRoom();ReleaseScope();radar?.Dispose();ReleaseLens();audioKit?.Dispose();breeze?.Dispose();town?.Dispose();Studio.Release(); if(sky) Destroy(sky);if(letters) Destroy(letters);if(fade)Destroy(fade);
         }
@@ -142,7 +194,7 @@ namespace TT
             shadows=null; cargo=null;n=null;avatar=null;lamp.enabled=false;
             phone=started=third=back=running=busy=settled=endingBonus=false;
             service=toast=prompt="";toastTime=stepDelay=totalTime=serviceTime=floorSpeed=gait=invTimer=glitch=0;
-            walkStep=credits=0;mapTab=0;
+            puntoCentro=-1;walkStep=credits=0;mapTab=0;
         }
         public void Title()
         {
@@ -169,7 +221,7 @@ namespace TT
             Physics.SyncTransforms();
             gente=new Pedestrians(this,run,seed);
             Resume();
-            Say(walk?"Paseo libre   ·   J  Iglesia   /   K  Mirador   /   Tab  Mapa":"Viernes, 20:00. El reloj arranca al salir de la plaza. Tab abre tu móvil.");
+            Say(walk?"Paseo libre   ·   J  Recorrer el centro   /   K  Mirador   /   Tab  Mapa":"Viernes, 20:00. El reloj arranca al salir de la plaza. Tab abre tu móvil.");
             UpdateRoute(); Sky(0);
         }
         public void Warp(Vector3 position,float yaw=0)
@@ -249,9 +301,16 @@ namespace TT
         }
         void Update()
         {
+            audioKit.SetEffects(audioMuted?0:effects.Gain,audioMuted?0:notices.Gain);
             RoomPump();
             audioKit.Score(encounter!=null&&encounter.online,coOp,NearbyThreat(),intermission,endOfWaves);
-            audioKit.Tick(n==null,live && !walk && cargo.Music,live,n?.minutes??0,effectsVol,musicVol,cam.transform.position,cargo!=null && !walk?cargo.SpeakerPos:default);
+            // Sky() can be suspended while the settings panel is open.
+            // Keep the entire mix, including the last rain and fountain, live.
+            breeze.SetAudioLevel(AmbienceGain);
+            if(shower)shower.volume=AmbienceGain*rain*.55f;
+            audioKit.Tick(n==null,live && !walk && cargo.Music,live,n?.minutes??0,
+                AmbienceGain,audioMuted?0:music.Gain,
+                cam.transform.position,cargo!=null && !walk?cargo.SpeakerPos:default);
             if(ChatInput())return;
             if(mode==ScreenMode.Roster){UpdateRoster();return;}
             if(!endOfWaves&&(live || mode==ScreenMode.Title || mode==ScreenMode.Pause) && Down(Key.P)){OpenRoster();return;}
@@ -306,13 +365,22 @@ namespace TT
                 CombatTick(dt);Sky(n.minutes);RefreshRadar(dt);return;
             }
             if(walk && !phone && encounter==null && myState==null && (Down(Key.J)||Down(Key.K))){
-                // Panorama looking from the west over the fountain toward the nave.
-                bool hill=Down(Key.K);
-                var view=hill?new Vector3(-145.24f,93.22f,-968.76f):new Vector3(68.3f,7.58f,-208.1f);
+                // J recorre el sector en orden. K deja la iglesia como próxima parada.
+                puntoCentro=Down(Key.K)?-1:(puntoCentro+1)%5;
+                Vector3 view;
+                float angle,tilt;
+                string place;
+                switch(puntoCentro){
+                    case 0:view=new Vector3(74.88f,7.58f,-208.24f);angle=74;tilt=-20;place="1A   ·   Iglesia de la Transfiguración";break;
+                    case 1:view=new Vector3(72.76f,7,-199.05f);angle=-113;tilt=-7;place="1A   ·   Plaça de l’Església";break;
+                    case 2:view=new Vector3(49.6f,7,-209.55f);angle=-145;tilt=-14;place="1A   ·   Casal Fester y Sant Antoni";break;
+                    case 3:view=new Vector3(19,6.8f,-209.6f);angle=170;tilt=-13;place="1B   ·   Plaça de les Corts";break;
+                    case 4:view=new Vector3(14.55f,6.8f,-196.4f);angle=-3;tilt=-8;place="1C   ·   Carrer Major";break;
+                    default:view=new Vector3(-145.24f,93.22f,-968.76f);angle=9;tilt=5;place="Mirador norte";break;
+                }
                 view.y=Town.Ground(view)+.12f;
-                Warp(view,hill?9:79);
-                pitch=hill?5:-20;
-                Say(hill?"Mirador norte   ·   J   Volver a la iglesia":"Plaza de la Iglesia   ·   Iglesia de la Transfiguración");
+                Warp(view,angle);pitch=tilt;
+                Say(place+(puntoCentro<0?"   /   J   Iglesia":"   /   J   Siguiente"));
             }
             Move(dt);
             gente?.Tick(dt);
@@ -348,7 +416,7 @@ namespace TT
                 float turnRate=120*LookScale;delta*=LookScale;
                 float horizontal=(Held(Key.RightArrow)?1:0)-(Held(Key.LeftArrow)?1:0);
                 float vertical=(Held(Key.DownArrow)?1:0)-(Held(Key.UpArrow)?1:0);
-                yaw+=delta.x*sensitivity+horizontal*turnRate*dt;
+                yaw-=delta.x*sensitivity+horizontal*turnRate*dt;
                 pitch=Mathf.Clamp(pitch-delta.y*sensitivity+vertical*turnRate*.60f*dt,-79,79);
             }
             skipLook=false;
@@ -358,7 +426,7 @@ namespace TT
         void TrackCamera()=>PlaceCamera();
         void Move(float dt)
         {
-            var axes=phone||chatOpen?Vector3.zero:new Vector3((Held(Key.D)?1:0)-(Held(Key.A)?1:0),0,(Held(Key.W)?1:0)-(Held(Key.S)?1:0)).normalized;
+            var axes=phone||chatOpen?Vector3.zero:new Vector3((Held(Key.A)?1:0)-(Held(Key.D)?1:0),0,(Held(Key.W)?1:0)-(Held(Key.S)?1:0)).normalized;
             float speed=running?Stride.RunSpeed:Stride.WalkSpeed;
             if(motor.isGrounded){floorSpeed=-2;safe=player.position;
                 if(!phone && !chatOpen && Down(Key.Space) && (walk || !cargo.Loaded))floorSpeed=5.1f;}
