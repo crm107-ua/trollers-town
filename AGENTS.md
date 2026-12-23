@@ -47,3 +47,17 @@ Lee [el inventario](docs/IBI-POIS.md), [los avances de Major](docs/IBI-MAJOR.md)
 Ejecuta `python3 scripts/check.py` con los archivos nuevos añadidos al índice. Para cambios de lógica ejecuta `python3 scripts/unity.py rules` o su opción del menú. Si cambia el juego, pasa el ensayo en Play más próximo al cambio. Para arte e interfaz muestra una captura de Unity. Distingue una comprobación estructural de una compilación y de una partida real en el equipo de destino.
 
 Revisa `git diff`, `git diff --cached --stat` y `git status -sb`. En el relevo deja el cambio observable, las pruebas con su resultado, las limitaciones y el siguiente paso reproducible. Actualiza la [continuidad](docs/CONTINUIDAD.md) cuando cambie la prioridad, aparezca un bloqueo o se integre un hito.
+
+## Bloque obligatorio antes de confirmar cambios de Unity, servidor o WebGL
+
+**Ninguna IA puede crear el commit de un cambio de runtime sin completar este bloque.** El VPS no compila Unity. La compilación WebGL se hace en el Mac de desarrollo y sus artefactos deben viajar en el mismo cambio que el código.
+
+1. Desde la raíz, comprueba el estado y trabaja con Unity 6000.7.1f1.
+2. Genera WebGL en una copia cerrada con `python3 scripts/unity.py web`.
+3. Regenera el paquete con `python3 scripts/web.py --pack`.
+4. Compila el servidor Linux desde `server/` con `CGO_ENABLED=0 GOOS=linux GOARCH=amd64 go build -mod=readonly -trimpath -ldflags '-s -w' -o ../deploy/trollers-server-linux-amd64 .`.
+5. Actualiza `deploy/BUILD_COMMIT` con el `HEAD` desde el que se generaron los artefactos y regenera `deploy/production.sha256` con el binario y `Builds/Paquetes/Trollers-Town-Web.zip`.
+6. Ejecuta `python3 scripts/check.py --packages`, `go vet -mod=readonly ./...` y `go test -mod=readonly ./...` desde `server/`.
+7. Revisa que el commit incluya el ZIP WebGL, `deploy/trollers-server-linux-amd64`, `deploy/production.sha256` y `deploy/BUILD_COMMIT` junto con el código. Si cambia `Trollers Town/`, `server/` o `ProjectSettings/` y falta cualquiera de esos artefactos, detén la entrega y corrige la compilación antes de confirmar.
+
+El cron de VPS comprueba también esta relación. Si detecta código de Unity o servidor sin WebGL y binario nuevos, no publica una mezcla de versiones. La IA debe resolverlo generando los artefactos y actualizando sus hashes. Los cambios solo documentales pueden omitir la compilación.

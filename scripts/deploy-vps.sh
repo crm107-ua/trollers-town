@@ -30,12 +30,16 @@ case "$BUILD_SHA" in
     curl -fsSL "https://api.github.com/repos/crm107-ua/trollers-town/compare/$BUILD_SHA...$SHA" -o "$TMP/compare.json"
     python3 - "$TMP/compare.json" <<'PYTHON'
 import json, sys
-allowed = ("deploy/", "Builds/Paquetes/", "docs/", "LEEME.md", "CREDITOS.txt", "ESTADO.md", "README.md", "scripts/deploy-vps.sh")
 data = json.load(open(sys.argv[1]))
-bad = [item["filename"] for item in data.get("files", []) if not item["filename"].startswith(allowed)]
-if bad:
-    print("artefactos WebGL antiguos para cambios de código: " + ", ".join(bad), file=sys.stderr)
-    raise SystemExit(1)
+files = [item["filename"] for item in data.get("files", [])]
+runtime = ("Trollers Town/", "server/", "ProjectSettings/")
+changed_runtime = [name for name in files if name.startswith(runtime)]
+if changed_runtime:
+    required = {"Builds/Paquetes/Trollers-Town-Web.zip", "deploy/trollers-server-linux-amd64", "deploy/production.sha256"}
+    missing = sorted(required.difference(files))
+    if missing:
+        print("faltan artefactos para cambios de código: " + ", ".join(missing), file=sys.stderr)
+        raise SystemExit(1)
 PYTHON
     ;;
   *) echo "BUILD_COMMIT inválido" >&2; exit 1 ;;
