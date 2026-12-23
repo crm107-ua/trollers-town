@@ -38,7 +38,7 @@ namespace TT
         public bool Heavy => carried && carried.body.mass >= 5;
         public Vector3? HeldPosition => carried ? carried.body.position : (Vector3?)null;
         public bool Loaded => carried != null;
-        public bool RotateHeld => Loaded && Mouse.current != null && Mouse.current.rightButton.isPressed;
+        public bool RotateHeld => Loaded && ((Mouse.current != null && Mouse.current.rightButton.isPressed) || g.MobileAimHeld);
         public bool Music { get; private set; }
         public float Progress { get; private set; }
         public int Selected { get; private set; }
@@ -580,8 +580,9 @@ namespace TT
             }
             var keys = Keyboard.current;
             var mouse = Mouse.current;
-            bool ready = acceptInput && !g.busy && keys != null && mouse != null;
-            if (!ready || !keys.eKey.isPressed || lastStage != g.n.stage)
+            bool ready = acceptInput && !g.busy && (keys != null || g.MobileTouchMode);
+            bool holdingAction = (keys != null && keys.eKey.isPressed) || g.MobileActionHeld;
+            if (!ready || !holdingAction || lastStage != g.n.stage)
             {
                 latch = false;
                 heldTime = 0;
@@ -589,23 +590,23 @@ namespace TT
             lastStage = g.n.stage;
             if (ready)
             {
-                if (keys.digit1Key.wasPressedThisFrame) Selected = 0;
-                if (keys.digit2Key.wasPressedThisFrame) Selected = 1;
-                if (keys.digit3Key.wasPressedThisFrame) Selected = 2;
+                if (keys != null && keys.digit1Key.wasPressedThisFrame) Selected = 0;
+                if (keys != null && keys.digit2Key.wasPressedThisFrame) Selected = 1;
+                if (keys != null && keys.digit3Key.wasPressedThisFrame) Selected = 2;
                 var target = Aimed();
-                if (mouse.leftButton.wasPressedThisFrame)
+                if ((mouse != null && mouse.leftButton.wasPressedThisFrame) || g.MobileFireHeld && !g.MobileAimHeld)
                 {
                     if (carried) Drop();
                     else Grab(target);
                 }
-                else if (keys.fKey.wasPressedThisFrame) Inventory();
-                else if (keys.rKey.wasPressedThisFrame && (carried || target)) Right(carried ? carried : target);
+                else if ((keys != null && keys.fKey.wasPressedThisFrame) || g.MobileKitDown) Inventory();
+                else if (((keys != null && keys.rKey.wasPressedThisFrame) || g.MobileReloadDown) && (carried || target)) Right(carried ? carried : target);
                 if (carried)
                 {
-                    reach = Mathf.Clamp(reach + Mathf.Clamp(mouse.scroll.ReadValue().y, -1, 1) * .09f, .76f, 1.8f);
+                    if (mouse != null) reach = Mathf.Clamp(reach + Mathf.Clamp(mouse.scroll.ReadValue().y, -1, 1) * .09f, .76f, 1.8f);
                     if (RotateHeld)
                     {
-                        var v = mouse.delta.ReadValue();
+                        var v = mouse != null ? mouse.delta.ReadValue() : g.MobileLook;
                         grip = Quaternion.Euler(-v.y * .36f, -v.x * .36f, 0) * grip;
                     }
                     Hint = carried.Storable ? "F  ·  guardar     Clic  ·  soltar" : "Clic  ·  soltar     R  ·  enderezar";

@@ -121,8 +121,8 @@ namespace TT
         bool Home => player.position.sqrMagnitude<8.5f*8.5f;
         bool live => mode==ScreenMode.Play;
         bool Bonus => !walk && cargo.Bonus;
-        static bool Down(Key k) => Keyboard.current!=null && Keyboard.current[k].wasPressedThisFrame;
-        static bool Held(Key k) => Keyboard.current!=null && Keyboard.current[k].isPressed;
+        bool Down(Key k) => (Keyboard.current!=null && Keyboard.current[k].wasPressedThisFrame) || MobileDown(k);
+        bool Held(Key k) => (Keyboard.current!=null && Keyboard.current[k].isPressed) || MobileHeld(k);
         void Awake()
         {
             Application.targetFrameRate=60;Application.runInBackground=true;
@@ -325,6 +325,7 @@ namespace TT
         }
         void Update()
         {
+            UpdateMobileControls();
             audioKit.SetEffects(audioMuted?0:effects.Gain,audioMuted?0:notices.Gain);
             RoomPump();
             audioKit.Score(encounter!=null&&encounter.online,coOp,NearbyThreat(),intermission,endOfWaves);
@@ -376,7 +377,7 @@ namespace TT
             if(encounter==null && Down(Key.Tab)){phone=!phone;skipLook=true;LockCursor();}
             float dt=Time.deltaTime;
             toastTime-=dt; invTimer-=dt;glitch-=dt;
-            bool moving=!phone && (Held(Key.A)||Held(Key.D)||Held(Key.W)||Held(Key.S));
+            bool moving=!phone && (MobileMove.sqrMagnitude>.0144f || Held(Key.A)||Held(Key.D)||Held(Key.W)||Held(Key.S));
             running=moving && !exhausted && (Held(Key.LeftShift)||Held(Key.RightShift)) && (walk || n.CanRun(cargo.Heavy));
             if(!phone && Down(Key.L)){lamp.enabled=!lamp.enabled;Sound("switch");}
             CameraInput(dt);
@@ -507,6 +508,7 @@ namespace TT
         void Look(float dt)
         {
             var delta=Mouse.current!=null?Mouse.current.delta.ReadValue():Vector2.zero;
+            if(MobileTouchMode)delta+=MobileLook;
             if(!phone && !skipLook && (walk || !cargo.RotateHeld) && dt>0){
                 float turnRate=120*LookScale;delta*=LookScale;
                 float horizontal=(Held(Key.RightArrow)?1:0)-(Held(Key.LeftArrow)?1:0);
@@ -521,7 +523,7 @@ namespace TT
         void TrackCamera()=>PlaceCamera();
         void Move(float dt)
         {
-            var axes=phone||chatOpen?Vector3.zero:new Vector3((Held(Key.A)?1:0)-(Held(Key.D)?1:0),0,(Held(Key.W)?1:0)-(Held(Key.S)?1:0)).normalized;
+            var axes=phone||chatOpen?Vector3.zero:MobileMove.sqrMagnitude>.0144f?new Vector3(MobileMove.x,0,MobileMove.y).normalized:new Vector3((Held(Key.A)?1:0)-(Held(Key.D)?1:0),0,(Held(Key.W)?1:0)-(Held(Key.S)?1:0)).normalized;
             float speed=running?Stride.RunSpeed:Stride.WalkSpeed;
             if(motor.isGrounded){floorSpeed=-2;safe=player.position;
                 if(!phone && !chatOpen && Down(Key.Space) && (walk || !cargo.Loaded))floorSpeed=5.1f;}

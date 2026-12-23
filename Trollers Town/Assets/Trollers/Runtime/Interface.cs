@@ -55,7 +55,7 @@ namespace TT
             if(mode==ScreenMode.Roster)RosterPanel(dx,dy);
             else if(mode==ScreenMode.Title)Cover(dx,dy);
             else if(mode==ScreenMode.Lobby)LobbyPanel(dx,dy);
-            else if(live){if(!phone)LensOverlay(dx,dy);if(!phone)radar?.Draw(24,coOp?440:walk?506:390);if(encounter!=null){CombatHUD();if(myState!=null&&!endOfWaves&&!chatOpen&&Held(Key.Tab))RoomPlayers();}else HUD();if(phone){Box(-dx,-dy,1280+dx*2,720+dy*2,Alpha(Ink,.68f));Phone();}}
+            else if(live){if(!phone)LensOverlay(dx,dy);if(!phone)radar?.Draw(24,coOp?440:walk?506:390);if(encounter!=null){CombatHUD();if(myState!=null&&!endOfWaves&&!chatOpen&&Held(Key.Tab))RoomPlayers();}else HUD();if(phone){Box(-dx,-dy,1280+dx*2,720+dy*2,Alpha(Ink,.68f));Phone();}else MobileControlsGui();}
             else{
                 Box(-dx,-dy,1280+dx*2,720+dy*2,Alpha(Ink,.81f));
                 if(mode==ScreenMode.Cards)Rewards();else Panel();

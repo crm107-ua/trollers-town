@@ -36,7 +36,7 @@ namespace TT
         void CameraInput(float dt)
         {
             var mouse=Mouse.current;
-            bool held=mouse!=null&&mouse.rightButton.isPressed;
+            bool held=(mouse!=null&&mouse.rightButton.isPressed)||MobileAimHeld;
             ChangeView(!phone&&Down(Key.V),held,dt);
             RecoverAim(Clamp(dt,0,.25f));
         }

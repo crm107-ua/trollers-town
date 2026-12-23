@@ -141,7 +141,8 @@ namespace TT
                 }else if(e.reserve>0&&(e.ammo==0||Down(Key.R)&&e.ammo<ClipSize[e.gun])){
                     if(e.online)SendOrder("reload");
                     e.reload=1;Sound("zip");
-                }else if(mouse!=null&&mouse.leftButton.isPressed&&!OnInvite(mouse.position.ReadValue())&&e.delay<=0){
+                }else if((MobileFireHeld || mouse!=null&&mouse.leftButton.isPressed) &&
+                    (mouse==null || !OnInvite(mouse.position.ReadValue())) && e.delay<=0){
                     if(e.ammo==0){Say("Sin munición · Busca las cajas ámbar");e.delay=.48f;Sound("click");}
                     else{
                         e.ammo--;e.clips[e.gun]=e.ammo;

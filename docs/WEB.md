@@ -6,7 +6,7 @@ Descarga [Trollers Town para navegador](https://github.com/crm107-ua/trollers-to
 
 ## Jugar desde un clon sin abrir Unity
 
-Necesitas Git LFS, Python 3.8 o posterior y un navegador de escritorio con WebGL 2, aceleración gráfica, teclado y ratón. En Windows cambia `python3` por `py -3`. En macOS o Linux puedes ahorrar la descarga de los recursos del editor con el siguiente clon.
+Necesitas Git LFS, Python 3.8 o posterior y un navegador con WebGL 2 y aceleración gráfica. El juego admite teclado y ratón en escritorio y controles táctiles multitáctiles en Android, iOS y navegadores con pantalla táctil. En Windows cambia `python3` por `py -3`. En macOS o Linux puedes ahorrar la descarga de los recursos del editor con el siguiente clon.
 
 ```sh
 GIT_LFS_SKIP_SMUDGE=1 git clone https://github.com/crm107-ua/trollers-town.git
@@ -28,6 +28,23 @@ El perfil web depende del almacenamiento del navegador y del origen. Usa el mism
 En el viernes, el paseo y los combates, **V** recorre tres vistas en este orden. Empiezas en **tercera persona**, pasas a **primera persona** y después a **mira**. Pulsa **V** otra vez para volver a la vista exterior. Mantén el botón derecho para apuntar temporalmente. Si llevas una carga en las manos, el mismo botón gira la pieza.
 
 Si el visor limita el ratón al lienzo, mantén **←** o **→** para girar sin parar. Con **↑** y **↓** miras arriba y abajo. El giro se vuelve más lento al ampliar la imagen. **L** enciende y apaga la linterna. En **Paseo libre** y **El viernes**, pulsa **Tab** para consultar el móvil.
+
+## Controles táctiles en móvil
+
+En una pantalla táctil los controles aparecen automáticamente al entrar en una partida. El dedo izquierdo usa el joystick virtual y el derecho gira la cámara. Los botones no dependen de eventos de teclado sintéticos, por lo que funcionan también en WebGL móvil.
+
+| Zona | Acción |
+|---|---|
+| Joystick inferior izquierdo | Caminar en cualquier dirección |
+| **CORRE** | Mantener para correr mientras haya energía |
+| Deslizar en la zona derecha | Mirar alrededor |
+| **FUEGO** / **MIRA** | Disparar / apuntar en primera persona |
+| **ARMA** / **REC** | Cambiar de arma / recargar |
+| **USA** / **BOT** | Interactuar y recoger / usar botiquín |
+| **SALTA** | Saltar |
+| **VISTA**, **LUZ**, **CHAT**, **PAUSA** | Cambiar cámara, linterna, chat de sala y menú |
+
+Los dedos pueden combinarse. Por ejemplo, mantén **MIRA** y **FUEGO** mientras mueves el joystick. El minimapa y los nombres de sala conservan la misma posición en vertical y horizontal. En Safari iOS y Chrome Android conviene añadir el juego a pantalla completa para dejar espacio al joystick.
 
 ## Salas en línea y conexión local
 
@@ -121,7 +138,7 @@ Las [pruebas locales del servidor](../server/README.md#prueba-local) permiten co
 
 - El lienzo ocupa toda la ventana, conserva la proporción real de la pantalla y limita el render a unos 2,07 millones de píxeles y una densidad de hasta 1,5. Los controles web flotan sobre el borde inferior. La pantalla completa del navegador se activa con su botón o con **Ctrl + Intro**. La escala interna del mundo empieza en 1,0. En partida activa se mide cada cinco segundos y baja en pasos de 0,14 hasta 0,72 por debajo de 26 FPS. Por encima de 48 FPS recupera detalle. El HUD conserva la resolución del lienzo. Web usa FXAA y omite la profundidad de campo en portada por compatibilidad con GLES3. El archivo `Assets/Trollers/link.xml` conserva los colisionadores que Unity crea dinámicamente. Las texturas de superficies se limitan a 1024 px frente a 2048 en escritorio.
 - La cámara web dibuja la capa general hasta 285 m y terreno hasta 560 m. Hay hasta 7 peatones y 1.250 gotas frente a 12 y 3.600 en escritorio. El mundo completo sigue formando parte de los datos iniciales. La primera visita puede tardar en descargar, descomprimir y preparar mallas.
-- Para medir cambios, anota navegador, GPU, tamaño del lienzo, memoria y tiempo hasta la primera interacción con caché vacía y caliente. Mide un minuto caminando alrededor de la Palla con sol y otro con lluvia. Comprueba giros bruscos, cambio de personaje, recarga y retorno al menú. Quedan pendientes pruebas en equipos modestos, navegación táctil y perfiles de rendimiento sostenido.
+- Para medir cambios, anota navegador, GPU, tamaño del lienzo, memoria y tiempo hasta la primera interacción con caché vacía y caliente. Mide un minuto caminando alrededor de la Palla con sol y otro con lluvia. Comprueba giros bruscos, cambio de personaje, recarga y retorno al menú. Quedan pendientes pruebas en equipos modestos y perfiles de rendimiento sostenido. La navegación táctil debe comprobarse en Safari iOS y Chrome Android con joystick, mirada, apuntado, disparo, recarga, chat y pausa.
 - Para servir desde otro alojamiento, extrae el ZIP en una carpeta web. La ruta `Build/` queda junto a `index.html`. Usa HTTPS fuera del equipo local y las cabeceras de la tabla. El servidor de pruebas solo escucha en la interfaz local. Abrir el HTML con doble clic no permite cargar el motor.
 
 | Archivo | Content-Type | Content-Encoding |
