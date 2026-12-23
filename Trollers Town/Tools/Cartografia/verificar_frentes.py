@@ -390,6 +390,8 @@ def comprobar_huecos(f, altura, suplemento, reservas, fallos, major):
         if nombre.startswith("M"):
             inicio, fin, margen = major
             return h + (margen if inicio <= f["az"]+uz*x-ux*d <= fin else 0)
+        if nombre.startswith("PPEM") or nombre in ("E10S", "E11S", "PPMSO"):
+            return h + .009
         if nombre.startswith(("JC", "PP")):
             return h
         t = x / ancho * pasos

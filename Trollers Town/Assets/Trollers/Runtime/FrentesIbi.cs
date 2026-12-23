@@ -105,9 +105,10 @@ namespace TT
             }
             // Un solo atlas compartido. Los paños se agrupan por sector para
             // que mirar a la iglesia no envíe toda la avenida a la GPU.
-            for(int zona=0;zona<8;zona++){
+            for(int zona=0;zona<9;zona++){
                 foreach(var frente in registro.frentes){
-                    int id=FrenteOeste(frente.code)?(frente.code.StartsWith("PPGL")?5:frente.az< -86?7:6):
+                    int id=frente.code.StartsWith("PPEM")?8:
+                        FrenteOeste(frente.code)?(frente.code.StartsWith("PPGL")?5:frente.az< -86?7:6):
                         frente.code.StartsWith("JV")?1:!frente.code.StartsWith("JC")?0:
                         frente.ax<85?2:frente.ax<422?3:4;
                     if(id!=zona)continue;
@@ -121,6 +122,12 @@ namespace TT
                 if(zona==5){Lote("Mossèn Guillem y Sant Vicent");continue;}
                 if(zona==6){Lote("Conill sur");continue;}
                 if(zona==7){Lote("Conill norte");continue;}
+                if(zona==8){
+                    Lote("Empedrat · fachadas");
+                    new PavimentoCentro(g).Empedrat(registro);
+                    Lote("Empedrat · losetas");
+                    continue;
+                }
                 Lote(zona==0?"Iglesia, Corts y Major":zona==1?"Vilanova y les Eres":"Juan Carlos I · "+(zona-1));
             }
             g.AvenidaIbi();Lote("Viales · Juan Carlos I");
@@ -193,7 +200,7 @@ namespace TT
         }
         void Acera(string code)
         {
-            if(code.StartsWith("PP")||code.StartsWith("M")||code.StartsWith("JV")||code.StartsWith("JC"))return; // calle de plataforma única
+            if(code=="E11S"||code=="E10S"||code.StartsWith("PP")||code.StartsWith("M")||code.StartsWith("JV")||code.StartsWith("JC"))return; // calle de plataforma única
             float fondo=code=="C1"?2.19f:code=="E2S"?.61f:1.15f;
             int pasos=CeilToInt(ancho/.54f);
             Vector3 Suelo(float x,float d,float dy){
@@ -633,6 +640,10 @@ namespace TT
                     if(clase=="mallorquina")Face(Stone,x,bottom,.143f,.053f,a);
                 }
                 if(bajoTecho||regular||corrido)continue;
+                if(clase=="antepecho"&&casa.code.StartsWith("PPEM")){
+                    Hierro(x,bottom,b,.84f,.18f,false);
+                    continue;
+                }
                 if(clase=="balustrada"&&j!=1)Hierro(x,y+.064f,b,.73f,.188f,false);
                 else Balcon(x,y,clase=="balustrada"?4.16f:Min(b+.292f,ancho/count-.12f),clase=="balustrada",clase=="flores");
             }
@@ -650,7 +661,7 @@ namespace TT
             seed=(int)(ancho*203);
             Acera(casa.code);
             // Carrier strip below grade closes the downhill end of long runs.
-            bool ladrillo=LadrilloGuillem(casa.code)||casa.code=="PP3033"||casa.code=="E5"||casa.code=="M36"||casa.code=="MPR19";
+            bool ladrillo=casa.code=="PPEM34"||casa.code=="PPEM35"||LadrilloGuillem(casa.code)||casa.code=="PP3033"||casa.code=="E5"||casa.code=="M36"||casa.code=="MPR19";
             Face(color,0,-3.3f,.029f,ancho,top+3.3f,ladrillo?Caravista:Revestimiento);
             bool largo=ZocaloEscalonado(casa.code);
             if(largo){
