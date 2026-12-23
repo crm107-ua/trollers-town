@@ -3,7 +3,7 @@
 # Cron sugerido: */5 * * * * /home/carlos/.local/share/trollers-town/deploy-vps.sh
 set -eu
 
-BASE="$HOME/.local/share/trollers-town"
+BASE="${DEPLOY_BASE:-/home/carlos/.local/share/trollers-town}"
 LIVE="$BASE/0.9.0"
 WEB="/var/www/html/trollers-town"
 REPO="https://github.com/crm107-ua/trollers-town"
