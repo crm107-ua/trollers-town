@@ -22,8 +22,14 @@ TMP=$(mktemp -d "$BASE/.deploy.XXXXXX")
 trap 'rm -rf "$TMP"' EXIT
 RAW="$REPO/raw/$SHA"
 
+curl -fsSL "$RAW/deploy/BUILD_COMMIT" -o "$TMP/BUILD_COMMIT"
+[ "$(tr -d "[:space:]" < "$TMP/BUILD_COMMIT")" = "$SHA" ] || { echo "artefactos no generados para $SHA" >&2; exit 1; }
+curl -fsSL "$RAW/deploy/production.sha256" -o "$TMP/production.sha256"
+EXPECTED_SERVER=$(awk '$2 == "trollers-server-linux-amd64" {print $1}' "$TMP/production.sha256")
+EXPECTED_WEB=$(awk '$2 == "Trollers-Town-Web.zip" {print $1}' "$TMP/production.sha256")
 curl -fsSL "$RAW/deploy/trollers-server-linux-amd64" -o "$TMP/trollers-server"
 curl -fsSL "$RAW/Builds/Paquetes/Trollers-Town-Web.zip" -o "$TMP/web.zip"
+printf '%s  %s\n%s  %s\n' "$EXPECTED_SERVER" "$TMP/trollers-server" "$EXPECTED_WEB" "$TMP/web.zip" | sha256sum -c -
 curl -fsSL "$RAW/Trollers%20Town/Assets/Trollers/Resources/Armeros.json" -o "$TMP/Armeros.json"
 curl -fsSL "$RAW/server/paredes.bin" -o "$TMP/paredes.bin"
 test -s "$TMP/trollers-server" && test -s "$TMP/web.zip"
