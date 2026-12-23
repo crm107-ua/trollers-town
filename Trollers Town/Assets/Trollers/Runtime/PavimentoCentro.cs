@@ -8,13 +8,75 @@ namespace TT
     {
         // Detalles a ras del pavimento. El lote pertenece a la misma malla
         // que las fachadas del centro. No genera materiales ni colisiones.
-        void CalzadaCentro()
+        void CalzadaCentro(RegistroIbi registro)
         {
+            PlataformaMajor(registro);
             var suelo=new PavimentoCentro(this);
+            suelo.Palla();
             suelo.Reservas();
             suelo.Desagües();
             suelo.Bandas();
             suelo.Encuentros();
+        }
+
+        // Tramo 2-0352-05. Las dos alineaciones avanzan hacia el sur.
+        // En los huecos sin huella solo se interpola el borde del pavimento.
+        void PlataformaMajor(RegistroIbi registro)
+        {
+            var oeste=new List<Vector3>();
+            var este=new List<Vector3>();
+            var cortes=new SortedSet<float>();
+            foreach(var casa in registro.frentes){
+                List<Vector3> lado;
+                switch(casa.code){
+                    case "M36":case "M38":case "M40":case "M42":case "M44":
+                    case "MPR20":case "MPR19":lado=oeste;break;
+                    case "M29":case "M33":case "M35":case "M37":lado=este;break;
+                    default:continue;
+                }
+                lado.Add(casa.A);lado.Add(casa.B);
+                cortes.Add(casa.az);cortes.Add(casa.bz);
+            }
+            if(oeste.Count!=14||este.Count!=8)return;
+            oeste.Sort((a,b)=>a.z.CompareTo(b.z));
+            este.Sort((a,b)=>a.z.CompareTo(b.z));
+            float Borde(List<Vector3> lado,float z){
+                for(int i=1;i<lado.Count;i++){
+                    var a=lado[i-1];var b=lado[i];
+                    if(z<=b.z)return Lerp(a.x,b.x,InverseLerp(a.z,b.z,z));
+                }
+                return lado[lado.Count-1].x;
+            }
+            // Una sola plataforma enrasada. Se comparten vértices entre
+            // franjas y se muestrea el collider también en el centro.
+            const byte losaMajor=23;
+            const int lateral=4, centro=16, ultimo=2*lateral+2+centro;
+            var anterior=new Vector3[ultimo+1];var fila=new Vector3[ultimo+1];
+            bool primera=true;
+            void Seccion(float z){
+                float a=Borde(oeste,z),b=Borde(este,z);
+                float margen=Min(.94f,(b-a)*.22f);
+                for(int i=0;i<fila.Length;i++){
+                    float x=i<=lateral?a+(margen-.13f)*i/lateral:
+                        i>=ultimo-lateral?b-(margen-.13f)*(ultimo-i)/lateral:
+                        Lerp(a+margen,b-margen,(float)(i-lateral-1)/centro);
+                    fila[i]=PuntoJV(new Vector2(x,z),.015f);
+                    if(primera||i==0)continue;
+                    bool cenefa=i==lateral+1||i==ultimo-lateral;
+                    int color=cenefa?0x82786C:i<=lateral||i>ultimo-lateral?0xBDAF99:0xA49886;
+                    BandaJV(anterior[i-1],fila[i-1],fila[i],anterior[i],color,cenefa?Marble:losaMajor);
+                }
+                var tmp=fila;fila=anterior;anterior=tmp;primera=false;
+            }
+            float inicio=Max(oeste[0].z,este[0].z);
+            float fin=Min(oeste[oeste.Count-1].z,este[este.Count-1].z);
+            Seccion(inicio);
+            foreach(float z in cortes){
+                if(z<=inicio||z>fin)continue;
+                int n=CeilToInt((z-inicio)/.20f);
+                for(int j=1;j<=n;j++)Seccion(Lerp(inicio,z,(float)j/n));
+                inicio=z;
+            }
         }
 
         sealed class PavimentoCentro
@@ -197,6 +259,21 @@ namespace TT
                 var junta=paso.normalized*.004f;
                 for(int i=0;i<piezas;i++)
                     Trazo(a+paso*i+junta,a+paso*(i+1)-junta,ancho,.007f,Granito[i%Granito.Length],Marble);
+            }
+
+            internal void Palla()
+            {
+                var sur=new Vector2(-.162f,.987f);
+                var este=new Vector2(sur.y,-sur.x);
+                // Sumideros en el paso de servicio y pequeños ángulos de pintura
+                // junto al cambio de pavimento, sin añadir desniveles.
+                foreach(float z in new[]{-18.2f,-6.8f,5.3f,13.7f})
+                    Rejilla(new Vector2(-9.18f-.164f*z,z),este,1);
+                foreach(var p in new[]{new Vector2(-3.68f,-25.5f),new Vector2(-.43f,-24.4f),
+                    new Vector2(1.46f,-21.5f),new Vector2(6.26f,-23.4f),new Vector2(-3.4f,5.7f)}){
+                    Trazo(p,p+este*.38f,.067f,.009f,0xC99B32);
+                    Trazo(p+sur*.034f,p+sur*.29f,.067f,.009f,0xC99B32);
+                }
             }
 
             internal void Desagües()

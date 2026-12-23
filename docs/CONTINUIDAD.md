@@ -2,6 +2,37 @@
 
 **Punto de entrada** · Abre `Trollers Town` con Unity 6000.7.1f1 y selecciona **Trollers → Abrir el viernes**. Usa la semilla **2712**. En un equipo nuevo consulta [Montaje](MONTAJE.md). Para continuar con un asistente, empieza por [AGENTS.md](../AGENTS.md).
 
+## Plaça de la Palla · prioridad 1
+
+Segunda pasada. Se sustituyeron nueve farolas genéricas por tres columnas con difusor y lamas en el lado interior de la fila, dos proyectores hacia Major y un farol mural en Manuel Soler. Se retiraron los obstáculos y luces anteriores. Al sur se añadió el árbol de copa alta con banco circular sin respaldo, arbustos y tarima, visible [desde el lado del hotel en noviembre de 2018](https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=38.6253526,-0.5761079&heading=155&pitch=5&fov=95). [La fachada roja y el número 14](https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=38.6254705,-0.5760834&heading=250&pitch=27&fov=105) se distinguen por el vuelo de los balcones, los recercados y las macetas. En el [acceso a Major](https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=38.6256584,-0.5760444&heading=337&pitch=16&fov=104) se aprecian las cajas de los focos.
+
+[Manuel Soler, noviembre de 2013](https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=38.62565,-0.5757881&heading=85&pitch=14&fov=100). Cinco paños PPMS y 17 vanos estimados sin asignar comercios. Se modelaron el chaflán, las persianas y el vuelo sobre el entresuelo claro al norte y las galerías al sur. La longitud y el alero se cotejaron con IbiUrbano. La cantidad y posición de luminarias y las dimensiones del arbolado son aproximaciones visuales. Pendiente cotejar la continuidad hacia el este y los cambios posteriores a las fotos.
+
+En **Viernes → Paseo libre**, pulsa **K** para reiniciar el recorrido y avanza con **J** hasta las paradas 14 (Rico) y 15 (Hotel Plata). Desde Rico gira hacia el este. El quiosco queda entre la pastelería y el plátano, con la fuente al norte del árbol. Baja hacia el hotel siguiendo los siete bancos y comprueba el paso por el antiguo emplazamiento de la fuente. Repite con **U** al anochecer para revisar la luz.
+
+Se cotejó el conjunto con Street View de noviembre de 2018 [desde Rico](https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=38.6256584,-0.5760444&heading=76&pitch=-2&fov=108) y [desde la plaza](https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=38.6254705,-0.5760834&heading=354&pitch=-2&fov=108), con la vista norte de 2013 y con ortofotos PNOA. Se ajustaron tarima, pavimento, mobiliario, arbolado y 13 paños PP con 29 huecos. Las posiciones bajo las copas, los alzados, los vanos y la iluminación son estimaciones.
+
+Exportación sin gráficos en copia de Unity 6000.7.1f1, sin Play ni WebGL. Se comprobaron los siete troncos de la fila, la jardinera, las tres columnas, la retirada de las nueve cajas antiguas y la generación de mallas. El reparto conserva 6416 puntos, 87 centrales y las ocho apariciones iniciales. Se movieron 16 puntos y se regeneraron 69058 segmentos. Los cambios de datos se limitan a la plaza. Pasaron go test ./... y go vet ./... en server. El detector de carreras requiere CGo y compilador C. Pendiente cotejo visual en el editor.
+
+## Vilanova y Juan Carlos I · primera revisión de volúmenes
+
+Se han ajustado 43 paños (443,1 m) en [dos avenidas](IBI-FRENTES-AVENIDA.md). En Windows, Unity 6000.7.1f1, Viernes, paseo 2712 con luz inicial, se compararon 16 encuadres con y sin los nuevos cuerpos. Pasaron 758 comprobaciones y 3.616 m de recorrido. WebGL compiló con cero errores y arrancó en Paseo libre. La pestaña dejó de estar disponible al probar los saltos de cámara. Queda repetir las vistas en navegador. Se repitió la excepción de SearchDatabase del editor al capturar. Para repetir el recorrido usa K y J hasta las paradas 21 a 28 y gira hacia los laterales. Falta cotejar los paños ocultos y las calles transversales. Las medidas de vuelo no están certificadas.
+
+## Carrer Major · tramo 05 en revisión
+
+Se han ajustado [nueve alzados de Major y la Palla](IBI-MAJOR.md) con Street View de noviembre de 2018. Se conservan las huellas, la rasante y las colisiones. Quedan por cotejar M29, MPR20, los laterales y las profundidades. En la copia de Unity 6000.7.1f1 en Windows pasaron 758 comprobaciones y 3.616 m de recorrido automático. Se compararon seis vistas en Play con la luz inicial. El índice de búsqueda del editor emitió `ArgumentOutOfRangeException` antes y después, sin impedir las capturas. Pasó la comprobación estructural. WebGL compiló con cero errores y arrancó el paseo en la Palla. Queda repetir en navegador los seis encuadres del editor.
+
+En Viernes, semilla 2712 y Paseo libre, pulsa K y avanza con J a las paradas 11 a 14. Mira hacia arriba, en especial al tercer nivel del mirador del 33 y al encuentro de Rico con la plaza. Las capturas locales de la copia de pruebas usan los siguientes valores de X, Z, giro e inclinación en grados.
+
+| Vista | X | Z | Giro | Inclinación |
+| --- | ---: | ---: | ---: | ---: |
+| 33 | −1 | −61 | 72 | −41 |
+| 36 y 38 | 0 | −65 | 225 | −50 |
+| 40 y 42 | −0,45 | −59 | 299 | −41 |
+| 35 y 37 | −3,75 | −53 | 48 | −34 |
+| Rico | −5 | −26 | 222 | −42 |
+| 44 a 40 | −1 | −50 | 238 | −40 |
+
 ## Centro, avenida y ermitas
 
 Las [vistas de control](IBI-INSPECCION.md) incluyen posición y orientación. Comprueba primero la [auditoría](IBI-AUDITORIA-0113.md) y las [20 direcciones pendientes o compartidas](IBI-FRENTES-AVENIDA.md). Una foto catastral de 2016 no acredita el negocio de hoy. Antes de extender el relieve por los ejes largos hay que ajustar los apoyos de edificios, las entradas y la física del servidor. Mantén juntos `Armeros.json` y `paredes.bin` tras ejecutar `TT.RoomBake.Export` en una copia de compilación.

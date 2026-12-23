@@ -2,6 +2,22 @@
 
 [Mapa, cruces y pasos](IBI-AVENIDA.md) · [Registro que se carga en Unity](../Trollers%20Town/Assets/Trollers/Resources/FrentesAvenida.json) · [Código de los alzados](../Trollers%20Town/Assets/Trollers/Runtime/FrentesIbi.cs) · [Fichas y rótulos](IBI-POIS.md)
 
+## Volúmenes de calle en revisión
+
+[VolumenesAvenidas.cs](../Trollers%20Town/Assets/Trollers/Runtime/VolumenesAvenidas.cs) sustituye las filas genéricas de 35 paños de Juan Carlos I (351,1 m) y [ocho de Vilanova](IBI-VILANOVA.md). Varias fichas pueden pertenecer a un mismo inmueble. Se mantienen los bajos, las alineaciones, las cotas superiores y las colisiones. Las profundidades y particiones son estimaciones visuales. Los huecos se construyen adelantando los cuerpos vecinos respecto de la pared existente.
+
+| Paños | Referencia y alcance |
+| --- | --- |
+| JC22, A, B y D y JC28, A, B, D y E | [Pares](https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=38.6244864,-0.5715402&heading=326&pitch=22). Ladrillo, terrazas de antepecho alto y galerías claras. Parte del frente queda oculta. |
+| JC23, A, B y C y JC25, A y S | [Impares](https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=38.6245461,-0.571446&heading=146&pitch=21). Bandas oscuras con entrantes entre cuerpos. Se prolonga la pauta de la manzana. |
+| JC29 | [Galería](https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=38.6239716,-0.5723193&heading=146&pitch=22). Alero inclinado y cierre de cristal en diciembre de 2022. |
+| JC45, 47 y 49 | [Tramo del 49](https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=38.622571,-0.5750033&heading=144&pitch=21). Terrazas parciales según la planta visible, con las inferiores bajo los árboles. |
+| JC61, A, B, D, E y S | [Rafael Alberti](https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=38.6215026,-0.5769644&heading=72&pitch=16). Cuerpos claros, ladrillo y vuelos cortos. La esquina se interpreta desde una vista oblicua. |
+| JC68, 69 y 71 | [Tramo oeste](https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=38.6206401,-0.5792263&heading=173&pitch=23). Balcones centrales en el 68 y corridos en los impares. La toma de los impares es de abril de 2025 y tiene poca definición. |
+| JC100, 102 y 104, A, B y C | [Cambio de altura](https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=38.621099,-0.582033&heading=6&pitch=20). Antepechos claros, bloque bajo y frente alto. Faltan vistas despejadas de los laterales. |
+
+Las demás tomas son de junio de 2025. Los enlaces pueden abrir una fecha distinta. El control de frentes comprueba fichas, ejes y espacio para marcos. La comprobación de la silueta se hace en Play.
+
 ## Cobertura y alcance
 
 De las 71 entradas de dirección catastral de la avenida, 51 sirven de referencia directa a 85 paños con 321 huecos a pie de calle. Hay 20 direcciones que requieren otra comprobación o comparten edificio. Los paños suman 1.398,5 m de fachada contando chaflanes y retornos. Esa longitud no mide el recorrido de la avenida.

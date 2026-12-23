@@ -313,7 +313,57 @@ def terreno():
     return altura
 
 
-def comprobar_huecos(f, altura, suplemento, reservas, fallos):
+def comprobar_major(fichas, altura):
+    """Reproduce las secciones de PlataformaMajor y muestrea cada triángulo."""
+    casas = {f["code"]: f for f in fichas}
+
+    def lado(codigos):
+        return sorted({(casas[c][p+"z"], casas[c][p+"x"])
+                       for c in codigos.split() for p in "ab"})
+
+    oeste = lado("M36 M38 M40 M42 M44 MPR20 MPR19")
+    este = lado("M29 M33 M35 M37")
+    inicio, fin = max(oeste[0][0], este[0][0]), min(oeste[-1][0], este[-1][0])
+
+    def borde(puntos, z):
+        for (u, a), (v, b) in zip(puntos, puntos[1:]):
+            if u <= z <= v:
+                return a+(b-a)*(z-u)/(v-u)
+        raise ValueError(f"Falta alineación en Z={z}")
+
+    def fila(z):
+        a, b = borde(oeste, z), borde(este, z)
+        m = min(.94, (b-a)*.22)
+        xs = [a+(m-.13)*j/4 for j in range(5)]
+        xs.extend(a+m+(b-a-2*m)*i/16 for i in range(17))
+        xs.extend(b-(m-.13)*j/4 for j in range(4, -1, -1))
+        if any(x >= y for x, y in zip(xs, xs[1:])):
+            raise ValueError(f"Sección invertida en Z={z}")
+        return [(x, z, altura(x, z)+.015) for x in xs]
+
+    previa = fila(inicio)
+    desniveles = []
+    desde = inicio
+    for hasta in sorted({z for z, _ in oeste+este if inicio < z <= fin}):
+        n = math.ceil((hasta-desde)/.20)
+        for j in range(1, n+1):
+            actual = fila(desde+(hasta-desde)*j/n)
+            for i in range(len(actual)-1):
+                a, b, c, d = previa[i], actual[i], actual[i+1], previa[i+1]
+                for muestra in ((a,b), (b,c), (a,c), (a,b,c), (a,c,d)):
+                    x, z, y = (sum(t)/len(t) for t in zip(*muestra))
+                    desniveles.append(y-altura(x, z))
+            previa = actual
+        desde = hasta
+    minimo, maximo = min(desniveles), max(desniveles)
+    print(f"Major · {fin-inicio:.2f} m en Z · {len(desniveles)} muestras · "
+          f"pavimento sobre suelo {minimo*1000:.1f} a {maximo*1000:.1f} mm")
+    if minimo <= 0 or maximo > .03:
+        raise ValueError("Revisar el apoyo del pavimento de Major")
+    return inicio, fin, maximo
+
+
+def comprobar_huecos(f, altura, suplemento, reservas, fallos, major):
     """Prueba el paso entre la base elevada de cada abertura y la acera triangular."""
     nombre = f["code"]
     ancho = math.hypot(f["bx"]-f["ax"], f["bz"]-f["az"])
@@ -337,7 +387,10 @@ def comprobar_huecos(f, altura, suplemento, reservas, fallos):
         h = piso(x, d)
         # Major es plataforma única y Juan Carlos I conserva el terreno
         # horneado bajo cada puerta. Vilanova sí añade una faja de 1,15 m.
-        if nombre.startswith(("M", "JC")):
+        if nombre.startswith("M"):
+            inicio, fin, margen = major
+            return h + (margen if inicio <= f["az"]+uz*x-ux*d <= fin else 0)
+        if nombre.startswith(("JC", "PP")):
             return h
         t = x / ancho * pasos
         i = min(pasos-1, math.floor(t))
@@ -379,6 +432,42 @@ def comprobar_huecos(f, altura, suplemento, reservas, fallos):
             fallos.append(f"{etiqueta} margen sobre la acera de {reserva:.3f} m")
 
 
+def comprobar_avenidas(fichas, altura, fallos):
+    """Comprueba los datos que alimentan los módulos de VolumenesAvenidas."""
+    codigo = RUNTIME.with_name("VolumenesAvenidas.cs").read_text(encoding="utf-8")
+    seleccion = set(re.findall(r'case "(J[CV][A-Z0-9]+)"', codigo))
+    registro = {f["code"]: f for f in fichas}
+    if not seleccion:
+        fallos.append("No se encontraron volúmenes de avenida")
+    longitud = 0.0
+    for clave in sorted(seleccion):
+        if clave not in registro:
+            fallos.append(f"{clave} carece de ficha de fachada")
+            continue
+        f = registro[clave]
+        x, z = f["ax"], f["az"]
+        dx, dz = f["bx"] - x, f["bz"] - z
+        ancho = math.hypot(dx, dz)
+        ejes = f["axes"]
+        plantas = f["rows"].split()
+        if not ancho or not plantas or not ejes or ejes != sorted(set(ejes)):
+            fallos.append(f"{clave} tiene un ancho, unas plantas o unos ejes no válidos")
+            continue
+        if clave == "JV11" and len(ejes) != 3:
+            fallos.append("La celosía JV11 necesita tres ejes")
+        # Mismo origen que Alzado. Las ventanas se sitúan por encima del
+        # antepecho y deben caber por debajo del siguiente forjado.
+        suelo = altura(x + dx/2 + .42*dz/ancho, z + dz/2 - .42*dx/ancho)
+        paso = (f["roof"] - suelo - 3.48 - .298) / len(plantas)
+        if paso <= 1.65:
+            fallos.append(f"{clave} sin espacio para las ventanas, paso {paso:.2f} m")
+        bordes = [0] + [(a+b)/2 for a, b in zip(ejes, ejes[1:])] + [1]
+        if min(b-a for a, b in zip(bordes, bordes[1:])) * ancho <= .30:
+            fallos.append(f"{clave} sin espacio para los marcos")
+        longitud += ancho
+    print(f"Avenidas · {len(seleccion)} frentes · {longitud:.1f} m de alzado")
+
+
 def main():
     fichas = json.loads(REGISTRO.read_text(encoding="utf-8"))["frentes"]
     avenida = REGISTRO.with_name("FrentesAvenida.json")
@@ -390,9 +479,11 @@ def main():
             raise ValueError("Falta la malla de Git LFS. Ejecuta git lfs pull.")
         fallos = comprobar(datos, fichas, laterales, cubiertas, region)
     altura = terreno()
+    comprobar_avenidas(fichas, altura, fallos)
+    major = comprobar_major(fichas, altura)
     reservas = []
     for ficha in fichas:
-        comprobar_huecos(ficha, altura, suplemento, reservas, fallos)
+        comprobar_huecos(ficha, altura, suplemento, reservas, fallos, major)
     if reservas:
         margen, ejemplo = min(reservas)
         print(f"{len(reservas)} huecos · reserva mínima de {margen*1000:.1f} mm sobre la acera en {ejemplo}")

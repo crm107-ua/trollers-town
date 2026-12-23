@@ -40,8 +40,8 @@ namespace TT
             int central=places.spots.Count;
             // Keep existing spawn/pickup IDs stable when correcting the
             // walkable rim. Rehome only slots that intersect a new solid.
-            var plane=Array.Find(city.trees,p=>Mathf.Abs(p.x-2.56f)<1.9f && Mathf.Abs(p.z+27.91f)<1.9f);
-            PlazaSolids.Install(city.transform,plane.y);
+            PlazaSolids.Replantear(city);
+            PlazaSolids.Install(city.transform);
             Physics.SyncTransforms();
             for(int i=0;i<central;i++){
                 var site=places.spots[i];
@@ -51,10 +51,17 @@ namespace TT
                 for(int ring=1;ring<=45&&!moved;ring++)for(int k=0;k<32;k++){
                     float a=k*Mathf.PI/16;
                     var point=site+new Vector3(Mathf.Cos(a),0,Mathf.Sin(a))*(ring*.65f);
-                    if(Mathf.Abs(point.x)>7.2f || point.z> -3 || point.z< -36)continue;
+                    // Banda peatonal entre fachadas. El lado este se estrecha
+                    // al sur de Manuel Soler y el oeste al entrar en Major.
+                    float este=point.z< -20?10f:2.5f-.28f*point.z;
+                    float oeste=point.z< -27?-6.65f:-8.15f;
+                    if(point.x<oeste||point.x>este||point.z> -3||point.z< -34)continue;
                     // The single capsule only tests the destination. Also
                     // require a clear approach from a known outdoor anchor.
-                    if(Physics.Linecast(places.spots[1]+Vector3.up,point+Vector3.up,1) || !Add(point,true))continue;
+                    bool acceso=false;
+                    for(int ancla=1;ancla<7&&!acceso;ancla++)
+                        acceso=!Physics.Linecast(places.spots[ancla]+Vector3.up,point+Vector3.up,1);
+                    if(!acceso||!Add(point,true))continue;
                     places.spots[i]=places.spots[central];
                     places.spots.RemoveAt(central);
                     moved=true;

@@ -159,6 +159,14 @@ Shader "TT/FachadasIbi"
                 float3 axis=abs(n.y)>.96?float3(1,0,0):normalize(float3(-n.z,0,n.x));
                 float3 up=normalize(cross(axis,n));
                 float2 plane=float2(dot(p,axis),dot(p,up));
+                // Major, eje 352. Las juntas continúan al cambiar la normal
+                // del suelo y son independientes de las secciones de apoyo.
+                if(DETAIL_BATCH && kind==23)
+                {
+                    axis=float3(.98484,0,.17348);
+                    up=float3(-.17348,0,.98484);
+                    plane=float2(dot(p,axis),dot(p,up));
+                }
                 float d=distance(p,_WorldSpaceCameraPos);
                 float nearField=1-smoothstep(22,70,d);
                 float2 pixelSpan=fwidth(plane);
@@ -269,7 +277,7 @@ Shader "TT/FachadasIbi"
                         float gap=smoothstep(.0,.025,rim(frac(course)));
                         c*=(.73+.36*fleck(floor(course)))*lerp(1,.57+.43*gap,sharp);
                     }
-                    else if(kind==18 || kind==19 || kind==20)
+                    else if(kind==18 || kind==19 || kind==20 || kind==23)
                     {
                         // La escala está en metros, independiente del ancho de cada inmueble.
                         float2 at=plane*.54;
@@ -283,6 +291,7 @@ Shader "TT/FachadasIbi"
                         if(kind!=18)
                         {
                             float2 size=kind==19?float2(.26,.061):float2(.176,.176);
+                            if(kind==23)size=float2(.40,.30);
                             float2 atTile=plane/size;
                             if(kind==19)atTile.x+=floor(atTile.y)*.5;
                             float2 delta=(.5-abs(frac(atTile)-.5))*size;
@@ -293,7 +302,7 @@ Shader "TT/FachadasIbi"
                             c=lerp(c,kind==19?float3(.46,.31,.23):c*.35,join);
                             gloss+=.19*_IbiWeather.y;
                         }
-                        float nearEdge=1-smoothstep(0,.046,rim(uv));
+                        float nearEdge=kind==23?0:1-smoothstep(0,.046,rim(uv));
                         c*=1-.121*nearEdge-.087*_IbiWeather.y;
                     }
                     else if(kind==17)

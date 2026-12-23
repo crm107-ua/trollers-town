@@ -199,13 +199,19 @@ func distance(a, b point) float64 {
 func firingPosition(walls []byte, a, b point) (point, bool) {
 	torso := b
 	torso.Y += 1.32
-	for _, offset := range []float64{0, -1.5, 1.5} {
-		pos := a
-		pos.X += offset
-		eye := pos
-		eye.Y += 1.48
-		if clearSegment(walls, eye, torso, 0, 0) && (offset == 0 || clearRoute(walls, a, pos)) {
-			return pos, true
+	for radius := 0.; radius <= 8; radius += .5 {
+		for _, dir := range [][2]float64{{1, 0}, {-1, 0}, {0, 1}, {0, -1}, {.8, .6}, {-.8, .6}, {.8, -.6}, {-.8, -.6}} {
+			pos := a
+			pos.X += radius * dir[0]
+			pos.Z += radius * dir[1]
+			eye := pos
+			eye.Y += 1.48
+			if clearSegment(walls, eye, torso, 0, 0) && (radius == 0 || clearRoute(walls, a, pos)) {
+				return pos, true
+			}
+			if radius == 0 {
+				break
+			}
 		}
 	}
 	return point{}, false
@@ -218,9 +224,11 @@ func (w *pair) combat(walls []byte) error {
 		return errors.New("sin línea de tiro despejada en la plaza")
 	}
 	if dest != start {
-		for i := 1; i <= 3; i++ {
+		steps := int(math.Ceil(distance(start, dest) / .5))
+		for i := 1; i <= steps; i++ {
 			step := start
-			step.X += (dest.X - start.X) * float64(i) / 3
+			step.X += (dest.X - start.X) * float64(i) / float64(steps)
+			step.Z += (dest.Z - start.Z) * float64(i) / float64(steps)
 			if err := w.a.send(command{Op: "move", Life: w.p.Life, Actor: w.p.Actor, point: step, Yaw: w.p.Yaw}); err != nil {
 				return err
 			}
@@ -229,10 +237,10 @@ func (w *pair) combat(walls []byte) error {
 				return err
 			}
 			if distance(w.p.point, step) > .02 {
-				return errors.New("el servidor rechazó el desplazamiento lateral")
+				return errors.New("el servidor rechazó el desplazamiento")
 			}
 		}
-		fmt.Println("Obstáculo confirmado en el mapa · línea de tiro libre tras tres pasos")
+		fmt.Println("Obstáculo confirmado en el mapa · línea de tiro libre tras el desplazamiento")
 	}
 	p, q := w.p, w.q
 	if p.HP != 100 || q.HP != 100 || p.Gun != 2 || p.Ammo < 4 {

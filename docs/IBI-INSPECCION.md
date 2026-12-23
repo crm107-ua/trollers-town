@@ -1,4 +1,32 @@
-# Inspección en Paseo libre · 0.11.3
+# Inspección en Paseo libre
+
+## Comparación de aceras y arbolado
+
+Abre Viernes y elige **Paseo libre**. Pulsa **K** y luego **N** para la primera parada. **N** avanza, **Mayús + N** retrocede y **V** cambia la cámara. Si aparece el avatar, pasa a primera persona. Espera a que se cargue el detalle cercano. La ruta de **J** es independiente. Para probar una compilación local recién generada ejecuta `py -3 scripts/web.py --local --open`. El paquete publicado de la versión anterior carece de este recorrido.
+
+| N | Entorno | X, Z en metros | Giro | Qué comparar |
+|---|---|---|---|---|
+| 1 | Santa Rita | 179, 85 | 51° | Anchura junto a la esquina y copas frente a la plaza |
+| 2 | Camí del Cementeri | 906, 246 | 111° | Ensanche entre el bordillo y el seto. Comprobar el hueco del primer árbol |
+| 3 | Ourense y Primavera | −389, 1011 | 170° | Curva junto al parque, postes y árboles |
+| 4 | Xixona | 171, 480 | 28° | Cuatro árboles al otro lado del paso de peatones |
+| 5 | Avinguda de la Província | −537, 641 | 144° | Interrupciones de las aceras, arbolado de la mediana y farolas |
+| 6 | Major | 1, −66 | 230° | Plataforma compartida, entrada y miradores del 36 |
+| 7 | Joaquín Vilanova | 311, −218 | 157° | Árboles junto a los pasos. Los postes dobles conservan su aproximación previa |
+
+### Fuentes y límites
+
+La [digitalización](../Trollers%20Town/Tools/Cartografia/aceras.py) conserva centros, escalas y píxeles de las imágenes del [PNOA Máxima Actualidad del IGN](https://pnoa.ign.es/web/portal/pnoa-imagen/ortofotos-pnoa-maxima-actualidad). Se usó el [WMS del IGN](https://www.ign.es/wms-inspire/pnoa-ma?SERVICE=WMS&VERSION=1.3.0&REQUEST=GetCapabilities) con OI.OrthoimageCoverage en EPSG 4326 y origen de píxel arriba a la izquierda. OI.MosaicElement fecha los centros de las vistas 2 a 5 en mayo de 2024 y los demás en junio de 2024. Las fotos no se incorporan al juego.
+
+Las doce franjas de las paradas 1 a 5 suman 606,9 m por la media de sus dos bordes. Los huecos bajo sombra, la anchura del bordillo, las losetas y los alcorques son interpretaciones. Se conserva el suelo de colisión, de modo que no se han medido ni modificado escalones físicos. La parada 6 corresponde a la [intervención de Major](IBI-MAJOR.md).
+
+Se anotaron 62 copas y cuatro árboles de [OpenStreetMap](https://www.openstreetmap.org/node/9993746333), nodos 9993746333 a 9993746336, © OpenStreetMap contributors, [ODbL](https://www.openstreetmap.org/copyright). En las inmediaciones de cada posición se retiran los árboles decorativos de hilera y calle a menos de 3 m. Si hay un árbol del modelo base a menos de 2 m se conserva y no se añade otro. Nueve sombras permiten estimar posibles postes en Ourense y la avenida. La posición del pie, el tipo de luminaria y su altura requieren comprobación en tierra.
+
+Los árboles y las farolas del modelo base con colisión siguen presentes. La comparación no acredita el conjunto del municipio. Para trasladar estos obstáculos hacen falta coordenadas verificadas y actualizar las colisiones de cliente y servidor. Una ortofoto antigua o una calle sin nodos de OSM no permite concluir que carezca de farolas o vegetación.
+
+El ensayo `py -3 -B "Trollers Town/Tools/Cartografia/aceras.py"` comprueba la geometría de cada sección y la correspondencia del JSON con las lecturas originales. La opción `--osm archivo.json` regenera el recurso a partir de una extracción de la API de OSM. Para cambiar los nodos de referencia hay que revisar también las coordenadas de control del script.
+
+## Recorrido general
 
 **J** avanza. **Mayús + J** retrocede. **K** lleva al mirador norte y reinicia el índice. Para empezar por las ermitas, pulsa **K** y luego **Mayús + J**. Desde luz automática, **U** pasa a atardecer y otra pulsación a noche. Los cambios de hora en el paseo son locales.
 
@@ -17,7 +45,7 @@
 | 11 | Major · Farmacia Olivares | 1.05 | -67.31 | 146° | -9° |
 | 12 | Major · Inmobiliaria Guillem | -1.88 | -58.56 | 23° | -6° |
 | 13 | Major · Boca Pizza | -2.51 | -49.33 | -153° | -18° |
-| 14 | La Palla · Pastelería Rico | -2.57 | -26.83 | -127° | -8° |
+| 14 | La Palla · Pastelería Rico | -4.60 | -25.7 | -127° | -8° |
 | 15 | La Palla · Hotel Plata | -15.55 | 16.3 | 23° | -19° |
 | 16 | Sant Roc · Hotel Plata | -16.29 | 29.24 | 15° | -18° |
 | 17 | Iglesia · Escalinata | 85.82 | -204.03 | 81° | -11° |

@@ -219,7 +219,7 @@ Shader "Trollers/Ibi/Placa"
                         height=.0045*b.g+.0027*a.g-.0008*pore-.001*grit;
                         gloss=.24+damp*.37;
                         // Thin joints between stones of the elliptical basin.
-                        float2 q=(p.xz-float2(3,-18))*float2(1,1.3624);
+                        float2 q=(p.xz-float2(4.45,-31.44))*float2(1,1.3624);
                         if(length(q)>1.65 && length(q)<2.57){
                             float joint=abs(frac(atan2(q.y,q.x)*3.8197186+.5)-.5);
                             float cut=reliefEdge(joint,.006);
@@ -263,6 +263,7 @@ Shader "Trollers/Ibi/Placa"
                     else if(kind==78)
                     {
                         float slot=floor(i.uv.x*16);
+                        if(slot==8 && p.y>3.1 && p.y<4.1)glow+=float3(1,.79,.53)*smoothstep(.2,.72,_IbiWeather.z);
                         bool timber=slot>=5 && slot<=7;
                         float2 grainUV=float2((p.x+p.z)*2.6,p.y*.19);
                         float grain=mineral(grainUV+a.r*.086).g;
@@ -301,7 +302,7 @@ Shader "Trollers/Ibi/Placa"
                         if(centro)q=float2(dot(q,float2(.89,.456)),dot(q,float2(-.456,.89)));
                         bool palla=plaza && abs(q.x)<16 && abs(q.y)<36;
                         if(palla) q=float2(dot(q,float2(.985,.172)),dot(q,float2(-.172,.985)));
-                        float2 sz=centro?float2(.154,.104):palla?float2(1.17,.515):plaza?float2(.86,.43):walk?float2(.375,.375):float2(.239,.139);
+                        float2 sz=centro?float2(.154,.104):palla?float2(.82,.41):plaza?float2(.86,.43):walk?float2(.375,.375):float2(.239,.139);
                         // Evaluate the physical pixel footprint BEFORE staggering
                         // rows. Derivatives across the half-block offset otherwise
                         // remove every second pixel of the horizontal joint.
@@ -338,15 +339,31 @@ Shader "Trollers/Ibi/Placa"
                         float3 stone=plaza?float3(.48,.419,.348):walk?float3(.24,.212,.176):float3(.348,.282,.213);
                         if(palla){
                             stone=lerp(float3(.264,.291,.312),float3(.397,.419,.443),.39+.34*heat);
-                            float lane=abs(abs(q.x)-4.21);
-                            float inset=1-smoothstep(.18,.196,lane);
-                            stone=lerp(stone,float3(.11,.132,.148),inset);
-                            float2 ellipse=(p.xz-float2(3,-18))*float2(1,1.3624);
+                            // Piezas oscuras aisladas en la retícula de granito.
+                            float2 offset=abs(frac(q/1.64+.5)-.5)*1.64;
+                            float inset=1-smoothstep(.065,.083,max(offset.x,offset.y));
+                            stone=lerp(stone,float3(.065,.074,.082),inset*fine);
+                            // La tarima une la fuente y el plátano. Las tablas
+                            // siguen la rasante y sustituyen las juntas del granito.
+                            float2 delta=p.xz-float2(2.56,-27.91);
+                            float2 tramo=float2(1.89,-3.53);
+                            float radio=length(delta-tramo*saturate(dot(delta,tramo)/dot(tramo,tramo)));
+                            float jardinSur=distance(p.xz,float2(-5.85,15.55));
+                            float deck=1-min(smoothstep(3.21,3.26,radio),smoothstep(2.62,2.66,jardinSur));
+                            float plank=floor(q.x*8);
+                            float joint=smoothstep(.0,.046,abs(frac(q.x*8)-.5));
+                            float3 timberDeck=float3(.112,.070,.051)*(.72+.39*seed2(float2(plank,9)));
+                            stone=lerp(stone,timberDeck*(.47+.53*joint),deck);
+                            mortar*=1-deck;
+                            ramp*=1-deck;
+                            stoneSlope*=1-deck;
+                            float2 ellipse=(p.xz-float2(4.45,-31.44))*float2(1,1.3624);
                             float rim=length(ellipse);
                             float band=1-smoothstep(.15,.16,abs(rim-2.565));
                             stone=lerp(stone,float3(.206,.224,.241),band);
                             wet=(1-smoothstep(2.2,3.54,rim+age*1.48))*.85;
                             ao*=.52+.48*smoothstep(2.36,2.77,rim);
+                            ao*=.57+.43*smoothstep(1.82,2.48,jardinSur);
                             ao*=.72+.28*smoothstep(.9,3.85,distance(p.xz,float2(2.56,-27.91)));
                         }
                         if(centro)stone=lerp(float3(.092,.087,.089),float3(.172,.171,.178),.19+.56*heat);

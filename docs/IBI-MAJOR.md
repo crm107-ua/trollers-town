@@ -62,10 +62,10 @@ Las medidas son del modelo en metros. Se indica el ancho de la arista, la difere
 | --- | --- | ---: | ---: | ---: | --- | --- |
 | Izquierda | [M33](https://ovc.catastro.meh.es/OVCServWeb/OVCWcfLibres/OVCFotoFachada.svc/RecuperarFotoFachadaGet?ReferenciaCatastral=1182409YH1718S) | 9.36 | 13.3 | 4 | `#E6DDC5` | Frente de tres bandas. El mirador cerrado lateral requiere ajuste de vuelo. |
 | Izquierda | [M35](https://ovc.catastro.meh.es/OVCServWeb/OVCWcfLibres/OVCFotoFachada.svc/RecuperarFotoFachadaGet?ReferenciaCatastral=1182408YH1718S) | 7.30 | 13.1 | 4 | `#EBE5D9` | Acceso residencial y escaparate con anuncios de la inmobiliaria. |
-| Izquierda | [M37](https://ovc.catastro.meh.es/OVCServWeb/OVCWcfLibres/OVCFotoFachada.svc/RecuperarFotoFachadaGet?ReferenciaCatastral=1182407YH1718S) | 12.63 | 13.0 | 4 | `#CB7B66` | Esquina salmón, tres ejes con balcón corrido y dos ventanas enrejadas. |
-| Derecha | [M36](https://ovc.catastro.meh.es/OVCServWeb/OVCWcfLibres/OVCFotoFachada.svc/RecuperarFotoFachadaGet?ReferenciaCatastral=1183009YH1718S) | 3.84 | 18.6 | 5 | `#B96843` | Caravista con recercado blanco y cuatro filas de miradores con persianas. |
+| Izquierda | [M37](https://ovc.catastro.meh.es/OVCServWeb/OVCWcfLibres/OVCFotoFachada.svc/RecuperarFotoFachadaGet?ReferenciaCatastral=1182407YH1718S) | 12.63 | 13.0 | 4 | `#CB7B66` | Esquina salmón, cuatro ejes superiores con balcón corrido en tres y dos ventanas enrejadas. |
+| Derecha | [M36](https://ovc.catastro.meh.es/OVCServWeb/OVCWcfLibres/OVCFotoFachada.svc/RecuperarFotoFachadaGet?ReferenciaCatastral=1183009YH1718S) | 3.84 | 18.6 | 5 | `#B96843` | Caravista con recercado blanco y cuatro plantas en un solo cuerpo con persianas. |
 | Derecha | [M38](https://ovc.catastro.meh.es/OVCServWeb/OVCWcfLibres/OVCFotoFachada.svc/RecuperarFotoFachadaGet?ReferenciaCatastral=1183010YH1718S) | 3.97 | 12.6 | 3 | `#F2EFE8` | Blanco con balcones y portón completo de garaje. |
-| Derecha | [M40](https://ovc.catastro.meh.es/OVCServWeb/OVCWcfLibres/OVCFotoFachada.svc/RecuperarFotoFachadaGet?ReferenciaCatastral=1183011YH1718S) | 6.90 | 12.5 | 3 | `#CA693E` | Terracota intenso, balcón central con forja, puerta entre persianas. |
+| Derecha | [M40](https://ovc.catastro.meh.es/OVCServWeb/OVCWcfLibres/OVCFotoFachada.svc/RecuperarFotoFachadaGet?ReferenciaCatastral=1183011YH1718S) | 6.90 | 12.5 | 3 | `#CA693E` | Terracota intenso, balcón con forja desplazado a la izquierda, puerta entre persianas. |
 | Derecha | [M42](https://ovc.catastro.meh.es/OVCServWeb/OVCWcfLibres/OVCFotoFachada.svc/RecuperarFotoFachadaGet?ReferenciaCatastral=1183012YH1718S) | 4.47 | 11.9 | 3 | `#EAC366` | Amarillo, tablones de madera y rótulo en el balcón corrido. |
 | Derecha | [M44](https://ovc.catastro.meh.es/OVCServWeb/OVCWcfLibres/OVCFotoFachada.svc/RecuperarFotoFachadaGet?ReferenciaCatastral=1183013YH1718S) | 3.34 | 9.5 | 3 | `#EEE1CF` | Frente estrecho, bajo salmón, cancela y balcón con persiana. |
 | Derecha | [MPR20](https://ovc.catastro.meh.es/OVCServWeb/OVCWcfLibres/OVCFotoFachada.svc/RecuperarFotoFachadaGet?ReferenciaCatastral=1183016YH1718S) | 5.19 | 9.6 | 3 | `#CCBBA3` | La Palla 20. Carpintería verde, toldo claro y eje de balcones. |
@@ -84,6 +84,21 @@ Las medidas son del modelo en metros. Se indica el ancho de la arista, la difere
 El fichero de direcciones da puntos para Major 14, 28, 30, 32, 34, 46 y 48 sin un frente correspondiente en la capa de edificios empleada. No se ha prolongado la fachada del vecino para disimular esos huecos. La existencia de una dirección no acredita que el solar esté edificado. Hay que levantar cada límite y verificar la situación actual. Entre los números 29 y 33 queda un paño con adscripción de portal incierta. Tampoco se ha asignado negocio al 20 con una inscripción antigua ni se han extrapolado los rótulos incompletos del 22 y del 37.
 
 Revisar el encuentro de los números 17 y 18 con las calles laterales, la forma del saliente del 33, los rebajes, el mobiliario y la continuidad visual en las dos entradas de la plaza. La verificación de malla no comprueba el estado actual de las fachadas. Para continuar, edita [FrentesIbi.json](../Trollers%20Town/Assets/Trollers/Resources/FrentesIbi.json) y ejecuta `python3 -B verificar_frentes.py` desde [Tools/Cartografia](../Trollers%20Town/Tools/Cartografia). El ensayo comprueba las capas opaca y luminosa de cada lote, las alturas de alero y el margen de los huecos sobre la rasante.
+
+## Miradores y plataforma de 2-0352-05 · en revisión
+
+Se cotejaron nueve frentes en panoramas de noviembre de 2018. Izquierda y derecha se leen mirando cada fachada desde la calle. Las cotas superiores y las alineaciones siguen en la ficha catastral. En `FrentesIbi.cs`, `PisosMajor` sustituye la repetición de filas de la ficha para estos nueve alzados. Los ejes de planta baja se conservan.
+
+- [Major 33](https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=38.6260019,-0.575963&heading=148&pitch=48&fov=90). Mirador derecho de tres plantas con paños de ladrillo. A la izquierda, balcón corrido, dos balcones independientes y dos vuelos menores.
+- [Acera de los pares](https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=38.6260019,-0.575963&heading=281&pitch=48&fov=90). El 36 vuela en todo el ancho. El 38 lleva barandilla de terraza y un balcón superior más corto. En el 40 hay tres huecos de cámara. El 42 tiene rejas altas a ras de fachada y el 44 una ventana pequeña.
+- [Major 35 y 37](https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=38.625916,-0.5759833&heading=145&pitch=34&fov=90). En el 35 solo vuela el lado izquierdo. En el 37 el balcón inferior abarca los tres ejes derechos. Falta cotejar la vuelta de la esquina.
+- [Rico](https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=38.6256584,-0.5760444&heading=353&pitch=23&fov=90). Entresuelo retranqueado respecto al vuelo y tres plantas con balcones a la izquierda del cuerpo de ladrillo.
+
+Los vuelos de 61 cm en M33, 76 cm en M36 y 96 cm en MPR19, las proporciones, materiales y carpinterías son estimaciones visuales. Se mantienen los huecos sin huella, la rasante y la colisión. M29 y MPR20 siguen pendientes de esta revisión. Las referencias históricas no acreditan el estado actual.
+
+La plataforma cubre la parte con alineaciones a ambos lados, de Z −70,97 a −35,82 (35,15 m de proyección sur). El borde se interpola entre M29 y M33 y entre M44 y MPR20. La cenefa, el color y las losas de 40 × 30 cm orientadas con el eje 352 son propuestas sin medición. No se han añadido huellas, bordillos ni colisiones. Queda fuera el último acceso al Trinquet.
+
+El ensayo de [frentes](../Trollers%20Town/Tools/Cartografia/verificar_frentes.py) reconstruye las secciones sobre el terreno horneado y muestrea aristas y centros de triángulos. La reserva de los umbrales de Major descuenta el máximo observado en ese intervalo. Falta comparar en Unity las [paradas 11 a 14](IBI-INSPECCION.md) con la misma luz y comprobar el coste de generar la malla en WebGL.
 
 ## Incidencias de rasante y secuencia de corrección
 

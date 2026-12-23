@@ -40,6 +40,7 @@ namespace TT
         bool phone,started,third,walk,back,settled,endingBonus,skipLook;
         float pitch,yaw,floorSpeed,gait,stepDelay,invTimer,toastTime,serviceTime,totalTime,glitch;
         int puntoCentro=-1;
+        int puntoAcera=-1;
         int role,walkStep,credits,readDecree;
         string seedField="2712",toast="",prompt="",service="";
         Vector3 safe;
@@ -195,7 +196,7 @@ namespace TT
             shadows=null; cargo=null;n=null;avatar=null;lamp.enabled=false;
             phone=started=third=back=running=busy=settled=endingBonus=false;
             service=toast=prompt="";toastTime=stepDelay=totalTime=serviceTime=floorSpeed=gait=invTimer=glitch=0;
-            puntoCentro=-1;walkStep=credits=0;mapTab=0;
+            puntoAcera=puntoCentro=-1;walkStep=credits=0;mapTab=0;
         }
         public void Title()
         {
@@ -222,7 +223,7 @@ namespace TT
             Physics.SyncTransforms();
             gente=new Pedestrians(this,run,seed);
             Resume();
-            Say(walk?"Paseo libre   ·   J / Mayús J  Recorrer Ibi   /   K  Mirador   /   Tab  Mapa":"Viernes, 20:00. El reloj arranca al salir de la plaza. Tab abre tu móvil.");
+            Say(walk?"Paseo libre   ·   J  Recorrer Ibi   /   N  Aceras   /   K  Mirador   /   Tab  Mapa":"Viernes, 20:00. El reloj arranca al salir de la plaza. Tab abre tu móvil.");
             UpdateRoute(); Sky(0);
         }
         public void Warp(Vector3 position,float yaw=0)
@@ -365,7 +366,25 @@ namespace TT
             if(encounter!=null&&encounter.online&&encounter.hp<=0){
                 CombatTick(dt);Sky(n.minutes);RefreshRadar(dt);return;
             }
+            if(walk && !phone && encounter==null && myState==null && Down(Key.N)){
+                bool volver=Held(Key.LeftShift)||Held(Key.RightShift);
+                puntoAcera=volver?(Mathf.Max(0,puntoAcera)+6)%7:(puntoAcera+1)%7;
+                var (x,z,angulo,nombre)=puntoAcera switch {
+                    0=>(179f,85f,51f,"Centro"),
+                    1=>(906f,246f,111f,"Rotonda este"),
+                    2=>(-389f,1011f,170f,"Cruce oeste"),
+                    3=>(171f,480f,28f,"Arbolado sur"),
+                    4=>(-537f,641f,144f,"Avenida"),
+                    5=>(1f,-66f,230f,"Major"),
+                    _=>(311f,-218f,157f,"Vilanova")
+                };
+                var vista=new Vector3(x,0,z);
+                vista.y=Town.Ground(vista)+.12f;
+                Warp(vista,angulo);
+                Say($"Aceras {puntoAcera+1}/7 · {nombre}   /   N · Siguiente   Mayús N · Anterior");
+            }
             if(walk && !phone && encounter==null && myState==null && (Down(Key.J)||Down(Key.K))){
+                if(Down(Key.K))puntoAcera=-1;
                 // J recorre el sector en orden. K deja la iglesia como próxima parada.
                 const int paradas=36;
                 bool volver=Held(Key.LeftShift)||Held(Key.RightShift);
@@ -387,7 +406,7 @@ namespace TT
                     case 10:view=new Vector3(1.05f,0,-67.31f);angle=146;tilt=-9;place="Major   ·   Farmacia Olivares";break;
                     case 11:view=new Vector3(-1.88f,0,-58.56f);angle=23;tilt=-6;place="Major   ·   Inmobiliaria Guillem";break;
                     case 12:view=new Vector3(-2.51f,0,-49.33f);angle=-153;tilt=-18;place="Major   ·   Boca Pizza";break;
-                    case 13:view=new Vector3(-2.57f,0,-26.83f);angle=-127;tilt=-8;place="La Palla   ·   Pastelería Rico";break;
+                    case 13:view=new Vector3(-4.60f,0,-25.7f);angle=-127;tilt=-8;place="La Palla   ·   Pastelería Rico";break;
                     case 14:view=new Vector3(-15.55f,0,16.3f);angle=23;tilt=-19;place="La Palla   ·   Hotel Plata";break;
                     case 15:view=new Vector3(-16.29f,0,29.24f);angle=15;tilt=-18;place="Sant Roc   ·   Hotel Plata";break;
                     case 16:view=new Vector3(85.82f,0,-204.03f);angle=81f;tilt=-11f;place="Iglesia   ·   Escalinata";break;

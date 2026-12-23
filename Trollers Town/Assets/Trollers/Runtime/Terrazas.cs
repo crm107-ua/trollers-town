@@ -5,38 +5,40 @@ namespace TT
 {
     public sealed partial class Breeze
     {
-        // Approximate dimensions from the public views of the southern end
+        // Approximate dimensions from the public views of the northern end
         // of La Palla. Keep the existing walkable perimeter and centre lines.
-        void Newsstand(float altitude)
+        void Newsstand()
         {
-            var p=V(8.7f,altitude,-23.1f);
-            var q=Quaternion.LookRotation(V(.47f,0,-.88f));
+            var p=PlazaSolids.Pie(PlazaSolids.QuioscoX,PlazaSolids.QuioscoZ);
+            var q=Quaternion.Euler(0,PlazaSolids.Giro,0);
             var batch=new Batch(this,"La Palla · Quiosc i terrassa",fittings,false);
             var s=new Furniture(batch,p,q);
             s.Block(14,0,.043f,0,3.04f,.16f,2.31f);
-            s.Block(7,0,.57f,0,2.93f,.96f,2.14f);
+            s.Block(15,0,.57f,0,2.93f,.96f,2.14f);
+            s.Block(4,0,2.387f,0,3.04f,.33f,2.19f);
             s.Block(14,0,1.695f,0,2.74f,1.31f,2.01f);
             for(int i=-1;i<=1;i+=2){
                 for(int j=-1;j<=1;j+=2){
                     s.Block(0,i*1.41f,1.29f,j*1.01f,.126f,2.58f,.126f);
                     s.Block(1,i*1.41f,2.246f,j*1.01f,.169f,.058f,.169f);
-                    s.Block(6,i*1.41f,.18f,j*1.01f,.163f,.25f,.163f);
+                    s.Block(15,i*1.41f,.18f,j*1.01f,.163f,.25f,.163f);
                 }
                 for(int j=0;j<23;j++){
                     float y=1.09f+.051f*j;
-                    s.Block(1,i*1.388f,y,0,.036f,.048f,1.933f);
+                    s.Block(6,i*1.388f,y,0,.036f,.048f,1.933f);
                     s.Block(j%9==0?1:6,0,y,i*1.028f,2.72f,.048f,.046f);
                 }
-                s.Block(7,0,2.393f,i*1.062f,3.13f,.318f,.145f);
-                s.Block(1,0,2.415f,i*1.142f,2.69f,.243f,.018f);
+                s.Block(4,0,2.393f,i*1.062f,3.13f,.318f,.145f);
+                s.Block(12,0,2.415f,i*1.142f,2.69f,.243f,.018f);
                 s.Block(0,i*1.5f,2.389f,0,.14f,.326f,2.31f);
                 s.Block(2,i*1.43f,1.037f,0,.44f,.055f,2.34f);
                 s.Block(7,i*1.43f,.986f,0,.41f,.059f,2.33f);
                 s.Block(6,0,1.018f,i*1.13f,3.16f,.091f,.42f);
                 s.Block(2,0,1.065f,i*1.13f,3.17f,.019f,.45f);
-                for(int j=-14;j<=14;j++)s.Block(j%3==0?6:1,.096f*j,.56f,1.081f*i,.007f,.84f,.012f);
+                for(int j=-14;j<=14;j++)
+                    s.Block(13,.096f*j,.56f,1.078f*i,.012f,.83f,.017f);
             }
-            Inscription("C E R V E C E R I A    A N T I C",s.At(0,2.418f,-1.161f),q,.143f,"EBDBC4");
+            Inscription("Q U I O S C O    A N T I C",s.At(0,2.418f,-1.161f),q,.143f,"6B3E29");
             s.Block(7,0,2.567f,0,3.78f,.11f,3.05f);
             s.Block(2,0,2.655f,0,3.76f,.155f,3.04f);
             s.Block(15,0,2.76f,0,3.85f,.067f,3.1f);
@@ -71,10 +73,10 @@ namespace TT
                 barrel.Ring(14,.958f,.263f,.031f,18);
                 TableTop(barrel,7,.98f,.257f);
             }
-            PlazaSolids.Install(root,altitude);
-            // Recessed cafe seating, on the outside edge of the plaza.
-            CafeTable(batch,s.At(2.48f,0,0),q);
-            CafeTable(batch,s.At(-2.51f,0,.18f),q*Quaternion.Euler(0,43,0));
+            PlazaSolids.Install(root);
+            // Dos mesas contra el escaparate de Rico, fuera del eje de Major.
+            CafeTable(batch,PlazaSolids.Pie(-7.09f,-29.1f),q);
+            CafeTable(batch,PlazaSolids.Pie(-6.60f,-31.6f),q);
             s.Flush();
         }
 

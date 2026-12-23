@@ -40,6 +40,7 @@ namespace TT
         Camera eye;
         Vector2 anchor=Vector2.positiveInfinity;
         int made;
+        AcerasIbi.Zona[] aceras;
 
         public static void Install(BakedTown city,Camera cam)
         {
@@ -59,6 +60,7 @@ namespace TT
         void Index(BakedTown city,Camera cam)
         {
             eye=cam;
+            aceras=AcerasIbi.Leer();
             finish=new Material(city.windows){name="Ibi · Equipamiento de calle"};
             finish.DisableKeyword("_EMISSION");finish.SetColor("_EmissionColor",Color.black);
             finish.SetFloat("_Smoothness",.22f);
@@ -113,6 +115,11 @@ namespace TT
                 if(Surface(p-side*.81f,out var curb)!=26)continue;
                 p=hit.point;
                 if(Protected(p))return false;
+                // No superponer macetas, armarios o bicicletas de relleno.
+                var punto=new Vector2(p.x,p.z);
+                foreach(var zona in aceras)
+                    foreach(var banda in zona.bandas)
+                        if(banda.Contiene(punto))return true;
                 int style=s.id%14;
                 float half=style==2?.91f:style==8?.64f:style==11?.52f:.34f;
                 var along=Vector3.Cross(Vector3.up,side);

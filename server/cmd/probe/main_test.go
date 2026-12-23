@@ -32,12 +32,16 @@ func TestFiringPosition(t *testing.T) {
 		if !ok || !clearRoute(walls, a, pos) {
 			t.Fatalf("aparición %d sin posición segura", i)
 		}
-		// Seed 267895948 places players at sites 2 and 6 on opposite sides of the post.
-		if i == 2 && pos == a {
-			t.Fatal("la visual cruza el obstáculo de la plaza")
+		eye, torso := a, b
+		eye.Y += 1.48
+		torso.Y += 1.32
+		if (pos == a) != clearSegment(walls, eye, torso, 0, 0) {
+			t.Errorf("desplazamiento incorrecto en la aparición %d", i)
 		}
-		if i != 2 && pos != a {
-			t.Errorf("paso innecesario en la aparición %d", i)
+		eye = pos
+		eye.Y += 1.48
+		if !clearSegment(walls, eye, torso, 0, 0) {
+			t.Fatalf("tiro obstruido desde %v", pos)
 		}
 	}
 }

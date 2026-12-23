@@ -2,6 +2,12 @@
 
 El recorrido del eje 309 enlaza 15 tramos del [plan de Ibi](IBI-PLAN.md). El origen junto a les Eres está en **38.62672826, −0.57272965**. El final en el extremo industrial está en **38.63188311, −0.57122080**. Los impares quedan al oeste, a la izquierda según se sube. El **Ayuntamiento** corresponde al edificio 4173 de les Eres, 48. El número 1 de la avenida es una vivienda distinta.
 
+## Volúmenes en revisión
+
+En junio de 2025, las vistas de [Vilanova 9 y 11](https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=38.6274292,-0.5723951&heading=291&pitch=13) muestran dos terrazas que dejan libre el eje del portal y una fachada blanca con celosía. [Entre el 17 y el 21](https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=38.6279777,-0.5721134&heading=292&pitch=13) los paños centrales avanzan entre las terrazas y [el 23](https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=38.6281159,-0.5719993&heading=296&pitch=19) cambia a terrazas corridas. Se han ajustado también el vuelo del 2 y los dos balcones con terraza superior del 10.
+
+Los ocho alzados suman 92,0 m. [El generador compartido](IBI-FRENTES-AVENIDA.md) conserva el cuerpo de fondo, incluido el último nivel del 10. Pendientes el fondo real de las terrazas, la curva de la esquina del 23 y las posiciones exactas de los toldos.
+
 ## Recorrido y desnivel
 
 Los [perfiles del inventario](ibi_progress.json) proporcionan las cotas del [MDT05 del IGN](https://servicios.idee.es/wcs-inspire/mdt?SERVICE=WCS&VERSION=2.0.1&REQUEST=GetCapabilities). Las pendientes son medias de cada tramo. La columna de juego estima la variación de altura sobre la triangulación de origen de Unity. La aproximación del terreno se separa mucho del perfil geográfico en la parte norte. Allí no debe darse por verificada la pendiente real. La salida de cada fila reutiliza el punto final de la anterior.

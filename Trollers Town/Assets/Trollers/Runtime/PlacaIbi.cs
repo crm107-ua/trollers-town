@@ -127,6 +127,7 @@ namespace TT
                 // Identify the exact placement scale from each baked tree's
                 // narrow collision box. Tree positions and collisions stay put.
                 foreach(var box in city.GetComponentsInChildren<BoxCollider>(true)){
+                    if(!box.gameObject.activeSelf)continue;
                     contacts.Fixture(box);
                     RegisterStreetDetail(box);
                     var s=box.size;
@@ -401,14 +402,15 @@ namespace TT
                     renderer.lightProbeUsage=LightProbeUsage.Off;
                     treePool.Add(tr);poolFilters.Add(filter);
                 }
-                bool hero=PlaneTree(tree);
+                bool sur=PlazaSolids.DelHotel(tree);
+                bool hero=PlaneTree(tree)||sur;
                 if(!scaleAt.TryGetValue(new Vector3(tree.x,0,tree.z),out float size))size=1.12f;
                 float seed=Cell(Mathf.RoundToInt(tree.x*11),Mathf.RoundToInt(tree.z*11),81);
-                int key=hero?0:seed<.78f?1+(int)(seed*5.12f):5+(seed>.89f?1:0);
+                int key=hero?0:PlazaSolids.EnFila(tree)?1+(int)(seed*3):seed<.78f?1+(int)(seed*5.12f):5+(seed>.89f?1:0);
                 var t=treePool[i];
                 t.localPosition=tree;
                 t.localRotation=Quaternion.AngleAxis(seed*360,Up);
-                t.localScale=Vector3.one*(hero?1:size);
+                t.localScale=Vector3.one*(sur?.70f:hero?1:PlazaSolids.EnFila(tree)?1.21f:size);
                 int family=key>=5?2:(key==3||key==4)?1:0;
                 if(currentSpecies[i]!=family){
                     foliagePool[i].sharedMaterials=species[family];
@@ -503,16 +505,18 @@ namespace TT
             fittings=Finish(78,strip,true);
             fittings.name="La Palla · Madera, chapa y hierro";
             foreach(var tree in trees) if(PlaneTree(tree)){
-                GraniteAndIron(tree.y);
+                GraniteAndIron();
                 TreeBench(tree);
-                Newsstand(tree.y);
+                TreeBench(PlazaSolids.Jardin,true);
+                ColumnasPalla();
+                Newsstand();
                 break;
             }
         }
 
         // Fitted grilles, twin inspection covers and free-standing granite
         // seats in the local paving frame. The exact offsets are estimates.
-        void GraniteAndIron(float y)
+        void GraniteAndIron()
         {
             string[] tones={"1D2225","3B4244","555C5E","70777B","4F4540","6B655F","858887","A0A3A1",
                 "565B61","6C7176","80888E","99A3A7","ADB5B7","B5BBBC","C1C3C4","C6CBCE"};
@@ -520,31 +524,36 @@ namespace TT
             for(int j=0;j<N;j++)strip.SetPixel(j,0,Hex(tones[j]));
             strip.Apply(false,true);
             var material=Finish(76,strip,true);
-            var orient=Quaternion.Euler(0,-9.91f,0);
+            var orient=Quaternion.Euler(0,-9.31f,0);
+            // Entarimado en L con un hueco de tierra para el tronco y banco
+            // perpendicular al paso. El pie y la caja comparten el mismo giro.
+            var madera=new Batch(this,"La Palla · listones y alcorques",fittings,false);
+            var chapa=new Batch(this,"La Palla · chapa perforada",material,false);
             foreach(var t in trees){
-                if(PlaneTree(t) || Mathf.Abs(t.x)>11 || t.z< -33 || t.z>20)continue;
-                if(!scaleAt.TryGetValue(new Vector3(t.x,0,t.z),out float size))size=1.12f;
-                float r=Mathf.Max(.76f,size*.752f);
-                var g=new Furniture(this,"La Palla · Alcorque",material,t,orient);
-                g.Block(0,0,.048f,0,2*r,.034f,2*r);
-                for(int sign=-1;sign<=1;sign+=2){
-                    g.Block(9,sign*(r+.062f),.035f,0,.125f,.079f,2*r+.25f);
-                    g.Block(9,0,.035f,sign*(r+.062f),2*r,.079f,.125f);
-                    g.Block(3,sign*(r-.024f),.068f,0,.049f,.021f,2*r);
-                    g.Block(3,0,.068f,sign*(r-.024f),2*r-.094f,.021f,.049f);
-                    g.Block(2,sign*.314f,.068f,0,.028f,.018f,.657f);
-                    g.Block(2,0,.068f,sign*.314f,.64f,.018f,.029f);
-                    g.Block(2,0,.066f,sign*(r*.69f),2*r-.084f,.011f,.027f);
+                if(!PlazaSolids.EnFila(t))continue;
+                var giro=Quaternion.Euler(0,-9.31f,0);
+                var baseArbol=new Furniture(madera,t,giro);
+                baseArbol.Block(0,.49f,.011f,.24f,2.38f,.046f,2.24f);
+                for(int j=0;j<20;j++){
+                    bool hueco=j<10;
+                    baseArbol.Block(j%4==0?6:7,-.64f+.119f*j,.042f,hueco?.99f:.24f,
+                        .113f,.018f,hueco?.74f:2.23f);
                 }
-                for(int j=-14;j<=14;j++){
-                    float x=j*(r-.073f)/14;
-                    if(Mathf.Abs(x)>.31f)g.Block(2,x,.071f,0,.029f,.014f,2*r-.096f);
-                    else for(int sign=-1;sign<=1;sign+=2)
-                        g.Block(2,x,.071f,sign*(r+.273f)*.5f,.029f,.014f,r-.368f);
+                var asiento=PlazaSolids.Asiento(t);
+                var caja=new Furniture(chapa,asiento,giro);
+                var liston=new Furniture(madera,asiento,giro);
+                caja.Block(6,0,.224f,0,1.90f,.37f,.54f);
+                for(int l=-1;l<=1;l+=2){
+                    liston.Block(0,l*.962f,.24f,0,.045f,.4f,.58f);
+                    for(int j=-12;j<=12;j++)for(int k=0;k<4;k++)
+                        caja.Block(1,j*.072f,.121f+.073f*k,l*.272f,.034f,.037f,.008f);
                 }
-                g.Flush();
+                for(int k=0;k<6;k++)
+                    liston.Block(k%3==0?6:7,0,.429f,(k-2.5f)*.099f,1.97f,.056f,.092f);
             }
-            foreach(var p in new[]{V(-.88f,y,-10.7f),V(5.41f,y,-21.24f),V(-3.88f,y,7.88f)}){
+            madera.Flush();
+            chapa.Flush();
+            foreach(var p in new[]{PlazaSolids.Pie(-.88f,-10.7f),PlazaSolids.Pie(5.41f,-21.24f),PlazaSolids.Pie(-3.88f,7.88f)}){
                 var g=new Furniture(this,"La Palla · Registro doble",material,p,orient);
                 g.Block(0,0,.007f,0,1.32f,.018f,.725f);
                 for(int sign=-1;sign<=1;sign+=2){
@@ -560,7 +569,8 @@ namespace TT
                 }
                 g.Flush();
             }
-            foreach(var p in new[]{V(-3.61f,y,-12.76f),V(-3.39f,y,-14.78f),V(4.31f,y,-10.6f),V(-1.39f,y,-21.77f),V(6.23f,y,-30.58f)}){
+            foreach(var punto in PlazaSolids.Piedra){
+                var p=PlazaSolids.Pie(punto.x,punto.y);
                 var g=new Furniture(this,"La Palla · Asiento de granito",material,p,orient);
                 g.Block(8,0,.047f,0,.56f,.103f,.56f);
                 g.Block(10,0,.234f,0,.65f,.317f,.65f);
@@ -568,26 +578,56 @@ namespace TT
                 g.Block(12,0,.438f,0,.73f,.088f,.73f);
                 g.Block(13,0,.484f,0,.71f,.018f,.71f);
                 g.Flush();
-                var volume=Group(root,"La Palla · Piedra",p+Up*.246f);
-                volume.localRotation=orient;
-                volume.gameObject.AddComponent<BoxCollider>().size=V(.71f,.49f,.71f);
             }
         }
 
         // Circular seat with radial ties around the landmark tree.
-        void TreeBench(Vector3 position)
+        void ColumnasPalla()
+        {
+            var lote=new Batch(this,"La Palla · columnas con difusor y lamas",fittings,false);
+            foreach(var p in PlazaSolids.Columnas){
+                var g=new Furniture(lote,PlazaSolids.Pie(p.x,p.y),Quaternion.identity);
+                g.Rod(15,Up*.01f,Up*3.23f,.077f,10);
+                g.Rod(13,Up*.01f,Up*.15f,.106f,10);
+                g.Rod(8,Up*3.19f,Up*3.96f,.105f,12);
+                g.Rod(13,Up*3.95f,Up*4.02f,.135f,12);
+                for(int j=0;j<5;j++)g.Ring(15,3.69f+j*.068f,.128f,.019f,12);
+                g.Ring(13,3.19f,.104f,.018f,12);
+            }
+            lote.Flush();
+        }
+
+        void TreeBench(Vector3 position,bool jardin=false)
         {
             var frame=new Furniture(this,"Plàtan · Banco circular",fittings,position,Quaternion.identity);
-            frame.Ring(0,1.05f,1.39f,.033f);
-            frame.Ring(0,.964f,1.39f,.015f);
+            if(!jardin){
+                frame.Ring(0,1.05f,1.39f,.033f);
+                frame.Ring(0,.964f,1.39f,.015f);
+            }else{
+                // El banco sur rodea una jardinera baja sin respaldo.
+                var seto=new Furniture(this,"La Palla · arbustos del hotel",lit,position,Quaternion.identity);
+                var rng=new System.Random(3565);
+                float Azar()=>(float)rng.NextDouble();
+                for(int j=0;j<480;j++){
+                    var eje=Radial(j*2.39996f);
+                    var pie=eje*(.28f+1.01f*Mathf.Sqrt(Azar()))+Up*.44f;
+                    var punta=pie+eje*.1f+Up*(.25f+Azar()*.27f);
+                    var lado=Vector3.Cross(Up,eje)*.106f;
+                    seto.Panel(5+j%2,pie-lado,pie+lado,punta+lado*.42f,punta-lado*.42f);
+                    seto.Panel(j%5==0?7:6,punta-lado,punta+eje*.17f,punta+lado,punta-eje*.17f);
+                }
+                seto.Flush();
+            }
             frame.Ring(0,.448f,1.96f,.032f);
             frame.Ring(0,.449f,1.42f,.031f);
             frame.Ring(0,.585f,1.432f,.018f);
             for(int j=0;j<128;j++){
                 Vector3 d=Radial(j*Tau/128),n=Vector3.Cross(Up,d)*.031f;
                 Vector3 a=d*1.41f+Up*.463f, b=d*1.95f+Up*.463f;
-                if(j%16!=0)frame.Panel(j%3==0?6:5,a-n,a+n,b+n,b-n);
-                frame.Rod(0,d*1.43f+Up*.453f,d*1.39f+Up*1.05f,j%8==0?.023f:.009f);
+                frame.Panel(j%3==0?6:7,a-n,a+n,b+n,b-n);
+                var lado=Radial((j+1)*Tau/128);
+                frame.Panel(15,d*1.93f+Up*.04f,d*1.93f+Up*.44f,lado*1.93f+Up*.44f,lado*1.93f+Up*.04f);
+                if(!jardin)frame.Rod(0,d*1.43f+Up*.453f,d*1.39f+Up*1.05f,j%8==0?.023f:.009f);
                 if(j%8==0){
                     var foot=d*1.861f+Up*.03f;
                     frame.Rod(0,foot,d*1.831f+Up*.45f,.037f);
@@ -597,8 +637,8 @@ namespace TT
             // The dark lattice overlaps the upper and lower rails.
             for(int j=0;j<160;j++){
                 Vector3 a=Radial(j*Tau/160),b=Radial((j+3)*Tau/160);
-                frame.Rod(0,a*1.433f+Up*.52f,b*1.395f+Up*1.02f,.0095f,4);
-                frame.Rod(1,b*1.435f+Up*.52f,a*1.397f+Up*1.02f,.0095f,4);
+                if(!jardin)frame.Rod(0,a*1.433f+Up*.52f,b*1.395f+Up*1.02f,.0095f,4);
+                if(!jardin)frame.Rod(1,b*1.435f+Up*.52f,a*1.397f+Up*1.02f,.0095f,4);
                 frame.Rod(1,a*1.94f+Up*.08f,a*1.94f+Up*.43f,.014f,4);
             }
             frame.Ring(0,.071f,1.94f,.038f);

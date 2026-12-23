@@ -99,6 +99,8 @@ https://www.catastro.hacienda.gob.es/INSPIRE/Addresses/03/03079-IBI/A.ES.SDGC.AD
 
 Ermitas y laderas de San Miguel y Santa Lucía
 Obra derivada de la ortofoto PNOA de Máxima Actualidad © Instituto Geográfico Nacional (IGN). Planta del conjunto y distribución de copas interpretadas para el motor 3D. No se distribuyen las imágenes originales.
+
+Aceras, copas y postes de Ibi interpretados a partir de ortofotos PNOA de mayo y junio de 2024 © Instituto Geográfico Nacional de España. Cuatro puntos de arbolado de Xixona proceden de © OpenStreetMap contributors (ODbL), nodos 9993746333 a 9993746336. El alcance se detalla en docs/IBI-INSPECCION.md.
 https://pnoa.ign.es/pnoa-imagen/visualizadores-y-servicios-web
 Itinerarios adaptados de © colaboradores de OpenStreetMap, ODbL. Fuentes, transformaciones y mediciones en docs/IBI-ERMITAS.md y docs/IBI-SENDEROS.md.
 https://www.openstreetmap.org/copyright

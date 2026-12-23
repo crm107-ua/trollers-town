@@ -268,19 +268,8 @@ namespace TT
                     var c=P(centro,top+.96f,.195f);
                     Quad(0xC8A782,P(centro-2.2f,top,.195f),c,P(centro+2.2f,top,.195f),c-U*.96f,12);
                 }
-            }else if(codigo=="JV17"||codigo=="JV19"||codigo=="JV21"||codigo=="JV23"||codigo=="JV23C"){
-                float paso=(top-3.778f)/3;
-                for(int j=0;j<3;j++){
-                    float y=3.48f+paso*j;
-                    Franja(y-.183f,.123f,0xB56145);
-                    if(codigo=="JV23C")continue;
-                    for(int l=-1;l<=1;l+=2){
-                        float x=Eje(l<0?casa.axes[0]:casa.axes[casa.axes.Length-1]);
-                        if(codigo!="JV23")Balcon(x,y,Min(2.07f,.216f*ancho),false);
-                        if((j==2||codigo=="JV23"||codigo=="JV17")&&!(l<0&&codigo=="JV21"))
-                            LonaJV(x,y+2.303f,Min(1.95f,.205f*ancho));
-                    }
-                }
+            }else if(codigo=="JV23C"){
+                for(int j=0;j<3;j++)Franja(3.297f+j*(top-3.778f)/3,.123f,0xB56145);
             }else if(codigo=="JV24"||codigo=="JV27"){
                 float y=top-.039f;
                 Box(Chalk,0,y+.706f,.197f,ancho,.075f,.125f,Marble);

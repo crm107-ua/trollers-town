@@ -14,7 +14,7 @@ namespace TT
             var shader=Resources.Load<Shader>("Parajes");
             if(map&&shader&&shader.isSupported)
                 Studio.Group(root,"Ibi · Pinares, huertos y jardines").gameObject.AddComponent<Parajes>()
-                    .Prepare(map.bytes,view,shader,species,crowns);
+                    .Prepare(map.bytes,view,shader,species,crowns,city.trees);
         }
     }
 
@@ -34,7 +34,7 @@ namespace TT
             internal Vector3 p;
             internal int kind;
             internal float angle,size;
-            internal bool Tree=>kind==0||kind==1||kind==4||kind==6;
+            internal bool Tree=>kind==0||kind==1||kind==4||kind==6||kind==8;
         }
         sealed class Cluster
         {
@@ -59,7 +59,7 @@ namespace TT
         float next;
         static Vector2Int Tile(Vector3 p)=>new Vector2Int(FloorToInt(p.x/Size),FloorToInt(p.z/Size));
         static int Value(byte[] data,int j)=>unchecked((short)(data[j]|data[j+1]<<8));
-        internal void Prepare(byte[] bytes,Camera view,Shader shader,Material[][] foliage,List<Mesh> models)
+        internal void Prepare(byte[] bytes,Camera view,Shader shader,Material[][] foliage,List<Mesh> models,Vector3[] existentes)
         {
             eye=view;leaves=foliage;trees=models;
             field=new Material(shader){name="Ibi · Cultivos y monte"};
@@ -74,6 +74,23 @@ namespace TT
                 float height=k==0?7.46f:k==1?4.13f:k==2?1.31f:k==3?1.15f:k==4?5.84f:k==5?1.14f:k==6?4.95f:.77f;
                 float variation=unchecked((uint)(j*7919))&255;
                 group.Add(new Plant{p=p,kind=k,angle=bytes[j+7]*PI/128,size=height*(.84f+variation*.00124f)});
+            }
+            foreach(var zona in AcerasIbi.Leer()){
+                var datos=zona.arboles;
+                for(int i=0;i<datos.Length;i+=3){
+                    var pie=new Vector3(datos[i],-100,datos[i+1]);
+                    pie.y=Town.Ground(pie);
+                    if(pie.y< -90)continue;
+                    // Sustituir solo ejemplares decorativos de calle o hilera.
+                    // Los árboles del prefab tienen colisión y se conservan.
+                    var celda=Tile(pie);
+                    for(int x=-1;x<=1;x++)for(int z=-1;z<=1;z++)
+                        if(lots.TryGetValue(celda+new Vector2Int(x,z),out var vecinos))
+                            vecinos.RemoveAll(t=>(t.kind==4||t.kind==6)&&(t.p-pie).sqrMagnitude<9);
+                    if(existentes!=null&&System.Array.Exists(existentes,p=>(p-pie).sqrMagnitude<4))continue;
+                    if(!lots.TryGetValue(celda,out var grupo))lots[celda]=grupo=new List<Plant>();
+                    grupo.Add(new Plant{p=pie,kind=8,size=Clamp(datos[i+2]/.387f,3.8f,8.5f)});
+                }
             }
         }
         Cluster Slot(bool detailed)

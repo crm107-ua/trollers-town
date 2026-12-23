@@ -249,6 +249,7 @@ def main():
     project(files, args.ci)
     presentation()
     cartography = PROJECT / "Tools/Cartografia"
+    subprocess.run([sys.executable, "-B", str(cartography / "aceras.py")], check=True)
     if sys.version_info >= (3, 10):
         subprocess.run([sys.executable, "-B", str(cartography / "tramos.py"), "--check"],
                        check=True, stdout=subprocess.DEVNULL)

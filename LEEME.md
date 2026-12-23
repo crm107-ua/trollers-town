@@ -30,6 +30,8 @@ En la portada elige con el ratón o con las flechas y **Intro**.
 
 En **Paseo libre**, sigue las indicaciones desde la Palla hasta la plaza de la Iglesia, pasa por Los Arge y regresa a la Palla. Puedes seguir caminando después de completar el paseo. Con **Esc** abres la pausa para volver al menú.
 
+Para revisar las aceras pulsa **N**. Hay siete paradas por Santa Rita, Camí del Cementeri, Ourense, Xixona, Avinguda de la Província, Major y Vilanova. **Mayús + N** retrocede y **K** reinicia las dos rutas de inspección. En el editor puedes entrar directamente con **Trollers → Abrir paseo por Ibi** y el botón **Play**.
+
 En **El viernes**, la semilla determina la posición del pedido y los posibles atascos. Si repites las decisiones, también se repiten los decretos y las opciones de mejora.
 
 ## Cámara y movimiento

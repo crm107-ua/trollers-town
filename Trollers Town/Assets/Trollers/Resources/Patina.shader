@@ -20,6 +20,10 @@ Shader "TT/Pátina"
         void canopy(float3 p,float2 uv)
         {
             int k=chip(uv);
+            // La hilera de la Palla se reconstruye desde sus nuevos pies.
+            // Retirar los viejos troncos y copas del lote lejano.
+            if(p.x>-13 && p.x<16 && p.z>-36 && p.z<21 &&
+                (k==39||k==32||k==33||k==34||k==37||k==38))discard;
             if(k==39&&distance(p.xz,float2(2.56,-27.91))<5.8&&distance(p,_WorldSpaceCameraPos)<54)discard;
             if(k==32||k==33||k==34||k==37||k==38){
                 float2 park=p.xz-float2(-846,548);

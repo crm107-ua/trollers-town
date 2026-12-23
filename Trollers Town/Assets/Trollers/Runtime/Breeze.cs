@@ -119,36 +119,18 @@ namespace TT
                 }
                 for(int i=0;i<decorative.Count;i++) Basin(decorative[i],i==main);
             }
-            // Overhead service wires across the narrower end of Plaça de
-            // la Palla, anchored to slim steel poles beside the façades.
-            foreach(var tree in this.trees)
-            {
-                if (!PlaneTree(tree)) continue;
-                var a=new Vector3(-6.31f,tree.y,-14.76f);
-                var b=new Vector3(7.84f,tree.y,-12.56f);
-                foreach(var post in new[]{a,b})
-                {
-                    var iron=Group(root,"Tendido",post);
-                    Shape(iron,"485953",0,2.7f,0,.082f,5.4f,.082f,2);
-                    Shape(iron,"2B4540",0,.44f,0,.177f,.88f,.177f,2);
-                    Shape(iron,"B88D45",0,5.412f,0,.178f,.19f,.178f,1);
-                    lines.Add(post+Up*5.31f);
-                }
-                lines.Add(a+Up*5.22f);
-                lines.Add(tree+Up*5.36f);
-                break;
-            }
             var paired = new HashSet<int>();
             int count = this.trees.Count;
             for(int i=0;i<count && lines.Count<140;i++)
             {
-                if (paired.Contains(i) || (this.trees[i].sqrMagnitude>75*75 && i%10!=0)) continue;
+                if (PlazaSolids.EnFila(this.trees[i]) || PlaneTree(this.trees[i]) || paired.Contains(i) || (this.trees[i].sqrMagnitude>75*75 && i%10!=0)) continue;
                 var a=this.trees[i];
                 float best=17*17;
                 int pick=-1;
                 for(int j=i+1;j<count;j++)
                 {
                     if (paired.Contains(j)) continue;
+                    if(PlazaSolids.EnFila(this.trees[j])||PlaneTree(this.trees[j]))continue;
                     float d=(a-this.trees[j]).sqrMagnitude;
                     if(d<7*7 || d>=best) continue;
                     best=d;pick=j;

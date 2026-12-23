@@ -223,20 +223,23 @@ func TestEventWindow(t *testing.T) {
 
 func TestPlazaCover(t *testing.T) {
 	scene := world(t)
+	if !scene.clear(Point{-.2, 0, -18}, Point{4.9, 0, -18}) {
+		t.Fatal("queda una colisión en la antigua fuente")
+	}
 	for _, pair := range [][2]Point{
-		{{-.2, 0, -18}, {1.4, 0, -18}},
-		{{4.92, 0, -15}, {4.92, 0, -19}},
-		{{6, 0, -23}, {9, 0, -23}},
+		{{1.25, 0, -31.44}, {2.85, 0, -31.44}},
+		{{6.37, 0, -28.44}, {6.37, 0, -32.44}},
+		{{-4.60, 0, -27.1}, {-1.6, 0, -27.1}},
 	} {
 		if scene.clear(pair[0], pair[1]) {
 			t.Fatal("acceso al pretil o al quiosco", pair)
 		}
 	}
-	if !scene.blocked(Point{3, 1.48, -14}, Point{3, 1.48, -20}) || scene.blocked(Point{1.7, 1.48, -14}, Point{1.7, 1.48, -20}) {
+	if !scene.blocked(Point{4.45, 1.48, -29.45}, Point{4.45, 1.48, -33.44}) || scene.blocked(Point{3.15, 1.48, -29.45}, Point{3.15, 1.48, -33.44}) {
 		t.Fatal("la columna bloquea el tiro, el pretil permite tirar por encima")
 	}
 	for i, p := range scene.Spots[:scene.Central] {
-		x, z := (p.X-3)/2.37, (p.Z+18)/1.8
+		x, z := (p.X-4.45)/2.37, (p.Z+31.44)/1.8
 		if x*x+z*z < 1 {
 			t.Fatal("suministro en el agua", i, p)
 		}
