@@ -51,7 +51,17 @@ namespace TT
             (-28.6f,-120f,-160f,-13f,"Conill · Ménsulas"),
             (-29.6f,-144f,178f,-9f,"Conill · Salida norte")
         };
-        int puntoOeste=-1;
+        readonly (float x,float z,float giro,float inclinacion,string nombre)[] vistasEmpedrat={
+            (17.05f,-34.53f,-12f,-8f,"Salida a Manuel Soler"),
+            (20.67f,-52.21f,168f,-10f,"Farol y terrazas"),
+            (26.98f,-81.54f,164f,-11f,"Esquina de ladrillo"),
+            (31.96f,-104.05f,-13f,-8f,"Persianas y roseta"),
+            (34.36f,-115.10f,157f,-9f,"Balcones con jardineras"),
+            (46.9f,-141.1f,-28f,-9f,"Ensanche"),
+            (55.07f,-156.36f,156f,-9f,"Subida a la iglesia"),
+            (63.8f,-177.5f,158f,-9f,"Fachada violeta y plaza")
+        };
+        int puntoOeste=-1,puntoEmpedrat=-1;
 
         int role,walkStep,credits,readDecree;
         string seedField="2712",toast="",prompt="",service="";
@@ -208,7 +218,7 @@ namespace TT
             shadows=null; cargo=null;n=null;avatar=null;lamp.enabled=false;
             phone=started=third=back=running=busy=settled=endingBonus=false;
             service=toast=prompt="";toastTime=stepDelay=totalTime=serviceTime=floorSpeed=gait=invTimer=glitch=0;
-            puntoOeste=puntoAcera=puntoCentro=-1;walkStep=credits=0;mapTab=0;
+            puntoEmpedrat=puntoOeste=puntoAcera=puntoCentro=-1;walkStep=credits=0;mapTab=0;
         }
         public void Title()
         {
@@ -378,15 +388,19 @@ namespace TT
             if(encounter!=null&&encounter.online&&encounter.hp<=0){
                 CombatTick(dt);Sky(n.minutes);RefreshRadar(dt);return;
             }
-            if(walk && !phone && encounter==null && myState==null && Down(Key.O)){
+            if(walk && !phone && encounter==null && myState==null && (Down(Key.O)||Down(Key.T))){
+                bool empedrat=Down(Key.T);
+                var vistas=empedrat?vistasEmpedrat:vistasOeste;
+                string ruta=empedrat?"Empedrat":"Oeste",tecla=empedrat?"T":"O";
+                ref int indice=ref (empedrat?ref puntoEmpedrat:ref puntoOeste);
                 bool volver=Held(Key.LeftShift)||Held(Key.RightShift);
-                int n=vistasOeste.Length;
-                puntoOeste=volver?(Mathf.Max(0,puntoOeste)+n-1)%n:(puntoOeste+1)%n;
-                var vista=vistasOeste[puntoOeste];
+                int n=vistas.Length;
+                indice=volver?(Mathf.Max(0,indice)+n-1)%n:(indice+1)%n;
+                var vista=vistas[indice];
                 var punto=new Vector3(vista.x,0,vista.z);
                 punto.y=Town.Ground(punto)+.12f;
                 Warp(punto,vista.giro);pitch=vista.inclinacion;
-                Say($"Oeste {puntoOeste+1}/{n} · {vista.nombre}   /   O · Siguiente   Mayús O · Anterior");
+                Say($"{ruta} {indice+1}/{n} · {vista.nombre}   /   {tecla} · Siguiente   Mayús {tecla} · Anterior");
             }
             if(walk && !phone && encounter==null && myState==null && Down(Key.N)){
                 bool volver=Held(Key.LeftShift)||Held(Key.RightShift);
@@ -406,7 +420,7 @@ namespace TT
                 Say($"Aceras {puntoAcera+1}/7 · {nombre}   /   N · Siguiente   Mayús N · Anterior");
             }
             if(walk && !phone && encounter==null && myState==null && (Down(Key.J)||Down(Key.K))){
-                if(Down(Key.K))puntoOeste=puntoAcera=-1;
+                if(Down(Key.K))puntoEmpedrat=puntoOeste=puntoAcera=-1;
                 // J recorre el sector en orden. K deja la iglesia como próxima parada.
                 const int paradas=42;
                 bool volver=Held(Key.LeftShift)||Held(Key.RightShift);

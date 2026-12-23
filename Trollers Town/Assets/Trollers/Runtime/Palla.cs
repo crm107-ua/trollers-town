@@ -11,6 +11,12 @@ namespace TT
         // calculado por PlantaBaja incluso en las persianas de una sola pieza.
         bool BajoPalla(string codigo,string tipo,float x,float y,float b,float h)
         {
+            if(codigo=="PPEM34"||codigo=="PPEM35"){
+                Marco(x,y,b,h,0x353238,false);
+                if(tipo=="metal")Face(0x656060,x,y,.113f,b,h,Slat);
+                else Vitrina(x,y,b,h,0x29272C,"escaparate");
+                return true;
+            }
             if(codigo=="PP3033"&&tipo!="madera"){
                 bool puerta=tipo=="nogal";
                 float a=h-.22f;
@@ -165,6 +171,34 @@ namespace TT
             var e=casa.axes;
             int color=Pigmento(casa.paint);
             switch(c){
+            case "PPEM34":case "PPEM35":{
+                // El bajo antracita dobla la esquina y sube hasta la
+                // entreplanta. Los pisos de ladrillo vuelan sobre ella.
+                float paso=disponible/5;
+                Face(0x353238,0,inicio-.21f,.071f,ancho,paso+.21f,Metal);
+                foreach(float t in e)
+                    VentanaBloque(Eje(t),inicio+1.23f,.09f,1.42f,.76f,Iron,0);
+                Box(color,0,inicio+paso,.47f,ancho,4*paso,.48f,Caravista);
+                for(int j=1;j<5;j++){
+                    float y=inicio+j*paso;
+                    Box(Chalk,0,y-.18f,.54f,ancho,.18f,.55f,Marble);
+                    foreach(float t in e)
+                        VentanaBloque(Eje(t),y+.77f,.47f,1.64f,1.53f,Chalk,j%2==0?.79f:.27f);
+                }
+                return true;
+            }
+            case "PPEM28":{
+                float paso=disponible/4;
+                for(int j=0;j<4;j++){
+                    float y=inicio+j*paso;
+                    if(j<2)TerrazaBloque(0,y,ancho-.14f,.82f,0xC8B99D,.47f);
+                    foreach(float t in e){
+                        VentanaBloque(Eje(t),y+.09f,.09f,1.91f,2.24f,Chalk,.33f);
+                        if(j>=2)Hierro(Eje(t),y+.08f,1.92f,.86f,.21f,false);
+                    }
+                }
+                return true;
+            }
             case "PPMS1":case "PPMS2":case "PPMS3":case "PPMS4":
             case "PPMS5":case "PPMS6":case "PPMS7":case "PPMS8":
                 EnsancheSoler(c,e,inicio,disponible,color);

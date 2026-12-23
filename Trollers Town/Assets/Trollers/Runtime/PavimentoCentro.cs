@@ -175,6 +175,56 @@ namespace TT
                 Pieza(a-v,b-v,b+v,a+v,nivel,rgb,clase);
             }
 
+            internal void Empedrat(RegistroIbi registro)
+            {
+                // Cada alineación se recorre desde Manuel Soler hacia la iglesia.
+                // Se interpola solo sobre las bocacalles, sin invadir las travesías.
+                var oeste=new List<Vector2>{new Vector2(12.74f,-25)};
+                var este=new List<Vector2>();
+                foreach(var f in registro.frentes){
+                    if(f.code=="PPEM34")continue; // retorno perpendicular
+                    if(!f.code.StartsWith("PPEM")&&f.code!="PPMSO"&&f.code!="E10S"&&f.code!="E11S")continue;
+                    var lado=f.az<f.bz?oeste:este;
+                    lado.Add(new Vector2(f.ax,f.az));
+                    lado.Add(new Vector2(f.bx,f.bz));
+                }
+                oeste.Sort((a,b)=>b.y.CompareTo(a.y));
+                este.Sort((a,b)=>b.y.CompareTo(a.y));
+                float Borde(List<Vector2> lado,float z){
+                    for(int i=1;i<lado.Count;i++){
+                        var a=lado[i-1];var b=lado[i];
+                        if(z>=b.y)return Lerp(a.x,b.x,InverseLerp(a.y,b.y,z));
+                    }
+                    return lado[lado.Count-1].x;
+                }
+
+                // Retícula hexagonal. Las dos mitades de cada loseta se
+                // recortan por la misma diagonal del terreno que las rejillas.
+                const float radio=.19f,paso=.32909f;
+                var motivos=new[]{new Vector2(31,-101),new Vector2(34.36f,-115.1f),
+                    new Vector2(57.3f,-161),new Vector2(66.63f,-184)};
+                for(int fila=0;;fila++){
+                    float z=-25.3f-fila*1.5f*radio;
+                    if(z< -193.3f)break;
+                    float iz=Borde(oeste,z),de=Borde(este,z);
+                    float offset=(fila&1)*paso*.5f;
+                    for(int col=FloorToInt((iz-offset)/paso);col*paso+offset<de+paso*.5f;col++){
+                        float x=col*paso+offset;
+                        if(x+paso*.5f<=iz)continue;
+                        int tono=(col*31+fila*17)&3;
+                        int rgb=tono==0?0x92908D:tono==1?0x868787:0x8B8C8B;
+                        foreach(var centro in motivos){
+                            float d=Vector2.Distance(centro,new Vector2(x,z));
+                            if(Abs(d-.33f)<.14f||Abs(d-.91f)<.14f)rgb=0xC2A392;
+                        }
+                        float l=x-paso*.488f,r=x+paso*.488f,h=radio*.488f;
+                        var a=new Vector2(x,z-2*h);var b=new Vector2(x,z+2*h);
+                        Pieza(a,new Vector2(l,z-h),new Vector2(l,z+h),b,.009f,rgb);
+                        Pieza(b,new Vector2(r,z+h),new Vector2(r,z-h),a,.009f,rgb);
+                    }
+                }
+            }
+
             internal void Encuentros()
             {
                 var centro=new Vector2(93.76f,-202.94f);
