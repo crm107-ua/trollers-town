@@ -23,7 +23,23 @@ trap 'rm -rf "$TMP"' EXIT
 RAW="$REPO/raw/$SHA"
 
 curl -fsSL "$RAW/deploy/BUILD_COMMIT" -o "$TMP/BUILD_COMMIT"
-[ "$(tr -d "[:space:]" < "$TMP/BUILD_COMMIT")" = "$SHA" ] || { echo "artefactos no generados para $SHA" >&2; exit 1; }
+BUILD_SHA=$(tr -d "[:space:]" < "$TMP/BUILD_COMMIT")
+case "$BUILD_SHA" in
+  "$SHA") ;;
+  [0-9a-f]*)
+    curl -fsSL "https://api.github.com/repos/crm107-ua/trollers-town/compare/$BUILD_SHA...$SHA" -o "$TMP/compare.json"
+    python3 - "$TMP/compare.json" <<'PYTHON'
+import json, sys
+allowed = ("deploy/", "Builds/Paquetes/", "docs/", "LEEME.md", "CREDITOS.txt", "ESTADO.md", "README.md", "scripts/deploy-vps.sh")
+data = json.load(open(sys.argv[1]))
+bad = [item["filename"] for item in data.get("files", []) if not item["filename"].startswith(allowed)]
+if bad:
+    print("artefactos WebGL antiguos para cambios de código: " + ", ".join(bad), file=sys.stderr)
+    raise SystemExit(1)
+PYTHON
+    ;;
+  *) echo "BUILD_COMMIT inválido" >&2; exit 1 ;;
+esac
 curl -fsSL "$RAW/deploy/production.sha256" -o "$TMP/production.sha256"
 EXPECTED_SERVER=$(awk '$2 == "trollers-server-linux-amd64" {print $1}' "$TMP/production.sha256")
 EXPECTED_WEB=$(awk '$2 == "Trollers-Town-Web.zip" {print $1}' "$TMP/production.sha256")
