@@ -1,0 +1,48 @@
+#!/bin/sh
+# Despliegue automático de Trollers Town desde main.
+# Cron sugerido: */5 * * * * /home/carlos/.local/share/trollers-town/deploy-vps.sh
+set -eu
+
+BASE="${DEPLOY_BASE:-/home/carlos/.local/share/trollers-town}"
+LIVE="$BASE/0.9.0"
+WEB="/var/www/html/trollers-town"
+REPO="https://github.com/crm107-ua/trollers-town"
+LOCK="$BASE/deploy.lock"
+mkdir -p "$BASE"
+
+exec 9>"$LOCK"
+flock -n 9 || exit 0
+
+SHA=$(git ls-remote "$REPO.git" refs/heads/main | awk 'NR == 1 {print $1}')
+[ -n "$SHA" ] || exit 1
+[ "${1:-}" = "--force" ] || [ "$(cat "$LIVE/deployed.commit" 2>/dev/null || true)" != "$SHA" ] || exit 0
+
+echo "$(date -Is) desplegando $SHA"
+TMP=$(mktemp -d "$BASE/.deploy.XXXXXX")
+trap 'rm -rf "$TMP"' EXIT
+RAW="$REPO/raw/$SHA"
+
+curl -fsSL "$RAW/deploy/trollers-server-linux-amd64" -o "$TMP/trollers-server"
+curl -fsSL "$RAW/Builds/Paquetes/Trollers-Town-Web.zip" -o "$TMP/web.zip"
+curl -fsSL "$RAW/Trollers%20Town/Assets/Trollers/Resources/Armeros.json" -o "$TMP/Armeros.json"
+curl -fsSL "$RAW/server/paredes.bin" -o "$TMP/paredes.bin"
+test -s "$TMP/trollers-server" && test -s "$TMP/web.zip"
+chmod 755 "$TMP/trollers-server"
+unzip -q "$TMP/web.zip" -d "$TMP/web"
+unzip -tq "$TMP/web.zip"
+
+install -m755 "$TMP/trollers-server" "$LIVE/trollers-server"
+install -m640 "$TMP/Armeros.json" "$LIVE/Armeros.json"
+install -m640 "$TMP/paredes.bin" "$LIVE/paredes.bin"
+for file in index.html CREDITOS.txt Apache-2.0.txt Anton-OFL.txt Callejero-Ibi.geojson LEEME.md Senales.json; do
+  install -m644 "$TMP/web/$file" "$WEB/$file"
+done
+for file in Web.data.gz Web.framework.js.gz Web.loader.js Web.wasm.gz; do
+  install -m644 "$TMP/web/Build/$file" "$WEB/Build/$file"
+done
+
+pm2 restart trollers-town >/dev/null
+sleep 2
+curl -fsS http://127.0.0.1:4644/health | grep -q '"version":"0.11.3"'
+printf '%s\n' "$SHA" > "$LIVE/deployed.commit"
+echo "$(date -Is) desplegado $SHA"
