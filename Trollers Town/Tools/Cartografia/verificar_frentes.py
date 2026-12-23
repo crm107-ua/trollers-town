@@ -413,7 +413,7 @@ def comprobar_huecos(f, altura, suplemento, reservas, fallos, major):
         fin = centro+b*.5
         suelo = max(piso(centro+b*(i/6-.5), .155+.27*j) for i in range(7) for j in range(2))
         umbral = suelo + suplemento
-        alto = 2.755 if nombre == "JC63" else min(2.755, 3.10-(umbral-referencia))
+        alto = 2.755 if nombre in ("JC63", "PPSRAZ") else min(2.755, 3.10-(umbral-referencia))
         ventana = vano["style"] in ("reja", "persiana")
         if ventana:
             umbral += .74
@@ -422,6 +422,18 @@ def comprobar_huecos(f, altura, suplemento, reservas, fallos, major):
             alto = max(1.75, 3.33-(umbral-referencia)-b*.5) + b*.5
         if alto < (1.1 if ventana else 2.1) or umbral+alto > top:
             fallos.append(f"{etiqueta} altura útil insuficiente o dintel por encima del remate")
+        if nombre == "PPSRAZ":
+            # BloqueAzul escalona el primer forjado en tres tramos. El extremo
+            # de un escaparate puede llegar bajo el tramo contiguo más bajo.
+            izquierda = vano["x"] - (b/2 + .10)/ancho
+            derecha = vano["x"] + (b/2 + .10)/ancho
+            for ini, fin_tramo in ((0, .375), (.375, .75), (.75, 1)):
+                if derecha <= ini or izquierda >= fin_tramo:
+                    continue
+                medio = ancho * (1 - (ini + fin_tramo)/2)
+                cornisa = piso(medio, .24) + 3.78 - .21
+                if umbral + alto >= cornisa:
+                    fallos.append(f"{etiqueta} invade la cornisa del tramo {ini}-{fin_tramo}")
         # Muestreo más fino que el del juego, en cinco líneas y cada 2 cm de ancho.
         n = math.ceil(b/.02)
         maximo = max(superficie(centro+b*(i/n-.5), d)

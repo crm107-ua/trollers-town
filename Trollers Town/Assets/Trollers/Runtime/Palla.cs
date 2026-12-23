@@ -7,12 +7,153 @@ namespace TT
     {
         // PP usa la arista de la cartografía local como identificador, no el
         // número postal. Los ejes se leen de izquierda a derecha desde la plaza.
+        // Los ejes de planta baja se miden desde B. Mantener el umbral
+        // calculado por PlantaBaja incluso en las persianas de una sola pieza.
+        bool BajoPalla(string codigo,string tipo,float x,float y,float b,float h)
+        {
+            if(codigo=="PP3033"&&tipo!="madera"){
+                bool puerta=tipo=="nogal";
+                float a=h-.22f;
+                const int caliza=0xD6C7AD;
+                for(int s=-1;s<=1;s+=2){
+                    float u=x+s*(b*.5f+.107f);
+                    Box(caliza,u,y,.19f,.21f,a+.06f,.18f,Marble);
+                    Box(Stone,u,y,.224f,.253f,.36f,.225f,Marble);
+                    Box(caliza,u,y+a-.13f,.241f,.27f,.16f,.19f,Marble);
+                }
+                Arco(x,y+a,b*.5f,.19f,caliza,puerta?Walnut:Dark,.175f);
+                Box(caliza,x,y+a+.125f,.23f,.22f,.211f,.16f,Marble);
+                if(puerta){
+                    Face(0x482818,x,y,.095f,b,a,Wood);
+                    for(int s=-1;s<=1;s+=2){
+                        float u=x+s*b*.25f;
+                        for(int j=0;j<3;j++){
+                            float v=y+a*(j==0?0:j==1?.18f:.79f);
+                            float alto=a*(j==0?.18f:j==1?.61f:.21f);
+                            Box(0x7C4928,u,v+.02f,.124f,b*.49f,alto-.04f,.035f,Wood);
+                            Box(0x522E20,u,v+.083f,.147f,b*.49f-.155f,alto-.166f,.036f,Wood);
+                            Box(0x966040,u,v+.11f,.165f,b*.49f-.21f,alto-.22f,.03f,Wood);
+                        }
+                        Box(Brass,u,y+1.12f,.214f,.056f,.23f,.055f,Metal);
+                    }
+                }else{
+                    Face(Dark,x,y,.089f,b,a,Pane);
+                    for(int j=-5;j<=5;j++){
+                        float u=x+j*b/11;
+                        Box(Iron,u,y,.155f,.03f,a,.044f,Metal);
+                        Stroke(Iron,u,y+a-.33f,x+j*b*.083f,y+a+.16f*(1-j*j/25f),.18f,.024f,Metal);
+                    }
+                    for(int j=0;j<3;j++){
+                        float v=y+a*(.14f+j*.347f);
+                        for(int k=0;k<2;k++)Box(Iron,x,v+k*.104f,.19f,b,.031f,.05f,Metal);
+                    }
+                }
+                return true;
+            }
+            if(!codigo.StartsWith("PPMS"))return false;
+            bool carbon=codigo=="PPMSN"||codigo=="PPMSC"||codigo=="PPMSO";
+            int perfil=carbon?0x393638:codigo=="PPMS8"?0x943E30:0x66544A;
+            for(int s=-1;s<=1;s+=2)
+                Box(perfil,x+s*(b*.5f+.046f),y,.205f,.092f,h,.17f,Metal);
+            Box(perfil,x,y+h,.206f,b+.18f,.115f,.17f,Metal);
+            if(tipo=="metal"||tipo=="porton"){
+                bool nave=codigo=="PPMS8";
+                Face(nave?0xA04937:carbon?0x747B80:0x615B56,x,y,.108f,b,h,nave?Metal:Slat);
+                if(nave)for(int j=1;j<8;j++)Face(0x71372B,x+b*(j/8f-.5f),y,.124f,.02f,h,Metal);
+                if(codigo=="PPMS1"){
+                    for(int j=1;j<16;j++)Face(Iron,x+b*(j/16f-.5f),y,.152f,.032f,h,Metal);
+                    for(int j=1;j<13;j++)Face(Iron,x,y+h*j/13,.156f,b,.035f,Metal);
+                }
+                Box(Iron,x,y,.143f,b,.074f,.067f,Metal);
+            }else if(tipo=="madera")Tablero(x,y,b,h,Walnut,2);
+            else{
+                bool acceso=tipo=="cancela";
+                Face(acceso?Dark:Glass,x,y,.092f,b,h,Pane);
+                int n=acceso?10:Max(2,RoundToInt(b/1.26f));
+                for(int j=1;j<n;j++)
+                    Box(perfil,x+b*(j/(float)n-.5f),y,.141f,.043f,h,.059f,Metal);
+                Box(perfil,x,y+h-.42f,.152f,b,.06f,.063f,Metal);
+                Box(perfil,x,y,.153f,b,.157f,.069f,Metal);
+                if(acceso){
+                    Box(Brass,x+.095f,y+.94f,.207f,.032f,.30f,.072f,Metal);
+                    Box(0xAAA9A0,x-b*.5f-.049f,y+1.23f,.23f,.099f,.21f,.042f,Metal);
+                }
+            }
+            return true;
+        }
+
         void FocoPalla(float x,float y)
         {
             Box(Iron,x,y,.13f,.12f,.29f,.14f,Metal);
             Pipe(Iron,P(x,y,.10f),P(x,y+.13f,.38f),.036f,5);
             Box(Dark,x,y,.45f,.40f,.31f,.18f,Metal);
             Box(0xFFEAC6,x,y+.04f,.46f,.31f,.22f,.02f,14);
+        }
+
+        // El balcón del retranqueo recoge el vuelo en curva junto al testero.
+        void TerrazaSoler(float y,float b,bool curva)
+        {
+            float Vuelo(float t)=>curva?.39f+.69f*Sqrt(1-Pow(Max(0,1-t*3),2)): .88f;
+            int pasos=curva?18:12;
+            for(int i=0;i<pasos;i++){
+                float t=i/(float)pasos,u=(i+1f)/pasos;
+                float x=b*(.5f-t),q=b*(.5f-u),d=Vuelo(t),e=Vuelo(u);
+                Quad(Stone,P(q,y-.18f,e),P(q,y,e),P(x,y,d),P(x,y-.18f,d),Marble);
+                Quad(Chalk,P(q,y,e),P(q,y,0),P(x,y,0),P(x,y,d),Marble);
+                Quad(Shade,P(q,y-.18f,0),P(q,y-.18f,e),P(x,y-.18f,d),P(x,y-.18f,0),Marble);
+                Box(0x725D49,x,y,d,.028f,.91f,.039f,Metal);
+                Pipe(0x765741,P(x,y+.91f,d),P(q,y+.91f,e),.031f,5);
+            }
+            for(int s=-1;s<=1;s+=2){
+                float x=s*b*.5f,d=Vuelo(s==1?0:1);
+                Box(Stone,x,y-.18f,d,.033f,.18f,d,Marble);
+                Box(0x725D49,x,y,d,.033f,.91f,.039f,Metal);
+                Box(0x725D49,x,y+.89f,d,.043f,.043f,d,Metal);
+            }
+        }
+
+        void EnsancheSoler(string codigo,float[] e,float y0,float alto,int color)
+        {
+            if(codigo=="PPMS8"){
+                // Nave frente al retranqueo, franja horizontal de luz y
+                // revestimiento de chapa sobre el zócalo de color óxido.
+                Box(color,0,y0-.18f,.155f,ancho,alto+.18f,.16f,Metal);
+                int n=CeilToInt(ancho/.174f);
+                for(int i=0;i<n;i++)
+                    Box(0xBDAD91,Eje((i+.5f)/n),y0-.18f,.193f,.043f,alto+.18f,.052f,Metal);
+                Box(Iron,0,y0+2.03f,.219f,ancho,.83f,.08f,Metal);
+                for(int i=0;i<11;i++)
+                    Face(Glass,Eje((i+.5f)/11),y0+2.09f,.228f,ancho/11-.102f,.71f,Pane);
+                return;
+            }
+            bool banco=codigo=="PPMS4"||codigo=="PPMS5"||codigo=="PPMS6";
+            if(banco)Box(0x2A6A93,0,2.95f,.29f,ancho,.46f,.30f,Metal);
+            float h=alto/5;
+            for(int i=0;i<5;i++){
+                float y=y0+i*h;
+                if(codigo=="PPMS2"){
+                    VentanaBloque(Eje(.63f),y+.86f,.087f,1.22f,1.46f,Chalk,.75f);
+                    continue;
+                }
+                if(codigo=="PPMS3"||codigo=="PPMS1"){
+                    VentanaBloque(0,y+.075f,.091f,ancho*.66f,h-.75f,Walnut,i==0?.51f:.19f);
+                    TerrazaSoler(y,ancho-.11f,codigo=="PPMS3");
+                    continue;
+                }
+                foreach(float t in e){
+                    float x=Eje(t),b=ancho/e.Length;
+                    bool galeria=codigo=="PPMS4"||codigo=="PPMS6"||(codigo=="PPMS7"&&t>.7f);
+                    if(galeria){
+                        Box(color,x,y-.15f,.84f,b-.04f,h,.85f,Revestimiento);
+                        VentanaBloque(x,y+.62f,.84f,b-.27f,h-.88f,Chalk,.04f);
+                        for(int k=-1;k<=1;k+=2)
+                            Box(Chalk,x+k*b*.23f,y+.62f,.938f,.05f,h-.88f,.076f,Metal);
+                    }else{
+                        VentanaBloque(x,y+.08f,.098f,b*.67f,h-.69f,Chalk,i%2==0?.41f:.13f);
+                        Balcon(x,y,b-.17f,false);
+                    }
+                }
+            }
         }
 
         bool PisosPalla(RegistroIbi.Frente casa,float top)
@@ -24,6 +165,10 @@ namespace TT
             var e=casa.axes;
             int color=Pigmento(casa.paint);
             switch(c){
+            case "PPMS1":case "PPMS2":case "PPMS3":case "PPMS4":
+            case "PPMS5":case "PPMS6":case "PPMS7":case "PPMS8":
+                EnsancheSoler(c,e,inicio,disponible,color);
+                return true;
             case "PP3036":{
                 // El paño rojo tiene vuelo solo en el primer piso.
                 float h=disponible*.5f;
@@ -66,8 +211,10 @@ namespace TT
                     foreach(float t in e)
                         VentanaBloque(Eje(t),y+.73f,.93f,ancho*.71f/e.Length,h-1.14f,Iron,(j%3)*.33f);
                 }
+                for(int j=1;j<=4;j++)
+                    Face(0xBFBABD,0,j*.63f,.061f,ancho,.018f,Metal);
                 if(c=="PPMSN"){
-                    float x=Eje(.86f);
+                    float x=Eje(.14f);
                     Pipe(Iron,P(x,3.54f,.17f),P(x,4.11f,.86f),.034f,6);
                     Box(Iron,x,4.08f,.99f,.25f,.08f,.27f,Metal);
                     Box(0xFFE7AA,x,4.16f,1,.26f,.39f,.29f,14);
@@ -81,6 +228,14 @@ namespace TT
                 float h=disponible/5;
                 for(int j=0;j<5;j++){
                     float y=inicio+j*h;
+                    if(j==0){
+                        Box(0x736D61,0,y-.16f,.21f,ancho,h+.16f,.22f,Metal);
+                        foreach(float t in e){
+                            VentanaBloque(Eje(t),y+.29f,.21f,ancho/e.Length-.35f,h-.57f,Iron,0);
+                            Box(Iron,Eje(t),y+h*.61f,.31f,ancho/e.Length-.32f,.048f,.09f,Metal);
+                        }
+                        continue;
+                    }
                     Box(Stone,0,y-.17f,.91f,ancho,.17f,.92f,Marble);
                     foreach(float t in e){
                         VentanaBloque(Eje(t),y+.08f,.10f,3.61f,h-.44f,Iron,.12f);

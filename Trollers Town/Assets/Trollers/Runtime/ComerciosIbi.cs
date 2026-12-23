@@ -98,7 +98,9 @@ namespace TT
 
         static float AlturaZocalo(string code)
         {
+            if(LadrilloGuillem(code)||code=="PPGL07"||code=="PPGL10")return 3.22f;
             switch(code){
+                case "PPSRD":case "PPSR9":case "PPSRG":return 3.21f;
                 case "E5":case "M6":case "M29":return 3.42f;
                 case "M9":case "M11":case "M42":return 3.2f;
                 case "E2":return 1.03f;
@@ -373,13 +375,13 @@ namespace TT
             Box(0xFFE1AD,x,y+a+rad+.136f,.563f,.182f,.027f,.152f,14);
         }
 
-        void Toldo(float x,float y,float b,float vuelo,string arte,float alto=.219f)
+        void Toldo(float x,float y,float b,float vuelo,string arte,float alto=.219f,bool rayasAzules=false)
         {
             int n=CeilToInt(b/.174f);
             float caida=arte==null?.43f:.489f;
             for(int j=0;j<n;j++){
                 float l=x-b*.5f+b*j/n,h=l+b/n;
-                int col=arte=="nouClavel"?(j%2==0?0x982129:0xA61D26):
+                int col=rayasAzules?(j%2==0?0x22395F:0x758BA4):arte=="nouClavel"?(j%2==0?0x982129:0xA61D26):
                     arte=="morToldo"?(j%2==0?0xA33043:0xE3BFA0):arte==null&&j%2==0?0xC4AD7B:0xE0DAD0;
                 var A=P(l,y,.107f);var B=P(l,y-caida,vuelo);
                 var C=P(h,y-caida,vuelo);var D=P(h,y,.107f);

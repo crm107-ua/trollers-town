@@ -41,6 +41,18 @@ namespace TT
         float pitch,yaw,floorSpeed,gait,stepDelay,invTimer,toastTime,serviceTime,totalTime,glitch;
         int puntoCentro=-1;
         int puntoAcera=-1;
+        // Recorrido oeste independiente para mantener las paradas J y N.
+        static readonly (float x,float z,float giro,float inclinacion,string nombre)[] vistasOeste={
+            (-31f,14.7f,-82f,-9f,"Mossèn Guillem · Hacia Sant Vicent"),
+            (-52f,12.4f,98f,-10f,"Mossèn Guillem · Hacia la Palla"),
+            (-46f,-6f,156f,-9f,"Conill · Portones"),
+            (-32f,-38f,169f,-8f,"Conill · Curva"),
+            (-28f,-87f,-19f,-10f,"Conill · Balcones corridos"),
+            (-28.6f,-120f,-160f,-13f,"Conill · Ménsulas"),
+            (-29.6f,-144f,178f,-9f,"Conill · Salida norte")
+        };
+        int puntoOeste=-1;
+
         int role,walkStep,credits,readDecree;
         string seedField="2712",toast="",prompt="",service="";
         Vector3 safe;
@@ -196,7 +208,7 @@ namespace TT
             shadows=null; cargo=null;n=null;avatar=null;lamp.enabled=false;
             phone=started=third=back=running=busy=settled=endingBonus=false;
             service=toast=prompt="";toastTime=stepDelay=totalTime=serviceTime=floorSpeed=gait=invTimer=glitch=0;
-            puntoAcera=puntoCentro=-1;walkStep=credits=0;mapTab=0;
+            puntoOeste=puntoAcera=puntoCentro=-1;walkStep=credits=0;mapTab=0;
         }
         public void Title()
         {
@@ -366,6 +378,16 @@ namespace TT
             if(encounter!=null&&encounter.online&&encounter.hp<=0){
                 CombatTick(dt);Sky(n.minutes);RefreshRadar(dt);return;
             }
+            if(walk && !phone && encounter==null && myState==null && Down(Key.O)){
+                bool volver=Held(Key.LeftShift)||Held(Key.RightShift);
+                int n=vistasOeste.Length;
+                puntoOeste=volver?(Mathf.Max(0,puntoOeste)+n-1)%n:(puntoOeste+1)%n;
+                var vista=vistasOeste[puntoOeste];
+                var punto=new Vector3(vista.x,0,vista.z);
+                punto.y=Town.Ground(punto)+.12f;
+                Warp(punto,vista.giro);pitch=vista.inclinacion;
+                Say($"Oeste {puntoOeste+1}/{n} · {vista.nombre}   /   O · Siguiente   Mayús O · Anterior");
+            }
             if(walk && !phone && encounter==null && myState==null && Down(Key.N)){
                 bool volver=Held(Key.LeftShift)||Held(Key.RightShift);
                 puntoAcera=volver?(Mathf.Max(0,puntoAcera)+6)%7:(puntoAcera+1)%7;
@@ -384,9 +406,9 @@ namespace TT
                 Say($"Aceras {puntoAcera+1}/7 · {nombre}   /   N · Siguiente   Mayús N · Anterior");
             }
             if(walk && !phone && encounter==null && myState==null && (Down(Key.J)||Down(Key.K))){
-                if(Down(Key.K))puntoAcera=-1;
+                if(Down(Key.K))puntoOeste=puntoAcera=-1;
                 // J recorre el sector en orden. K deja la iglesia como próxima parada.
-                const int paradas=36;
+                const int paradas=42;
                 bool volver=Held(Key.LeftShift)||Held(Key.RightShift);
                 puntoCentro=Down(Key.K)?-1:volver?(Mathf.Max(0,puntoCentro)+paradas-1)%paradas:(puntoCentro+1)%paradas;
                 Vector3 view;
@@ -429,6 +451,12 @@ namespace TT
                     case 33:view=new Vector3(241.23f,0,-383.2f);angle=-163f;tilt=-20f;place="Santa Lucía   ·   Última rampa";break;
                     case 34:view=new Vector3(232f,0,-404f);angle=-174f;tilt=-25f;place="Santa Lucía   ·   Atrio";break;
                     case 35:view=new Vector3(222.7f,0,-420.12f);angle=-29f;tilt=4f;place="Santa Lucía   ·   Mirador";break;
+                    case 36:view=new Vector3(31f,0,-16.5f);angle=-167f;tilt=-7f;place="Manuel Soler · Cancela";break;
+                    case 37:view=new Vector3(51f,0,-11.6f);angle=172f;tilt=-17f;place="Manuel Soler · Balcones";break;
+                    case 38:view=new Vector3(-8.7f,0,-3.3f);angle=-70f;tilt=-5f;place="La Palla · Portal 14";break;
+                    case 39:view=new Vector3(-24.4f,0,76.1f);angle=87f;tilt=-9f;place="Sant Roc · Dos cancelas";break;
+                    case 40:view=new Vector3(-20.1f,0,51f);angle=-24f;tilt=-18f;place="Sant Roc · Bloque azul";break;
+                    case 41:view=new Vector3(-8.9f,0,24.3f);angle=83f;tilt=-8f;place="La Palla · Toldo y mirador";break;
                     default:view=new Vector3(-145.24f,93.22f,-968.76f);angle=9;tilt=5;place="Mirador norte";break;
                 }
                 view.y=Town.Ground(view)+.12f;

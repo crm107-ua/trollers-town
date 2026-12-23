@@ -105,9 +105,10 @@ namespace TT
             }
             // Un solo atlas compartido. Los paños se agrupan por sector para
             // que mirar a la iglesia no envíe toda la avenida a la GPU.
-            for(int zona=0;zona<5;zona++){
+            for(int zona=0;zona<8;zona++){
                 foreach(var frente in registro.frentes){
-                    int id=frente.code.StartsWith("JV")?1:!frente.code.StartsWith("JC")?0:
+                    int id=FrenteOeste(frente.code)?(frente.code.StartsWith("PPGL")?5:frente.az< -86?7:6):
+                        frente.code.StartsWith("JV")?1:!frente.code.StartsWith("JC")?0:
                         frente.ax<85?2:frente.ax<422?3:4;
                     if(id!=zona)continue;
                     g.Alzado(frente);total+=frente.entry.Length;
@@ -117,6 +118,9 @@ namespace TT
                     if(g.locales.TryGetValue("HOTEL",out var hotel)&&hotel.tipo=="hotel"&&hotel.modelo=="plata")g.HotelPlata();
                 }
                 if(zona==1){g.Vilanova();g.AyuntamientoIbi();}
+                if(zona==5){Lote("Mossèn Guillem y Sant Vicent");continue;}
+                if(zona==6){Lote("Conill sur");continue;}
+                if(zona==7){Lote("Conill norte");continue;}
                 Lote(zona==0?"Iglesia, Corts y Major":zona==1?"Vilanova y les Eres":"Juan Carlos I · "+(zona-1));
             }
             g.AvenidaIbi();Lote("Viales · Juan Carlos I");
@@ -297,13 +301,16 @@ namespace TT
                 }
             }
             float y=high+.087f;
-            float alto=casa.code=="JC63"?2.755f:Min(2.755f,3.10f-y);
+            float alto=ZocaloEscalonado(casa.code)?2.755f:Min(2.755f,3.10f-y);
             int cerco=casa.code=="E5"?0xDBCCB8:0xD5C6AE;
             bool reja=tipo=="reja"||tipo=="persiana";
             if(reja){y+=.74f;alto-=.84f;}
             else Box(Stone,x,low-.084f,.309f,b+.2f,y-low+.084f,.32f,Marble);
             int indice=Array.IndexOf(casa.entry,vano);
             if(BajoLocal(indice,x,y,b,alto))return;
+            if(BajoOeste(casa.code,tipo,x,y,b,alto))return;
+            if(BajoSantRoc(casa.code,tipo,vano.x,x,y,b,alto))return;
+            if(BajoPalla(casa.code,tipo,x,y,b,alto))return;
             if(tipo=="ojiva"){PortalVilanova(x,y,b,alto);return;}
             Marco(x,y,b,alto,cerco,tipo=="casal"||tipo=="archivo");
             if(tipo=="vidrio")Vitrina(x,y,b,alto,0x444A4D,"escaparate");
@@ -643,11 +650,11 @@ namespace TT
             seed=(int)(ancho*203);
             Acera(casa.code);
             // Carrier strip below grade closes the downhill end of long runs.
-            bool ladrillo=casa.code=="PP3033"||casa.code=="E5"||casa.code=="M36"||casa.code=="MPR19";
+            bool ladrillo=LadrilloGuillem(casa.code)||casa.code=="PP3033"||casa.code=="E5"||casa.code=="M36"||casa.code=="MPR19";
             Face(color,0,-3.3f,.029f,ancho,top+3.3f,ladrillo?Caravista:Revestimiento);
-            bool largo=casa.code=="JC63";
+            bool largo=ZocaloEscalonado(casa.code);
             if(largo){
-                // El bloque continuo del 63 salva casi siete metros. Cada
+                // En Juan Carlos I y Sant Roc la calle baja varios metros. Cada
                 // escaparate conserva el dintel horizontal y su propio arranque.
                 for(int j=0;j<casa.entry.Length;j++){
                     var actual=casa.entry[j];
@@ -679,7 +686,7 @@ namespace TT
                 Box(Chalk,0,top-.036f,.105f,ancho,.115f,.138f,Marble);
                 return;
             }
-            if(!PisosPalla(casa,top)&&!PisosMajor(casa,top)&&!PisosAvenidas(casa,top)){
+            if(!PisosOeste(casa,top)&&!PisosSantRoc(casa,top)&&!PisosPalla(casa,top)&&!PisosMajor(casa,top)&&!PisosAvenidas(casa,top)){
                 var plantas=casa.rows.Split(' ');
                 float y=largo?6.75f:3.48f,available=top-y-.298f;
                 bool attic=plantas[plantas.Length-1]=="camara";
@@ -696,9 +703,9 @@ namespace TT
                 Box(Chalk,0,top-.137f,.297f,ancho,.122f,.308f,Marble);
                 Box(0x986047,0,top-.013f,.354f,ancho,.126f,.36f,16);
             }
-            if(!largo)Box(Stone,0,3.249f,.104f,ancho,.071f,.121f,Marble);
+            if(!largo&&casa.code!="PPCN13")Box(Stone,0,3.249f,.104f,ancho,.071f,.121f,Marble);
             Pipe(0x685954,P(ancho*.5f-.098f,Piso(ancho*.5f-.098f),.134f),P(ancho*.5f-.098f,top-.16f,.134f),.047f,7);
-            for(int i=0;!largo&&i<8;i++){
+            for(int i=0;!largo&&casa.code!="PPCN13"&&i<8;i++){
                 float t=i/8f,q=(i+1)/8f;
                 Stroke(Dark,Eje(t),3.171f-.118f*Sin(t*PI),Eje(q),3.171f-.118f*Sin(q*PI),.151f,.026f,Zinc);
             }

@@ -26,9 +26,25 @@ Los árboles y las farolas del modelo base con colisión siguen presentes. La co
 
 El ensayo `py -3 -B "Trollers Town/Tools/Cartografia/aceras.py"` comprueba la geometría de cada sección y la correspondencia del JSON con las lecturas originales. La opción `--osm archivo.json` regenera el recurso a partir de una extracción de la API de OSM. Para cambiar los nodos de referencia hay que revisar también las coordenadas de control del script.
 
+## Recorrido oeste desde la Palla
+
+En **Paseo libre**, pulsa **O** para avanzar o **Mayús + O** para retroceder. **K** reinicia el índice en el mirador. La secuencia es independiente de J y N. Con luz de día compara las siguientes vistas con Street View.
+
+| O | Zona y referencia | Qué revisar |
+|---|---|---|
+| 1 | [Mossèn Guillem hacia Sant Vicent](https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=38.6253322,-0.5763515&heading=275&pitch=9) | Contraste del rojo con el ladrillo, vuelos bajos, cierres y mirador hacia la plaza |
+| 2 | [Entrada desde Sant Vicent](https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=38.6253249,-0.5766202&heading=96&pitch=9) | Escaparates de la esquina curva y barandillas de la manzana roja |
+| 3 | [Conill desde Sant Vicent](https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=38.62547,-0.5765048&heading=24&pitch=7) | Pareja de portones, montantes, ventanales altos y respiraderos |
+| 4 | [Curva del Trinquet](https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=38.6259038,-0.5762845&heading=24&pitch=7) | Cambio de anchura de las casas, balcones y cierres |
+| 5 | [Tramo central](https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=38.6262576,-0.5762719&heading=182&pitch=8) | Zócalo gris oscuro y balcones corridos frente a la tapia |
+| 6 | [José Nomdedeu](https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=38.6265382,-0.5762769&heading=355&pitch=8) | Portal de madera, ménsulas, forja y esquina opuesta |
+| 7 | [Hacia Pedro Montagur](https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=38.6267256,-0.5762845&heading=3&pitch=7) | Persianas, balcones con macetas, cierre de tijera y remate del tramo |
+
+La vista interior de Mossèn Guillem es de noviembre de 2018. La entrada de Sant Vicent y Conill son de junio de 2025. Los códigos PPGL y PPCN describen aristas del modelo, sin equivalencia postal. Los aleros y las plantas parten de la malla de Ibi. La posición de huecos y las divisiones interiores de cada paño se estiman a partir de las perspectivas disponibles. Las tapias del solar y los desniveles del Trinquet requieren medición aparte. Los negocios y las obras temporales no se deducen de las fotos.
+
 ## Recorrido general
 
-**J** avanza. **Mayús + J** retrocede. **K** lleva al mirador norte y reinicia el índice. Para empezar por las ermitas, pulsa **K** y luego **Mayús + J**. Desde luz automática, **U** pasa a atardecer y otra pulsación a noche. Los cambios de hora en el paseo son locales.
+**J** avanza. **Mayús + J** retrocede. **K** lleva al mirador norte y reinicia el índice. Desde **K**, pulsa **Mayús + J** una vez para el toldo de la Palla, dos para el bloque azul de Sant Roc o tres para las dos cancelas. La cuarta pulsación lleva al portal 14 de la Palla, la quinta y la sexta a Manuel Soler y la séptima a las ermitas. Desde luz automática, **U** pasa a atardecer y otra pulsación a noche. Los cambios de hora en el paseo son locales.
 
 | Parada | Punto | X este | Z sur | Giro | Inclinación |
 |---:|---|---:|---:|---:|---:|
@@ -68,6 +84,12 @@ El ensayo `py -3 -B "Trollers Town/Tools/Cartografia/aceras.py"` comprueba la ge
 | 34 | Santa Lucía · Última rampa | 241.23 | -383.2 | -163° | -20° |
 | 35 | Santa Lucía · Atrio | 232 | -404 | -174° | -25° |
 | 36 | Santa Lucía · Mirador | 222.7 | -420.12 | -29° | 4° |
+| 37 | Manuel Soler · Cancela | 31 | -16.5 | -167° | -7° |
+| 38 | Manuel Soler · Balcones | 51 | -11.6 | 172° | -17° |
+| 39 | La Palla · Portal 14 | -8.7 | -3.3 | -70° | -5° |
+| 40 | Sant Roc · Dos cancelas | -24.4 | 76.1 | 87° | -9° |
+| 41 | Sant Roc · Bloque azul | -20.1 | 51 | -24° | -18° |
+| 42 | La Palla · Toldo y mirador | -8.9 | 24.3 | 83° | -8° |
 
 ## Qué revisar
 
