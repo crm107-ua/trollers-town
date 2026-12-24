@@ -105,9 +105,9 @@ namespace TT
             }
             // Un solo atlas compartido. Los paños se agrupan por sector para
             // que mirar a la iglesia no envíe toda la avenida a la GPU.
-            for(int zona=0;zona<9;zona++){
+            for(int zona=0;zona<11;zona++){
                 foreach(var frente in registro.frentes){
-                    int id=frente.code.StartsWith("PPEM")?8:
+                    int id=frente.code.StartsWith("PPH")?10:frente.code.StartsWith("PPSV")?9:frente.code.StartsWith("PPEM")?8:
                         FrenteOeste(frente.code)?(frente.code.StartsWith("PPGL")?5:frente.az< -86?7:6):
                         frente.code.StartsWith("JV")?1:!frente.code.StartsWith("JC")?0:
                         frente.ax<85?2:frente.ax<422?3:4;
@@ -122,6 +122,22 @@ namespace TT
                 if(zona==5){Lote("Mossèn Guillem y Sant Vicent");continue;}
                 if(zona==6){Lote("Conill sur");continue;}
                 if(zona==7){Lote("Conill norte");continue;}
+                if(zona==10){
+                    g.PortalSalut();
+                    Lote("Ibi I · ambulatorio y viviendas");
+                    g.VerjaHortes();
+                    Lote("Les Hortes · verja y luminarias");
+                    g.ParqueHortes();
+                    Lote("Les Hortes · escenario y pérgola");
+                    g.EntornoHortes();
+                    Lote("Les Hortes · aparcamientos y juegos");
+                    continue;
+                }
+                if(zona==9){
+                    g.PlazaSantVicent();
+                    Lote("Sant Vicent · Teatro Río y ermita");
+                    continue;
+                }
                 if(zona==8){
                     Lote("Empedrat · fachadas");
                     new PavimentoCentro(g).Empedrat(registro);
@@ -653,6 +669,8 @@ namespace TT
             Vector3 a=casa.A,b=casa.B;
             r=(b-a).normalized;f=Vector3.Cross(U,r);ancho=(b-a).magnitude;
             o=(a+b)*.5f;o.y=Town.Ground(o+f*.42f);
+            if(casa.rows=="singular"){FrenteSantVicent(casa.code);return;}
+            if(casa.rows=="ambulatorio"){Salut(casa.code,casa.roof);return;}
             int color=Pigmento(casa.paint),pie=Pigmento(casa.@base);
             bool obra=casa.rows.Length==0;
             float top=obra?10.51f-o.y:casa.roof-o.y;
@@ -661,7 +679,7 @@ namespace TT
             seed=(int)(ancho*203);
             Acera(casa.code);
             // Carrier strip below grade closes the downhill end of long runs.
-            bool ladrillo=casa.code=="PPEM34"||casa.code=="PPEM35"||LadrilloGuillem(casa.code)||casa.code=="PP3033"||casa.code=="E5"||casa.code=="M36"||casa.code=="MPR19";
+            bool ladrillo=casa.code=="PPSV23"||casa.code=="PPSV26"||casa.code=="PPEM34"||casa.code=="PPEM35"||LadrilloGuillem(casa.code)||casa.code=="PP3033"||casa.code=="E5"||casa.code=="M36"||casa.code=="MPR19";
             Face(color,0,-3.3f,.029f,ancho,top+3.3f,ladrillo?Caravista:Revestimiento);
             bool largo=ZocaloEscalonado(casa.code);
             if(largo){

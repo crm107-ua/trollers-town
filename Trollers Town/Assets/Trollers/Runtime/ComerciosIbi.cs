@@ -100,7 +100,7 @@ namespace TT
         {
             if(LadrilloGuillem(code)||code=="PPGL07"||code=="PPGL10")return 3.22f;
             switch(code){
-                case "PPEM00":case "PPEM02":case "PPEM03":case "PPEM09":
+                case "PPSV48":case "PPEM00":case "PPEM02":case "PPEM03":case "PPEM09":
                 case "PPEM26":case "PPEM27":case "PPEM28":case "PPEM29":
                 case "PPEM34":case "PPEM35":case "PPEM36":case "PPEM43":
                 case "PPEM44":case "PPEM50":return 3.21f;

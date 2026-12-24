@@ -1,5 +1,44 @@
 # Inspección en Paseo libre
 
+## Centre de Salut Ibi I y les Hortes
+
+En Viernes elige **Paseo libre** con luz diurna. **K** reinicia las paradas, **Z** avanza y **Mayús + Z** vuelve. Usa la primera persona para contrastar las vistas de junio de 2025.
+
+| Vista | Qué revisar |
+|---|---|
+| Z1 | [Riu de les Caixes](https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=38.62568,-0.57725&heading=325&pitch=9). Pórtico de tres huecos, siete peldaños, puerta de vidrio, rampa y bancos. Girar hacia los garajes de enfrente. |
+| Z2–Z4 | [Acceso de ambulancias](https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=38.6259,-0.57718&heading=270&pitch=9), ventanillas con rejas, acceso posterior y [fachada del parque](https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=38.62593,-0.5777&heading=90&pitch=9). |
+| Z5 | [Banyeres](https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=38.62557,-0.5784&heading=5&pitch=9). Zócalo de ladrillo, barrotes con arco, acera bicolor y paso hacia el pabellón. |
+| Z6–Z8 | [Vista aérea](https://www.google.com/maps/@38.6261954,-0.5783252,19z/data=!3m1!1e3). Pérgola, cubierta en estrella, descansos de las gradas y plaza de anillos concéntricos. |
+| Z9 | [Camí Vell d’Onil](https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=38.62693,-0.57825&heading=154&pitch=9). Probar el acceso entre los pilares y volver hacia la plaza circular. |
+
+| Z10 | [La Palafanga](https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=38.62710,-0.57738&heading=180). La parada queda dentro del recinto. Revisar las dos rampas enfrentadas a la mayor y la corona de arbolado. |
+| Z11 | [Riu de les Caixes](https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=38.62664,-0.57679&heading=270). Atravesar el aparcamiento y la puerta entre cipreses hacia el paseo. |
+| Z12 | [Banyeres y la Sarga](https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=38.62559,-0.57875&heading=163). Desde la calle, caminar hacia el tobogán, el muelle y los bancos. |
+| Z13 | [Acceso occidental](https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=38.62554,-0.57916&heading=347). Cruzar la cancela abierta y comprobar las dos isletas del aparcamiento. |
+| Z14 | [Pablo Sorozábal](https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=38.62592,-0.57958&heading=255). Recorrer hacia Banyeres para revisar persianas, portales y balcones. |
+
+El [centro](https://www.openstreetmap.org/way/167845475) y el [parque](https://www.openstreetmap.org/way/167796150) se identificaron con OpenStreetMap. Los paños PPHS proceden de IbiUrbano. Los vanos, las alturas, los apoyos, las sendas, los pasos y el mobiliario son aproximaciones. El pórtico y el graderío son visuales. La verja, el pabellón y los pilares de la cubierta tienen colisión.
+
+[Turismo de Ibi](https://turismoibi.net/actividad/conoce-los-jardines-urbanos-parque-derramador/) describe el acceso y las plataformas. Las referencias de Street View corresponden a junio de 2025 y a noviembre de 2018 en el acceso occidental. Los enlaces abren la panorámica disponible, que puede cambiar. Se ha distinguido el juego visible en la Sarga, fuera de la verja, de las rampas del parque. Falta confirmar el equipamiento infantil interior oculto por el arbolado. El número de plazas, la ocupación, las especies y las cotas del mobiliario son estimaciones. Los vehículos, juegos y rampas tienen volúmenes de colisión simplificados. Los paños PPHD siguen los aleros de IbiUrbano sin asignar nombres a los locales.
+
+## Sant Vicent y Empedrat
+
+En Viernes elige **Paseo libre**, primera persona y luz diurna. **K** reinicia las secuencias. Pulsa **X** para Sant Vicent o **T** para Empedrat. Repite la tecla para avanzar y usa Mayús con la misma tecla para retroceder.
+
+| Vista | Referencia y comprobación |
+|---|---|
+| X1–X2 | Desde Mossèn Guillem comprueba el cruce, las dos caras de ladrillo, los [bancos y las fachadas](https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=38.62522,-0.57687&heading=130&pitch=9). |
+| X3–X4 | Busca la [fuente lateral](https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=38.6251,-0.57682&heading=273&pitch=9) y el [arco de madera](https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=38.62502,-0.577075&heading=5&pitch=9) con reja a la derecha y pasamanos. |
+| X5–X6 | Revisa la [marquesina del teatro](https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=38.62514,-0.57691&heading=185&pitch=9) y los [cristales de Castalla](https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=38.62485,-0.57732&heading=60&pitch=9). Gira hacia la Foia para ver la hiedra. |
+| T1–T3 | [Salida a Manuel Soler](https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=38.625795,-0.57577&heading=192), balcones y [esquina con bajo oscuro](https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=38.62621,-0.57565&heading=18). |
+| T4–T6 | Revisa los cierres, [rosetas y jardineras](https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=38.62649,-0.57555&heading=24). |
+| T7–T8 | Sigue la pendiente hacia la [salida a la iglesia](https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=38.62706,-0.57522&heading=22). Comprueba que no hay bordillos añadidos en E10S y E11S. |
+
+Sant Vicent se cotejó con vistas de junio de 2025 y las fichas municipales del [Teatro Río](https://www.ibi.es/ciudadania/teatro-rio/) y de la [sala de exposiciones de la ermita](https://www.ibi.es/ciudadania/sala-de-exposiciones-ermita-san-vicente/). La entrada del teatro está en PPSV51 y el lateral en PPSV64. La portada de la ermita está en PPSV39, la fuente en PPSV30 y la hiedra en PPSV35. Las alturas sobre la malla, la caja escénica, las cubiertas y el mobiliario son estimaciones visuales. La rampa es decorativa. Faltan la medición del fondo y el parque infantil de la Foia.
+
+El interior de Empedrat se cotejó con vistas de noviembre de 2013. Los códigos PPEM identifican aristas, sin correspondencia postal. Se conservan aleros y huellas. Los huecos, motivos del pavimento y faroles son estimados. No se asignaron negocios actuales a partir de esos panoramas.
+
 ## Comparación de aceras y arbolado
 
 Abre Viernes y elige **Paseo libre**. Pulsa **K** y luego **N** para la primera parada. **N** avanza, **Mayús + N** retrocede y **V** cambia la cámara. Si aparece el avatar, pasa a primera persona. Espera a que se cargue el detalle cercano. La ruta de **J** es independiente. Para probar una compilación local recién generada ejecuta `py -3 scripts/web.py --local --open`. El paquete publicado de la versión anterior carece de este recorrido.

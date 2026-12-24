@@ -10,7 +10,7 @@ namespace TT
     {
         // Las cotas del MDT son ortométricas. En el mundo local conservamos
         // la altura de misión y reconstruimos solo los desniveles respecto a ella.
-        sealed class CotaCasco
+        internal sealed class CotaCasco
         {
             readonly int nx,nz;
             readonly float x0,z0,paso;
@@ -245,7 +245,7 @@ namespace TT
             }
             // Longitudes de las secuencias de Quad de Town.cs. Al mover el
             // bloque completo, los apliques, las tablas y las copas no se doblan.
-            static int Pieza(int id, Vector3[] v,Vector2[] uv,int i,out Vector3 pie)
+            internal static int Pieza(int id, Vector3[] v,Vector2[] uv,int i,out Vector3 pie)
             {
                 int tono=(int)(uv[i].x*8)+8*(int)(uv[i].y*16);
                 pie=v[i];

@@ -334,6 +334,7 @@ namespace TT
         public void Attach(BakedTown art)
         {
             AjustarCotas(art);
+            LesHortes.Replantear(art,ownedMeshes);
             PlazaSolids.Replantear(art);
             PlazaSolids.Alumbrado(art,ownedMeshes);
             roads=art.roads;
