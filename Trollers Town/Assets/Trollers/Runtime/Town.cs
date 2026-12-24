@@ -335,6 +335,7 @@ namespace TT
         {
             AjustarCotas(art);
             LesHortes.Replantear(art,ownedMeshes);
+            FacadeRelief.ObstaculosBanus(art,ownedMeshes);
             PlazaSolids.Replantear(art);
             PlazaSolids.Alumbrado(art,ownedMeshes);
             roads=art.roads;

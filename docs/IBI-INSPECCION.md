@@ -1,6 +1,36 @@
 # Inspección en Paseo libre
 
+## Sanchis Banús, Sant Roc y Waksman
+
+### Alzados y bajos comerciales
+
+Panoramas de junio de 2025. En Paseo libre la cámara de calle invierte el eje horizontal respecto a la cámara de editor. Usar los números de portal para orientarse. Los enlaces abren la panorámica disponible, que puede cambiar de fecha.
+
+- [Sant Roc](https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=38.624180,-0.576257&heading=76&pitch=14&fov=100) y [final de calle](https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=38.623883,-0.575913&heading=35&pitch=14&fov=100). Comprobar las dos alturas con rejas, las balconeras, el 34 y los escaparates de Payá.
+- [Plaza](https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=38.623324,-0.575798&heading=338&pitch=14&fov=100) y [Dos de Maig](https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=38.623324,-0.575798&heading=178&pitch=14&fov=100). Comparar los antepechos de piedra con las barandillas blancas de enfrente. El 3 separa Moda home de Zurich.
+- [Doctor Ferran](https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=38.623594,-0.575614&heading=105&pitch=14&fov=100) y [Waksman](https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=38.623774,-0.575430&heading=225&pitch=14&fov=100). Revisar los vuelos sobre el primer piso y las celosías blancas, los ventanucos y las rejillas sobre el pavimento.
+- [Mercado](https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=38.623486,-0.575189&heading=101&pitch=14&fov=100) y [bloque del banco](https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=38.623162,-0.574914&heading=70&pitch=14&fov=100). Revisar la entrada granate con macetas, el letrero municipal, las dos bandas verdes del banco y los [balcones de vidrio](https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=38.622964,-0.574753&heading=66&pitch=14&fov=100).
+
+Los rótulos corresponden a la fecha de las imágenes. El mural del centro social está simplificado. Los fondos de terraza y los alzados que tapan árboles o toldos son estimaciones.
+
+En **Paseo libre** pulsa **K** y usa el **6** de la fila superior para avanzar. **Mayús + 6** retrocede. Contrasta los alzados de día. La parada se sitúa en la calle y la panorámica enlazada puede tener otro encuadre.
+
+| Parada | Referencia y comprobación |
+|---|---|
+| 1 | [Sant Roc](https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=38.624441,-0.576269&heading=118&pitch=7&fov=100) y [Doctor Ochoa](https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=38.624342,-0.576292&heading=246&pitch=7&fov=100). Comprobar el quiebro, las persianas y los balcones. Las fotos de noviembre de 2018 y noviembre de 2013 dejan dudas sobre los locales actuales. |
+| 2 | [Final de Sant Roc](https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=38.624018,-0.576154&heading=130&pitch=7&fov=100). Seguir el bloque de ladrillo hacia el [portal 34](https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=38.623829,-0.575855&heading=215&pitch=7&fov=100). |
+| 3 | [Plaza](https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=38.623657,-0.575648&heading=258&pitch=7&fov=100). Revisar bandas de piedra, rejas, terrazas, farolas de tres globos y el carro infantil. |
+| 4 | [Waksman](https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=38.623612,-0.575304&heading=58&pitch=7&fov=100). Comparar las dos cristaleras inclinadas, el rótulo y el acceso del mercado. Girar hacia el [chaflán de Marañón](https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=38.623820,-0.575511&heading=137&pitch=7&fov=100). |
+| 5 | [Pocotú](https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=38.623396,-0.575120&heading=254&pitch=7&fov=100). Entrar por el hueco del murete de ondas y revisar los pinos, el juego y las barandas. |
+| 6 | [Centre Social](https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=38.623270,-0.575005&heading=202&pitch=7&fov=100). Comprobar la entrada desde el patio y la posición del rótulo. |
+| 7 | [Doctor Ferran](https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=38.623063,-0.575384&heading=80&pitch=7&fov=100). Revisar la marquesina curva y el cerramiento. |
+| 8 | [Polivalente desde Waksman](https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=38.623072,-0.574845&heading=238&pitch=7&fov=100). Comprobar los vanos bajos con malla y los marcos blancos. Volver por la [acera de enfrente](https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=38.623270,-0.575005&heading=58&pitch=7&fov=100). |
+
+La [vista aérea](https://www.google.com/maps/@38.62348,-0.57548,19z/data=!3m1!1e3) permite situar los dos recintos de juego. El [Ayuntamiento](https://www.ibi.es/ciudadania/centro-social-polivalente/) identifica el Centre Social Carme Garrigós. Las demás panorámicas consultadas son de junio de 2025. Los enlaces pueden abrir imágenes posteriores. Se conserva la planta horneada, incluidos el frente JC52 y las aristas de las dos entradas del centro. El mercado tiene trece paños propios y el centro social seis. La posición de los vanos, los juegos, las copas, la altura de la cubierta y el dibujo del pavimento son aproximados. Faltan el levantamiento de los desniveles, los detalles del mural y la comprobación de las caras traseras. Los rótulos corresponden a los negocios visibles en las fotos, sin confirmar su actividad posterior.
+
 ## Centre de Salut Ibi I y les Hortes
+
+Desde Z13 continuar hacia [Óscar Esplá](https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=38.62549,-0.57925&heading=300&pitch=6&fov=100) para contrastar las cuatro persianas y los toldos verdes del bloque salmón. Girar hacia [Sorozábal 11](https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=38.62536,-0.57913&heading=140&pitch=7&fov=100) y revisar las rejas del bloque crema frente a las casas bajas. Ambas referencias son de junio de 2025. Los cinco paños PPHD27, 29, 35, 41 y 46 mantienen medidas de huecos estimadas.
 
 En Viernes elige **Paseo libre** con luz diurna. **K** reinicia las paradas, **Z** avanza y **Mayús + Z** vuelve. Usa la primera persona para contrastar las vistas de junio de 2025.
 

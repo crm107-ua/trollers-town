@@ -105,9 +105,10 @@ namespace TT
             }
             // Un solo atlas compartido. Los paños se agrupan por sector para
             // que mirar a la iglesia no envíe toda la avenida a la GPU.
-            for(int zona=0;zona<11;zona++){
+            for(int zona=0;zona<13;zona++){
                 foreach(var frente in registro.frentes){
-                    int id=frente.code.StartsWith("PPH")?10:frente.code.StartsWith("PPSV")?9:frente.code.StartsWith("PPEM")?8:
+                    int id=frente.code.StartsWith("PPB")?(frente.ax<35?11:12):
+                        frente.code.StartsWith("PPH")?10:frente.code.StartsWith("PPSV")?9:frente.code.StartsWith("PPEM")?8:
                         FrenteOeste(frente.code)?(frente.code.StartsWith("PPGL")?5:frente.az< -86?7:6):
                         frente.code.StartsWith("JV")?1:!frente.code.StartsWith("JC")?0:
                         frente.ax<85?2:frente.ax<422?3:4;
@@ -122,6 +123,18 @@ namespace TT
                 if(zona==5){Lote("Mossèn Guillem y Sant Vicent");continue;}
                 if(zona==6){Lote("Conill sur");continue;}
                 if(zona==7){Lote("Conill norte");continue;}
+                if(zona==11){
+                    Lote("Banús · Sant Roc y viviendas");
+                    g.PlazaBanus();
+                    Lote("Banús · plaza");
+                    continue;
+                }
+                if(zona==12){
+                    Lote("Banús · Waksman y Mercado Central");
+                    g.ParquePocotu();
+                    Lote("Banús · Pocotú");
+                    continue;
+                }
                 if(zona==10){
                     g.PortalSalut();
                     Lote("Ibi I · ambulatorio y viviendas");
@@ -331,6 +344,7 @@ namespace TT
             else Box(Stone,x,low-.084f,.309f,b+.2f,y-low+.084f,.32f,Marble);
             int indice=Array.IndexOf(casa.entry,vano);
             if(BajoLocal(indice,x,y,b,alto))return;
+            if(BajoBanus(casa,indice,x,y,b,alto))return;
             if(BajoOeste(casa.code,tipo,x,y,b,alto))return;
             if(BajoSantRoc(casa.code,tipo,vano.x,x,y,b,alto))return;
             if(BajoPalla(casa.code,tipo,x,y,b,alto))return;
@@ -669,6 +683,8 @@ namespace TT
             Vector3 a=casa.A,b=casa.B;
             r=(b-a).normalized;f=Vector3.Cross(U,r);ancho=(b-a).magnitude;
             o=(a+b)*.5f;o.y=Town.Ground(o+f*.42f);
+            if(casa.rows=="mercat"){Mercat(casa.code,casa.roof-o.y);return;}
+            if(casa.rows=="polivalent"){Polivalente(casa.code,casa.roof-o.y);return;}
             if(casa.rows=="singular"){FrenteSantVicent(casa.code);return;}
             if(casa.rows=="ambulatorio"){Salut(casa.code,casa.roof);return;}
             int color=Pigmento(casa.paint),pie=Pigmento(casa.@base);
@@ -679,7 +695,8 @@ namespace TT
             seed=(int)(ancho*203);
             Acera(casa.code);
             // Carrier strip below grade closes the downhill end of long runs.
-            bool ladrillo=casa.code=="PPSV23"||casa.code=="PPSV26"||casa.code=="PPEM34"||casa.code=="PPEM35"||LadrilloGuillem(casa.code)||casa.code=="PP3033"||casa.code=="E5"||casa.code=="M36"||casa.code=="MPR19";
+            bool ladrillo=casa.code=="PPB82"||casa.code=="PPB87"||casa.code=="PPB107"||
+                casa.code=="PPB151"||casa.code=="PPB155"||casa.code=="PPB177"||casa.code=="PPSV23"||casa.code=="PPSV26"||casa.code=="PPEM34"||casa.code=="PPEM35"||LadrilloGuillem(casa.code)||casa.code=="PP3033"||casa.code=="E5"||casa.code=="M36"||casa.code=="MPR19";
             Face(color,0,-3.3f,.029f,ancho,top+3.3f,ladrillo?Caravista:Revestimiento);
             bool largo=ZocaloEscalonado(casa.code);
             if(largo){
@@ -711,13 +728,27 @@ namespace TT
             }
             RevestirLocal(casa.code);
             foreach(var item in casa.entry)PlantaBaja(casa,item);
+            if(casa.code.StartsWith("PPB"))DetalleBanus(casa.code);
+            if(casa.code=="PPHD27"||casa.code=="PPHD41"){
+                float y=3.48f+2*(top-3.78f)/casa.rows.Split(' ').Length;
+                foreach(float t in new[]{.22f,.69f}){
+                    float x=Eje(t);
+                    Quad(0x428270,P(x-1.6f,y-.52f,1.34f),P(x-1.6f,y,.11f),
+                        P(x+1.6f,y,.11f),P(x+1.6f,y-.52f,1.34f),Cloth);
+                    Box(0x38795E,x,y-.69f,1.35f,3.2f,.17f,.06f,Cloth);
+                }
+            }
             if(obra){
                 Box(Chalk,0,top-.036f,.105f,ancho,.115f,.138f,Marble);
                 return;
             }
-            if(!PisosOeste(casa,top)&&!PisosSantRoc(casa,top)&&!PisosPalla(casa,top)&&!PisosMajor(casa,top)&&!PisosAvenidas(casa,top)){
+            if(!PisosBanus(casa,top)&&!PisosOeste(casa,top)&&!PisosSantRoc(casa,top)&&
+                !PisosPalla(casa,top)&&!PisosMajor(casa,top)&&!PisosAvenidas(casa,top)){
                 var plantas=casa.rows.Split(' ');
-                float y=largo?6.75f:3.48f,available=top-y-.298f;
+                float y=largo?6.75f:3.48f;
+                if(casa.code.StartsWith("PPB"))
+                    y=3.33f+Max(0,Max(Piso(-ancho*.5f),Piso(ancho*.5f)));
+                float available=top-y-.298f;
                 bool attic=plantas[plantas.Length-1]=="camara";
                 float cam=attic?1.81f:0;
                 float paso=(available-cam)/(plantas.Length-(attic?1:0));

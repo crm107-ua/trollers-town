@@ -85,7 +85,17 @@ namespace TT
             (-278,-14,-168,0,"Entrada del aparcamiento"),
             (-310,-54,-75,-9,"Sorozábal")
         };
-        int puntoOeste=-1,puntoEmpedrat=-1,puntoVicent=-1,puntoHortes=-1;
+        readonly (float x,float z,float giro,float inclinacion,string nombre)[] vistasBanus={
+            (-27,109,24,-10,"Sant Roc · Doctor Ochoa"),
+            (-17,159,130,-9,"Sant Roc · Último tramo"),
+            (28,198,-57,-5,"Sanchis Banús"),
+            (59,207,122,-7,"Mercat Central"),
+            (74,229,-75,-7,"Parque Pocotú"),
+            (79,244,-16,-8,"Centre Social Carme Garrigós"),
+            (53,270,109,-9,"Doctor Ferran"),
+            (98,264,-58,-8,"Waksman")
+        };
+        int puntoOeste=-1,puntoEmpedrat=-1,puntoVicent=-1,puntoHortes=-1,puntoBanus=-1;
 
         int role,walkStep,credits,readDecree;
         string seedField="2712",toast="",prompt="",service="";
@@ -242,7 +252,7 @@ namespace TT
             shadows=null; cargo=null;n=null;avatar=null;lamp.enabled=false;
             phone=started=third=back=running=busy=settled=endingBonus=false;
             service=toast=prompt="";toastTime=stepDelay=totalTime=serviceTime=floorSpeed=gait=invTimer=glitch=0;
-            puntoHortes=puntoVicent=puntoEmpedrat=puntoOeste=puntoAcera=puntoCentro=-1;walkStep=credits=0;mapTab=0;
+            puntoBanus=puntoHortes=puntoVicent=puntoEmpedrat=puntoOeste=puntoAcera=puntoCentro=-1;walkStep=credits=0;mapTab=0;
         }
         public void Title()
         {
@@ -414,7 +424,8 @@ namespace TT
                 CombatTick(dt);Sky(n.minutes);RefreshRadar(dt);return;
             }
             if(walk && !phone && encounter==null && myState==null){
-                if(Down(Key.Z))Inspeccion(vistasHortes,ref puntoHortes,"Les Hortes","Z");
+                if(Down(Key.Digit6))Inspeccion(vistasBanus,ref puntoBanus,"Sanchis Banús","6");
+                else if(Down(Key.Z))Inspeccion(vistasHortes,ref puntoHortes,"Les Hortes","Z");
                 else if(Down(Key.X))Inspeccion(vistasVicent,ref puntoVicent,"Sant Vicent","X");
                 else if(Down(Key.T))Inspeccion(vistasEmpedrat,ref puntoEmpedrat,"Empedrat","T");
                 else if(Down(Key.O))Inspeccion(vistasOeste,ref puntoOeste,"Oeste","O");
@@ -448,7 +459,7 @@ namespace TT
                 Say($"Aceras {puntoAcera+1}/7 · {nombre}   /   N · Siguiente   Mayús N · Anterior");
             }
             if(walk && !phone && encounter==null && myState==null && (Down(Key.J)||Down(Key.K))){
-                if(Down(Key.K))puntoHortes=puntoVicent=puntoEmpedrat=puntoOeste=puntoAcera=-1;
+                if(Down(Key.K))puntoBanus=puntoHortes=puntoVicent=puntoEmpedrat=puntoOeste=puntoAcera=-1;
                 // J recorre el sector en orden. K deja la iglesia como próxima parada.
                 const int paradas=42;
                 bool volver=Held(Key.LeftShift)||Held(Key.RightShift);

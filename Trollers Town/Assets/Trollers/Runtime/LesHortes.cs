@@ -112,12 +112,40 @@ namespace TT
                 (-153.95f,-112.13f,-166,-39),
                 (-149.48f,-102.76f,-257,-90),
             };
+            MoverPies(art,propios,"Les Hortes",new Bounds(new Vector3(-206,-7,-96),new Vector3(220,50,148)),cambios);
+            var raiz=Studio.Group(art.transform,"Les Hortes · perímetro");
+            var pabellon=Studio.Group(raiz,"Pabellón");
+            pabellon.SetPositionAndRotation(Pabellon+Vector3.up*1.1f,Giro);
+            pabellon.gameObject.AddComponent<BoxCollider>().size=new Vector3(15,4.4f,11.4f);
+            for(int i=0;i<6;i++){
+                var pilar=Studio.Group(raiz,"Pilar");
+                var pie=Pilar(i);
+                float altura=Town.Ground(new Vector3(-230,0,-66))+3.8f-pie.y;
+                pilar.position=pie+Vector3.up*(altura*.5f);
+                pilar.gameObject.AddComponent<BoxCollider>().size=new Vector3(.51f,altura,.51f);
+            }
+            foreach(var (a,b) in Tramos()){
+                var eje=b-a;eje.y=0;
+                var pieza=Studio.Group(raiz,"Verja");
+                pieza.SetPositionAndRotation((a+b)*.5f+Vector3.up*1.12f,Quaternion.LookRotation(eje));
+                pieza.gameObject.AddComponent<BoxCollider>().size=new Vector3(.26f,2.38f+Abs(a.y-b.y),eje.magnitude);
+            }
+            foreach(var pieza in Equipamiento()){
+                var cuerpo=Studio.Group(raiz,pieza.tipo.ToString());
+                cuerpo.SetPositionAndRotation(pieza.pie+Vector3.up*(pieza.talla.y*.5f),pieza.giro);
+                cuerpo.gameObject.AddComponent<BoxCollider>().size=pieza.talla;
+            }
+            Physics.SyncTransforms();
+        }
+
+        internal static void MoverPies(BakedTown art,List<Mesh> propios,string nombre,Bounds zona,
+            (float x,float z,float u,float v)[] cambios)
+        {
             var deltas=new Vector3[cambios.Length];
             for(int j=0;j<cambios.Length;j++){
                 var c=cambios[j];
                 deltas[j]=PlazaSolids.Pie(c.u,c.v)-PlazaSolids.Pie(c.x,c.z);
             }
-            var zona=new Bounds(new Vector3(-206,-7,-96),new Vector3(220,50,148));
             int Buscar(Vector3 p,float margen=.03f){
                 if(!zona.Contains(p))return -1;
                 for(int j=0;j<cambios.Length;j++){
@@ -153,7 +181,7 @@ namespace TT
                 propios.Add(mesh);filtro.sharedMesh=mesh;
             }
             if(usados.Count!=cambios.Length)
-                Debug.LogWarning($"[TT] Les Hortes · {usados.Count}/{cambios.Length} elementos identificados");
+                Debug.LogWarning($"[TT] {nombre} · {usados.Count}/{cambios.Length} elementos identificados");
             foreach(var caja in art.GetComponentsInChildren<BoxCollider>(true)){
                 int j=Buscar(caja.transform.position);
                 if(usados.Contains(j))caja.transform.position+=deltas[j];
@@ -165,30 +193,11 @@ namespace TT
                 }
             }
             Anclas(art.trees,.03f);Anclas(art.lamps,1.05f);
-            var raiz=Studio.Group(art.transform,"Les Hortes · perímetro");
-            var pabellon=Studio.Group(raiz,"Pabellón");
-            pabellon.SetPositionAndRotation(Pabellon+Vector3.up*1.1f,Giro);
-            pabellon.gameObject.AddComponent<BoxCollider>().size=new Vector3(15,4.4f,11.4f);
-            for(int i=0;i<6;i++){
-                var pilar=Studio.Group(raiz,"Pilar");
-                var pie=Pilar(i);
-                float altura=Town.Ground(new Vector3(-230,0,-66))+3.8f-pie.y;
-                pilar.position=pie+Vector3.up*(altura*.5f);
-                pilar.gameObject.AddComponent<BoxCollider>().size=new Vector3(.51f,altura,.51f);
+            foreach(var cartel in art.signs)if(cartel){
+                int j=Buscar(cartel.transform.position,.14f);
+                if(usados.Contains(j))cartel.transform.position+=deltas[j];
             }
-            foreach(var (a,b) in Tramos()){
-                var eje=b-a;eje.y=0;
-                var pieza=Studio.Group(raiz,"Verja");
-                pieza.SetPositionAndRotation((a+b)*.5f+Vector3.up*1.12f,Quaternion.LookRotation(eje));
-                pieza.gameObject.AddComponent<BoxCollider>().size=new Vector3(.26f,2.38f+Abs(a.y-b.y),eje.magnitude);
-            }
-            foreach(var pieza in Equipamiento()){
-                var cuerpo=Studio.Group(raiz,pieza.tipo.ToString());
-                cuerpo.SetPositionAndRotation(pieza.pie+Vector3.up*(pieza.talla.y*.5f),pieza.giro);
-                cuerpo.gameObject.AddComponent<BoxCollider>().size=pieza.talla;
-            }
-            Physics.SyncTransforms();
-            Debug.Log($"[TT] Les Hortes · {usados.Count} elementos recolocados");
+            Debug.Log($"[TT] {nombre} - {usados.Count} elementos recolocados");
         }
     }
 }

@@ -4,6 +4,18 @@
 
 ## Plaça de la Palla · prioridad 1
 
+Undécima pasada · edificios de Sanchis Banús y calles adyacentes
+
+Se han revisado 28 frentes residenciales y comerciales con 104 huecos de calle, incluidos ocho paños nuevos. AlzadosBanus.cs diferencia las terrazas de piedra, los bloques de ladrillo, las celosías y los miradores. SanchisBanus.cs detalla los accesos del Mercat y el Polivalente. Consultar [referencias de junio de 2025](IBI-INSPECCION.md#alzados-y-bajos-comerciales) y recorrer las ocho vistas con K y 6. Siguen en revisión la profundidad de los vuelos, el mural y las fachadas parcialmente ocultas.
+
+En Windows se compararon capturas de editor antes y después con la misma luz diurna, posición y resolución de 860 × 510. La comprobación final con Letters eliminó las transparencias de texto del montaje de prueba. Unity 6000.7.1f1 pasó 758 comprobaciones. La exportación conserva los 6.416 puntos de reparto y los 70.518 segmentos de la décima pasada. El verificador pasó con 438 paños y 1.124 huecos. WebGL compilado en Windows sin errores y servidor Linux amd64 regenerado. Pasaron las 758 comprobaciones de reglas, go vet, go test y la verificación de los cinco paquetes. Queda recorrer las ocho vistas en Play y WebGL con K y 6.
+
+Décima pasada · Sant Roc, Sanchis Banús y Doctor Waksman
+
+La integración anterior está en main, con los artefactos en def5924. Esta pasada añade 55 paños en torno a la plaza y el mercado, cinco más en Óscar Esplá y Sorozábal y 138 huecos de planta baja en total. En [Paseo libre](IBI-INSPECCION.md#sanchis-banús-sant-roc-y-waksman) pulsar K y después 6 ocho veces. Revisar la escalera acristalada del mercado, la entrada del centro social, la plaza del carro y los pasos del parque Pocotú. En Z13 seguir hacia Óscar Esplá.
+
+Las cámaras de editor se compararon en Windows con Unity 6000.7.1f1, luz diurna fija y 860 × 510. RoomBake.Export conserva los 6.416 puntos de reparto en el mismo orden y genera 70.518 segmentos. Se comprobaron 430 paños y 1.094 huecos, las ocho posiciones de inspección y las 758 pruebas de reglas. Pasaron go vet y go test con módulos de solo lectura. El detector de carreras requiere CGo. Queda por probar el paseo en Play, WebGL y la sesión de red. Antes de confirmar esta pasada hay que ejecutar el bloque de artefactos de AGENTS.md. Siguen en revisión los desniveles, los vanos estimados, el mural y los alzados ocultos.
+
 Novena pasada · Aparcamientos de les Hortes, Palafanga y la Sarga
 
 En [Paseo libre](IBI-INSPECCION.md#centre-de-salut-ibi-i-y-les-hortes) usar K y Mayús + Z para empezar en Sorozábal y retroceder por las cinco nuevas vistas. Hay dos aparcamientos, verja oeste y puerta este, rampas, árboles, juegos en la Sarga y doce paños con 32 huecos en Sorozábal y Banyeres. El replanteo acumula 65 elementos. Siete tramos pasan a revisión. Queda por documentar la zona interior tapada por las copas y medir accesos y portales.

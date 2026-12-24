@@ -417,7 +417,8 @@ def comprobar_huecos(f, altura, suplemento, reservas, fallos, major):
         fin = centro+b*.5
         suelo = max(piso(centro+b*(i/6-.5), .155+.27*j) for i in range(7) for j in range(2))
         umbral = suelo + suplemento
-        alto = 2.755 if nombre in ("JC63", "PPSRAZ") else min(2.755, 3.10-(umbral-referencia))
+        escalonado = nombre in ("JC63", "PPSRAZ") or nombre.startswith("PPB")
+        alto = 2.755 if escalonado else min(2.755, 3.10-(umbral-referencia))
         ventana = vano["style"] in ("reja", "persiana")
         if ventana:
             umbral += .74
@@ -540,6 +541,45 @@ def comprobar_hortes(fichas, fallos):
     print(f"Les Hortes · {len(centro)} paños sanitarios y {len(puertas)} accesos libres")
 
 
+def comprobar_banus(fichas, fallos):
+    zona = {f["code"]: f for f in fichas if f["code"].startswith("PPB")}
+    for codigo, numero, estilos in (("PPB132", "34", ["vidrio", "vidrio", "cancela"]),
+                                    ("PPB176", "3", ["vidrio"] * 4)):
+        frente = zona.get(codigo, {})
+        if frente.get("number") != numero or [e["style"] for e in frente.get("entry", [])] != estilos:
+            fallos.append(f"Revisar el portal {numero} y los escaparates de {codigo}")
+    if len(zona.get("PPB151", {}).get("axes", [])) != 7:
+        fallos.append("Revisar los siete ejes del bloque de celosías de Waksman")
+    for codigo, frente in zona.items():
+        ejes = frente["axes"]
+        if ejes != sorted(set(ejes)) or any(not 0 < x < 1 for x in ejes):
+            fallos.append(f"Ejes de ventana fuera de orden o de fachada en {codigo}")
+
+    for uso, ids in (("mercat", (114, 122, 125, 129, 131, 137, 147, 152, 154, 156, 157, 160, 162)),
+                     ("polivalent", (186, 194, 202, 209, 213, 215))):
+        caras = [f for f in fichas if f["rows"] == uso]
+        if {f["code"] for f in caras} != {f"PPB{i}" for i in ids} or any(f["entry"] or f["axes"] for f in caras):
+            fallos.append(f"Revisar el perímetro singular de {uso}")
+
+    datos = (ASSETS.parents[2] / "server" / "paredes.bin").read_bytes()
+    lineas = [(complex(x, z)/100, complex(u-x, v-z)/100)
+              for x, z, u, v, _, _ in struct.iter_unpack("<6i", datos)
+              if -5000 < x < 12500 and 7500 < z < 32000]
+
+    def distancia(p):
+        return min(abs(p-a-e*min(1, max(0, ((p-a)/e).real))) for a, e in lineas if e)
+
+    for p in (20+216j, 53+235j, 57+232j):
+        if distancia(p) > 1.2:
+            fallos.append(f"Falta el volumen de juego en {p}")
+    for p in (-27+109j, -17+159j, 28+198j, 59+207j, 74+229j, 79+244j, 53+270j, 98+264j):
+        if distancia(p) < 1:
+            fallos.append(f"Obstáculo en la cámara de inspección de Banús {p}")
+    for p in json.loads((ASSETS / "Resources" / "Armeros.json").read_bytes())["spots"]:
+        if 0 < p["x"] < 100 and 180 < p["z"] < 300 and distancia(complex(p["x"], p["z"])) < .47:
+            fallos.append(f"Obstáculo en el punto de reparto {p}")
+
+
 def main():
     fichas = json.loads(REGISTRO.read_text(encoding="utf-8"))["frentes"]
     avenida = REGISTRO.with_name("FrentesAvenida.json")
@@ -553,6 +593,7 @@ def main():
     altura = terreno()
     comprobar_sant_vicent(fichas, fallos)
     comprobar_hortes(fichas, fallos)
+    comprobar_banus(fichas, fallos)
     comprobar_avenidas(fichas, altura, fallos)
     major = comprobar_major(fichas, altura)
     reservas = []
