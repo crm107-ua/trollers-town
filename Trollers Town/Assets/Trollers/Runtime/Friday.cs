@@ -61,7 +61,31 @@ namespace TT
             (55.07f,-156.36f,156f,-9f,"Subida a la iglesia"),
             (63.8f,-177.5f,158f,-9f,"Fachada violeta y plaza")
         };
-        int puntoOeste=-1,puntoEmpedrat=-1;
+        readonly (float x,float z,float giro,float inclinacion,string nombre)[] vistasVicent={
+            (-62f,15f,-54f,-9f,"Desde Mossèn Guillem"),
+            (-75f,30f,26f,-7f,"Árboles y casas de la plaza"),
+            (-82f,37f,-116f,-8f,"Fuente lateral"),
+            (-89f,46f,-159f,-12f,"Portada de la ermita"),
+            (-78f,45f,-51f,-14f,"Teatro Río"),
+            (-109f,58f,112f,-9f,"Castalla y la Foia")
+        };
+        readonly (float x,float z,float giro,float inclinacion,string nombre)[] vistasHortes={
+            (-108f,-22f,-145f,-9f,"Centre de Salut · Pórtico"),
+            (-104f,-49f,-78f,-6f,"Acceso de ambulancias"),
+            (-130f,-90f,-44f,-6f,"Esquina del parque"),
+            (-151f,-59f,118f,-8f,"Consultas y aparcamiento"),
+            (-220f,-23f,145f,-7f,"Banyeres · Verja"),
+            (-199f,-54f,71f,-6f,"Pérgola"),
+            (-206f,-76f,-56f,-5f,"Gradas y escenario"),
+            (-180f,-103f,71f,9f,"Plaza circular"),
+            (-199f,-141f,34f,-4f,"Camí Vell d’Onil"),
+            (-130,-148,155,4,"Palafanga · Rampas"),
+            (-89,-132,-90,-4,"Riu de les Caixes · Acceso"),
+            (-242,-16,17,4,"Banyeres · La Sarga"),
+            (-278,-14,-168,0,"Entrada del aparcamiento"),
+            (-310,-54,-75,-9,"Sorozábal")
+        };
+        int puntoOeste=-1,puntoEmpedrat=-1,puntoVicent=-1,puntoHortes=-1;
 
         int role,walkStep,credits,readDecree;
         string seedField="2712",toast="",prompt="",service="";
@@ -218,7 +242,7 @@ namespace TT
             shadows=null; cargo=null;n=null;avatar=null;lamp.enabled=false;
             phone=started=third=back=running=busy=settled=endingBonus=false;
             service=toast=prompt="";toastTime=stepDelay=totalTime=serviceTime=floorSpeed=gait=invTimer=glitch=0;
-            puntoEmpedrat=puntoOeste=puntoAcera=puntoCentro=-1;walkStep=credits=0;mapTab=0;
+            puntoHortes=puntoVicent=puntoEmpedrat=puntoOeste=puntoAcera=puntoCentro=-1;walkStep=credits=0;mapTab=0;
         }
         public void Title()
         {
@@ -388,11 +412,14 @@ namespace TT
             if(encounter!=null&&encounter.online&&encounter.hp<=0){
                 CombatTick(dt);Sky(n.minutes);RefreshRadar(dt);return;
             }
-            if(walk && !phone && encounter==null && myState==null && (Down(Key.O)||Down(Key.T))){
-                bool empedrat=Down(Key.T);
-                var vistas=empedrat?vistasEmpedrat:vistasOeste;
-                string ruta=empedrat?"Empedrat":"Oeste",tecla=empedrat?"T":"O";
-                ref int indice=ref (empedrat?ref puntoEmpedrat:ref puntoOeste);
+            if(walk && !phone && encounter==null && myState==null){
+                if(Down(Key.Z))Inspeccion(vistasHortes,ref puntoHortes,"Les Hortes","Z");
+                else if(Down(Key.X))Inspeccion(vistasVicent,ref puntoVicent,"Sant Vicent","X");
+                else if(Down(Key.T))Inspeccion(vistasEmpedrat,ref puntoEmpedrat,"Empedrat","T");
+                else if(Down(Key.O))Inspeccion(vistasOeste,ref puntoOeste,"Oeste","O");
+            }
+            void Inspeccion((float x,float z,float giro,float inclinacion,string nombre)[] vistas,
+                ref int indice,string ruta,string tecla){
                 bool volver=Held(Key.LeftShift)||Held(Key.RightShift);
                 int n=vistas.Length;
                 indice=volver?(Mathf.Max(0,indice)+n-1)%n:(indice+1)%n;
@@ -420,7 +447,7 @@ namespace TT
                 Say($"Aceras {puntoAcera+1}/7 · {nombre}   /   N · Siguiente   Mayús N · Anterior");
             }
             if(walk && !phone && encounter==null && myState==null && (Down(Key.J)||Down(Key.K))){
-                if(Down(Key.K))puntoEmpedrat=puntoOeste=puntoAcera=-1;
+                if(Down(Key.K))puntoHortes=puntoVicent=puntoEmpedrat=puntoOeste=puntoAcera=-1;
                 // J recorre el sector en orden. K deja la iglesia como próxima parada.
                 const int paradas=42;
                 bool volver=Held(Key.LeftShift)||Held(Key.RightShift);

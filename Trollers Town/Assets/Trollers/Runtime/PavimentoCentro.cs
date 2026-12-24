@@ -13,6 +13,7 @@ namespace TT
             PlataformaMajor(registro);
             var suelo=new PavimentoCentro(this);
             suelo.Palla();
+            suelo.SantVicent();
             suelo.Reservas();
             suelo.Desagües();
             suelo.Bandas();
@@ -173,6 +174,31 @@ namespace TT
             {
                 var v=Perpendicular((b-a).normalized)*(ancho*.5f);
                 Pieza(a-v,b-v,b+v,a+v,nivel,rgb,clase);
+            }
+
+            internal void SantVicent()
+            {
+                // Explanada del teatro y franja arbolada. Los límites se
+                // acortan frente a las casas y al llegar al cruce de Castalla.
+                var esquina=new Vector2(-93.12f,50.92f);
+                var eje=new Vector2(7.37f,7.72f).normalized;
+                var salida=Perpendicular(eje);
+                Vector2 P(float x,float z)=>esquina+eje*x+salida*z;
+                for(int fila=0;fila<62;fila++){
+                    float z=fila*.46f;
+                    float fin=Min(17.46f,23.1f-z*.77f);
+                    for(int i=0;i<20;i++){
+                        float x=i*.92f+.48f;
+                        if(x+.91f>fin)break;
+                        var c=P(x+.46f,z+.23f);
+                        if((c-new Vector2(-78.4f,40.5f)).sqrMagnitude<.76f||
+                           (c-new Vector2(-85.63f,43.89f)).sqrMagnitude<.76f||
+                           (c-new Vector2(-71.1f,33.6f)).sqrMagnitude<.76f)continue;
+                        int tono=(i*17+fila*7)%5;
+                        int color=tono==1?0xC5BBAA:tono==2?0xD6CEBD:0xCEC5B6;
+                        Pieza(P(x,z),P(x+.91f,z),P(x+.91f,z+.45f),P(x,z+.45f),.008f,color);
+                    }
+                }
             }
 
             internal void Empedrat(RegistroIbi registro)

@@ -392,6 +392,8 @@ def comprobar_huecos(f, altura, suplemento, reservas, fallos, major):
             return h + (margen if inicio <= f["az"]+uz*x-ux*d <= fin else 0)
         if nombre.startswith("PPEM") or nombre in ("E10S", "E11S", "PPMSO"):
             return h + .009
+        if nombre.startswith("PPSV"):
+            return h + .008
         if nombre.startswith(("JC", "PP")):
             return h
         t = x / ancho * pasos
@@ -482,6 +484,62 @@ def comprobar_avenidas(fichas, altura, fallos):
     print(f"Avenidas · {len(seleccion)} frentes · {longitud:.1f} m de alzado")
 
 
+def comprobar_sant_vicent(fichas, fallos):
+    """Las fachadas singulares conservan el alero de selección de la malla."""
+    registro = {f["code"]: f for f in fichas if f["rows"] == "singular"}
+    fuente = RUNTIME.with_name("SantVicent.cs").read_text(encoding="utf-8")
+    casos = set(re.findall(r'case "(PPSV[0-9]+)"', fuente))
+    if not casos or casos != set(registro):
+        fallos.append("No coinciden los paños singulares de Sant Vicent y sus constructores")
+        return
+    for codigo, f in registro.items():
+        if f["entry"] or f["axes"]:
+            fallos.append(f"{codigo} mezcla huecos automáticos y geometría propia")
+    for a, b in (("PPSV30", "PPSV39"), ("PPSV39", "PPSV35"), ("PPSV64", "PPSV51")):
+        if (registro[a]["bx"], registro[a]["bz"]) != (registro[b]["ax"], registro[b]["az"]):
+            fallos.append(f"Esquina abierta entre {a} y {b}")
+    print(f"Sant Vicent · {len(casos)} paños singulares del teatro y la ermita")
+
+
+def comprobar_hortes(fichas, fallos):
+    centro = {f["code"]: f for f in fichas if f["rows"] == "ambulatorio"}
+    if set(centro) != {f"PPHS{i}" for i in range(8)}:
+        fallos.append("Faltan caras del ambulatorio de les Hortes")
+        return
+    for codigo, extremo, esperado in (("PPHS3", "b", (-111.62, -35.63)),
+                                       ("PPHS7", "a", (-118.88, -30.12))):
+        esquina = tuple(centro[codigo][extremo + eje] for eje in "xz")
+        if math.dist(esquina, esperado) > .02:
+            fallos.append(f"{codigo} no coincide con el pórtico de Ibi I")
+
+    # Cada collider de verja exporta cuatro segmentos, en centímetros.
+    # Verificar el hueco de paso y también la existencia de las dos jambas.
+    datos = (ASSETS.parents[2] / "server" / "paredes.bin").read_bytes()
+    lineas = [(complex(x, z)/100, complex(u-x, v-z)/100)
+              for x, z, u, v, _, _ in struct.iter_unpack("<6i", datos)
+              if -33000 < x < -8000 and -19000 < z < 1800]
+
+    def distancia(p):
+        return min(abs(p-a-e*min(1, max(0, ((p-a)/e).real))) for a, e in lineas if e)
+
+    puertas = [(-219-29j, -211-30j), (-203-31j, -196-27j), (-178+8j, -172+8j),
+               (-161-17j, -157-25j), (-150-86j, -144-90j), (-193-144j, -200-139j),
+               (-282-19j, -274-18j), (-101-127j, -101-137j)]
+    for a, b in puertas:
+        if max(distancia(a), distancia(b)) > .18 or distancia((a+b)/2) < 1:
+            fallos.append(f"Revisar el paso de les Hortes entre {a} y {b}")
+    puntos = json.loads((ASSETS / "Resources" / "Armeros.json").read_bytes())["spots"]
+    for p in puntos:
+        if -325 < p["x"] < -80 and -180 < p["z"] < 15 and distancia(complex(p["x"], p["z"])) < .47:
+            fallos.append(f"Obstáculo en el punto de reparto {p}")
+    for inicio, fin in ((-278-12j, -278-25j), (-89-132j, -108-132j)):
+        for i in range(41):
+            if distancia(inicio + (fin-inicio)*i/40) < .75:
+                fallos.append(f"Paso obstruido en les Hortes de {inicio} a {fin}")
+                break
+    print(f"Les Hortes · {len(centro)} paños sanitarios y {len(puertas)} accesos libres")
+
+
 def main():
     fichas = json.loads(REGISTRO.read_text(encoding="utf-8"))["frentes"]
     avenida = REGISTRO.with_name("FrentesAvenida.json")
@@ -493,6 +551,8 @@ def main():
             raise ValueError("Falta la malla de Git LFS. Ejecuta git lfs pull.")
         fallos = comprobar(datos, fichas, laterales, cubiertas, region)
     altura = terreno()
+    comprobar_sant_vicent(fichas, fallos)
+    comprobar_hortes(fichas, fallos)
     comprobar_avenidas(fichas, altura, fallos)
     major = comprobar_major(fichas, altura)
     reservas = []

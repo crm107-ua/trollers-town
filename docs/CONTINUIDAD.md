@@ -4,6 +4,28 @@
 
 ## Plaça de la Palla · prioridad 1
 
+Novena pasada · Aparcamientos de les Hortes, Palafanga y la Sarga
+
+En [Paseo libre](IBI-INSPECCION.md#centre-de-salut-ibi-i-y-les-hortes) usar K y Mayús + Z para empezar en Sorozábal y retroceder por las cinco nuevas vistas. Hay dos aparcamientos, verja oeste y puerta este, rampas, árboles, juegos en la Sarga y doce paños con 32 huecos en Sorozábal y Banyeres. El replanteo acumula 65 elementos. Siete tramos pasan a revisión. Queda por documentar la zona interior tapada por las copas y medir accesos y portales.
+
+En Windows con Unity 6000.7.1f1 se compararon vistas de editor a 860 × 510, con cámara fija por vista, luz direccional de día y sin Play. Pasaron 758 comprobaciones de reglas y el control estructural de 370 paños, 956 huecos y ocho accesos. RoomBake.Export generó 70.430 segmentos de oclusión con los mismos 6.416 puntos de reparto en el mismo orden. Desplegar cliente y paredes.bin juntos. Siguen pendientes Play, WebGL y la prueba de red. Go no está disponible en este equipo.
+
+Octava pasada · Centre de Salut Ibi I y Parc de les Hortes
+
+En [Paseo libre](IBI-INSPECCION.md#centre-de-salut-ibi-i-y-les-hortes) pulsa K y luego Z para revisar nueve posiciones. El ambulatorio utiliza ocho aristas del edificio y las viviendas próximas añaden nueve paños con 28 huecos. El parque tiene verja, luminarias, pasos, plaza circular, escenario, gradas y pérgola. Se recolocaron 34 elementos horneados con sus volúmenes. El interior y la distribución de los ejemplares siguen en revisión.
+
+Unity 6000.7.1f1 en una copia de Windows superó 758 comprobaciones de reglas y generó las tres mallas de la zona. Se inspeccionaron capturas diurnas de editor, sin Play. RoomBake.Export generó 69.926 segmentos de oclusión y los mismos 6.416 puntos de reparto en el mismo orden. Mantener el cliente y paredes.bin sincronizados al desplegar. El control de estructura pasó con 358 paños y 924 huecos. Las nueve cámaras guardan al menos 1,45 m respecto a paredes.bin. Falta ensayar el recorrido en Play, WebGL y la partida de red. Go no estaba disponible para las pruebas del servidor.
+
+Séptima pasada · Sant Vicent, Teatro Río y ermita
+
+En [Paseo libre](IBI-INSPECCION.md#sant-vicent-y-empedrat), pulsa K y luego X. Las seis paradas pasan por la plaza, la fuente, la portada, el teatro y Castalla. Los 21 paños PPSV incluyen seis caras con geometría propia. El resto añade 36 huecos. Las referencias de junio de 2025 permiten aproximar los alzados. No se modificaron colisiones ni el trazado. La rampa solo tiene representación visual. Pendiente cotejar X1–X6 en Play y WebGL, medir el fondo del teatro y revisar la Foia y la acera opuesta de Castalla.
+
+Sexta pasada · Carrer Empedrat
+
+K y luego T recorren ocho vistas desde la parte baja hasta la iglesia. Se ajustaron 46 paños y 97 huecos, las losetas y dos retornos de acera. Las fotos interiores de noviembre de 2013 no acreditan el uso actual de los bajos. Los cinco tramos siguen en revisión.
+
+La comprobación de estructura superó 341 paños y 896 huecos en el registro conjunto. Assembly-CSharp compiló con el script nuevo incluido, 54 advertencias y cero errores. No se ejecutó el juego. Los puntos de cámara guardan al menos 1,34 m en Empedrat y 2,77 m en Sant Vicent respecto a los segmentos de paredes.bin. Falta validar la visibilidad desde cada posición.
+
 Quinta pasada · Mossèn Guillem y Carrer del Conill
 
 El [recorrido oeste](IBI-INSPECCION.md#recorrido-oeste-desde-la-palla) sale de la Palla hacia Sant Vicent y llega hasta Pedro Montagur. En Paseo libre pulsa **K** y luego **O**. Avanza con O y vuelve con Mayús + O. La revisión incluye ocho paños PPGL y cincuenta PPCN, con 119 huecos de planta baja. Se han cotejado las vistas de junio de 2025 y el interior de Mossèn Guillem de noviembre de 2018. Los aleros y aristas vienen de IbiUrbano. Los vanos, materiales y plantas son interpretaciones visuales. Los cinco tramos del inventario siguen en revisión. Las calles laterales se trabajaron en las esquinas visibles.
