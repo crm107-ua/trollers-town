@@ -247,6 +247,7 @@ namespace TT
         }
         void ResetRun()
         {
+            StopRelief();stream=null;splashes=null;
             if(run){run.gameObject.SetActive(false);Destroy(run.gameObject);}
             ClearField();gente=null;encounter=null;stride=default;
             shadows=null; cargo=null;n=null;avatar=null;lamp.enabled=false;
@@ -284,11 +285,13 @@ namespace TT
         }
         public void Warp(Vector3 position,float yaw=0)
         {
+            if(Relief.Active)StopRelief();
             stride=default;motor.enabled=false; player.position=safe=position; motor.enabled=true;
             this.yaw=yaw;pitch=third?9:4;floorSpeed=0;Look(0);
         }
         void SetMode(ScreenMode next)
         {
+            if(Relief.Active)StopRelief();
             mode=next;phone=false;LensMode();
             Time.timeScale=(live || mode==ScreenMode.Title || n==null)?1:0;
             skipLook=true;LockCursor();
@@ -408,7 +411,10 @@ namespace TT
                 return;
             }
             if(Down(Key.Escape)){if(phone){phone=false;LockCursor();skipLook=true;}else SetMode(ScreenMode.Pause);return;}
-            if(encounter==null && Down(Key.Tab)){phone=!phone;skipLook=true;LockCursor();}
+            if(encounter==null && Down(Key.Tab)){
+                if(Relief.Active)StopRelief();
+                phone=!phone;skipLook=true;LockCursor();
+            }
             float dt=Time.deltaTime;
             toastTime-=dt; invTimer-=dt;glitch-=dt;
             bool moving=!phone && (MobileMove.sqrMagnitude>.0144f || Held(Key.A)||Held(Key.D)||Held(Key.W)||Held(Key.S));
@@ -521,7 +527,7 @@ namespace TT
             TrackCamera();
             if(encounter!=null){CombatTick(dt);Sky(n.minutes);RefreshRadar(dt);return;}
             if(!phone){
-                Care(dt,moving);
+                if(walk || !TryRelief(dt,moving))Care(dt,moving);
                 if(!walk && live)cargo.Tick(dt);
             }else{serviceTime=0;busy=false;service="";if(!walk)cargo.Tick(dt,false);}
             if(!live)return;
@@ -533,7 +539,10 @@ namespace TT
             }else{
                 float hp=n.health;
                 shadows.Tick(dt);
-                if(hp>n.health)invTimer=.55f;
+                if(hp>n.health){
+                    invTimer=.55f;
+                    if(Relief.Active)StopRelief();
+                }
                 if(n.drift>=20 && glitch< -16)glitch=.2f;
                 if(n.ended){Finish(false);return;}
             }

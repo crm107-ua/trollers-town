@@ -49,13 +49,14 @@ namespace TT
             string hint=!string.IsNullOrEmpty(prompt)?prompt:walk?"":cargo.Hint;
             if(!string.IsNullOrEmpty(hint)){
                 float width=Mathf.Clamp(36+hint.Length*9.7f,247,720);
-                Box(640-width/2,418,width,51,dark);
-                Center(650-width/2,418,width-20,49,hint,17,Peach);
+                float x=Relief.Active?24:640-width/2, top=Relief.Active?325:418;
+                Box(x,top,width,51,dark);
+                Center(x+10,top,width-20,49,hint,17,Peach);
                 float fill=busy?serviceTime:walk?0:cargo.Hold01;
-                Box(640-width/2,465,width*Mathf.Clamp01(fill),4,Mint);
+                Box(x,top+47,width*Mathf.Clamp01(fill),4,Mint);
             }
             if(toastTime>0){
-                float y=third?190:536;Box(196,y,888,49,dark);Center(207,y,866,49,toast,18,White);
+                float y=third||Relief.Active?190:536;Box(196,y,888,49,dark);Center(207,y,866,49,toast,18,White);
             }
             if(!walk){
                 if(shadows.beam>0){Box(575,384,130,6,Slate);Box(575,384,130*shadows.beam,6,Mint);}

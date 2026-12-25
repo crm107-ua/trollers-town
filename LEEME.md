@@ -43,6 +43,8 @@ En **El viernes**, **Paseo libre** y todos los combates empiezas en tercera pers
 - En combate, el aumento depende del arma. Bruma y Trueno tienen visor circular. Durante la recarga se retira el aumento.
 - Con **L** enciendes o apagas la linterna. En el paseo y el viernes, **Tab** abre el móvil. En una sala en línea, mantén **Tab** para consultar a los jugadores.
 
+- En **El viernes**, párate y mantén **M** (botón **MEAR** en táctil) para mear en cualquier sitio. Apunta con la cámara. Al soltar, moverte o abrir el móvil se interrumpe la acción y conservas lo que ya hayas vaciado. También puedes mantener **E** en un aseo.
+
 ## Probar la luz y el tiempo
 
 En **Paseo libre**, pulsa **O** para recorrer Mossèn Guillem y Conill en siete vistas. **Mayús + O** retrocede. Pulsa **J** para avanzar por las 42 paradas del recorrido general. **Mayús + J** retrocede. Las paradas 10 y 11 muestran Maseros y la farmacia, 12 y 13 los dos lados de Major, 14 los toldos de Rico y 15 y 16 el Hotel Plata. En las paradas 17 y 18 verás la escalinata y Los Arge, en la 19 y 20 el Ayuntamiento, de la 21 a la 23 Joaquín Vilanova y de la 24 a la 28 Juan Carlos I. De la 29 a la 32 se sube a San Miguel y de la 33 a la 36 a Santa Lucía. Las paradas 37 y 38 recorren Manuel Soler y la 39 muestra el portal del 14 de la Palla. La 40 y la 41 muestran Sant Roc y la 42 vuelve al lado sur de la plaza. Con **U** puedes alternar entre el atardecer, la noche, el amanecer, el día y la hora automática. **K** lleva al mirador norte y reinicia el recorrido de **J**. Estos atajos solo están disponibles durante el paseo. Al acercarte al límite de Ibi aparece una línea dorada en el radar y una indicación de distancia. Puedes seguir caminando a lo largo del borde o dar la vuelta.
