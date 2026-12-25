@@ -114,8 +114,8 @@ namespace TT
                     return (value >= 85 ? "Energía máxima 65. " : "") +
                            (cargo.Heavy ? "Suelta el peso y usa un banco." : touch ? "Descansa en un banco." : "Descansa en un banco con E.");
                 case Vital.Vejiga:
-                    if (touch) return value >= 85 ? "El Pato oye tus pasos a 5 m. Busca un aseo." : "Usa un aseo para vaciar la vejiga.";
-                    return value >= 85 ? "El Pato oye tus pasos a 5 m. Usa el aseo con E." : "Mantén E en el aseo para vaciar la vejiga.";
+                    if (touch) return value >= 85 ? "El Pato oye tus pasos a 5 m. Mantén MEAR." : "Mantén MEAR sin moverte. Suelta para parar.";
+                    return value >= 85 ? "El Pato oye tus pasos a 5 m. Mantén M o usa el aseo con E." : "Mantén M sin moverte o usa el aseo con E.";
                 default: return "";
             }
         }

@@ -8,7 +8,9 @@ namespace TT
     // 1280 × 720 safe area. Keyboard and mouse remain valid fallbacks.
     public sealed partial class Friday
     {
-        enum MobileButton { Fire, Aim, Jump, Reload, Action, Pause, Swap, Sprint, Kit, Chat, Lamp, View }
+        enum MobileButton { Fire, Aim, Jump, Reload, Action, Pause, Swap, Sprint, Kit, Chat, Lamp, View, Relief }
+        static readonly Vector2 reliefButton = new Vector2(753, 530);
+        bool mobileReliefDown, mobileReliefHeld;
         readonly Dictionary<int, MobileButton> mobileButtons = new Dictionary<int, MobileButton>(8);
         int mobileMoveFinger = -1, mobileLookFinger = -1;
         Vector2 mobileMoveValue, mobileLookValue, mobileLookLast;
@@ -43,6 +45,7 @@ namespace TT
 
         MobileButton? MobileButtonAt(Vector2 p)
         {
+            if (MobileVisible && !walk && encounter == null && MobileCircle(p, reliefButton, 39)) return MobileButton.Relief;
             if (MobileCircle(p, new Vector2(1110, 574), 66)) return MobileButton.Fire;
             if (MobileCircle(p, new Vector2(1017, 615), 48)) return MobileButton.Aim;
             if (MobileCircle(p, new Vector2(965, 514), 44)) return MobileButton.Jump;
@@ -64,6 +67,7 @@ namespace TT
             {
                 case Key.Escape: return mobilePauseDown;
                 case Key.Tab: return mobileChatDown;
+                case Key.M: return mobileReliefDown;
                 case Key.V: return mobileCycleDown;
                 case Key.Space: return mobileJumpDown;
                 case Key.R: return mobileReloadDown;
@@ -87,6 +91,7 @@ namespace TT
                 case Key.A: return mobileMoveValue.x < -.12f;
                 case Key.LeftShift:
                 case Key.RightShift: return mobileSprint;
+                case Key.M: return mobileReliefHeld;
                 case Key.E:
                 case Key.Q:
                 case Key.C:
@@ -97,6 +102,7 @@ namespace TT
 
         void UpdateMobileControls()
         {
+            mobileReliefDown = mobileReliefHeld = false;
             mobileJumpDown = mobileReloadDown = mobileActionDown = mobilePauseDown = false;
             mobileSwapDown = mobileKitDown = mobileChatDown = mobileLampDown = mobileCycleDown = false;
             mobileLookValue = Vector2.zero;
@@ -137,8 +143,12 @@ namespace TT
                     }
                 }
 
+                bool released = !pressed || phase == UnityEngine.InputSystem.TouchPhase.Ended || phase == UnityEngine.InputSystem.TouchPhase.Canceled;
                 if (mobileButtons.TryGetValue(id, out var heldButton))
-                    MobileButtonHeld(heldButton);
+                {
+                    if (heldButton != MobileButton.Relief || !released)
+                        MobileButtonHeld(heldButton);
+                }
                 else if (id == mobileMoveFinger)
                 {
                     Vector2 delta = p - mobileMoveOrigin;
@@ -153,7 +163,7 @@ namespace TT
                     mobileLookLast = p;
                 }
 
-                if (phase == UnityEngine.InputSystem.TouchPhase.Ended || phase == UnityEngine.InputSystem.TouchPhase.Canceled || !pressed)
+                if (released)
                 {
                     mobileButtons.Remove(id);
                     if (id == mobileMoveFinger) { mobileMoveFinger = -1; mobileMoveValue = Vector2.zero; }
@@ -175,6 +185,7 @@ namespace TT
                 case MobileButton.Swap: mobileSwapDown = true; break;
                 case MobileButton.Kit: mobileKitDown = true; break;
                 case MobileButton.Chat: mobileChatDown = true; break;
+                case MobileButton.Relief: mobileReliefDown = true; break;
                 case MobileButton.Lamp: mobileLampDown = true; break;
                 case MobileButton.View: mobileCycleDown = true; break;
             }
@@ -188,6 +199,7 @@ namespace TT
                 case MobileButton.Aim: mobileAim = true; break;
                 case MobileButton.Sprint: mobileSprint = true; break;
                 case MobileButton.Action: mobileActionHeld = true; break;
+                case MobileButton.Relief: mobileReliefHeld = true; break;
             }
         }
 
@@ -208,6 +220,7 @@ namespace TT
             MobileCircleButton(new Vector2(1115, 470), 42, "REC", false, Orange);
             MobileCircleButton(new Vector2(1196, 470), 42, "ARMA", false, Mist);
             MobileCircleButton(new Vector2(860, 586), 43, "USA", mobileActionHeld, Mint);
+            if (!walk && encounter == null) MobileCircleButton(reliefButton, 39, "MEAR", Relief.Active, Peach);
             MobileCircleButton(new Vector2(860, 485), 38, "BOT", false, Peach);
             MobileCircleButton(new Vector2(255, 635), 38, "CORRE", mobileSprint, Orange);
             MobileTopButton(new Rect(795, 28, 104, 39), "VISTA", mobileCycleDown);

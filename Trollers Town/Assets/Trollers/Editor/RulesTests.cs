@@ -193,6 +193,35 @@ namespace TT
             n.Refill(); n.Rest(); n.Toilet(); n.EatHome();
             Check(n.food == 0 && n.hunger == 45 && n.fatigue == 55 && n.bladder == 0 && n.drinks == 2 && n.cash == 0,
                 "A21 · Servicios gratuitos");
+            foreach (int fps in new[] { 30, 60, 120 })
+            {
+                var test = new Night(2712, Cabinet.Martin) { bladder = 90 };
+                test.SkipTo(123);
+                var action = new BladderAction();
+                int reports = 0;
+                var place = new Vector3(3, 5, 7);
+                action.OutsideToilet += fact => {
+                    reports++;
+                    Check(fact.actor == test.actor && fact.nightId == test.id &&
+                          fact.position == place && fact.minutesSinceStart == 123, "Lugar, hora y autor del aviso");
+                };
+                bool Hold(bool press = false, bool held = true, bool still = true, bool wc = false)
+                    => action.Tick(test, 1f / fps, press, held, still, wc, place);
+                Check(!Hold(true, still:false) && !Hold() && reports == 0, "Moverse impide iniciar la acción");
+                for (int i = 0; i < fps; i++) Hold(i == 0);
+                Near(test.bladder, 73, "Vaciado progresivo a " + fps + " fps");
+                Check(action.Active && reports == 1 && action.Progress > 0, "Un solo aviso por acción");
+                Check(!Hold(held:false) && !Hold() && !action.Active, "Soltar interrumpe hasta la próxima pulsación");
+                Near(test.bladder, 73, "Se conserva el vaciado parcial");
+                Hold(true, wc:true);
+                Check(!Hold(still:false) && reports == 1, "Interrumpir en el aseo no genera avisos");
+                Hold(true);
+                action.Stop();
+                Check(!Hold() && reports == 2, "Un menú interrumpe y no reinicia la acción");
+                for (int i = 0; i < fps * 6; i++) Hold(i == 0);
+                Check(test.bladder == 0 && !action.Active && !Hold(true) && reports == 3, "Sin desbordar ni repetir al vaciar");
+                Check(test.drift == 0 && test.cash == 20 && test.cards.Count == 0, "Sin sanciones ni cambios de mejoras");
+            }
             Check(!n.CanRun(true), "Carga pesada");
             n.cards.AddRange(new[] { "C1", "C2", "R1" });
             Check(n.CanRun(true), "Fuerza ministerial");
@@ -202,7 +231,7 @@ namespace TT
             Near(n.energy, 77, "Recuperación tras seis décimas de espera");
             Step(n, 1);
             Near(n.energy, 94.5f, "Regeneración con Poleo bendecido");
-            return $"Reglas de la noche · {assertions} comprobaciones correctas, 100 semillas, 3 ministros, 30 y 60 fps, perfil temporal.";
+            return $"Reglas de la noche · {assertions} comprobaciones correctas, 100 semillas, 3 ministros, 30 y 60 fps, vejiga también a 120 fps, perfil temporal.";
         }
     }
 }
