@@ -212,7 +212,7 @@ namespace TT
             MobileCircleButton(new Vector2(255, 635), 38, "CORRE", mobileSprint, Orange);
             MobileTopButton(new Rect(795, 28, 104, 39), "VISTA", mobileCycleDown);
             MobileTopButton(new Rect(915, 28, 104, 39), "LUZ", mobileLampDown);
-            MobileTopButton(new Rect(1035, 28, 102, 39), "CHAT", mobileChatDown);
+            MobileTopButton(new Rect(1035, 28, 102, 39), encounter == null ? "MÓVIL" : "CHAT", mobileChatDown);
             MobileTopButton(new Rect(1147, 28, 105, 39), "PAUSA", mobilePauseDown);
         }
 
