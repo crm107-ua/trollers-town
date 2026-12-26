@@ -251,6 +251,7 @@ namespace TT
             StowSupply(); bottles.Clear(); pointed=null; useFire=false; selectedSupply=0; shop=false;
             StopRelief();stream=null;splashes=null;
             if(run){run.gameObject.SetActive(false);Destroy(run.gameObject);}
+            solerRoot=null;solerLift=null;solerLiftLabel=null;solerDoors.Clear();solerBuilt=false;solerInside=false;solerRoomSide=0;
             ClearField();gente=null;encounter=null;stride=default;
             shadows=null; cargo=null;n=null;avatar=null;lamp.enabled=false;
             phone=started=third=back=running=busy=settled=endingBonus=false;
@@ -266,6 +267,7 @@ namespace TT
             ResetRun(); this.walk=walk; role=actor=Mathf.Clamp(actor,0,Cabinet.Count-1); ResetCamera(chaseCam);
             front.gameObject.SetActive(false);desk.gameObject.SetActive(true);
             run=Group(transform,walk?"Paseo · Casco antiguo":"Viernes · "+seed);
+            BuildManuelSolerInterior();
             n=new Night(seed,role);n.message=Say;
             n.announce=i=>{readDecree=i;Sound("radio");SetMode(ScreenMode.Decree);};
             player=Group(run,"Jugador");player.gameObject.layer=2;
@@ -541,6 +543,7 @@ namespace TT
                 if(!handling)Care(dt,moving);
                 if(!walk && live)cargo.Tick(dt,!handling);
             }else{serviceTime=0;busy=false;service="";if(!walk)cargo.Tick(dt,false);}
+            InteriorTick(dt);
             if(!live)return;
             if(walk){
                 if(walkStep<Tour.Length && Vector3.Distance(player.position,Points[Tour[walkStep]])<10){

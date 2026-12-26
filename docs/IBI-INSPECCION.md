@@ -159,6 +159,8 @@ La vista interior de Mossèn Guillem es de noviembre de 2018. La entrada de Sant
 | 40 | Sant Roc · Dos cancelas | -24.4 | 76.1 | 87° | -9° |
 | 41 | Sant Roc · Bloque azul | -20.1 | 51 | -24° | -18° |
 | 42 | La Palla · Toldo y mirador | -8.9 | 24.3 | 83° | -8° |
+| 43 | Manuel Soler nº1 · Portal y rellanos | 31 | -16.5 | -167° | -7° |
+| 44 | Manuel Soler nº1 · Salón 4º derecha | 31 | -16.5 | -167° | -7° |
 
 ## Qué revisar
 

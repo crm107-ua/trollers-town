@@ -174,6 +174,12 @@ Estas prioridades son una propuesta para el equipo. Elige una y registra su alca
 
 El mapa cubre el entorno urbano seleccionado. Existen aproximaciones en fachadas, interiores, mobiliario, servicios y portales de misión. El coche y el cooperativo siguen como propuestas del diseño histórico.
 
+## Pase interior · Calle Manuel Soler nº1
+
+Se añadió un recorrido interior procedural en el portal de Manuel Soler nº1, anclado al frente PPMS próximo a la parada J de la cancela. El acceso exterior reproduce el marco de piedra, la cancela vertical oscura, el tirador dorado y la persiana del paño contiguo. Cada rellano de las plantas 0 a 4 tiene puerta izquierda y derecha, escalera con hueco vertical y ascensor seleccionable con **E**. La cuarta derecha abre el salón de referencia con baldosa marrón, techo registrable, plafón, ventanal de tres hojas, persiana, cortinas, radiador, sofás, mesa de centro, mesa redonda, consola, cuadros y otomanas.
+
+Las cotas interiores, distribución oculta y acabados no visibles desde la calle son una interpretación procedural basada en la fotografía aportada. Falta un levantamiento arquitectónico para certificar medidas 1:1. En Paseo libre, usa **J** hasta las paradas 36–37, acércate al portal y pulsa **E**. Dentro, **E** abre las puertas y mueve el ascensor a la siguiente planta.
+
 ## Plantilla de relevo para la siguiente sesión
 
 ```text
