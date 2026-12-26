@@ -101,15 +101,11 @@ namespace TT
                     if (value >= 40) return "Tras Kansas, el Pato ya puede estar activo.";
                     return "Las roturas y las infracciones aumentan el desfase.";
                 case Vital.Hambre:
-                    if (touch) return value >= 85 ? "Recuperación de energía −30 %. Busca comida." :
-                        n.food > 0 ? "Un bocadillo quita 45 de hambre." : "Hay cena gratis en la sede.";
                     return (value >= 85 ? "Recuperación de energía −30 %. " : "") +
-                           (n.food > 0 ? "Mantén C para comer." : "Cena gratis en la sede con H.");
+                           (n.QuickSupply(false)==null ? "Hay cena gratis en la sede." : touch?"Mantén COMER.":"Mantén C para comer.");
                 case Vital.Sed:
-                    if (touch) return value >= 85 ? "Correr cuesta un 30 % más de energía. Bebe agua." :
-                        n.drinks > 0 ? "Cada trago quita 35 de sed y llena la vejiga." : "Rellena la cantimplora en una fuente.";
                     return (value >= 85 ? "Correr cuesta un 30 % más. " : "") +
-                           (n.drinks > 0 ? "Mantén Q para beber." : "Rellena en una fuente con E.");
+                           (n.QuickSupply(true)==null ? "Busca agua en la sede." : touch?"Mantén BEBER.":"Mantén Q para beber.");
                 case Vital.Cansancio:
                     return (value >= 85 ? "Energía máxima 65. " : "") +
                            (cargo.Heavy ? "Suelta el peso y usa un banco." : touch ? "Descansa en un banco." : "Descansa en un banco con E.");
@@ -149,15 +145,11 @@ namespace TT
                 return;
             }
             Text(88, 556, 658, 30, "Cantimplora    " + n.drinks + " / 2      ·      Bocadillos    " + n.food, 18, Peach);
-            string use = n.food == 0 && n.drinks == 0 ? "Sin provisiones. Vuelve a la sede para reponer fuerzas." :
-                         touch ? "Mantén USA durante 2 s sin moverte. Si hay agua, bebes primero." :
-                         n.food == 0 ? "Cierra el móvil y mantén Q durante 2 s para beber sin moverte." :
-                         n.drinks == 0 ? "Cierra el móvil y mantén C durante 2 s para comer sin moverte." :
-                         "Cierra el móvil y mantén C o Q durante 2 s sin moverte.";
+            string use = touch ? "Mantén COMER o BEBER sin moverte. Suelta para parar." :
+                         "I abre Provisiones. Mantén C para comer o Q para beber sin moverte.";
             Text(88, 590, 662, 29, use, 16, White, false);
             string restock = !touch ? "En la sede puedes cenar gratis con H y rellenar agua con G." :
-                             n.food == 0 && n.drinks == 0 ? "Mantén USA junto a una fuente para rellenar la cantimplora." :
-                             "Cuando se acaben las provisiones, usa el mismo botón en bancos, fuentes y aseos.";
+                             "Mantén USA junto a un banco, fuente o aseo. Compra en Provisiones en la sede.";
             Text(88, 623, 665, 28, restock, 15, Mist, false);
         }
 

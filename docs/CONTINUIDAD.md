@@ -2,6 +2,12 @@
 
 **Punto de entrada** · Abre `Trollers Town` con Unity 6000.7.1f1 y selecciona **Trollers → Abrir el viernes**. Usa la semilla **2712**. En un equipo nuevo consulta [Montaje](MONTAJE.md). Para continuar con un asistente, empieza por [AGENTS.md](../AGENTS.md).
 
+## Provisiones y máquinas · relevo para el mapa
+
+En El viernes, abre **I** o **Tab → Provisiones** para gestionar el bolsillo, comprar en la sede y equipar productos. C y Q consumen por porciones, F guarda y el clic suelta o recoge. El inventario de encargos permanece separado.
+
+El [kit de máquinas](MAQUINAS.md) incluye cuatro módulos y cinco conjuntos sin colocar. Se validaron compras y referencias de los nueve prefabs al reimportarlos en una escena vacía de Unity. El siguiente paso es colocar los conjuntos y conectar la selección de compra a la interacción. En Vodafone hay dos máquinas del encargo que deben seguir operativas. Las posiciones y los accesos definitivos requieren revisión en el mapa.
+
 ## Plaça de la Palla · prioridad 1
 
 Undécima pasada · edificios de Sanchis Banús y calles adyacentes

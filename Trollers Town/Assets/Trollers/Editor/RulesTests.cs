@@ -222,6 +222,49 @@ namespace TT
                 Check(test.bladder == 0 && !action.Active && !Hold(true) && reports == 3, "Sin desbordar ni repetir al vaciar");
                 Check(test.drift == 0 && test.cash == 20 && test.cards.Count == 0, "Sin sanciones ni cambios de mejoras");
             }
+            foreach (var r in Recipe.All)
+            {
+                var stock = new Night(2712, Cabinet.Martin) { hunger=80, thirst=80, fatigue=50, energy=30, sanity=50 };
+                int before = stock.cash;
+                if (r.id != Product.Water) Check(stock.BuySupply(r.id) && stock.cash==before-r.price, "Compra " + r.name);
+                var item = stock.FindSupply(r.id);
+                Check(item != null && item.Left==r.servings && stock.Consume(item), "Primera ración " + r.name);
+                Check(item.Left==r.servings-1, "Cantidad restante " + r.name);
+                for(int i=1;i<r.servings;i++) Check(stock.Consume(item), "Ración " + r.name);
+                Check(item.Empty && !stock.Consume(item), "Envase agotado " + r.name);
+                Near(stock.hunger,80+r.hunger,"Hambre " + r.name);
+                Near(stock.thirst,Math.Min(100,80+r.thirst),"Sed " + r.name);
+                Near(stock.bladder,10+r.bladder,"Vejiga " + r.name);
+                Near(stock.fatigue,50+r.fatigue,"Cansancio " + r.name);
+                Near(stock.energy,30+r.energy,"Energía " + r.name);
+                Near(stock.sanity,50+r.sanity,"Cordura " + r.name);
+            }
+            var pocket = new Night(7, Cabinet.Maria);
+            pocket.Drink();
+            Near(pocket.bladder,20,"María conserva su ventaja al beber");
+            var bread=pocket.FindSupply(Product.Sandwich);
+            pocket.Consume(bread);
+            pocket.ChangeActor(Cabinet.Manuel);
+            pocket.health=60;
+            pocket.Consume(bread);
+            Check(pocket.health==64 && bread.Left==1,"Cambio de personaje entre bocados");
+            pocket.cash=7;
+            Check(!pocket.BuySupply(Product.Cola) && pocket.cash==7,"Reserva para encargos en la sede");
+            pocket.cash=100;
+            while(pocket.Supplies.Count<Night.PocketSize) Check(pocket.BuySupply(Product.Chips),"Hay hueco");
+            int coins=pocket.cash;
+            Check(!pocket.BuyFood() && pocket.cash==coins,"Sin cargo con bolsillo lleno");
+            pocket.ChangeActor(Cabinet.David);
+            int sandwiches=pocket.food;
+            pocket.Complete();
+            Check(pocket.food==sandwiches+1,"Se conserva el bocadillo extra de David");
+            var crash=new Night(7,0) { fatigue=55 };
+            crash.BuySupply(Product.Monster);
+            crash.Consume(crash.FindSupply(Product.Monster));
+            Step(crash,59);
+            float tired=crash.fatigue;
+            Step(crash,2);
+            Check(crash.fatigue>tired+5,"Bajón tras la bebida energética");
             Check(!n.CanRun(true), "Carga pesada");
             n.cards.AddRange(new[] { "C1", "C2", "R1" });
             Check(n.CanRun(true), "Fuerza ministerial");

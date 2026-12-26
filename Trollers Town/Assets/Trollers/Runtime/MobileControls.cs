@@ -11,7 +11,10 @@ namespace TT
         enum MobileButton { Fire, Aim, Jump, Reload, Action, Pause, Swap, Sprint, Kit, Chat, Lamp, View, Relief }
         static readonly Vector2 reliefButton = new Vector2(753, 530);
         bool mobileReliefDown, mobileReliefHeld;
+        bool mobilePickDown, mobileEat, mobileDrink, mobileEatDown, mobileDrinkDown;
+        bool SupplyButtons => live && !walk && encounter == null && cargo != null && !cargo.Loaded;
         readonly Dictionary<int, MobileButton> mobileButtons = new Dictionary<int, MobileButton>(8);
+        readonly HashSet<int> activeTouches = new HashSet<int>();
         int mobileMoveFinger = -1, mobileLookFinger = -1;
         Vector2 mobileMoveValue, mobileLookValue, mobileLookLast;
         bool mobileFire, mobileAim, mobileJumpDown, mobileReloadDown, mobileActionDown,
@@ -68,6 +71,8 @@ namespace TT
                 case Key.Escape: return mobilePauseDown;
                 case Key.Tab: return mobileChatDown;
                 case Key.M: return mobileReliefDown;
+                case Key.C: return mobileEatDown;
+                case Key.Q: return mobileDrinkDown;
                 case Key.V: return mobileCycleDown;
                 case Key.Space: return mobileJumpDown;
                 case Key.R: return mobileReloadDown;
@@ -92,9 +97,9 @@ namespace TT
                 case Key.LeftShift:
                 case Key.RightShift: return mobileSprint;
                 case Key.M: return mobileReliefHeld;
+                case Key.Q: return mobileDrink;
+                case Key.C: return mobileEat;
                 case Key.E:
-                case Key.Q:
-                case Key.C:
                 case Key.H: return mobileActionHeld;
                 default: return false;
             }
@@ -103,6 +108,7 @@ namespace TT
         void UpdateMobileControls()
         {
             mobileReliefDown = mobileReliefHeld = false;
+            mobilePickDown = mobileEat = mobileDrink = mobileEatDown = mobileDrinkDown = false;
             mobileJumpDown = mobileReloadDown = mobileActionDown = mobilePauseDown = false;
             mobileSwapDown = mobileKitDown = mobileChatDown = mobileLampDown = mobileCycleDown = false;
             mobileLookValue = Vector2.zero;
@@ -111,7 +117,8 @@ namespace TT
 
             var screen = Touchscreen.current;
             if (screen == null) return;
-            var active = new HashSet<int>();
+            var active = activeTouches;
+            active.Clear();
             for (int i = 0; i < screen.touches.Count; i++)
             {
                 var touch = screen.touches[i];
@@ -123,7 +130,7 @@ namespace TT
                 Vector2 p = MobileGuiPoint(touch.position.ReadValue());
                 active.Add(id);
 
-                if (phase == UnityEngine.InputSystem.TouchPhase.Began)
+                if (phase == UnityEngine.InputSystem.TouchPhase.Began && !mobileButtons.ContainsKey(id) && !phone)
                 {
                     var button = MobileButtonAt(p);
                     if (button.HasValue)
@@ -146,7 +153,7 @@ namespace TT
                 bool released = !pressed || phase == UnityEngine.InputSystem.TouchPhase.Ended || phase == UnityEngine.InputSystem.TouchPhase.Canceled;
                 if (mobileButtons.TryGetValue(id, out var heldButton))
                 {
-                    if (heldButton != MobileButton.Relief || !released)
+                    if (!released || (heldButton != MobileButton.Relief && !SupplyButtons))
                         MobileButtonHeld(heldButton);
                 }
                 else if (id == mobileMoveFinger)
@@ -179,10 +186,11 @@ namespace TT
             switch (button)
             {
                 case MobileButton.Jump: mobileJumpDown = true; break;
-                case MobileButton.Reload: mobileReloadDown = true; break;
+                case MobileButton.Fire: mobilePickDown = true; break;
+                case MobileButton.Reload: if(SupplyButtons) mobileEatDown=true; else mobileReloadDown=true; break;
                 case MobileButton.Action: mobileActionDown = true; break;
                 case MobileButton.Pause: mobilePauseDown = true; break;
-                case MobileButton.Swap: mobileSwapDown = true; break;
+                case MobileButton.Swap: if(SupplyButtons) mobileDrinkDown=true; else mobileSwapDown=true; break;
                 case MobileButton.Kit: mobileKitDown = true; break;
                 case MobileButton.Chat: mobileChatDown = true; break;
                 case MobileButton.Relief: mobileReliefDown = true; break;
@@ -200,6 +208,8 @@ namespace TT
                 case MobileButton.Sprint: mobileSprint = true; break;
                 case MobileButton.Action: mobileActionHeld = true; break;
                 case MobileButton.Relief: mobileReliefHeld = true; break;
+                case MobileButton.Reload: mobileEat = SupplyButtons; break;
+                case MobileButton.Swap: mobileDrink = SupplyButtons; break;
             }
         }
 
@@ -214,14 +224,15 @@ namespace TT
             Center(basePoint.x - 70, basePoint.y + 88, 140, 21, "MOVER", 13, Alpha(White, .70f));
             Center(447, 607, 250, 22, "DESLIZA PARA MIRAR", 12, Alpha(White, .40f));
 
-            MobileCircleButton(new Vector2(1110, 574), 66, "FUEGO", mobileFire, Red);
+            MobileCircleButton(new Vector2(1110, 574), 66, !walk && encounter==null ?
+                (inHand!=null || cargo.Loaded ? "SOLTAR" : "COGER") : "FUEGO", mobileFire, Red);
             MobileCircleButton(new Vector2(1017, 615), 48, "MIRA", mobileAim, Mint);
             MobileCircleButton(new Vector2(965, 514), 44, "SALTA", false, Peach);
-            MobileCircleButton(new Vector2(1115, 470), 42, "REC", false, Orange);
-            MobileCircleButton(new Vector2(1196, 470), 42, "ARMA", false, Mist);
+            MobileCircleButton(new Vector2(1115, 470), 42, SupplyButtons?"COMER":"REC", mobileEat, Orange);
+            MobileCircleButton(new Vector2(1196, 470), 42, SupplyButtons?"BEBER":"ARMA", mobileDrink, Mist);
             MobileCircleButton(new Vector2(860, 586), 43, "USA", mobileActionHeld, Mint);
             if (!walk && encounter == null) MobileCircleButton(reliefButton, 39, "MEAR", Relief.Active, Peach);
-            MobileCircleButton(new Vector2(860, 485), 38, "BOT", false, Peach);
+            MobileCircleButton(new Vector2(860, 485), 38, inHand!=null?"GUARDAR":"BOT", false, Peach);
             MobileCircleButton(new Vector2(255, 635), 38, "CORRE", mobileSprint, Orange);
             MobileTopButton(new Rect(795, 28, 104, 39), "VISTA", mobileCycleDown);
             MobileTopButton(new Rect(915, 28, 104, 39), "LUZ", mobileLampDown);

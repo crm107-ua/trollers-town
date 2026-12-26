@@ -7,12 +7,12 @@ namespace TT
 {
     // One instance per Friday. The controller advances it only in active play.
     [Unity.Scripting.LifecycleManagement.NoAutoStaticsCleanup]
-    public sealed class Night
+    public sealed partial class Night
     {
         public readonly int seed;
         public int actor { get; private set; }
         public readonly string id = Guid.NewGuid().ToString("N");
-        public int cash = 20, food = 1, drinks = 2;
+        public int cash = 20;
         public int stage { get; private set; }
         public int points { get; private set; }
         public int drift { get; private set; }
@@ -129,6 +129,7 @@ namespace TT
 
         void Simulate(double dt, bool running, bool moving, bool home, bool chase, bool light, bool resting)
         {
+            ExpirePortions(seconds + dt);
             h = Increase(h, dt * 4 / 60 * (actor == Cabinet.Alejandro ? .70 : 1),
                 "Hambre alta. Come para recuperar energía mejor.");
             t = Increase(t, dt * (running ? 9.5 : 5.5) / 60 * (Has("R3") ? .65 : 1)
@@ -223,14 +224,12 @@ namespace TT
             else message?.Invoke("¡El Pato!   −" + damage + " de salud");
         }
 
-        public void Drink()
+        public void Drink() => Consume(FindSupply(Product.Water));
+        public void Eat()
         {
-            if (ended || drinks == 0) return;
-            drinks--;
-            t = Clamp(t - 35);
-            b = Increase(b, actor == Cabinet.Maria ? 10 : 20, "Vejiga llena. Busca un aseo.");
+            var item = FindSupply(Product.Sandwich);
+            while (Consume(item)) { }
         }
-        public void Eat() { if (!ended && food > 0) { food--; EatHome(); } }
         public void EatHome()
         {
             if (ended) return;
@@ -244,7 +243,7 @@ namespace TT
             if (actor == Cabinet.Alex) mind = Clamp(mind + 15);
         }
         public void Toilet() { if (!ended) b = 0; }
-        public void Refill() { if (!ended) drinks = 2; }
+        public void Refill() { if (!ended) FindSupply(Product.Water)?.SetLeft(2); }
         public bool PayDrink()
         {
             if (ended || paidDrinks >= 3 || cash < 2) return false;
@@ -252,13 +251,7 @@ namespace TT
             cash -= 2;
             return true;
         }
-        public bool BuyFood()
-        {
-            if (ended || cash < 3 + (stage < 2 ? 6 - 2 * paidDrinks : 0)) return false;
-            cash -= 3;
-            food++;
-            return true;
-        }
+        public bool BuyFood() => BuySupply(Product.Sandwich);
 
         public void Complete()
         {
@@ -266,7 +259,7 @@ namespace TT
             stage++;
             cash += stage == 1 ? 10 : stage == 2 ? 15 : 25;
             if (actor == Cabinet.Stivo) cash += 4;
-            if (actor == Cabinet.David) food++;
+            if (actor == Cabinet.David) supplies.Add(new Provision(Product.Sandwich));
             points += stage == 1 ? 30 : stage == 2 ? 45 : 90;
             int projectDrift = stage == 1 ? 10 : stage == 2 ? 15 : 25;
             AddDrift(projectDrift - (actor == Cabinet.Ruben ? 5 : 0));

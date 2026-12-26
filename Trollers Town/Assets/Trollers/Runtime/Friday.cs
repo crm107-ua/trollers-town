@@ -241,12 +241,14 @@ namespace TT
         }
         void OnDestroy()
         {
+            models?.Dispose();
             UnityEngine.Rendering.RenderPipelineManager.beginCameraRendering-=PrepararCamara;
             Time.timeScale=1; Cursor.lockState=CursorLockMode.None; Cursor.visible=true;
             grounding?.Dispose();DisconnectRoom();ReleaseScope();radar?.Dispose();ReleaseLens();audioKit?.Dispose();breeze?.Dispose();town?.Dispose();Studio.Release(); if(sky) Destroy(sky);if(letters) Destroy(letters);if(fade)Destroy(fade);
         }
         void ResetRun()
         {
+            StowSupply(); bottles.Clear(); pointed=null; useFire=false; selectedSupply=0; shop=false;
             StopRelief();stream=null;splashes=null;
             if(run){run.gameObject.SetActive(false);Destroy(run.gameObject);}
             ClearField();gente=null;encounter=null;stride=default;
@@ -285,12 +287,14 @@ namespace TT
         }
         public void Warp(Vector3 position,float yaw=0)
         {
+            StowSupply();
             if(Relief.Active)StopRelief();
             stride=default;motor.enabled=false; player.position=safe=position; motor.enabled=true;
             this.yaw=yaw;pitch=third?9:4;floorSpeed=0;Look(0);
         }
         void SetMode(ScreenMode next)
         {
+            EndPortion();
             if(Relief.Active)StopRelief();
             mode=next;phone=false;LensMode();
             Time.timeScale=(live || mode==ScreenMode.Title || n==null)?1:0;
@@ -411,9 +415,13 @@ namespace TT
                 return;
             }
             if(Down(Key.Escape)){if(phone){phone=false;LockCursor();skipLook=true;}else SetMode(ScreenMode.Pause);return;}
-            if(encounter==null && Down(Key.Tab)){
+            bool pocketKey = encounter==null && !walk && Down(Key.I);
+            if(encounter==null && (Down(Key.Tab) || pocketKey)){
+                EndPortion();
                 if(Relief.Active)StopRelief();
-                phone=!phone;skipLook=true;LockCursor();
+                phone=pocketKey && mapTab!=2 || !phone;
+                if(pocketKey){mapTab=2;OpenPocket(false);}
+                skipLook=true;LockCursor();
             }
             float dt=Time.deltaTime;
             toastTime-=dt; invTimer-=dt;glitch-=dt;
@@ -526,9 +534,12 @@ namespace TT
             gente?.Tick(dt);
             TrackCamera();
             if(encounter!=null){CombatTick(dt);Sky(n.minutes);RefreshRadar(dt);return;}
+            if(!walk) ScanSupplies(dt);
             if(!phone){
-                if(walk || !TryRelief(dt,moving))Care(dt,moving);
-                if(!walk && live)cargo.Tick(dt);
+                if(!walk && Down(Key.M))StowSupply();
+                bool handling = !walk && (TryRelief(dt,moving) || SupplyInput(dt,moving));
+                if(!handling)Care(dt,moving);
+                if(!walk && live)cargo.Tick(dt,!handling);
             }else{serviceTime=0;busy=false;service="";if(!walk)cargo.Tick(dt,false);}
             if(!live)return;
             if(walk){
@@ -541,6 +552,7 @@ namespace TT
                 shadows.Tick(dt);
                 if(hp>n.health){
                     invTimer=.55f;
+                    EndPortion();
                     if(Relief.Active)StopRelief();
                 }
                 if(n.drift>=20 && glitch< -16)glitch=.2f;
@@ -587,8 +599,8 @@ namespace TT
             float pace=new Vector2(motor.velocity.x,motor.velocity.z).magnitude;
             if(third){
                 var velocity=motor.velocity;velocity.y=0;
-                avatar.loadPoint=encounter!=null?Grip():walk?null:cargo.HeldPosition;
-                avatar.Animate(dt,Mathf.Min(velocity.magnitude,speed),encounter!=null || (!walk && cargo.Loaded),service=="Banco" && busy,
+                avatar.loadPoint=encounter!=null?Grip():walk?null:inHand!=null?SupplyTarget:cargo.HeldPosition;
+                avatar.Animate(dt,Mathf.Min(velocity.magnitude,speed),encounter!=null || (!walk && (cargo.Loaded || inHand!=null)),service=="Banco" && busy,
                     player.InverseTransformDirection(velocity),!motor.isGrounded&&Mathf.Abs(floorSpeed)>2.1f,pitch);
             }
             if(pace>.08f && motor.isGrounded){

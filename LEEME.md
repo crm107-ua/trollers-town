@@ -165,7 +165,7 @@ Cada personaje tiene una ventaja distinta durante las misiones.
 | Carlos Robles | Pierde la mitad de cordura en las persecuciones. |
 | Jose Alberto Oltra | La sed aumenta un 25 % más despacio. |
 | Rubén Agulló | Cada encargo suma 5 puntos menos de desfase. |
-| Manuel Rocamora | Recupera hasta 12 de salud al comer. |
+| Manuel Rocamora | Recupera 4 de salud por bocado de bocadillo, hasta 12 por unidad. |
 | Martin Olivares | Correr consume un 20 % menos de energía. |
 | Stivo Martínez | Gana 4 € extra por encargo. |
 | Carlos Micó | Cada rotura suma solo 2 de desfase. |
@@ -214,7 +214,11 @@ Si oyes dos chasquidos, busca al **Suplente** y apunta la linterna hacia él dur
 | Mantener el botón derecho | Sin carga, acercar la vista. Con carga, girar el objeto |
 | R | Enderezar un objeto |
 | 1, 2, 3 y F | Seleccionar un hueco de la mochila y guardar o sacar la pieza |
-| Q y C | Mantener dos segundos sin moverte para beber o comer |
+| I o Tab → Provisiones | Abrir el bolsillo de 8 productos, consultar efectos y elegir qué llevar en la mano. En la sede puedes comprar, rellenar agua y reciclar envases. El saldo reservado para encargos queda protegido. |
+| Mantener Q o C sin moverte | Beber o comer por porciones. Soltar la tecla, moverte o abrir el móvil interrumpe el gesto. Solo se descuentan los tragos y bocados completos. |
+| F con una provisión en la mano | Guardarla en el bolsillo, separado de los tres huecos de carga. |
+| Pantalla táctil durante El viernes | Abre MÓVIL → Provisiones. Con las manos libres de carga, mantén COMER o BEBER. Usa GUARDAR para conservar el producto y SOLTAR o COGER para dejarlo o recogerlo. |
+| Clic izquierdo con una provisión o apuntando a ella | Soltar o recoger el producto con su contenido restante. Caben ocho objetos en el suelo. Al llegar al límite se reutiliza un envase vacío si lo hay, salvo la cantimplora. |
 | B | Comprar un bocadillo en las máquinas por 3 € |
 | Mantener E junto al servicio | Descansar en un banco, rellenar en la fuente o usar el aseo |
 | Mantener H o G en la mesa de la sede | Comer gratis o rellenar la cantimplora |

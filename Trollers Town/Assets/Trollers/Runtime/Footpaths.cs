@@ -86,21 +86,19 @@ namespace TT
             bool market=(player.position-Points[2]).sqrMagnitude<20;
             if(table)prompt="E   Cerrar el viernes     H   Comer gratis     G   Rellenar";
             if(market && Down(Key.B)){
-                Say(n.BuyFood()?"Bocadillo guardado  ·  −3 €":"Necesitas 3 € además del dinero para las bebidas.");Sound("coin");
+                if(n.BuyFood()){Say("Bocadillo guardado  ·  -3 EUR");Sound("coin");}
+                else Say(n.PurchaseBlock(Product.Sandwich));
             }
-            if(Held(Key.Q) && n.drinks>0){action="Beber";duration=2;}
-            else if(Held(Key.C) && n.food>0){action="Comer";duration=2;}
-            else if(table && Held(Key.H)){action="Cena";duration=6;}
+            if(table && Held(Key.H)){action="Cena";duration=6;}
             else if(table && Held(Key.G)){action="Agua";duration=3;}
             else if(table && Down(Key.E)){SetMode(ScreenMode.Close);return;}
             else if(Nearby(town.benches)){action="Banco";duration=n.Has("C4")?4:8;prompt=cargo.Heavy?"Suelta la carga pesada para sentarte":"Mantén E   Descansar en el banco  ·  "+duration+" s";}
             else if(Nearby(town.fountains)){action="Agua";duration=3;prompt="Mantén E   Rellenar cantimplora  ·  3 s";}
             else if(Nearby(town.toilets)){action="Aseo";duration=4;prompt="Mantén E   Usar aseo  ·  4 s";}
-            if(Down(Key.Q) && n.drinks==0)Say("Cantimplora vacía. Busca una fuente.");
-            if(Down(Key.C) && n.food==0)Say("No te quedan bocadillos. En las máquinas, pulsa B para comprar.");
+            if(action=="Agua" && n.FindSupply(Product.Water)==null){prompt="Necesitas la cantimplora. Busca la tuya o compra agua en la sede.";action="";}
             if(service!=action){serviceTime=0;service=action;}
             if(moving || action=="" || (action=="Banco" && cargo.Heavy) ||
-                (action!="Beber" && action!="Comer" && action!="Cena" && !(action=="Agua" && table) && !Held(Key.E))){
+                (action!="Cena" && !(action=="Agua" && table) && !Held(Key.E))){
                 serviceTime=0;return;
             }
             busy=true;
@@ -108,13 +106,11 @@ namespace TT
             prompt=action+"   ·   "+Mathf.Max(0,Mathf.CeilToInt((1-serviceTime)*duration))+" s   ·   Suelta para cancelar";
             if(serviceTime<1)return;
             if(serviceTime-dt/duration>=1)return;
-            Sound(action=="Agua"||action=="Beber"?"water":"zip");
+            Sound(action=="Agua"?"water":action=="Cena"?"bite":"zip");
             switch(action){
                 case "Banco":n.Rest();Say("Descanso completo  ·  −35 de cansancio");break;
                 case "Aseo":n.Toilet();Say("Ya puedes seguir.");break;
                 case "Agua":n.Refill();Say("Cantimplora llena  ·  2 tragos");break;
-                case "Beber":n.Drink();Say("Un trago  ·  −35 de sed");break;
-                case "Comer":n.Eat();Say("Bocadillo  ·  −45 de hambre");break;
                 case "Cena":n.EatHome();Say("Cena en la sede  ·  −45 de hambre");break;
             }
         }

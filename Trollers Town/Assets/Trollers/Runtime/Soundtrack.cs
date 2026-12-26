@@ -250,6 +250,9 @@ namespace TT
             Begin(1.17); Air(0,1,.57,.07,.53,.26);
             for(int i=0;i<21;i++){double f=321+Rand()*820;Note(.044*i,.14,f,.21,1.8*f,.013);}
             Save("water",.41f);
+            Begin(.35);
+            Air(0,.082,.65,.25,.95);Air(.037,.12,.43,.09,.75);
+            Air(.15,.16,.32,.025,.27);Save("bite",.34f);
         }
 
         // Keep three phase-locked parts running at 80 bpm. Distance and the
