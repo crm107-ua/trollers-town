@@ -36,7 +36,12 @@ files = [item["filename"] for item in data.get("files", [])]
 runtime = ("Trollers Town/", "server/", "ProjectSettings/")
 changed_runtime = [name for name in files if name.startswith(runtime)]
 if changed_runtime:
-    required = {"Builds/Paquetes/Trollers-Town-Web.zip", "deploy/trollers-server-linux-amd64", "deploy/production.sha256"}
+    required = {"Builds/Paquetes/Trollers-Town-Web.zip", "deploy/production.sha256"}
+    # The Go binary is required when the server itself changed. A client-only
+    # Unity release can reuse the byte-identical server already tracked in the
+    # repository, while still downloading it from the release tree below.
+    if any(name.startswith("server/") for name in changed_runtime):
+        required.add("deploy/trollers-server-linux-amd64")
     missing = sorted(required.difference(files))
     if missing:
         print("faltan artefactos para cambios de código: " + ", ".join(missing), file=sys.stderr)
