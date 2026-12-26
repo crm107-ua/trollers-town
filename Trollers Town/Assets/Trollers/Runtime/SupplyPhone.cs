@@ -4,14 +4,21 @@ namespace TT
 {
     public sealed partial class Friday
     {
-        int selectedSupply;
+        int selectedSupply, cataloguePage;
+        // El índice de Product se mantiene estable para los prefabs ya serializados.
+        static readonly Product[] shopOrder = {
+            Product.Water, Product.Cola, Product.Monster, Product.Coffee, Product.Kebab,
+            Product.Sandwich, Product.Chips, Product.Pizza, Product.Chocolate, Product.Gum,
+            Product.Beer, Product.Mix, Product.Radler, Product.SummerWine, Product.Shot,
+            Product.Wine, Product.LargeBeer, Product.Cazalla
+        };
         bool shop;
         string supplyNote = "";
 
         void OpenPocket(bool catalogue)
         {
             shop = catalogue;
-            selectedSupply = 0;
+            selectedSupply = cataloguePage = 0;
             if (!catalogue && inHand != null)
                 for (int i = 0; i < n.Supplies.Count; i++)
                     if (n.Supplies[i] == HeldSupply) { selectedSupply = i; break; }
@@ -22,14 +29,20 @@ namespace TT
         {
             if (Button(88,139,320,43,"Bolsillo    " + n.Supplies.Count + " / " + Night.PocketSize,!shop)) OpenPocket(false);
             if (Button(416,139,320,43,Home ? "Comprar en la sede" : "Catálogo de la sede",shop)) OpenPocket(true);
-            int count = shop ? Recipe.All.Count : n.Supplies.Count;
+            int first = shop ? cataloguePage * 10 : 0;
+            int count = shop ? Mathf.Min(10, shopOrder.Length-first) : n.Supplies.Count;
+            if(shop && Button(88,540,648,49,cataloguePage==0 ? "1 / 2      Bebidas con alcohol     >" : "<     Comida y refrescos     2 / 2"))
+            {
+                cataloguePage=1-cataloguePage;
+                selectedSupply=0;supplyNote="";return;
+            }
             selectedSupply = Mathf.Clamp(selectedSupply,0,Mathf.Max(0,count-1));
             if (count == 0)
                 Text(95,210,630,65,"Bolsillo vacío. Recoge un producto o compra en la sede.",18,Mist);
             for (int i=0;i<count;i++)
             {
                 var item = shop ? null : n.Supplies[i];
-                var recipe = shop ? Recipe.All[i] : item.recipe;
+                var recipe = shop ? Recipe.All[(int)shopOrder[first+i]] : item.recipe;
                 float x=88+328*(i%2), y=195+68*(i/2);
                 bool selected = selectedSupply == i;
                 if(Button(x,y,320,61,"",selected)) {selectedSupply=i; supplyNote="";}
@@ -38,7 +51,7 @@ namespace TT
                 Box(x+8,y+7,5,47,Studio.Hex(recipe.color));
                 VitalIcon(recipe.drink?Vital.Sed:Vital.Hambre,x+23,y+18,24,ink);
                 Text(x+58,y+6,186,25,recipe.name,18,ink);
-                Text(x+58,y+31,215,22,item!=null && item==HeldSupply?"EN MANO":recipe.pack,14,selected?Ink:Mist,false);
+                Text(x+58,y+31,215,22,item!=null && item==HeldSupply?"EN MANO":recipe.alcohol>0?recipe.pack+"   /   +"+recipe.alcohol+" alc.":recipe.pack,14,selected?Ink:Mist,false);
                 Text(x+227,y+9,80,40,shop?recipe.price+" EUR":item.Empty?"Vacío":item.Amount,16,
                     selected?Ink:item!=null && item.Empty?Orange:Mint,true,TextAnchor.MiddleRight);
             }
@@ -48,12 +61,12 @@ namespace TT
             if (count == 0) return;
 
             var current=shop?null:n.Supplies[selectedSupply];
-            var r=shop?Recipe.All[selectedSupply]:current.recipe;
+            var r=shop?Recipe.All[(int)shopOrder[first+selectedSupply]]:current.recipe;
             Box(761,139,431,451,Alpha(Mist,.16f));
             Box(761,139,431,5,Studio.Hex(r.color));
             Text(784,154,390,42,r.name,26,Peach);
             Text(784,199,390,28,r.pack+"    /    "+(shop?r.servings.ToString():current.Amount)
-                +(r.drink?" tragos":r.id==Product.Gum?" unidades":" bocados"),16,Mint);
+                +(r.drink?(r.servings==1?" trago":" tragos"):r.id==Product.Gum?" unidades":" bocados"),16,Mint);
             Text(784,234,385,49,r.detail,16,White,false);
             bool empty=current!=null && current.Empty;
             Text(784,292,395,28,empty?"SIN CONTENIDO":"EFECTOS POR ENVASE COMPLETO",14,Mist);
@@ -70,6 +83,7 @@ namespace TT
                     Text(785,y,215,27,title,16,White,false);
                     Text(1010,y,151,27,(value>0?"+":"")+value,17,good?Mint:Orange,true,TextAnchor.MiddleRight);
                 }
+                Effect("Alcohol",r.alcohol,false);
                 Effect("Hambre",r.hunger,true);
                 Effect("Sed",r.thirst,r.thirst<0);
                 Effect("Cansancio",r.fatigue,r.fatigue<0);

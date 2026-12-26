@@ -20,6 +20,7 @@ namespace TT
             Color dark=Alpha(Ink,.89f);
             StreetHUD(dark);
             if(phone)return;
+            if(!walk) EffectOverlay();
             Box(24,22,475,91,dark); Box(24,22,5,91,Mint);
             Text(45,32,423,25,walk?"IBI   /   CASCO ANTIGUO":"0"+(n.stage+1)+"    /    "+Chapters[n.stage]+"      ·      "+n.points+" PTS",15,Mint);
             Text(45,57,446,50,Goal,18,Peach);
@@ -87,10 +88,12 @@ namespace TT
         {
             Box(60,48,1160,630,Ink);Box(60,48,1160,5,Mint);
             Text(87,71,402,49,DayName+"   /   "+n.clock+"   ·   "+n.cash+" EUR",22,Peach);
-            if(Button(493,74,120,42,"Ruta",mapTab==0))mapTab=0;
-            if(Button(624,74,159,42,"Mi estado",mapTab==1))mapTab=1;
-            if(!walk && Button(794,74,186,42,"Provisiones",mapTab==2)){mapTab=2;OpenPocket(false);}
-            if(Button(991,74,201,42,MobileTouchMode?"Cerrar":"Cerrar    /    Tab")){phone=false;LockCursor();skipLook=true;}
+            if(Button(walk?493:486,74,walk?120:90,42,"Ruta",mapTab==0))mapTab=0;
+            if(Button(walk?624:584,74,walk?159:134,42,"Mi estado",mapTab==1))mapTab=1;
+            if(!walk && Button(726,74,144,42,"Provisiones",mapTab==2)){mapTab=2;OpenPocket(false);}
+            if(!walk && Button(878,74,120,42,"Efectos",mapTab==3))mapTab=3;
+            if(Button(walk?991:1006,74,walk?201:186,42,MobileTouchMode?"Cerrar":"Cerrar    /    Tab")){phone=false;LockCursor();skipLook=true;}
+            if(mapTab==3 && !walk){EffectPhone();return;}
             if(mapTab==2 && !walk){SupplyPhone();return;}
             if(mapTab==0){
                 Map();

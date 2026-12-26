@@ -217,6 +217,8 @@ Si oyes dos chasquidos, busca al **Suplente** y apunta la linterna hacia él dur
 | I o Tab → Provisiones | Abrir el bolsillo de 8 productos, consultar efectos y elegir qué llevar en la mano. En la sede puedes comprar, rellenar agua y reciclar envases. El saldo reservado para encargos queda protegido. |
 | Mantener Q o C sin moverte | Beber o comer por porciones. Soltar la tecla, moverte o abrir el móvil interrumpe el gesto. Solo se descuentan los tragos y bocados completos. |
 | F con una provisión en la mano | Guardarla en el bolsillo, separado de los tres huecos de carga. |
+| Tab → Efectos | Consultar alcohol, absorción pendiente, náuseas, resaca, equilibrio y penalizaciones activas. |
+| Mantener X o VOMITAR durante 1,1 s | Vomitar cuando queden al menos 1 punto por absorber o 15 de náuseas. La acción tiene 32 s de espera. |
 | Pantalla táctil durante El viernes | Abre MÓVIL → Provisiones. Con las manos libres de carga, mantén COMER o BEBER. Usa GUARDAR para conservar el producto y SOLTAR o COGER para dejarlo o recogerlo. |
 | Clic izquierdo con una provisión o apuntando a ella | Soltar o recoger el producto con su contenido restante. Caben ocho objetos en el suelo. Al llegar al límite se reutiliza un envase vacío si lo hay, salvo la cantimplora. |
 | B | Comprar un bocadillo en las máquinas por 3 € |
@@ -226,6 +228,23 @@ Si oyes dos chasquidos, busca al **Suplente** y apunta la linterna hacia él dur
 | L | Encender o apagar la linterna |
 | V | Pasar por tercera persona, primera persona y mira |
 | Tab y Esc | Abrir o cerrar el móvil y acceder a la pausa |
+
+**Alcohol y resaca en El viernes.** Desde la sede, pulsa I, entra en Comprar y pasa a Bebidas con alcohol. Selecciona la bebida en el bolsillo, sácala en la mano y mantén Q. El atajo con las manos vacías solo elige bebidas sin alcohol. Los valores son puntos del juego por envase, repartidos entre los tragos.
+
+| Bebida | Tragos | Alcohol | EUR |
+|---|---:|---:|---:|
+| Radler | 3 | 5 | 2 |
+| Cerveza | 3 | 8 | 2 |
+| Tinto de verano | 3 | 12 | 3 |
+| Chupito | 1 | 15 | 2 |
+| Cubata | 3 | 20 | 4 |
+| Cazalla | 1 | 22 | 3 |
+| Vino | 5 | 25 | 5 |
+| Litrona | 6 | 28 | 4 |
+
+La absorción sigue durante la preparación y con el móvil abierto. Comer la ralentiza. Entre 10 y 54 puntos se pierde menos cordura al huir. A partir de 55, correr y girar bruscamente puede provocar una caída y soltar la carga. Con 85 se bloquea la carrera y con 95 llega un desmayo de cuatro segundos en el mismo sitio. El reloj de la noche sigue su curso normal.
+
+Con 90 puntos de náuseas el personaje vomita automáticamente. Pierde hidratación y aumenta el hambre. Se elimina una parte del alcohol pendiente. La resaca puede durar después de quedarse sobrio. El agua, la comida y los bancos ayudan a recuperarse. En Ajustes desactiva Balanceo para quitar la oscilación y la visión doble, y Destellos para suprimir los pulsos, parpadeos y cambios de color.
 
 Para silenciar todo, pulsa el **altavoz** junto a **trollers.es** o la tecla **M** en la portada. Vuelve a pulsar para recuperar la mezcla. El enlace abre la web de Trollers.
 

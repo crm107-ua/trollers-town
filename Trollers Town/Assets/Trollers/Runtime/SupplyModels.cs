@@ -83,13 +83,20 @@ namespace TT
                 case Product.Water:
                     Tube(accent,-1,18,4,4);Tube(2,9,2,4,2);Tube(1,11,2,2,2);
                     Tube(0,0,6,4.1f,4.1f);Tube(accent,0,2,4.2f,4.2f);break;
-                case Product.Coffee: case Product.Mix:
+                case Product.Wine: case Product.LargeBeer:
+                    Tube(accent,-3,21,4,4);Tube(accent,9,3,4,1.6f);Tube(accent,14,7,1.6f,1.6f);
+                    Tube(0,-2,9,4.1f,4.1f);Tube(accent,0,2,4.2f,4.2f);
+                    Tube(item.Empty?1:7,17.4f,1,1.9f,1.9f);break;
+                case Product.Shot: case Product.Cazalla:
+                    Tube(2,0,6,2,2.7f);Tube(accent,-2,1.3f,2.4f,2.4f);
+                    if(!item.Empty) Tube(id==Product.Shot?7:0,3.1f,.2f,2.5f,2.5f);break;
+                case Product.SummerWine: case Product.Coffee: case Product.Mix:
                     Tube(0,0,13,3.8f,5);Tube(accent,0,7,4.4f,4.9f);
                     Tube(1,6.7f,1,5.2f,5.2f);
                     if(!item.Empty) Tube(id==Product.Coffee?5:7,7.3f,.2f,4.6f,4.6f);
                     if(id==Product.Mix) Block(0,2,9,0,.7f,6,.7f);
                     break;
-                case Product.Cola: case Product.Monster: case Product.Beer:
+                case Product.Radler: case Product.Cola: case Product.Monster: case Product.Beer:
                     float h=id==Product.Monster?18:14;
                     Tube(id==Product.Monster?1:accent,0,h,3.9f,3.9f);
                     Tube(2,h/2,.7f,4,4); Tube(2,-h/2,.7f,4,4);

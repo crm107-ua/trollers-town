@@ -239,6 +239,68 @@ namespace TT
                 Near(stock.energy,30+r.energy,"Energía " + r.name);
                 Near(stock.sanity,50+r.sanity,"Cordura " + r.name);
             }
+            Night Drinks(int shots, int hunger=20)
+            {
+                var night=new Night(2712,Cabinet.Martin){hunger=hunger,cash=100};
+                for(int i=0;i<shots;i++){
+                    Check(night.BuySupply(Product.Cazalla),"Compra de cazalla");
+                    Check(night.Consume(night.FindSupply(Product.Cazalla)),"Trago de cazalla");
+                }
+                return night;
+            }
+            var emptyStomach=Drinks(1,90);
+            var fullStomach=Drinks(1,90);
+            fullStomach.EatHome();
+            Step(emptyStomach,4);Step(fullStomach,4);
+            Check(emptyStomach.Alcohol>fullStomach.Alcohol && fullStomach.Pending>0,"Absorción ralentizada por comida");
+            var voluntary=Drinks(2);
+            Check(voluntary.Vomit() && !voluntary.Vomit() && voluntary.Pending<44 && voluntary.Incapacitated,"Vómito voluntario sin repetición");
+            Step(voluntary,3);
+            Check(!voluntary.Incapacitated && !voluntary.CanVomit,"Recuperación y espera tras vomitar");
+            foreach(int rate in new[]{30,60,120})
+            {
+                var party=Drinks(4);
+                Near(party.Pending,88,"Dosis pendiente");
+                Near(party.Alcohol,0,"Sin absorción instantánea");
+                void WaitSeconds(int time,bool sprint=false){
+                    for(int i=0;i<rate*time;i++)Step(party,1f/rate,sprint);
+                }
+                WaitSeconds(50);
+                Near(party.Alcohol,76,"Metabolismo a "+rate+" fps");
+                party.ChangeActor(Cabinet.Maria);
+                Near(party.Alcohol,76,"Cambio de actor sin reinicio");
+                party.Drink();
+                Near(party.Alcohol,76,"Agua sin efecto sobre el alcohol");
+                WaitSeconds(4,true);
+                Check(party.Fallen>0 && !party.CanRun(false),"Caída al esprintar");
+                WaitSeconds(330);
+                Check(party.Alcohol==0 && party.Hangover>0,"Resaca independiente");
+                float bad=party.Hangover;
+                party.Rest();party.Drink();
+                Check(party.Hangover<bad,"Recuperación con descanso y agua");
+            }
+            var automatic=Drinks(4);
+            automatic.BuySupply(Product.Radler);
+            var radler=automatic.FindSupply(Product.Radler);
+            while(automatic.Consume(radler)) { }
+            bool vomited=false;
+            for(int j=0;j<1000;j++){
+                Step(automatic,.1f);
+                if(automatic.Vomiting>0){vomited=true;break;}
+            }
+            Check(vomited && automatic.Nausea<40,"Náuseas extremas y vómito automático");
+            var safeDrink=new Night(7,0);
+            safeDrink.Drink();safeDrink.Drink();safeDrink.BuySupply(Product.Beer);
+            Check(safeDrink.QuickSupply(true)==null,"No elegir alcohol al agotar el agua");
+            var extreme=Drinks(5,95);
+            bool blackout=false;
+            for(int i=0;i<800;i++){
+                Step(extreme,.1f);
+                if(extreme.Blackout>0){blackout=true;break;}
+            }
+            Check(blackout && !extreme.CanRun(false),"Desmayo por exceso");
+            Step(extreme,5);
+            Check(extreme.Blackout==0 && extreme.Hangover>0 && extreme.Alcohol>0,"Despertar con secuelas");
             var pocket = new Night(7, Cabinet.Maria);
             pocket.Drink();
             Near(pocket.bladder,20,"María conserva su ventaja al beber");

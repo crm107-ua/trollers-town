@@ -59,6 +59,7 @@ namespace TT
 
         public void Play(string id)
         {
+            if ((id is "retch" or "ring" or "groan") && !clips.ContainsKey(id)) SymptomSounds();
             if (id == "step") id = "step" + ((foot++) & 3);
             if (id == "breath")
             {
@@ -253,6 +254,15 @@ namespace TT
             Begin(.35);
             Air(0,.082,.65,.25,.95);Air(.037,.12,.43,.09,.75);
             Air(.15,.16,.32,.025,.27);Save("bite",.34f);
+        }
+
+        // Solo se generan al primer síntoma de El viernes, después del ambiente común.
+        void SymptomSounds()
+        {
+            Begin(1.2);Note(0,.45,109,.34,59);Air(.18,.75,.9,.03,.43,.09);Save("retch",.42f);
+            Begin(.91);Note(0,.85,1650,.065,1540);Save("ring",.18f);
+            Begin(1.12);Air(0,.36,.4,.01,.17);Air(.46,.52,.65,.02,.28);Note(.5,.4,120,.18,81);Save("groan",.34f);
+            samples=null;
         }
 
         // Keep three phase-locked parts running at 80 bpm. Distance and the

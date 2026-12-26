@@ -79,7 +79,7 @@ namespace TT
             return true;
         }
 
-        public bool CanRun(bool heavy) => !ended && !winded && stamina > 0
+        public bool CanRun(bool heavy) => !ended && !winded && stamina > 0 && !Incapacitated && Alcohol < 85 && Hangover < 90
             && (!heavy || actor == Cabinet.Ezequiel || Has("R1"));
 
         public void Tick(float dt, bool running, bool moving, bool home, bool chase, bool light, bool resting)
@@ -130,6 +130,9 @@ namespace TT
         void Simulate(double dt, bool running, bool moving, bool home, bool chase, bool light, bool resting)
         {
             ExpirePortions(seconds + dt);
+            Metabolize(dt,running,moving,resting);
+            if (Hangover >= 10) t = Clamp(t + dt * Hangover * .001);
+            if (Hangover >= 70) f = Clamp(f + dt * .065);
             h = Increase(h, dt * 4 / 60 * (actor == Cabinet.Alejandro ? .70 : 1),
                 "Hambre alta. Come para recuperar energía mejor.");
             t = Increase(t, dt * (running ? 9.5 : 5.5) / 60 * (Has("R3") ? .65 : 1)
@@ -149,13 +152,13 @@ namespace TT
             else
             {
                 double active = Math.Max(0, seconds + dt - Math.Max(regenAfter, seconds));
-                stamina += active * 14 * (Has("C1") ? 1.25 : 1) * (hunger >= 85 ? .7 : 1)
+                stamina += active * 14 * (Hangover >= 30 ? 1 - Hangover*.006 : 1) * (Has("C1") ? 1.25 : 1) * (hunger >= 85 ? .7 : 1)
                     * (actor == Cabinet.Ivan ? 1.25 : 1);
                 if (stamina >= 12) winded = false;
             }
             stamina = Math.Min(energyCap, Math.Max(0, stamina));
             int fear = actor == Cabinet.Robles ? 1 : 2;
-            mind = Clamp(mind + dt * (chase ? -fear : home ? 4 : resting && Has("R2") ? 2 : 0));
+            mind = Clamp(mind + dt * (chase ? -fear * (blood >= 10 && blood < 55 ? .68 : 1) : home ? 4 : resting && Has("R2") ? 2 : 0));
             bool offense = (decree == 0 && moving && !home && !light) || (decree == 1 && running && !chase);
             if (!offense) { inViolation = false; return; }
             if (inViolation || seconds + dt + Epsilon < Math.Max(graceUntil, nextFine)) return;
@@ -234,12 +237,14 @@ namespace TT
         {
             if (ended) return;
             h = Clamp(h - 45);
+            Meal(45);
             if (actor == Cabinet.Manuel) health = Math.Min(100, health + 12);
         }
         public void Rest()
         {
             if (ended) return;
             f = Clamp(f - 35);
+            debt = Math.Max(0,debt-9);
             if (actor == Cabinet.Alex) mind = Clamp(mind + 15);
         }
         public void Toilet() { if (!ended) b = 0; }

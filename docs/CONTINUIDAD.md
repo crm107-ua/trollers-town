@@ -2,6 +2,12 @@
 
 **Punto de entrada** · Abre `Trollers Town` con Unity 6000.7.1f1 y selecciona **Trollers → Abrir el viernes**. Usa la semilla **2712**. En un equipo nuevo consulta [Montaje](MONTAJE.md). Para continuar con un asistente, empieza por [AGENTS.md](../AGENTS.md).
 
+## Alcohol y resaca · fases 4E y 4F
+
+En El viernes, abre **I → Comprar en la sede → Bebidas con alcohol**. Equipa una bebida desde el bolsillo, mantén Q y consulta **Tab → Efectos** para distinguir la dosis pendiente del alcohol absorbido. La absorción sigue durante la preparación. La resaca puede persistir al quedar sobrio. Mantén X o VOMITAR cuando esté disponible.
+
+Las pruebas de reglas cubren la absorción a 30, 60 y 120 fps, caídas, vómito, desmayo y recuperación. En dispositivos físicos queda comprobar la comodidad de la cámara y el rendimiento táctil. Balanceo y Destellos permiten reducir el efecto visual.
+
 ## Provisiones y máquinas · relevo para el mapa
 
 En El viernes, abre **I** o **Tab → Provisiones** para gestionar el bolsillo, comprar en la sede y equipar productos. C y Q consumen por porciones, F guarda y el clic suelta o recoge. El inventario de encargos permanece separado.

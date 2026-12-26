@@ -8,7 +8,7 @@ namespace TT
     // 1280 × 720 safe area. Keyboard and mouse remain valid fallbacks.
     public sealed partial class Friday
     {
-        enum MobileButton { Fire, Aim, Jump, Reload, Action, Pause, Swap, Sprint, Kit, Chat, Lamp, View, Relief }
+        enum MobileButton { Fire, Aim, Jump, Reload, Action, Pause, Swap, Sprint, Kit, Chat, Lamp, View, Relief, Retch }
         static readonly Vector2 reliefButton = new Vector2(753, 530);
         bool mobileReliefDown, mobileReliefHeld;
         bool mobilePickDown, mobileEat, mobileDrink, mobileEatDown, mobileDrinkDown;
@@ -48,6 +48,7 @@ namespace TT
 
         MobileButton? MobileButtonAt(Vector2 p)
         {
+            if (MobileVisible && !walk && encounter == null && n.CanVomit && MobileCircle(p,new Vector2(753,440),39)) return MobileButton.Retch;
             if (MobileVisible && !walk && encounter == null && MobileCircle(p, reliefButton, 39)) return MobileButton.Relief;
             if (MobileCircle(p, new Vector2(1110, 574), 66)) return MobileButton.Fire;
             if (MobileCircle(p, new Vector2(1017, 615), 48)) return MobileButton.Aim;
@@ -107,7 +108,7 @@ namespace TT
 
         void UpdateMobileControls()
         {
-            mobileReliefDown = mobileReliefHeld = false;
+            touchRetch = mobileReliefDown = mobileReliefHeld = false;
             mobilePickDown = mobileEat = mobileDrink = mobileEatDown = mobileDrinkDown = false;
             mobileJumpDown = mobileReloadDown = mobileActionDown = mobilePauseDown = false;
             mobileSwapDown = mobileKitDown = mobileChatDown = mobileLampDown = mobileCycleDown = false;
@@ -207,6 +208,7 @@ namespace TT
                 case MobileButton.Aim: mobileAim = true; break;
                 case MobileButton.Sprint: mobileSprint = true; break;
                 case MobileButton.Action: mobileActionHeld = true; break;
+                case MobileButton.Retch: touchRetch=true; break;
                 case MobileButton.Relief: mobileReliefHeld = true; break;
                 case MobileButton.Reload: mobileEat = SupplyButtons; break;
                 case MobileButton.Swap: mobileDrink = SupplyButtons; break;
@@ -231,6 +233,7 @@ namespace TT
             MobileCircleButton(new Vector2(1115, 470), 42, SupplyButtons?"COMER":"REC", mobileEat, Orange);
             MobileCircleButton(new Vector2(1196, 470), 42, SupplyButtons?"BEBER":"ARMA", mobileDrink, Mist);
             MobileCircleButton(new Vector2(860, 586), 43, "USA", mobileActionHeld, Mint);
+            if(!walk && encounter==null && n.CanVomit) MobileCircleButton(new Vector2(753,440),39,"VOMITAR",touchRetch,Orange);
             if (!walk && encounter == null) MobileCircleButton(reliefButton, 39, "MEAR", Relief.Active, Peach);
             MobileCircleButton(new Vector2(860, 485), 38, inHand!=null?"GUARDAR":"BOT", false, Peach);
             MobileCircleButton(new Vector2(255, 635), 38, "CORRE", mobileSprint, Orange);

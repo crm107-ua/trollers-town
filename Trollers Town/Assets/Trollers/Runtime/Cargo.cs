@@ -200,7 +200,7 @@ namespace TT
             }
         }
 
-        void Drop()
+        internal void Drop()
         {
             if (!carried) return;
             Transfer(carried, State.Free);

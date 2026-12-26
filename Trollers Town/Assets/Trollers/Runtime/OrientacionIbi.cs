@@ -14,6 +14,7 @@ namespace TT
     {
         sealed class OrientarIbi : ScriptableRenderPass
         {
+            public Material effect;
             public OrientarIbi()
             {
                 renderPassEvent=RenderPassEvent.BeforeRenderingPostProcessing;
@@ -27,7 +28,9 @@ namespace TT
                 desc.name="Ibi · Orientación geográfica";
                 desc.clearBuffer=false;
                 var dst=graph.CreateTexture(desc);
-                graph.AddBlitPass(src,dst,new Vector2(-1,1),Vector2.right,passName:desc.name);
+                if(effect)
+                    graph.AddBlitPass(new RenderGraphUtils.BlitMaterialParameters(src,dst,new Vector2(-1,1),Vector2.right,effect,0),passName:desc.name);
+                else graph.AddBlitPass(src,dst,new Vector2(-1,1),Vector2.right,passName:desc.name);
                 buffers.cameraColor=dst;
             }
         }
@@ -49,7 +52,10 @@ namespace TT
         void PrepararCamara(ScriptableRenderContext context,Camera eye)
         {
             if(eye==cam&&isActiveAndEnabled&&VistaDeCalle)
+            {
+                orientacion.effect=SymptomFilter();
                 eye.GetUniversalAdditionalCameraData().scriptableRenderer.EnqueuePass(orientacion);
+            }
         }
         void OrientarLetras()
         {

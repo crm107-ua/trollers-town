@@ -125,7 +125,7 @@ namespace TT
             float elevation = Mathf.Clamp(pitch * .70f - 13, -32, 53);
             // Con cámara al hombro, compensar su desplazamiento lateral hacia el punto de mira.
             float side = Vector3.Dot(cam.transform.position - start, player.right);
-            float heading = Mathf.Atan2(side, 2.1f) * Mathf.Rad2Deg;
+            float heading = Mathf.Atan2(side, 2.1f) * Mathf.Rad2Deg + n.Impairment * 13 * Mathf.Sin(effectClock*3);
             Vector3 velocity = player.rotation * Quaternion.Euler(elevation, heading, 0) * Vector3.forward * 4.4f;
             Vector3 previous = start;
             stream.positionCount = segments + 1;

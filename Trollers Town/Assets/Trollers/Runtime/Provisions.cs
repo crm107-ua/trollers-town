@@ -3,7 +3,7 @@ using System.Collections.Generic;
 
 namespace TT
 {
-    public enum Product { Water, Cola, Monster, Coffee, Beer, Mix, Kebab, Sandwich, Chips, Pizza, Chocolate, Gum }
+    public enum Product { Water, Cola, Monster, Coffee, Beer, Mix, Kebab, Sandwich, Chips, Pizza, Chocolate, Gum, Radler, SummerWine, Shot, Wine, LargeBeer, Cazalla }
 
     // Los efectos se expresan por envase completo. No se crean fichas por fotograma.
     public sealed class Recipe
@@ -11,15 +11,15 @@ namespace TT
         public readonly Product id;
         public readonly string name, pack, color, detail;
         public readonly bool drink;
-        public readonly int price, servings, hunger, thirst, fatigue, bladder, energy, sanity;
+        public readonly int price, servings, hunger, thirst, fatigue, bladder, energy, sanity, alcohol;
 
         Recipe(Product id, string name, string pack, string color, int price, int servings, string detail,
                bool drink = false, int hunger = 0, int thirst = 0, int fatigue = 0, int bladder = 0,
-               int energy = 0, int sanity = 0)
+               int energy = 0, int sanity = 0, int alcohol = 0)
         {
             this.id=id; this.name=name; this.pack=pack; this.color=color; this.price=price;
             this.servings=servings; this.detail=detail; this.drink=drink; this.hunger=hunger;
-            this.thirst=thirst; this.fatigue=fatigue; this.bladder=bladder; this.energy=energy; this.sanity=sanity;
+            this.thirst=thirst; this.fatigue=fatigue; this.bladder=bladder; this.alcohol=alcohol; this.energy=energy; this.sanity=sanity;
         }
 
         public static readonly IReadOnlyList<Recipe> All = Array.AsReadOnly(new[] {
@@ -27,14 +27,20 @@ namespace TT
             new Recipe(Product.Cola, "Coca-Cola", "Lata", "EE5145", 2, 3, "El azúcar da sed más tarde.", true, thirst:-30, bladder:24, energy:12),
             new Recipe(Product.Monster, "Monster", "Lata", "A8E847", 3, 3, "El impulso va seguido de un bajón.", true, thirst:-15, fatigue:-30, bladder:30, energy:24),
             new Recipe(Product.Coffee, "Café", "Vaso", "C99461", 1, 2, "Despeja y llena la vejiga.", true, fatigue:-18, bladder:26, energy:10),
-            new Recipe(Product.Beer, "Cerveza", "Lata", "F2B842", 2, 3, "Recupera algo de cordura.", true, thirst:-12, bladder:36, sanity:6),
-            new Recipe(Product.Mix, "Cubata", "Vaso", "AC88E0", 4, 3, "Alivio temporal del miedo.", true, thirst:6, bladder:30, sanity:15),
+            new Recipe(Product.Beer, "Cerveza", "Lata", "F2B842", 2, 3, "Recupera algo de cordura.", true, thirst:-12, bladder:36, sanity:6, alcohol:8),
+            new Recipe(Product.Mix, "Cubata", "Vaso", "AC88E0", 4, 3, "Alivio temporal del miedo.", true, thirst:6, bladder:30, sanity:15, alcohol:20),
             new Recipe(Product.Kebab, "Kebab", "Papel", "DB8155", 5, 4, "Muy saciante. Ten agua a mano.", hunger:-68, thirst:20),
             new Recipe(Product.Sandwich, "Bocadillo", "Papel", "E7B96A", 3, 3, "Manuel también recupera salud.", hunger:-45, thirst:6),
             new Recipe(Product.Chips, "Patatas", "Bolsa", "F6AF32", 1, 3, "Crujientes y muy saladas.", hunger:-18, thirst:21),
             new Recipe(Product.Pizza, "Pizza", "Caja", "F07953", 4, 3, "Una porción contundente. Da pesadez.", hunger:-54, thirst:9, fatigue:6),
             new Recipe(Product.Chocolate, "Chocolate", "Envoltorio", "9B70CA", 2, 3, "Energía extra durante un rato.", hunger:-15, energy:24),
-            new Recipe(Product.Gum, "Chicles", "Paquete", "58D8A5", 1, 4, "Una pequeña mejora de ánimo.", sanity:4)
+            new Recipe(Product.Gum, "Chicles", "Paquete", "58D8A5", 1, 4, "Una pequeña mejora de ánimo.", sanity:4),
+            new Recipe(Product.Radler, "Radler", "Lata", "EAD752", 2, 3, "Cerveza con limón.", true, thirst:-15, bladder:27, alcohol:5),
+            new Recipe(Product.SummerWine, "Tinto de verano", "Vaso", "DD5871", 3, 3, "Vino con gaseosa y hielo.", true, thirst:-6, bladder:24, alcohol:12),
+            new Recipe(Product.Shot, "Chupito", "Vasito", "98DCDD", 2, 1, "Un solo trago.", true, thirst:4, bladder:5, alcohol:15),
+            new Recipe(Product.Wine, "Vino", "Botella", "842344", 5, 5, "Cinco tragos de vino tinto.", true, thirst:10, bladder:30, alcohol:25),
+            new Recipe(Product.LargeBeer, "Litrona", "Botella", "62954B", 4, 6, "Seis tragos de cerveza.", true, thirst:-12, bladder:54, alcohol:28),
+            new Recipe(Product.Cazalla, "Cazalla", "Vasito", "DAEFE6", 3, 1, "Anís fuerte de un trago.", true, thirst:7, bladder:6, alcohol:22)
         });
     }
 
@@ -89,7 +95,7 @@ namespace TT
         {
             var preferred = FindSupply(drink ? Product.Water : Product.Sandwich);
             if (preferred != null && !preferred.Empty) return preferred;
-            foreach (var item in supplies) if (item.recipe.drink == drink && !item.Empty) return item;
+            foreach (var item in supplies) if (item.recipe.drink == drink && !item.Empty && item.recipe.alcohol==0) return item;
             return null;
         }
 
@@ -139,10 +145,11 @@ namespace TT
 
         public bool Consume(Provision item)
         {
-            if (ended || item == null || item.Empty || !supplies.Contains(item)) return false;
+            if (ended || Incapacitated || item == null || item.Empty || !supplies.Contains(item)) return false;
             Recipe r = item.recipe;
             item.SetLeft(item.Left - 1);
             double share = 1.0 / r.servings;
+            Digest(r, share);
             h = Clamp(h + r.hunger * share);
             t = Increase(t, r.thirst * share, "Sed alta. Busca agua.");
             f = Increase(f, r.fatigue * share, "Cansancio alto. Busca un banco.");

@@ -221,7 +221,7 @@ namespace TT
                     var next = n.QuickSupply(sip);
                     if (next == null)
                     {
-                        Say(sip ? "Sin bebida. Rellena agua o compra en la sede." : "Sin comida. Hay cena gratis en la sede.");
+                        Say(sip ? "Rellena agua o elige una bebida en Provisiones." : "Sin comida. Hay cena gratis en la sede.");
                         return false;
                     }
                     Equip(next);

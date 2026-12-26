@@ -53,7 +53,8 @@ namespace TT
                 int level = AlertLevel(stat, VitalValue(stat), n.energyCap);
                 if (level > 0) StatusBadge(slot++, rows, stat, level);
             }
-            if (n.immune > 0) StatusBadge(slot, rows, Vital.Escudo, 0);
+            if (n.immune > 0) StatusBadge(slot++, rows, Vital.Escudo, 0);
+            AlcoholBadges(slot,rows);
         }
 
         void StatusBadge(int slot, int rows, Vital stat, int level)

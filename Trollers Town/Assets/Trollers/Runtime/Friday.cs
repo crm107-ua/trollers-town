@@ -282,12 +282,14 @@ namespace TT
         void OnDestroy()
         {
             models?.Dispose();
+            if (drunkMaterial) Destroy(drunkMaterial);
             UnityEngine.Rendering.RenderPipelineManager.beginCameraRendering-=PrepararCamara;
             Time.timeScale=1; Cursor.lockState=CursorLockMode.None; Cursor.visible=true;
             grounding?.Dispose();DisconnectRoom();ReleaseScope();radar?.Dispose();ReleaseLens();audioKit?.Dispose();breeze?.Dispose();town?.Dispose();Studio.Release(); if(sky) Destroy(sky);if(letters) Destroy(letters);if(fade)Destroy(fade);
         }
         void ResetRun()
         {
+            ResetSymptoms();
             StowSupply(); bottles.Clear(); pointed=null; useFire=false; selectedSupply=0; shop=false;
             StopRelief();stream=null;splashes=null;
             if(run){run.gameObject.SetActive(false);Destroy(run.gameObject);}
@@ -466,7 +468,7 @@ namespace TT
             }
             if(Down(Key.Escape)){if(phone){phone=false;LockCursor();skipLook=true;}else SetMode(ScreenMode.Pause);return;}
             bool pocketKey = encounter==null && !walk && Down(Key.I);
-            if(encounter==null && (Down(Key.Tab) || pocketKey)){
+            if(encounter==null && (walk || !n.Incapacitated) && (Down(Key.Tab) || pocketKey)){
                 EndPortion();
                 if(Relief.Active)StopRelief();
                 phone=pocketKey && mapTab!=2 || !phone;
@@ -475,13 +477,17 @@ namespace TT
             }
             float dt=Time.deltaTime;
             toastTime-=dt; invTimer-=dt;glitch-=dt;
-            bool moving=!phone && (MobileMove.sqrMagnitude>.0144f || Held(Key.A)||Held(Key.D)||Held(Key.W)||Held(Key.S));
+            bool moving=(walk || !n.Incapacitated) && !phone && (MobileMove.sqrMagnitude>.0144f || Held(Key.A)||Held(Key.D)||Held(Key.W)||Held(Key.S));
             running=moving && !exhausted && (Held(Key.LeftShift)||Held(Key.RightShift)) && (walk || n.CanRun(cargo.Heavy));
             if(!phone && Down(Key.L)){lamp.enabled=!lamp.enabled;Sound("switch");}
             CameraInput(dt);
             Look(dt);
             if(!Home)started=true;
-            if(started && !walk)n.Tick(dt,running,moving,Home,shadows.chasing,lamp.enabled,service=="Banco" && busy);
+            if(!walk){
+                if(started)n.Tick(dt,running,moving,Home,shadows.chasing,lamp.enabled,service=="Banco" && busy);
+                else n.Metabolize(dt,running,moving,false);
+                if(!n.ended && live) UpdateSymptoms(dt);
+            }
             if(n.ended){Finish(false);return;}
             if(!live)return;
             if(encounter!=null&&encounter.online&&encounter.hp<=0){
@@ -588,7 +594,7 @@ namespace TT
             TrackCamera();
             if(encounter!=null){CombatTick(dt);Sky(n.minutes);RefreshRadar(dt);return;}
             if(!walk) ScanSupplies(dt);
-            if(!phone){
+            if(!phone && (walk || !n.Incapacitated)){
                 if(!walk && Down(Key.M))StowSupply();
                 bool handling = !walk && (TryRelief(dt,moving) || SupplyInput(dt,moving));
                 if(!handling)Care(dt,moving);
@@ -626,7 +632,9 @@ namespace TT
                 float turnRate=120*LookScale;delta*=LookScale;
                 float horizontal=(Held(Key.RightArrow)?1:0)-(Held(Key.LeftArrow)?1:0);
                 float vertical=(Held(Key.DownArrow)?1:0)-(Held(Key.UpArrow)?1:0);
-                yaw-=delta.x*sensitivity+horizontal*turnRate*dt;
+                float turn=delta.x*sensitivity+horizontal*turnRate*dt;
+                if(!walk)n.LoseBalance(Mathf.Abs(turn));
+                yaw-=turn;
                 pitch=Mathf.Clamp(pitch-delta.y*sensitivity+vertical*turnRate*.60f*dt,-79,79);
             }
             skipLook=false;
@@ -642,8 +650,9 @@ namespace TT
             if (solerLiftMoving || solerDoorBusy) { stride = default; return; }
             var axes=phone||chatOpen?Vector3.zero:MobileMove.sqrMagnitude>.0144f?new Vector3(MobileMove.x,0,MobileMove.y).normalized:new Vector3((Held(Key.A)?1:0)-(Held(Key.D)?1:0),0,(Held(Key.W)?1:0)-(Held(Key.S)?1:0)).normalized;
             float speed=running?Stride.RunSpeed:Stride.WalkSpeed;
+            if(!walk) ImpairedMovement(ref axes,ref speed,dt);
             if(motor.isGrounded){floorSpeed=-2;safe=player.position;
-                if(!phone && !chatOpen && Down(Key.Space) && (walk || !cargo.Loaded))floorSpeed=5.1f;}
+                if((walk || !n.Incapacitated) && !phone && !chatOpen && Down(Key.Space) && (walk || !cargo.Loaded))floorSpeed=5.1f;}
             floorSpeed=Mathf.Max(-30,floorSpeed-dt*18);
             if(phone||chatOpen)stride=default;
             var travel=stride.Step(player.rotation*axes*speed,dt,motor.isGrounded,!walk&&cargo.Loaded);
@@ -660,6 +669,7 @@ namespace TT
                 avatar.loadPoint=encounter!=null?Grip():walk?null:inHand!=null?SupplyTarget:cargo.HeldPosition;
                 avatar.Animate(dt,Mathf.Min(velocity.magnitude,speed),encounter!=null || (!walk && (cargo.Loaded || inHand!=null)),service=="Banco" && busy,
                     player.InverseTransformDirection(velocity),!motor.isGrounded&&Mathf.Abs(floorSpeed)>2.1f,pitch);
+                if(!walk) SymptomPose();
             }
             if(pace>.08f && motor.isGrounded){
                 gait+=dt*pace*3.1f;stepDelay-=dt;
