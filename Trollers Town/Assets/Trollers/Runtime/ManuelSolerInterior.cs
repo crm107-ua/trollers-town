@@ -17,14 +17,33 @@ namespace TT
         // carriageway, which made the portal and interior slabs render as an
         // obstacle in the middle of the street. This point is the measured
         // facade position of the central 0.493 entry bay.
-        static readonly Vector3 SolerPortal = new Vector3(31.44f, 0, -19.02f);
-        Transform solerRoot, solerLift, solerLiftLabel;
-        readonly List<Transform> solerDoors = new List<Transform>(10);
+        static readonly Vector3 SolerPortal = new Vector3(31.50f, 0, -19.26f);
+        sealed class SolerDoorState
+        {
+            public int floor, side;
+            public Transform hinge, leaf;
+            public float amount;
+            public bool targetOpen;
+            public float closeDelay;
+        }
+        Transform solerRoot, solerLift, solerLiftLabel, solerGate;
+        Transform solerLiftDoorLeft, solerLiftDoorRight;
+        readonly List<SolerDoorState> solerDoors = new List<SolerDoorState>(10);
+        SolerDoorState solerPendingDoor;
+        bool solerDoorBusy, solerDoorEnter, solerDoorExit;
+        float solerDoorWait;
         bool solerInside;
         int solerFloor;
         int solerRoomSide;
         float solerBaseY;
         bool solerBuilt;
+        float solerGateAmount;
+        bool solerGateTargetOpen;
+        float solerLiftDoorAmount;
+        bool solerLiftDoorTargetOpen;
+        bool solerLiftMoving, solerLiftRiding;
+        int solerLiftTargetFloor;
+        float solerLiftStartY, solerLiftTargetY, solerLiftTravel;
         static readonly Color SolerWarm = Hex("F5D7A5");
         static readonly Color SolerCold = Hex("B7D3DE");
 
@@ -56,9 +75,10 @@ namespace TT
             Shape(solerRoot, "74777A", -1.62f, 1.46f, .02f, .26f, 2.92f, .22f, 0, false, true);
             Shape(solerRoot, "74777A", 1.62f, 1.46f, .02f, .26f, 2.92f, .22f, 0, false, true);
             Shape(solerRoot, "74777A", 0, 2.82f, .02f, 3.50f, .20f, .22f, 0, false, true);
-            Shape(solerRoot, "303238", 0, 1.44f, -.115f, 2.44f, 2.72f, .07f);
+            solerGate = Group(solerRoot, "Cancela · apertura automática");
+            Shape(solerGate, "303238", 0, 1.44f, -.115f, 2.44f, 2.72f, .07f);
             for (int i = -10; i <= 10; i++)
-                Shape(solerRoot, "14171B", i * .112f, 1.45f, -.18f, .035f, 2.67f, .05f);
+                Shape(solerGate, "14171B", i * .112f, 1.45f, -.18f, .035f, 2.67f, .05f);
             Shape(solerRoot, "B88A4B", .24f, 1.27f, -.24f, .05f, .28f, .045f, 2);
             Shape(solerRoot, "B7B8B8", -2.45f, 1.42f, -.02f, 1.82f, 2.82f, .08f);
             for (int i = 0; i < 17; i++)
@@ -71,20 +91,21 @@ namespace TT
         void BuildLanding(int floor, float y)
         {
             string floorName = floor == 0 ? "Bajo" : floor + "º";
-            Shape(solerRoot, "6E574C", 0, y - .045f, 5.2f, 5.25f, .09f, 7.9f, 0, false, true);
-            // Leave a vertical opening above the stair flight so the
-            // controller can actually climb between landings.
-            Shape(solerRoot, "E1DDD2", -2.34f, y + 2.80f, 5.2f, .52f, .08f, 7.9f);
-            Shape(solerRoot, "E1DDD2", .96f, y + 2.80f, 5.2f, 3.28f, .08f, 7.9f);
-            // Side walls are split around the two apartment doors.
-            Wall(solerRoot, "D8D1C4", -2.66f, y + 1.38f, 1.42f, .16f, 2.76f, 3.90f);
-            Wall(solerRoot, "D8D1C4", -2.66f, y + 1.38f, 7.08f, .16f, 2.76f, 1.95f);
-            Wall(solerRoot, "D8D1C4", 2.66f, y + 1.38f, 1.42f, .16f, 2.76f, 3.90f);
-            Wall(solerRoot, "D8D1C4", 2.66f, y + 1.38f, 7.08f, .16f, 2.76f, 1.95f);
+            // A continuous, slightly oversized landing closes the former gaps
+            // between the portal, the stair flight and both apartments.
+            Shape(solerRoot, "6E574C", 0, y - .045f, 4.65f, 6.30f, .09f, 9.30f, 0, false, true);
+            Shape(solerRoot, "E1DDD2", -2.34f, y + 2.80f, 4.65f, .52f, .08f, 9.30f);
+            Shape(solerRoot, "E1DDD2", .96f, y + 2.80f, 4.65f, 3.28f, .08f, 9.30f);
+            // Side walls leave a real door opening at z=3.18. The stair lane
+            // remains bounded at the back so a missed step cannot become a
+            // fall through all floors.
+            Wall(solerRoot, "D8D1C4", -2.66f, y + 1.38f, 1.20f, .16f, 2.76f, 2.40f);
+            Wall(solerRoot, "D8D1C4", -2.66f, y + 1.38f, 6.35f, .16f, 2.76f, 5.30f);
+            Wall(solerRoot, "D8D1C4", 2.66f, y + 1.38f, 1.20f, .16f, 2.76f, 2.40f);
+            Wall(solerRoot, "D8D1C4", 2.66f, y + 1.38f, 6.35f, .16f, 2.76f, 5.30f);
             Wall(solerRoot, "D8D1C4", 0, y + 1.38f, 9.02f, 5.28f, 2.76f, .16f);
             Wall(solerRoot, "D8D1C4", -1.84f, y + 1.38f, .92f, 1.48f, 2.76f, .16f);
             Wall(solerRoot, "D8D1C4", 1.84f, y + 1.38f, .92f, 1.48f, 2.76f, .16f);
-            // Right and left apartment door leaves, with brass handles.
             Door(floor, -1, y);
             Door(floor, 1, y);
             Shape(solerRoot, "A9A094", 0, y + .09f, .87f, 4.12f, .035f, .06f);
@@ -94,12 +115,15 @@ namespace TT
 
         void Door(int floor, int side, float y)
         {
-            float x = side * 2.69f;
-            var d = Shape(solerRoot, floor == 4 && side > 0 ? "5B4437" : "6D625B",
-                x, y + 1.22f, 3.18f, .09f, 2.28f, 1.16f, 0, false, true);
-            solerDoors.Add(d);
-            Shape(solerRoot, "B48A56", x - side * .06f, y + 1.11f, 3.18f, .04f, .12f, .05f, 2);
-            Shape(solerRoot, "C3A06B", x - side * .07f, y + 1.34f, 3.18f, .025f, .32f, .025f, 2);
+            float x = side * 2.66f;
+            var hinge = Group(solerRoot, $"Puerta {floor}º {(side > 0 ? "derecha" : "izquierda")} · bisagra",
+                new Vector3(x, y + 1.22f, 3.18f));
+            var leaf = Shape(hinge, floor == 4 && side > 0 ? "5B4437" : "6D625B",
+                0, 0, -side * .58f, .09f, 2.28f, 1.16f, 0, false, true);
+            var state = new SolerDoorState { floor = floor, side = side, hinge = hinge, leaf = leaf };
+            solerDoors.Add(state);
+            Shape(hinge, "B48A56", -side * .06f, -.11f, -side * .58f, .04f, .12f, .05f, 2);
+            Shape(hinge, "C3A06B", -side * .07f, .12f, -side * .58f, .025f, .32f, .025f, 2);
         }
 
         void Wall(Transform parent, string material, float x, float y, float z, float w, float h, float d)
@@ -114,9 +138,11 @@ namespace TT
             Shape(r, "E0DBD0", 0, 2.79f, 0, 4.45f, .08f, 7.55f);
             Wall(r, "D9D0C3", 0, 1.38f, 3.77f, 4.45f, 2.76f, .16f);
             Wall(r, "D9D0C3", side > 0 ? 2.15f : -2.15f, 1.38f, 0, .16f, 2.76f, 7.55f);
-            Wall(r, "D9D0C3", -side * 2.15f, 1.38f, 0, .16f, 2.76f, 7.55f);
-            // Keep the doorway open towards the central landing.
-            Wall(r, "D9D0C3", 0, 1.38f, -3.77f, 1.48f, 2.76f, .16f);
+            // The inner wall is split around the doorway that meets the
+            // landing at z=3.18. This removes the old floating door illusion.
+            float innerX = side > 0 ? -2.15f : 2.15f;
+            Wall(r, "D9D0C3", innerX, 1.38f, -3.25f, .16f, 2.76f, 1.00f);
+            Wall(r, "D9D0C3", innerX, 1.38f, 1.09f, .16f, 2.76f, 5.36f);
             if (floor != 4 || side < 0) GenericApartment(r, floor, side);
         }
 
@@ -136,14 +162,17 @@ namespace TT
                 for (int i = 0; i < 15; i++)
                 {
                     float h = (i + 1) * .201f;
-                    Shape(solerRoot, "806A5C", -1.72f, y + h * .5f, 5.18f + i * .31f,
-                        1.48f, h, .34f, 0, false, true);
+                    Shape(solerRoot, "806A5C", -1.72f, y + h * .5f, 4.90f + i * .27f,
+                        1.48f, h, .30f, 0, false, true);
                 }
+                // A top landing ends before the rear wall and bridges cleanly
+                // to the next continuous slab.
+                Shape(solerRoot, "806A5C", -1.72f, y + 3.00f, 8.92f, 1.48f, .08f, .42f, 0, false, true);
                 for (int sign = -1; sign <= 1; sign += 2)
                 {
                     float x = -1.72f + sign * .76f;
-                    Shape(solerRoot, "8C7868", x, y + 1.48f, 7.18f, .045f, 1.0f, .045f, 2, false, true);
-                    Shape(solerRoot, "8C7868", x, y + 1.0f, 5.18f, .045f, .045f, 4.3f, 0, false, true);
+                    Shape(solerRoot, "8C7868", x, y + 1.48f, 6.88f, .045f, 1.0f, .045f, 2, false, true);
+                    Shape(solerRoot, "8C7868", x, y + 1.0f, 4.90f, .045f, .045f, 4.0f, 0, false, true);
                 }
             }
         }
@@ -151,12 +180,19 @@ namespace TT
         void BuildLift()
         {
             solerLift = Group(solerRoot, "Ascensor · Cabina", new Vector3(1.48f, .08f, 7.16f));
-            Shape(solerLift, "222329", 0, 1.35f, 0, 1.46f, 2.72f, 1.42f, 0, false, true);
-            Shape(solerLift, "69757A", 0, 1.27f, -.75f, 1.10f, 2.44f, .045f);
-            Shape(solerLift, "C7A66A", -.35f, 1.28f, -.79f, .035f, .18f, .035f, 2);
-            Shape(solerLift, "C7A66A", .35f, 1.28f, -.79f, .035f, .18f, .035f, 2);
+            // Open-front cabin with a solid floor, back and side walls. The
+            // former single solid box trapped the controller inside a collider.
+            Shape(solerLift, "222329", 0, .05f, 0, 1.46f, .10f, 1.42f, 0, false, true);
+            Shape(solerLift, "222329", 0, 1.35f, .66f, 1.46f, 2.70f, .08f, 0, false, true);
+            Shape(solerLift, "222329", -.69f, 1.35f, 0, .08f, 2.70f, 1.42f, 0, false, true);
+            Shape(solerLift, "222329", .69f, 1.35f, 0, .08f, 2.70f, 1.42f, 0, false, true);
+            Shape(solerLift, "69757A", 0, 2.68f, 0, 1.38f, .08f, 1.34f);
+            solerLiftDoorLeft = Shape(solerLift, "69757A", -.36f, 1.35f, -.68f, .70f, 2.56f, .055f, 0, false, true);
+            solerLiftDoorRight = Shape(solerLift, "69757A", .36f, 1.35f, -.68f, .70f, 2.56f, .055f, 0, false, true);
+            Shape(solerLift, "C7A66A", -.35f, 1.28f, -.72f, .035f, .18f, .035f, 2);
+            Shape(solerLift, "C7A66A", .35f, 1.28f, -.72f, .035f, .18f, .035f, 2);
             for (int f = 0; f < 5; f++)
-                Label(solerLift, f.ToString(), new Vector3(-.48f, .42f + f * .33f, -.80f), .045f,
+                Label(solerLift, f.ToString(), new Vector3(-.48f, .42f + f * .33f, -.76f), .045f,
                     f == 4 ? SolerWarm : Alpha(White, .55f));
             solerLiftLabel = Group(solerLift, "Ascensor · flecha", new Vector3(0, 2.72f, -.78f));
             Label(solerLiftLabel, "ASCENSOR", Vector3.zero, .065f, SolerWarm);
@@ -252,10 +288,102 @@ namespace TT
             Shape(p, "8E7657", x, y + .18f, z, .51f, .08f, .51f);
         }
 
+        SolerDoorState FindSolerDoor(int floor, int side)
+        {
+            return solerDoors.Find(d => d.floor == floor && d.side == side);
+        }
+
+        void AnimateSoler(float dt)
+        {
+            solerGateAmount = MoveTowards(solerGateAmount, solerGateTargetOpen ? 1f : 0f, dt / .55f);
+            if (solerGate) solerGate.localPosition = new Vector3(Lerp(0, -2.35f, solerGateAmount), 0, 0);
+            foreach (var door in solerDoors)
+            {
+                float target = door.targetOpen ? 1f : 0f;
+                door.amount = MoveTowards(door.amount, target, dt / .42f);
+                door.hinge.localRotation = Quaternion.Euler(0, -door.side * 82f * door.amount, 0);
+                if (!door.targetOpen && door.amount <= .001f) door.closeDelay = 0;
+                if (door.closeDelay > 0 && !solerDoorBusy)
+                {
+                    door.closeDelay -= dt;
+                    if (door.closeDelay <= 0) door.targetOpen = false;
+                }
+            }
+            float liftTarget = solerLiftDoorTargetOpen ? 1f : 0f;
+            solerLiftDoorAmount = MoveTowards(solerLiftDoorAmount, liftTarget, dt / .42f);
+            if (solerLiftDoorLeft)
+                solerLiftDoorLeft.localPosition = new Vector3(Lerp(-.36f, -.76f, solerLiftDoorAmount), 1.35f, -.68f);
+            if (solerLiftDoorRight)
+                solerLiftDoorRight.localPosition = new Vector3(Lerp(.36f, .76f, solerLiftDoorAmount), 1.35f, -.68f);
+
+            if (solerDoorBusy && solerPendingDoor != null)
+            {
+                solerDoorWait -= dt;
+                if (solerPendingDoor.amount >= .96f && solerDoorWait <= 0)
+                {
+                    var door = solerPendingDoor;
+                    bool enter = solerDoorEnter, exit = solerDoorExit;
+                    solerPendingDoor = null; solerDoorBusy = false; solerDoorEnter = solerDoorExit = false;
+                    door.targetOpen = false; door.closeDelay = .65f;
+                    if (enter) EnterApartment(door.side);
+                    else if (exit) ExitApartment();
+                }
+            }
+
+            if (!solerLiftMoving || !solerLift) return;
+            float step = dt / Max(.35f, solerLiftTravel);
+            float y = MoveTowards(solerLift.localPosition.y, solerLiftTargetY, Abs(solerLiftTargetY - solerLiftStartY) * step + .002f);
+            solerLift.localPosition = new Vector3(1.48f, y, 7.16f);
+            if (solerLiftRiding && player)
+            {
+                if (motor) motor.enabled = false;
+                player.position = solerRoot.TransformPoint(new Vector3(1.48f, y + .16f, 7.16f));
+            }
+            if (Abs(y - solerLiftTargetY) < .004f)
+            {
+                solerLift.localPosition = new Vector3(1.48f, solerLiftTargetY, 7.16f);
+                solerLiftMoving = false; solerLiftRiding = false; solerFloor = solerLiftTargetFloor;
+                if (motor) motor.enabled = true;
+                // Leave the landing doors open at the destination so the
+                // player can step out. They close after the cabin is left.
+                solerLiftDoorTargetOpen = true;
+                Say($"Ascensor · planta {solerFloor} · puertas abiertas");
+            }
+        }
+
+        void OpenSolerDoor(int floor, int side, bool enter, bool exit)
+        {
+            if (solerDoorBusy || solerLiftMoving) return;
+            var door = FindSolerDoor(floor, side);
+            if (door == null) return;
+            solerPendingDoor = door; solerDoorBusy = true; solerDoorEnter = enter; solerDoorExit = exit; solerDoorWait = .08f;
+            door.targetOpen = true; door.closeDelay = 0;
+            Sound("switch");
+        }
+
         void InteriorTick(float dt)
         {
-            if (!live || !player || !solerBuilt) return;
+            if (!solerBuilt) return;
+            AnimateSoler(dt);
+            if (!live || !player) return;
             Vector3 local = solerRoot.InverseTransformPoint(player.position);
+            if (solerLiftMoving)
+            {
+                prompt = "Ascensor en movimiento · espera a la parada";
+                return;
+            }
+            if (solerDoorBusy)
+            {
+                prompt = "Puerta abriéndose · espera un momento";
+                return;
+            }
+            if (solerInside && (local.y < -1.0f || local.y > 16.4f))
+            {
+                // Recovery point for a missed stair edge or a bad collision.
+                Warp(solerRoot.TransformPoint(new Vector3(0, solerFloor * SolerFloorHeight + .16f, 1.85f)), 167);
+                Say($"Rellano {solerFloor}º · posición recuperada");
+                return;
+            }
             bool inside = local.x > -8.0f && local.x < 8.0f && local.z > -.4f && local.z < 10.1f && local.y > -.8f && local.y < 15.4f;
             if (!inside)
             {
@@ -269,10 +397,16 @@ namespace TT
             }
             solerInside = true;
             solerFloor = Clamp(FloorToInt((local.y + .08f) / SolerFloorHeight), 0, 4);
+            bool nearLift = Abs(local.x - 1.48f) < 1.35f && Abs(local.z - 7.16f) < 1.45f;
+            if (!nearLift && solerLiftDoorAmount > .02f) solerLiftDoorTargetOpen = false;
             if (solerRoomSide != 0)
             {
-                prompt = "E   Volver al rellano   ·   Salón 4º derecha";
-                if (Down(Key.E) && Abs(local.x) > 2.1f && local.z < 2.0f) ExitApartment();
+                if (Abs(local.x - solerRoomSide * 3.12f) < .95f && Abs(local.z - 3.18f) < 1.12f)
+                {
+                    prompt = "E   Abrir puerta · volver al rellano";
+                    if (Down(Key.E)) OpenSolerDoor(solerFloor, solerRoomSide, false, true);
+                }
+                else prompt = "Manuel Soler nº1 · vivienda · explora el interior";
                 return;
             }
             if (Abs(local.x - 1.48f) < 1.25f && Abs(local.z - 7.16f) < 1.35f)
@@ -282,11 +416,11 @@ namespace TT
                 if (Down(Key.E)) UseSolerLift(next);
                 return;
             }
-            if (Abs(local.x) > 2.15f && Abs(local.x) < 3.2f && Abs(local.z - 3.18f) < 1.1f)
+            if (Abs(local.x) > 2.15f && Abs(local.x) < 3.25f && Abs(local.z - 3.18f) < 1.1f)
             {
                 int side = local.x > 0 ? 1 : -1;
                 prompt = $"E   Abrir puerta {solerFloor}º {(side > 0 ? "derecha" : "izquierda")}";
-                if (Down(Key.E)) EnterApartment(side);
+                if (Down(Key.E)) OpenSolerDoor(solerFloor, side, true, false);
                 return;
             }
             if (solerFloor == 0 && local.z < 1.65f)
@@ -301,35 +435,46 @@ namespace TT
         void EnterSoler()
         {
             solerInside = true; solerRoomSide = 0; solerFloor = 0;
-            Warp(solerRoot.TransformPoint(new Vector3(0, .12f, 1.45f)), 167);
+            solerGateTargetOpen = true; Sound("switch");
+            Warp(solerRoot.TransformPoint(new Vector3(0, .16f, 1.85f)), 167);
             Say("Manuel Soler nº1 · portal · rellano 0º");
         }
         void ExitSoler()
         {
             solerInside = false; solerRoomSide = 0;
-            Warp(new Vector3(SolerPortal.x, solerBaseY, SolerPortal.z) + Quaternion.Euler(0, 167, 0) * new Vector3(0, .12f, -.90f), 167);
+            solerGateTargetOpen = false; Sound("switch");
+            Warp(new Vector3(SolerPortal.x, solerBaseY, SolerPortal.z) + Quaternion.Euler(0, 167, 0) * new Vector3(0, .16f, -1.60f), -13);
             Say("Has salido al portal de Manuel Soler nº1");
         }
         void EnterApartment(int side)
         {
             solerRoomSide = side;
-            Vector3 local = new Vector3(side * 5.25f, solerFloor * SolerFloorHeight + .12f, 1.05f);
-            Warp(solerRoot.TransformPoint(local), side > 0 ? 167 : -13);
+            Vector3 local = new Vector3(side * 3.55f, solerFloor * SolerFloorHeight + .16f, 3.18f);
+            Warp(solerRoot.TransformPoint(local), side > 0 ? 257 : 77);
             Say(solerFloor == 4 && side > 0 ? "4º derecha · salón de referencia" : $"{solerFloor}º {(side > 0 ? "derecha" : "izquierda")}");
         }
         void ExitApartment()
         {
             int floor = solerFloor;
             solerRoomSide = 0;
-            Warp(solerRoot.TransformPoint(new Vector3(0, floor * SolerFloorHeight + .12f, 3.18f)), 167);
+            Warp(solerRoot.TransformPoint(new Vector3(0, floor * SolerFloorHeight + .16f, 3.18f)), 167);
             Say($"Rellano {floor}º");
         }
         void UseSolerLift(int floor)
         {
-            solerFloor = floor; solerRoomSide = 0;
-            if (solerLift) solerLift.localPosition = new Vector3(1.48f, floor * SolerFloorHeight + .08f, 7.16f);
-            Warp(solerRoot.TransformPoint(new Vector3(1.48f, floor * SolerFloorHeight + .12f, 7.16f)), 167);
-            Say($"Ascensor · planta {floor}");
+            if (solerLiftMoving || !solerLift) return;
+            solerRoomSide = 0;
+            int current = Clamp(solerFloor, 0, 4);
+            solerLiftTargetFloor = Clamp(floor, 0, 4);
+            solerLiftStartY = current * SolerFloorHeight + .08f;
+            solerLiftTargetY = solerLiftTargetFloor * SolerFloorHeight + .08f;
+            solerLiftTravel = Max(.65f, Abs(solerLiftTargetY - solerLiftStartY) * .42f);
+            solerLift.localPosition = new Vector3(1.48f, solerLiftStartY, 7.16f);
+            solerLiftDoorTargetOpen = true;
+            solerLiftMoving = true; solerLiftRiding = true; solerInside = true;
+            Sound("switch");
+            Warp(solerRoot.TransformPoint(new Vector3(1.48f, solerLiftStartY + .16f, 7.16f)), -13);
+            Say($"Ascensor · planta {solerLiftTargetFloor} · puertas abriendo");
         }
     }
 }

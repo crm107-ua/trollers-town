@@ -251,7 +251,10 @@ namespace TT
             StowSupply(); bottles.Clear(); pointed=null; useFire=false; selectedSupply=0; shop=false;
             StopRelief();stream=null;splashes=null;
             if(run){run.gameObject.SetActive(false);Destroy(run.gameObject);}
-            solerRoot=null;solerLift=null;solerLiftLabel=null;solerDoors.Clear();solerBuilt=false;solerInside=false;solerRoomSide=0;
+            solerRoot=null;solerLift=null;solerLiftLabel=null;solerGate=null;solerLiftDoorLeft=null;solerLiftDoorRight=null;
+            solerDoors.Clear();solerPendingDoor=null;solerDoorBusy=false;solerDoorEnter=false;solerDoorExit=false;solerDoorWait=0;
+            solerGateAmount=0;solerGateTargetOpen=false;solerLiftDoorAmount=0;solerLiftDoorTargetOpen=false;solerLiftMoving=false;solerLiftRiding=false;solerLiftTargetFloor=0;solerLiftStartY=0;solerLiftTargetY=0;solerLiftTravel=0;
+            solerBuilt=false;solerInside=false;solerRoomSide=0;
             ClearField();gente=null;encounter=null;stride=default;
             shadows=null; cargo=null;n=null;avatar=null;lamp.enabled=false;
             phone=started=third=back=running=busy=settled=endingBonus=false;
@@ -585,6 +588,10 @@ namespace TT
         void TrackCamera()=>PlaceCamera();
         void Move(float dt)
         {
+            // Interior lift and door transitions own the controller while the
+            // cabin or leaf is moving. Avoid feeding a disabled controller a
+            // second Move call on the same frame.
+            if (solerLiftMoving || solerDoorBusy) { stride = default; return; }
             var axes=phone||chatOpen?Vector3.zero:MobileMove.sqrMagnitude>.0144f?new Vector3(MobileMove.x,0,MobileMove.y).normalized:new Vector3((Held(Key.A)?1:0)-(Held(Key.D)?1:0),0,(Held(Key.W)?1:0)-(Held(Key.S)?1:0)).normalized;
             float speed=running?Stride.RunSpeed:Stride.WalkSpeed;
             if(motor.isGrounded){floorSpeed=-2;safe=player.position;
