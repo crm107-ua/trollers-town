@@ -93,7 +93,17 @@ namespace TT
             string floorName = floor == 0 ? "Bajo" : floor + "º";
             // A continuous, slightly oversized landing closes the former gaps
             // between the portal, the stair flight and both apartments.
-            Shape(solerRoot, "6E574C", 0, y - .045f, 4.65f, 6.30f, .09f, 9.30f, 0, false, true);
+            // The stairwell is a real opening through floors 0–3. The four
+            // slabs around it leave a 1.98 m clear lane for the 1.48 m stair
+            // flight, while the top landing and both side strips remain solid.
+            if (floor < 4)
+            {
+                Shape(solerRoot, "6E574C", 0, y - .045f, 2.25f, 6.30f, .09f, 4.50f, 0, false, true);
+                Shape(solerRoot, "6E574C", -2.85f, y - .045f, 6.65f, .60f, .09f, 4.30f, 0, false, true);
+                Shape(solerRoot, "6E574C", 1.13f, y - .045f, 6.65f, 4.04f, .09f, 4.30f, 0, false, true);
+                Shape(solerRoot, "6E574C", 0, y - .045f, 9.05f, 6.30f, .09f, .50f, 0, false, true);
+            }
+            else Shape(solerRoot, "6E574C", 0, y - .045f, 4.65f, 6.30f, .09f, 9.30f, 0, false, true);
             Shape(solerRoot, "E1DDD2", -2.34f, y + 2.80f, 4.65f, .52f, .08f, 9.30f);
             Shape(solerRoot, "E1DDD2", .96f, y + 2.80f, 4.65f, 3.28f, .08f, 9.30f);
             // Side walls leave a real door opening at z=3.18. The stair lane
@@ -108,6 +118,14 @@ namespace TT
             Wall(solerRoot, "D8D1C4", 1.84f, y + 1.38f, .92f, 1.48f, 2.76f, .16f);
             Door(floor, -1, y);
             Door(floor, 1, y);
+            for (int side = -1; side <= 1; side += 2)
+            {
+                float x = side * 3.10f;
+                Shape(solerRoot, "B8A99A", x, y + 1.42f, 2.58f, .13f, 2.82f, .13f, 0, false, true);
+                Shape(solerRoot, "B8A99A", x, y + 1.42f, 3.78f, .13f, 2.82f, .13f, 0, false, true);
+                Shape(solerRoot, "EEE3CF", x, y + 2.78f, 3.18f, .18f, .14f, 1.42f);
+            }
+            Shape(solerRoot, "FFF0C2", 0, y + 2.72f, 4.40f, 1.15f, .06f, .18f, 1, true);
             Shape(solerRoot, "A9A094", 0, y + .09f, .87f, 4.12f, .035f, .06f);
             Shape(solerRoot, "A9A094", 0, y + 2.60f, .87f, 4.12f, .035f, .06f);
             Label(solerRoot, floorName, new Vector3(0, y + 2.45f, .79f), .08f, SolerWarm);
@@ -115,7 +133,7 @@ namespace TT
 
         void Door(int floor, int side, float y)
         {
-            float x = side * 2.66f;
+            float x = side * 3.10f;
             var hinge = Group(solerRoot, $"Puerta {floor}º {(side > 0 ? "derecha" : "izquierda")} · bisagra",
                 new Vector3(x, y + 1.22f, 3.18f));
             var leaf = Shape(hinge, floor == 4 && side > 0 ? "5B4437" : "6D625B",
@@ -182,15 +200,15 @@ namespace TT
             solerLift = Group(solerRoot, "Ascensor · Cabina", new Vector3(1.48f, .08f, 7.16f));
             // Open-front cabin with a solid floor, back and side walls. The
             // former single solid box trapped the controller inside a collider.
-            Shape(solerLift, "222329", 0, .05f, 0, 1.46f, .10f, 1.42f, 0, false, true);
-            Shape(solerLift, "222329", 0, 1.35f, .66f, 1.46f, 2.70f, .08f, 0, false, true);
-            Shape(solerLift, "222329", -.69f, 1.35f, 0, .08f, 2.70f, 1.42f, 0, false, true);
-            Shape(solerLift, "222329", .69f, 1.35f, 0, .08f, 2.70f, 1.42f, 0, false, true);
-            Shape(solerLift, "69757A", 0, 2.68f, 0, 1.38f, .08f, 1.34f);
-            solerLiftDoorLeft = Shape(solerLift, "69757A", -.36f, 1.35f, -.68f, .70f, 2.56f, .055f, 0, false, true);
-            solerLiftDoorRight = Shape(solerLift, "69757A", .36f, 1.35f, -.68f, .70f, 2.56f, .055f, 0, false, true);
-            Shape(solerLift, "C7A66A", -.35f, 1.28f, -.72f, .035f, .18f, .035f, 2);
-            Shape(solerLift, "C7A66A", .35f, 1.28f, -.72f, .035f, .18f, .035f, 2);
+            Shape(solerLift, "222329", 0, .05f, 0, 2.05f, .10f, 1.78f, 0, false, true);
+            Shape(solerLift, "222329", 0, 1.35f, .83f, 2.05f, 2.70f, .08f, 0, false, true);
+            Shape(solerLift, "222329", -.98f, 1.35f, 0, .08f, 2.70f, 1.78f, 0, false, true);
+            Shape(solerLift, "222329", .98f, 1.35f, 0, .08f, 2.70f, 1.78f, 0, false, true);
+            Shape(solerLift, "69757A", 0, 2.68f, 0, 1.97f, .08f, 1.70f);
+            solerLiftDoorLeft = Shape(solerLift, "69757A", -.50f, 1.35f, -.86f, .96f, 2.56f, .055f, 0, false, true);
+            solerLiftDoorRight = Shape(solerLift, "69757A", .50f, 1.35f, -.86f, .96f, 2.56f, .055f, 0, false, true);
+            Shape(solerLift, "C7A66A", -.48f, 1.28f, -.90f, .035f, .18f, .035f, 2);
+            Shape(solerLift, "C7A66A", .48f, 1.28f, -.90f, .035f, .18f, .035f, 2);
             for (int f = 0; f < 5; f++)
                 Label(solerLift, f.ToString(), new Vector3(-.48f, .42f + f * .33f, -.76f), .045f,
                     f == 4 ? SolerWarm : Alpha(White, .55f));
@@ -216,6 +234,9 @@ namespace TT
             Shape(r, "E8E2D6", 2.15f, 1.36f, 0, .12f, 2.7f, 7.55f);
             for (int ix = -4; ix <= 4; ix++) Shape(r, "D6D1C6", ix * .47f, 2.80f, 0, .018f, .018f, 7.35f);
             for (int iz = -7; iz <= 7; iz++) Shape(r, "D6D1C6", 0, 2.80f, iz * .47f, 4.25f, .018f, .018f);
+            for (int ix = -3; ix <= 3; ix += 2)
+                for (int iz = -6; iz <= 6; iz += 2)
+                    Shape(r, "E7E4DA", ix * .47f, 2.805f, iz * .47f, .32f, .012f, .32f);
             Shape(r, "DDD8CC", 0, 2.88f, 0, .50f, .08f, .50f, 1, false, true);
             Shape(r, "FFF0C2", 0, 2.87f, 0, .33f, .04f, .33f, 1, true);
 
@@ -234,7 +255,7 @@ namespace TT
             Shape(r, "AF4D3D", -.55f, .58f, z + .06f, 1.05f, .35f, .04f);
 
             // Sofa and armchairs with floral cushions.
-            Sofa(r, -.10f, .53f, 1.22f, 2.25f, .68f, .56f);
+            Sofa(r, -.10f, .53f, 2.38f, 2.25f, .68f, .92f);
             Sofa(r, -1.66f, .53f, .88f, .68f, .68f, 1.72f);
             Shape(r, "6D5545", 1.32f, .39f, -.08f, .72f, .62f, .72f);
             Cushion(r, -.50f, 1.03f, 1.22f, .28f);
@@ -256,8 +277,25 @@ namespace TT
             for (int i = 0; i < 6; i++) Shape(r, i % 2 == 0 ? "A54731" : "D9B778", -1.82f + (i % 3) * .30f, .54f, -2.02f + (i / 3) * .20f, .10f, .10f, .10f, 1);
             for (int side = -1; side <= 1; side += 2) Shape(r, "8C715B", -1.47f + side * .88f, .36f, -1.88f, .42f, .72f, .42f);
 
+            // Dark wooden side window and roller shutter on the left wall.
+            Shape(r, "4A3025", -2.09f, 1.44f, -1.35f, .08f, 1.76f, 1.34f, 0, false, true);
+            Shape(r, "79513A", -2.03f, 1.44f, -1.35f, .035f, 1.50f, 1.17f);
+            for (int i = -5; i <= 5; i++)
+                Shape(r, "2D2525", -2.01f, 1.44f + i * .12f, -1.35f, .025f, .035f, 1.06f);
+            Shape(r, "A7AFAC", -1.96f, .60f, -1.35f, .035f, .70f, .16f);
+            // Radiator, skirting and tactile wall bands keep the room closed
+            // and give the plaster/paper finish depth under the window.
+            Shape(r, "B8B8B0", 1.38f, .43f, 3.48f, 1.28f, .60f, .12f, 0, false, true);
+            for (int i = 0; i < 7; i++) Shape(r, "D1D0C8", 1.38f - .51f + i * .17f, .43f, 3.40f, .035f, .48f, .03f);
+            Shape(r, "B9A894", 0, .13f, 0, 4.12f, .13f, .06f);
+            Shape(r, "B9A894", 0, .13f, 3.69f, 4.12f, .13f, .06f);
+            Shape(r, "B9A894", -2.08f, .13f, 0, .06f, .13f, 7.25f);
+            Shape(r, "B9A894", 2.08f, .13f, 0, .06f, .13f, 7.25f);
+
             // Walnut TV unit, devices and framed prints on the right wall.
             Shape(r, "5B3F2B", 1.49f, .44f, .98f, .38f, .66f, 2.15f, 0, false, true);
+            Shape(r, "111316", 1.49f, 1.40f, .84f, 1.62f, .88f, .06f, 0, false, true);
+            Shape(r, "2F3438", 1.49f, 1.40f, .79f, 1.42f, .70f, .025f);
             Shape(r, "241D1A", 1.27f, .48f, .98f, .04f, .25f, 1.55f);
             Shape(r, "241D1A", 1.70f, .48f, .98f, .04f, .25f, 1.55f);
             Shape(r, "2A2F36", 1.49f, .86f, .98f, .18f, .06f, .32f);
@@ -277,7 +315,7 @@ namespace TT
         void Sofa(Transform p, float x, float y, float z, float w, float h, float d)
         {
             Shape(p, "68625E", x, y, z, w, h, d, 0, false, true);
-            Shape(p, "80736B", x, y + h * .70f, z - d * .48f, w * .92f, h * .70f, .14f);
+            Shape(p, "80736B", x, y + h * .70f, z + d * .48f, w * .92f, h * .70f, .14f);
             for (int i = -1; i <= 1; i += 2) Shape(p, "6E625C", x + i * w * .43f, y + h * .30f, z, .13f, h * .84f, d * .88f);
         }
         void Cushion(Transform p, float x, float y, float z, float size)
@@ -301,7 +339,9 @@ namespace TT
             {
                 float target = door.targetOpen ? 1f : 0f;
                 door.amount = MoveTowards(door.amount, target, dt / .42f);
-                door.hinge.localRotation = Quaternion.Euler(0, -door.side * 82f * door.amount, 0);
+                door.hinge.localRotation = Quaternion.Euler(0, -82f * door.amount, 0);
+                var doorCollider = door.leaf ? door.leaf.GetComponent<Collider>() : null;
+                if (doorCollider) doorCollider.enabled = door.amount < .16f;
                 if (!door.targetOpen && door.amount <= .001f) door.closeDelay = 0;
                 if (door.closeDelay > 0 && !solerDoorBusy)
                 {
@@ -312,9 +352,9 @@ namespace TT
             float liftTarget = solerLiftDoorTargetOpen ? 1f : 0f;
             solerLiftDoorAmount = MoveTowards(solerLiftDoorAmount, liftTarget, dt / .42f);
             if (solerLiftDoorLeft)
-                solerLiftDoorLeft.localPosition = new Vector3(Lerp(-.36f, -.76f, solerLiftDoorAmount), 1.35f, -.68f);
+                solerLiftDoorLeft.localPosition = new Vector3(Lerp(-.50f, -1.12f, solerLiftDoorAmount), 1.35f, -.86f);
             if (solerLiftDoorRight)
-                solerLiftDoorRight.localPosition = new Vector3(Lerp(.36f, .76f, solerLiftDoorAmount), 1.35f, -.68f);
+                solerLiftDoorRight.localPosition = new Vector3(Lerp(.50f, 1.12f, solerLiftDoorAmount), 1.35f, -.86f);
 
             if (solerDoorBusy && solerPendingDoor != null)
             {
@@ -397,11 +437,11 @@ namespace TT
             }
             solerInside = true;
             solerFloor = Clamp(FloorToInt((local.y + .08f) / SolerFloorHeight), 0, 4);
-            bool nearLift = Abs(local.x - 1.48f) < 1.35f && Abs(local.z - 7.16f) < 1.45f;
+            bool nearLift = Abs(local.x - 1.48f) < 1.70f && Abs(local.z - 7.16f) < 1.75f;
             if (!nearLift && solerLiftDoorAmount > .02f) solerLiftDoorTargetOpen = false;
             if (solerRoomSide != 0)
             {
-                if (Abs(local.x - solerRoomSide * 3.12f) < .95f && Abs(local.z - 3.18f) < 1.12f)
+                if (Abs(local.x - solerRoomSide * 3.85f) < 1.05f && Abs(local.z - 3.18f) < 1.18f)
                 {
                     prompt = "E   Abrir puerta · volver al rellano";
                     if (Down(Key.E)) OpenSolerDoor(solerFloor, solerRoomSide, false, true);
@@ -409,14 +449,14 @@ namespace TT
                 else prompt = "Manuel Soler nº1 · vivienda · explora el interior";
                 return;
             }
-            if (Abs(local.x - 1.48f) < 1.25f && Abs(local.z - 7.16f) < 1.35f)
+            if (Abs(local.x - 1.48f) < 1.65f && Abs(local.z - 7.16f) < 1.70f)
             {
                 int next = (solerFloor + 1) % 5;
                 prompt = $"E   Ascensor   ·   planta {next}";
                 if (Down(Key.E)) UseSolerLift(next);
                 return;
             }
-            if (Abs(local.x) > 2.15f && Abs(local.x) < 3.25f && Abs(local.z - 3.18f) < 1.1f)
+            if (Abs(local.x) > 2.25f && Abs(local.x) < 3.75f && Abs(local.z - 3.18f) < 1.18f)
             {
                 int side = local.x > 0 ? 1 : -1;
                 prompt = $"E   Abrir puerta {solerFloor}º {(side > 0 ? "derecha" : "izquierda")}";
@@ -449,7 +489,7 @@ namespace TT
         void EnterApartment(int side)
         {
             solerRoomSide = side;
-            Vector3 local = new Vector3(side * 3.55f, solerFloor * SolerFloorHeight + .16f, 3.18f);
+            Vector3 local = new Vector3(side * 3.85f, solerFloor * SolerFloorHeight + .16f, 3.18f);
             Warp(solerRoot.TransformPoint(local), side > 0 ? 257 : 77);
             Say(solerFloor == 4 && side > 0 ? "4º derecha · salón de referencia" : $"{solerFloor}º {(side > 0 ? "derecha" : "izquierda")}");
         }
@@ -470,7 +510,7 @@ namespace TT
             solerLiftTargetY = solerLiftTargetFloor * SolerFloorHeight + .08f;
             solerLiftTravel = Max(.65f, Abs(solerLiftTargetY - solerLiftStartY) * .42f);
             solerLift.localPosition = new Vector3(1.48f, solerLiftStartY, 7.16f);
-            solerLiftDoorTargetOpen = true;
+            solerLiftDoorTargetOpen = false;
             solerLiftMoving = true; solerLiftRiding = true; solerInside = true;
             Sound("switch");
             Warp(solerRoot.TransformPoint(new Vector3(1.48f, solerLiftStartY + .16f, 7.16f)), -13);

@@ -9,7 +9,7 @@ namespace TT
 {
     public sealed partial class Friday
     {
-        const string InviteRoot="https://game.trollers.es/";
+        const string InviteRoot="https://game.trollers.es";
         int inviteRoom,inviteSeed;
 
 #if UNITY_WEBGL && !UNITY_EDITOR
@@ -63,8 +63,11 @@ namespace TT
         static string InviteUrl(int room,int seed,bool coop)
         {
             if(room<1 || room>3 || seed<=0)return string.Empty;
-            return InviteRoot+"?sala="+room.ToString(CultureInfo.InvariantCulture)
-                +"&partida="+seed.ToString(CultureInfo.InvariantCulture)+"&modo="+(coop?"1":"0");
+            // A readable path is easier to share in chat and remains short
+            // enough for a phone. The legacy query form is still accepted by
+            // ParseInvite so old copied links do not break.
+            return InviteRoot+"/sala/"+room.ToString(CultureInfo.InvariantCulture)
+                +"/"+seed.ToString(CultureInfo.InvariantCulture)+"/"+(coop?"zombis":"versus");
         }
 
         // Accept the three values in any order, with unrelated tracking keys.
@@ -73,6 +76,20 @@ namespace TT
         {
             room=seed=mode=0;
             if(string.IsNullOrEmpty(url) || url.Length>8192)return false;
+            if(Uri.TryCreate(url,UriKind.Absolute,out var address))
+            {
+                string[] path=address.AbsolutePath.Trim('/').Split('/');
+                if(path.Length==4 && path[0].Equals("sala",StringComparison.OrdinalIgnoreCase) &&
+                   int.TryParse(path[1],NumberStyles.None,CultureInfo.InvariantCulture,out room) &&
+                   int.TryParse(path[2],NumberStyles.None,CultureInfo.InvariantCulture,out seed))
+                {
+                    string kind=path[3].ToLowerInvariant();
+                    if(kind=="zombis"||kind=="zombies"||kind=="z"||kind=="coop"||kind=="cooperativo")mode=1;
+                    else if(kind=="versus"||kind=="pvp"||kind=="competitiva"||kind=="c")mode=0;
+                    else return false;
+                    return room>=1 && room<=3 && seed>0;
+                }
+            }
             int start=url.IndexOf('?'),end=url.IndexOf('#');
             if(start<0 || end>=0 && start>end)return false;
             if(end<0)end=url.Length;
@@ -102,7 +119,7 @@ namespace TT
             foreach(string arg in Environment.GetCommandLineArgs())
             {
                 string link=arg.StartsWith("--invite=",StringComparison.Ordinal)?arg.Substring(9):arg;
-                if(!link.StartsWith(InviteRoot+"?",StringComparison.OrdinalIgnoreCase))continue;
+                if(!ParseInvite(link,out _,out _,out _))continue;
                 url=link;
                 break;
             }

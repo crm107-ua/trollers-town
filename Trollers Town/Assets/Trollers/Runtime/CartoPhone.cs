@@ -20,6 +20,9 @@ namespace TT
         Vector2 mapMin,mapMax;
         string currentStreet,destinationStreet;
         float mapScale,streetTime;
+        float mapZoom=1f;
+        bool map3D;
+        float pauseMapZoom=1.04f;
         int viewMode=1,lastView=-1;
         StreetInfo[] drawnRoads;
         readonly List<Caption> streetCaptions=new List<Caption>(120);
@@ -37,7 +40,12 @@ namespace TT
             streetLayer=null; mapPixels=null; drawnRoads=null; lastView=-1;
         }
         static Vector2 FlatMap(Vector3 p)=>new Vector2(p.x,p.z);
-        Vector2 ProjectMap(Vector3 p)=>MapRect.center+(FlatMap(p)-mapOrigin)*mapScale;
+        Vector2 ProjectMap(Vector3 p)
+        {
+            Vector2 d=FlatMap(p)-mapOrigin;
+            if(map3D)d.y*=.68f;
+            return MapRect.center+d*mapScale;
+        }
         static bool InFrame(Vector2 p,float margin=0) =>
             p.x>Mx+margin && p.x<Mx+Mw-margin && p.y>My+margin && p.y<My+Mh-margin;
         static string Compact(string name)
@@ -150,9 +158,10 @@ namespace TT
             Vector2 centre=(min+max)*.5f;
             float scale=viewMode==2 ? 3.35f :
                 Mathf.Min(2.35f,Mathf.Min((Mw-110)/Mathf.Max(1,max.x-min.x),(Mh-86)/Mathf.Max(1,max.y-min.y)));
+            float desired=scale*Mathf.Clamp(mapZoom,.65f,3f);
             if(!refresh && viewMode==lastView && Vector2.Distance(centre,mapOrigin)*mapScale<8 &&
-                Mathf.Abs(scale-mapScale)<mapScale*.035f)return;
-            lastView=viewMode;mapOrigin=centre;mapScale=scale;
+                Mathf.Abs(desired-mapScale)<Mathf.Max(.035f,mapScale*.035f))return;
+            lastView=viewMode;mapOrigin=centre;mapScale=desired;
             if(!streetLayer){
                 streetLayer=new Texture2D(Pw,Ph,TextureFormat.RGBA32,false);
                 streetLayer.name="Ibi · Red viaria";streetLayer.wrapMode=TextureWrapMode.Clamp;
@@ -261,8 +270,16 @@ namespace TT
             if(Button(Mx,141,130,35,"Todo Ibi",viewMode==0,15))viewMode=0;
             if(Button(223,141,151,35,"Trayecto",viewMode==1,15))viewMode=1;
             if(Button(380,141,153,35,"A mi alrededor",viewMode==2,15))viewMode=2;
+            if(Button(540,101,44,31,"−",false,19))mapZoom=Mathf.Clamp(mapZoom-.2f,.65f,3f);
+            if(Button(590,101,44,31,"+",false,19))mapZoom=Mathf.Clamp(mapZoom+.2f,.65f,3f);
+            if(Button(640,101,99,31,map3D?"3D  RELIEVE":"2D  PLANO",map3D,13))map3D=!map3D;
+            if(Event.current.type==EventType.ScrollWheel && MapRect.Contains(Event.current.mousePosition))
+            {
+                mapZoom=Mathf.Clamp(mapZoom-Event.current.delta.y*.08f,.65f,3f);
+                Event.current.Use();
+            }
             if(Event.current.type!=EventType.Repaint)return;
-            Text(540,141,199,35,Mathf.RoundToInt(range)+" m   /   A PIE",16,Mint,true,TextAnchor.MiddleRight);
+            Text(540,141,199,35,Mathf.RoundToInt(range)+" m   /   "+(mapZoom.ToString("0.0")+"×"),16,Mint,true,TextAnchor.MiddleRight);
             StreetLayer();
             GUI.color=Color.white;
             GUI.DrawTexture(MapRect,streetLayer);
@@ -320,7 +337,9 @@ namespace TT
             Text(Mx+pixels+26,scaleY-11,58,22,metres+" m",13,White);
             Vector2 mouse=Event.current.mousePosition;
             if(InFrame(mouse) && (Time.unscaledTime>=cursorTime || (mouse-cursorSample).sqrMagnitude>80)){
-                var q=mapOrigin+(mouse-MapRect.center)/mapScale;
+                Vector2 delta=(mouse-MapRect.center)/mapScale;
+                if(map3D)delta.y/=.68f;
+                var q=mapOrigin+delta;
                 inspected=StreetAt(q,drawnRoads,Mathf.Min(28,11/mapScale),false);
                 cursorSample=mouse;cursorTime=Time.unscaledTime+.15f;
             }

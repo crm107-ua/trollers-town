@@ -9,6 +9,7 @@ WEB="/var/www/html/trollers-town"
 REPO="https://github.com/crm107-ua/trollers-town"
 LOCK="$BASE/deploy.lock"
 mkdir -p "$BASE"
+mkdir -p "$LIVE" "$WEB"
 
 exec 9>"$LOCK"
 flock -n 9 || exit 0
@@ -67,7 +68,13 @@ for file in Web.data.gz Web.framework.js.gz Web.loader.js Web.wasm.gz; do
   install -m644 "$TMP/web/Build/$file" "$WEB/Build/$file"
 done
 
-pm2 restart trollers-town >/dev/null
+if pm2 describe trollers-town >/dev/null 2>&1; then
+  pm2 restart trollers-town >/dev/null
+else
+  GOMEMLIMIT=64MiB GOMAXPROCS=1 pm2 start "$LIVE/trollers-server" \
+    --name trollers-town --interpreter none --cwd "$LIVE" --max-memory-restart 150M -- \
+    -listen 127.0.0.1:4644 -web "$WEB" -sites "$LIVE/Armeros.json" -walls "$LIVE/paredes.bin" >/dev/null
+fi
 sleep 2
 curl -fsS http://127.0.0.1:4644/health | grep -q '"version":"0.11.3"'
 printf '%s\n' "$SHA" > "$LIVE/deployed.commit"

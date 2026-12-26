@@ -760,11 +760,17 @@ namespace TT
             RectInk(sx+span+1,sy+4,1.3f,5,Sand);
             Label(sx+span+2,sy-1,31,14,"10 m",10,Ivory);
         }
-        public void Draw(float x,float y)
+        public void Draw(float x,float y,float scale=1f)
         {
             if(disposed || !drawn || !game.player || !buffer || Event.current.type!=EventType.Repaint)return;
             var oldColor=GUI.color;
             var oldMatrix=GUI.matrix;
+            if(scale<.25f)scale=.25f;
+            if(Mathf.Abs(scale-1f)>.001f)
+            {
+                GUI.matrix=oldMatrix*Matrix4x4.TRS(new Vector3(x,y,0),Quaternion.identity,Vector3.one*scale);
+                x=0;y=0;
+            }
             GUI.color=Color.white;
             offset=new Vector2(x+2,y+2);
             centre=offset+new Vector2(MapW*.5f,MapH*.5f);

@@ -92,6 +92,18 @@ namespace TT
         {
             float x=324,w=632;
             Box(287,68,706,584,Ink);Box(287,68,706,6,Orange);
+            if(mode==ScreenMode.Pause)
+            {
+                // The paused map keeps the cached relief render alive. Drawing
+                // it as a side card avoids another scene camera and keeps the
+                // WebGL frame budget identical to the live radar.
+                Box(1010,68,258,307,Ink);Box(1010,68,258,4,Mint);
+                Text(1025,82,228,24,"IBI   /   MAPA 3D",14,Mint,true);
+                radar?.Draw(1028,111,pauseMapZoom);
+                if(Button(1024,316,45,34,"−",false,19))pauseMapZoom=Mathf.Clamp(pauseMapZoom-.08f,.82f,1.34f);
+                if(Button(1074,316,45,34,"+",false,19))pauseMapZoom=Mathf.Clamp(pauseMapZoom+.08f,.82f,1.34f);
+                Text(1132,316,126,34,"RELIEVE  ·  "+Mathf.RoundToInt(pauseMapZoom*100)+"%",12,Mist,true,TextAnchor.MiddleCenter);
+            }
             Text(x,93,w,30,roomNumber>0?"SALA  0"+roomNumber+"     /     "+(coOp?"ZOMBIS   ·   "+Level(roomDifficulty).ToUpperInvariant():"TODOS CONTRA TODOS"):
                 "THE TROLLERS      /      "+(n==null?"IBI":n.clock+"      /      SEMILLA "+n.seed),15,Mint);
             string title=mode switch{
