@@ -24,6 +24,7 @@ namespace TT
         bool map3D;
         float pauseMapZoom=1.04f;
         int viewMode=1,lastView=-1;
+        bool lastMap3D;
         StreetInfo[] drawnRoads;
         readonly List<Caption> streetCaptions=new List<Caption>(120);
         readonly List<Rect> usedSpace=new List<Rect>(72);
@@ -159,9 +160,9 @@ namespace TT
             float scale=viewMode==2 ? 3.35f :
                 Mathf.Min(2.35f,Mathf.Min((Mw-110)/Mathf.Max(1,max.x-min.x),(Mh-86)/Mathf.Max(1,max.y-min.y)));
             float desired=scale*Mathf.Clamp(mapZoom,.65f,3f);
-            if(!refresh && viewMode==lastView && Vector2.Distance(centre,mapOrigin)*mapScale<8 &&
+            if(!refresh && viewMode==lastView && map3D==lastMap3D && Vector2.Distance(centre,mapOrigin)*mapScale<8 &&
                 Mathf.Abs(desired-mapScale)<Mathf.Max(.035f,mapScale*.035f))return;
-            lastView=viewMode;mapOrigin=centre;mapScale=desired;
+            lastView=viewMode;lastMap3D=map3D;mapOrigin=centre;mapScale=desired;
             if(!streetLayer){
                 streetLayer=new Texture2D(Pw,Ph,TextureFormat.RGBA32,false);
                 streetLayer.name="Ibi · Red viaria";streetLayer.wrapMode=TextureWrapMode.Clamp;
