@@ -273,26 +273,62 @@ def terreno():
             raise ValueError(f"Revisar el parámetro {nombre} de CotaCasco.cs")
         cerros.append(tuple(map(int, valores.groups())))
     cerros = tuple(zip(*cerros))
+    datos = (ASSETS/"Resources/RasantesIbi.bytes").read_bytes()
+    rasantes = {(x, z): y for x, z, y in struct.iter_unpack("<hhf", datos)}
 
     @lru_cache(maxsize=None)
-    def nodo(x, z):
+    def original(x, z):
         # Núcleo de cada ermita y transición radial de CotaCasco.Nivel.
         for cx, cz, radio, nucleo in cerros:
             d = math.hypot(x-cx, z-cz)
             if d >= radio+4:
                 continue
-            t = min(1., max(0., (d-nucleo)/(radio-nucleo)))
-            k = t*t/.255 if t < .15 else 1-(1-t)**2/.255 if t > .85 else (t-.075)/.85
-            h = mdt.xz(x, z)-mdt.base
-            return h+(anterior(x,z)-h)*k, 1.
+            def ladera(u, v):
+                t = min(1., max(0., (math.hypot(u-cx, v-cz)-nucleo)/(radio-nucleo)))
+                k = t*t/.255 if t < .15 else 1-(1-t)**2/.255 if t > .85 else (t-.075)/.85
+                h = mdt.xz(u, v)-mdt.base
+                base = rasantes[u, v] if (u, v) in rasantes else anterior(u, v)
+                return h+(base-h)*k
+
+            def suave(t):
+                t = max(0., min(1., t))
+                return t*t*(3-2*t)
+
+            y = ladera(x, z)
+            if cx == 232 and 216 <= x <= 228 and -423 <= z <= -419:
+                y += (.46 if z == -419 else -.514)*(.45 if x in (216, 228) else 1.)
+            peso = suave((d-nucleo)/12)*suave((radio+4-d)/8)
+            if peso:
+                media = sum(ladera(x+i, z+j) for i, j in ((4, 0), (-4, 0), (0, 4), (0, -4)))/4
+                y += min(.16, max(-.16, (media-y)*.65))*peso
+            return y, 1.
         margen = max(2-x, x-110, -223-z, z+164)
         if margen >= 44:
+            if (x, z) in rasantes:
+                return rasantes[x, z], 1.
             return 0., 0.
         y = 7.581 + (mdt.xz(x, z)-referencia)
         if margen <= 0:
             return y, 1.
         t = min(margen / 40, 1.)
         return y + (anterior(x,z)-y)*t*t*(3-2*t), 1.
+
+    @lru_cache(maxsize=None)
+    def nodo(x, z):
+        y, activo = original(x, z)
+        if activo and max(2-x, x-110, -223-z, z+164) > 0:
+            for cx, cz in ((12, -159), (-28, -131), (148, -175)):
+                i, j = (x-cx)//4, (z-cz)//4
+                if max(abs(i), abs(j)) > 2:
+                    continue
+                media = 0.
+                for u in (-1, 0, 1):
+                    for v in (-1, 0, 1):
+                        h, vale = original(x+4*u, z+4*v)
+                        media += (h if vale else y)*(1 if u else 2)*(1 if v else 2)
+                t = (i*i+j*j)/9
+                y += min(.12, max(-.12, media/16-y))*(1-t*t*(3-2*t))
+        return y, activo
 
     def altura(x, z):
         i = math.floor(x/4)*4
@@ -387,6 +423,8 @@ def comprobar_huecos(f, altura, suplemento, reservas, fallos, major):
         h = piso(x, d)
         # Major es plataforma única y Juan Carlos I conserva el terreno
         # horneado bajo cada puerta. Vilanova sí añade una faja de 1,15 m.
+        if nombre.startswith(("PPRV", "PPCT", "PPSE")):
+            return h + .031
         if nombre.startswith("M"):
             inicio, fin, margen = major
             return h + (margen if inicio <= f["az"]+uz*x-ux*d <= fin else 0)
@@ -416,8 +454,10 @@ def comprobar_huecos(f, altura, suplemento, reservas, fallos, major):
             continue
         fin = centro+b*.5
         suelo = max(piso(centro+b*(i/6-.5), .155+.27*j) for i in range(7) for j in range(2))
+        if nombre.startswith(("PPRV", "PPCT", "PPSE")):
+            suelo = max(suelo, max(piso(centro+b*(i/12-.5), d) for i in range(13) for d in (.085, .31)))
         umbral = suelo + suplemento
-        escalonado = nombre in ("JC63", "PPSRAZ") or nombre.startswith("PPB")
+        escalonado = nombre in ("JC63", "PPSRAZ") or nombre.startswith(("PPB", "PPCT", "PPRV", "PPSE"))
         alto = 2.755 if escalonado else min(2.755, 3.10-(umbral-referencia))
         ventana = vano["style"] in ("reja", "persiana")
         if ventana:
@@ -580,6 +620,78 @@ def comprobar_banus(fichas, fallos):
             fallos.append(f"Obstáculo en el punto de reparto {p}")
 
 
+def comprobar_constitucio(fichas, fallos):
+    zona = {f["code"]: f for f in fichas if f["code"].startswith("PPCT")}
+    if len(zona) != 27 or sum(len(f["entry"]) for f in zona.values()) != 107:
+        fallos.append("Revisar la continuidad de las dos aceras de Constitució")
+    for codigo, f in zona.items():
+        ejes = f["axes"]
+        if codigo == "PPCT29":
+            if ejes or f["rows"] != "local":
+                fallos.append("El bajo de Constitució no admite pisos superiores")
+        elif not ejes or any(abs(x - (j+.5)/len(ejes)) > .0001 for j, x in enumerate(ejes)):
+            fallos.append(f"Revisar los módulos de {codigo}")
+    # Eje(t) recorre la fachada desde B hacia A. La farmacia queda al
+    # norte de los dos cierres de Calzados Bienve, antes de Radio Amorós.
+    for codigo, estilos in {
+        "PPCT42": ["vidrio", "vidrio", "metal", "metal"],
+        "PPCT48": ["vidrio", "metal", "madera"],
+        "PPCT50": ["cancela", "vidrio", "vidrio", "metal"],
+    }.items():
+        if [v["style"] for v in zona.get(codigo, {}).get("entry", [])] != estilos:
+            fallos.append(f"Revisar el orden de portales y escaparates de {codigo}")
+    datos = (ASSETS.parents[2] / "server" / "paredes.bin").read_bytes()
+    paredes = [(complex(x, z)/100, complex(u-x, v-z)/100)
+               for x, z, u, v, _, _ in struct.iter_unpack("<6i", datos)
+               if 1200 < x < 11200 and -2000 < z < 21000 and (x, z) != (u, v)]
+    for p in (80+9j, 72+37j, 69+55j, 59+93j, 52+120j, 47+147j, 43+170j):
+        if min(abs(p-a-e*min(1, max(0, ((p-a)/e).real))) for a, e in paredes) < 1:
+            fallos.append(f"Obstáculo en la cámara de Constitució {p}")
+
+
+def comprobar_ravalet(fichas, fallos):
+    eres = {f["code"]: f for f in fichas if f["code"].startswith("PPSE")}
+    if len(eres) != 139 or sum(len(f["entry"]) for f in eres.values()) != 444:
+        fallos.append("Revisar el inventario de Sant Josep y Les Eres")
+    zona = {f["code"]: f for f in fichas if f["code"].startswith("PPRV")}
+    # Les Eres, frente a la terraza sur. El paño derecho es ciego.
+    if [v["x"] for v in zona.get("PPRV98", {}).get("entry", [])] != [.75]:
+        fallos.append("Revisar el único acceso de PPRV98 en Les Eres")
+    if len(zona) != 80 or sum(len(f["entry"]) for f in zona.values()) != 175:
+        fallos.append("Revisar el inventario de Ravalet y los retornos de esquina")
+    for codigo, f in (zona | eres).items():
+        if (f["rows"] == "local") != (not f["axes"]):
+            fallos.append(f"Revisar el número de plantas de {codigo}")
+        if f["axes"] != sorted(set(f["axes"])) or any(not 0 < x < 1 for x in f["axes"] + f["lamps"]):
+            fallos.append(f"Revisar ejes y faroles de {codigo}")
+    datos = (ASSETS.parents[2] / "server" / "paredes.bin").read_bytes()
+    paredes = [(complex(x, z)/100, complex(u-x, v-z)/100)
+               for x, z, u, v, _, _ in struct.iter_unpack("<6i", datos)
+               if 3500 < x < 74000 and -21000 < z < 18000 and (x, z) != (u, v)]
+
+    def distancia(p):
+        return min(abs(p-a-e*min(1, max(0, ((p-a)/e).real))) for a, e in paredes)
+
+    for p in (228-96j, 254-81j, 318-44j, 396-14j, 489+18j, 158-172j, 250-149j, 335-127j,
+              396-125j, 482-130j, 576-133j, 640-136j, 700-138j, 326-77j, 396-70j, 266-112j):
+        if distancia(p) < 1:
+            fallos.append(f"Obstáculo en la cámara de Sant Josep o Les Eres {p}")
+    for p in (488-135j, 579-127j, 698-143j, 340-31j, 393-55j):
+        if distancia(p) > .15:
+            fallos.append(f"Falta la farola de Sant Josep o Les Eres en {p}")
+    for p in (82+5j, 83-3j, 102-16j, 131-43j, 163-80j, 193-109j, 198-114j,
+              204-123j, 217-158j, 188-104j):
+        if distancia(p) < 1:
+            fallos.append(f"Obstáculo en la cámara de Ravalet {p}")
+    # Pies a 19 cm del borde, más allá del paso libre de la acera.
+    for p in (203.2-117.8j, 213.1-150.7j, 216.5-149.5j, 56.676+116j, 47.278+153j, 48.618+123j, 48.54+170.18j):
+        if distancia(p) > .15:
+            fallos.append(f"Falta el obstáculo de calle en {p}")
+    for p in (96.98-11.29j, 162.87-77.4j, 176.14-89.11j):
+        if distancia(p) < .35:
+            fallos.append(f"Colisión residual en Ravalet {p}")
+
+
 def main():
     fichas = json.loads(REGISTRO.read_text(encoding="utf-8"))["frentes"]
     avenida = REGISTRO.with_name("FrentesAvenida.json")
@@ -594,6 +706,8 @@ def main():
     comprobar_sant_vicent(fichas, fallos)
     comprobar_hortes(fichas, fallos)
     comprobar_banus(fichas, fallos)
+    comprobar_constitucio(fichas, fallos)
+    comprobar_ravalet(fichas, fallos)
     comprobar_avenidas(fichas, altura, fallos)
     major = comprobar_major(fichas, altura)
     reservas = []

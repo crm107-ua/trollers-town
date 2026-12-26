@@ -60,7 +60,31 @@ namespace TT
         Transform raiz;
         float ancho;
         static int Pigmento(string s)=>Convert.ToInt32(s,16);
-        internal static RegistroIbi Centro(Transform parent, Material material, List<Mesh> owned, List<MeshRenderer> cercanos, out Material tinta)
+        IbiGrade rasante;
+        internal void PoligonoSuelo(Vector3[] puntos,int n,float h,int tono,byte mat)
+        {
+            var destino=index;
+            int k=pos.Count;
+            var color=new Color32((byte)(tono>>16),(byte)(tono>>8),(byte)tono,mat);
+            var arriba=Vector3.zero;
+            for(int j=2;j<n;j++){
+                var cara=Vector3.Cross(puntos[j-1]-puntos[0],puntos[j]-puntos[0]);
+                if(Mathf.Abs(cara.y)<1e-8f)continue;
+                destino.Add(k);
+                destino.Add(k+(cara.y>0?j-1:j));
+                destino.Add(k+(cara.y>0?j:j-1));
+                arriba+=cara.y>0?cara:-cara;
+            }
+            if(arriba.y==0)return;
+            arriba/=arriba.magnitude;
+            for(int j=0;j<n;j++){
+                var p=puntos[j];
+                pos.Add(p+U*h);normal.Add(arriba);colour.Add(color);
+                uv.Add(new Vector2(p.x,p.z)*.25f);
+            }
+        }
+
+        internal static RegistroIbi Centro(Transform parent, Material material, List<Mesh> owned, List<MeshRenderer> cercanos, IbiGrade terreno, out Material tinta)
         {
             tinta=null;
             var json=Resources.Load<TextAsset>("FrentesIbi");
@@ -72,7 +96,7 @@ namespace TT
                 datos.AddRange(JsonUtility.FromJson<RegistroIbi>(avenida.text).frentes);
                 registro.frentes=datos.ToArray();
             }
-            var g=new FacadeRelief{raiz=Studio.Group(parent,"Ibi · Conjunto urbano")};
+            var g=new FacadeRelief{rasante=terreno,raiz=Studio.Group(parent,"Ibi · Conjunto urbano")};
             g.LeerLocales();
             int total=0,vertices=0;
             void Lote(string nombre,bool cercano=true,bool sendero=false)
@@ -82,11 +106,14 @@ namespace TT
                 vertices+=g.pos.Count;
                 if(g.pos.Count>65534)mesh.indexFormat=IndexFormat.UInt32;
                 mesh.SetVertices(g.pos);mesh.SetNormals(g.normal);mesh.SetColors(g.colour);
-                mesh.SetUVs(0,g.uv);mesh.SetTriangles(g.index,0);mesh.UploadMeshData(true);
+                mesh.SetUVs(0,g.uv);
+                mesh.SetTriangles(g.index,0);
+                mesh.UploadMeshData(true);
                 owned.Add(mesh);
                 var go=Studio.Group(g.raiz,nombre).gameObject;
                 go.AddComponent<MeshFilter>().sharedMesh=mesh;
-                var mr=go.AddComponent<MeshRenderer>();mr.sharedMaterial=material;
+                var mr=go.AddComponent<MeshRenderer>();
+                mr.sharedMaterial=material;
                 mr.lightProbeUsage=LightProbeUsage.Off;mr.reflectionProbeUsage=ReflectionProbeUsage.Off;
                 if(cercano)cercanos.Add(mr);
                 else {
@@ -105,9 +132,12 @@ namespace TT
             }
             // Un solo atlas compartido. Los paños se agrupan por sector para
             // que mirar a la iglesia no envíe toda la avenida a la GPU.
-            for(int zona=0;zona<13;zona++){
+            for(int zona=0;zona<25;zona++){
                 foreach(var frente in registro.frentes){
-                    int id=frente.code.StartsWith("PPB")?(frente.ax<35?11:12):
+                    int id=frente.code.StartsWith("PPSE")?18+Mathf.Clamp((int)((frente.ax-90)/93),0,6):
+                        frente.code.StartsWith("PPRV")?(frente.ax<146?15:frente.ax<199?16:17):
+                        frente.code.StartsWith("PPCT")?(frente.az<85?13:14):
+                        frente.code.StartsWith("PPB")?(frente.ax<35?11:12):
                         frente.code.StartsWith("PPH")?10:frente.code.StartsWith("PPSV")?9:frente.code.StartsWith("PPEM")?8:
                         FrenteOeste(frente.code)?(frente.code.StartsWith("PPGL")?5:frente.az< -86?7:6):
                         frente.code.StartsWith("JV")?1:!frente.code.StartsWith("JC")?0:
@@ -127,6 +157,22 @@ namespace TT
                     Lote("Banús · Sant Roc y viviendas");
                     g.PlazaBanus();
                     Lote("Banús · plaza");
+                    continue;
+                }
+                if(zona>=18){
+                    Lote("Sant Josep y Les Eres · sector "+(zona-17));
+                    if(zona==18)g.CalleEres(Lote);
+                    continue;
+                }
+                if(zona>=15){
+                    Lote(zona==15?"Ravalet · Manuel Soler":zona==16?"Ravalet · subida":"Ravalet · Sant Josep y Les Eres");
+                    if(zona==17)g.CalleRavalet(Lote);
+                    continue;
+                }
+                if(zona==13){Lote("Constitució · cabecera y torre");continue;}
+                if(zona==14){
+                    g.PasoConstitucio();
+                    Lote("Constitució · farmacia y banco");
                     continue;
                 }
                 if(zona==12){
@@ -336,6 +382,12 @@ namespace TT
                     low=Min(low,a);high=Max(high,a);
                 }
             }
+            // La pendiente transversal junto al muro cambia en los rebajes.
+            if(casa.code.StartsWith("PPSE")||casa.code.StartsWith("PPRV")||casa.code.StartsWith("PPCT"))
+                for(int i=0;i<=12;i++){
+                    float s=x+b*(i/12f-.5f);
+                    high=Max(high,Max(Piso(s,.085f),Piso(s,.31f)));
+                }
             float y=high+.087f;
             float alto=ZocaloEscalonado(casa.code)?2.755f:Min(2.755f,3.10f-y);
             int cerco=casa.code=="E5"?0xDBCCB8:0xD5C6AE;
@@ -343,7 +395,50 @@ namespace TT
             if(reja){y+=.74f;alto-=.84f;}
             else Box(Stone,x,low-.084f,.309f,b+.2f,y-low+.084f,.32f,Marble);
             int indice=Array.IndexOf(casa.entry,vano);
+            if(casa.code=="PPSE64"){
+                int tono=tipo=="metal"?0x825741:0x743C32;
+                Box(0x482D27,x,y,.095f,b,alto,.07f);
+                Face(tono,x,y,.112f,b-.14f,alto-.11f,tipo=="metal"?Slat:Wood);
+                Box(Iron,x+b*.29f,y+1.01f,.159f,.057f,.25f,.066f,Metal);
+                return;
+            }
+            if(casa.code=="PPSE118"){
+                Face(0x535A5C,x,y,.123f,b,alto);
+                Hierro(x,y,b,alto,.19f,false);
+                Marco(x,y,b,alto,0xAE4235,false);
+                return;
+            }
+            if(casa.code=="PPSE52"){
+                // Dos hojas de madera y la reja de la casa frente al lateral de la iglesia.
+                float radio=b*.5f,baseArco=y+alto-radio;
+                Face(0x39271F,x,y,.095f,b,alto-radio);
+                for(int j=0;j<20;j++){
+                    Vector3 V(int i,float r,float d)=>P(x+r*Cos(i*PI/20),baseArco+r*Sin(i*PI/20),d);
+                    Quad(0x43332B,P(x,baseArco,.094f),V(j+1,radio,.094f),V(j,radio,.094f),P(x,baseArco,.094f));
+                    Quad(0xBC9670,V(j,radio,.14f),V(j+1,radio,.14f),V(j+1,radio+.18f,.14f),V(j,radio+.18f,.14f),Caravista);
+                }
+                if(reja)Hierro(x,y,b,alto-radio,.17f,true);
+                else Tablero(x,y,b,alto-radio,0x805136,2);
+                return;
+            }
+            if(casa.code=="PPRV28"){
+                Box(0x484039,x,y,.11f,b,alto,.12f);
+                Face(0x302926,x,y+.08f,.118f,b-.56f,alto-.25f,Slat);
+                for(int lado=-1;lado<=1;lado+=2){
+                    float u=x+lado*(b*.5f-.14f);
+                    Box(Ivory,u,y,.26f,.28f,alto,.16f,Revestimiento);
+                    for(int i=0;i<2;i++)Face(0x9E3D35,u,y+.92f+i*.29f,.265f,.28f,.14f);
+                }
+                return;
+            }
+            if(casa.code=="PPRV33"&&(indice==1||indice==3)||casa.code=="PPRV30"&&reja){
+                Marco(x,y,b,alto,cerco,false);
+                Face(casa.code=="PPRV33"?0xAD3941:0xCA903A,x,y,.118f,b,alto,Slat);
+                if(casa.code=="PPRV30")Hierro(x,y,b,.39f,.17f,false);
+                return;
+            }
             if(BajoLocal(indice,x,y,b,alto))return;
+            if(casa.code.StartsWith("PPCT")&&BajoConstitucio(casa,indice,x,y,b,alto))return;
             if(BajoBanus(casa,indice,x,y,b,alto))return;
             if(BajoOeste(casa.code,tipo,x,y,b,alto))return;
             if(BajoSantRoc(casa.code,tipo,vano.x,x,y,b,alto))return;
@@ -543,6 +638,23 @@ namespace TT
                 for(int i=0;i<4;i++)MiradorMajor(0,inicio+i*disponible/4,ancho,disponible/4,true);
                 Box(Chalk,0,top-.458f,.83f,ancho,.23f,.84f,Marble);
                 return true;
+            case "M29R":{
+                // El paño entre la farmacia y M33 tiene un solo balcón por planta.
+                const int rosa=0xC68F7D;
+                for(int lado=-1;lado<=1;lado+=2){
+                    for(float y=inicio;y<top-.54f;y+=.53f)
+                        Box(rosa,lado*(ancho*.5f-.245f),y,.086f,.49f,.51f,.065f,Marble);
+                }
+                for(int j=0;j<2;j++){
+                    float y=inicio+j*disponible*.5f;
+                    for(int lado=-1;lado<=1;lado+=2)
+                        Box(rosa,lado*.875f,y,.102f,.18f,2.64f,.08f,Marble);
+                    Bastidor(0,y+.04f,1.57f,2.39f,Walnut,true);
+                    Box(rosa,0,y+2.6f,.151f,2.04f,.107f,.14f,Marble);
+                    Balcon(0,y,2.58f,false);
+                }
+                return true;
+            }
             case "M33":{
                 float h=disponible/3;
                 for(int i=0;i<3;i++){
@@ -686,6 +798,18 @@ namespace TT
             if(casa.rows=="mercat"){Mercat(casa.code,casa.roof-o.y);return;}
             if(casa.rows=="polivalent"){Polivalente(casa.code,casa.roof-o.y);return;}
             if(casa.rows=="singular"){FrenteSantVicent(casa.code);return;}
+            if(casa.code=="PPSV66"){GaleriaAlicante(casa);return;}
+            if(casa.code=="PPEM10R"){
+                // Retorno de Quatre Cantons. Sólo se ve la esquina en la panorámica.
+                float h=casa.roof-o.y;
+                Face(Pigmento(casa.paint),0,-2,.037f,ancho,h+2,Revestimiento);
+                Face(Pigmento(casa.@base),0,-2,.052f,ancho,3.06f,Marble);
+                Box(Stone,Eje(.973f),-1,.086f,.52f,h+1,.071f,Marble);
+                float tubo=Eje(.917f);
+                Pipe(0x86544A,P(tubo,.03f,.138f),P(tubo,h,.138f),.053f);
+                Box(Stone,0,h-.238f,.19f,ancho,.152f,.17f,Marble);
+                return;
+            }
             if(casa.rows=="ambulatorio"){Salut(casa.code,casa.roof);return;}
             int color=Pigmento(casa.paint),pie=Pigmento(casa.@base);
             bool obra=casa.rows.Length==0;
@@ -695,7 +819,7 @@ namespace TT
             seed=(int)(ancho*203);
             Acera(casa.code);
             // Carrier strip below grade closes the downhill end of long runs.
-            bool ladrillo=casa.code=="PPB82"||casa.code=="PPB87"||casa.code=="PPB107"||
+            bool ladrillo=LadrilloEres(casa.code)||casa.code=="PPB82"||casa.code=="PPB87"||casa.code=="PPB107"||
                 casa.code=="PPB151"||casa.code=="PPB155"||casa.code=="PPB177"||casa.code=="PPSV23"||casa.code=="PPSV26"||casa.code=="PPEM34"||casa.code=="PPEM35"||LadrilloGuillem(casa.code)||casa.code=="PP3033"||casa.code=="E5"||casa.code=="M36"||casa.code=="MPR19";
             Face(color,0,-3.3f,.029f,ancho,top+3.3f,ladrillo?Caravista:Revestimiento);
             bool largo=ZocaloEscalonado(casa.code);
@@ -742,7 +866,10 @@ namespace TT
                 Box(Chalk,0,top-.036f,.105f,ancho,.115f,.138f,Marble);
                 return;
             }
-            if(!PisosBanus(casa,top)&&!PisosOeste(casa,top)&&!PisosSantRoc(casa,top)&&
+            if(casa.code.StartsWith("PPSE"))AlzadoEres(casa,top);
+            else if(casa.code.StartsWith("PPRV"))AlzadoRavalet(casa,top);
+            else if(casa.code.StartsWith("PPCT")||casa.code=="PPB118")AlzadoConstitucio(casa,top);
+            else if(!PisosBanus(casa,top)&&!PisosOeste(casa,top)&&!PisosSantRoc(casa,top)&&
                 !PisosPalla(casa,top)&&!PisosMajor(casa,top)&&!PisosAvenidas(casa,top)){
                 var plantas=casa.rows.Split(' ');
                 float y=largo?6.75f:3.48f;

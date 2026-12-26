@@ -8,8 +8,8 @@ namespace TT
     {
         // El volumen original de Santa Lucía solo contiene el muro. Los cinco
         // escalones se representan con una rampa de colisión, sin renderizador.
-        // Limitarla al ancho libre de la reja y al interior del primer peldaño
-        // mantiene intactas las dos lecturas de rasante de ErmitasIbi.cs.
+        // El rellano gana altura en el lado bajo de la ladera. La línea de
+        // medición del peldaño queda en la cota original del borde superior.
         void AlinearAccesoLucia(BakedTown art)
         {
             var a=new Vector3(236.19f,0,-421.18f);
@@ -21,20 +21,36 @@ namespace TT
             // Proyecciones en el marco del pórtico de poniente.
             // La referencia de nave está a x=1,027 y la base a z=1,694.
             float piso=Ground(new Vector3(222.67f,0,-420.89f))+.651f;
-            float llegada=Min(Ground(Local(.267f,1.694f,0))+.024f,piso-.086f);
+            float llegada=Min(Ground(Local(.96f,1.694f,0))+.024f,piso-.086f);
             const float mitad=.899f;
-            var v=new Vector3[8];
+            const int filas=12;
+            var v=new Vector3[8+2*filas];
+            var caras=new List<int>{0,2,3,0,3,1, 2,4,5,2,5,3, 4,6,7,4,7,5};
             void Fila(int i,float d,float h){
                 v[i]=Local(-mitad,d,h);
                 v[i+1]=Local(mitad,d,h);
             }
             Fila(0,1.675f,llegada-.6f);
-            Fila(2,1.675f,Lerp(llegada,piso,.157f));
+            Fila(2,1.675f,llegada-.024f);
             Fila(4,.294f,piso+.009f);
             Fila(6,.019f,piso+.009f);
             var m=new Mesh{name="Santa Lucía · superficie de los escalones"};
+            // Mismas secciones que el tramo de baldosa, desde la boca
+            // hasta recuperar el peralte natural 3,6 m antes del pórtico.
+            int previo=2;
+            for(int j=1;j<=filas;j++){
+                float t=j/(float)filas;
+                int k=6+2*j;
+                for(int s=0;s<2;s++){
+                    var q=Local((s*2-1)*mitad-t*.94f,1.675f+t*3.6f,0);
+                    q.y=Lerp(llegada-.024f,Ground(q),t);
+                    v[k+s]=q;
+                }
+                caras.AddRange(new[]{k,previo,previo+1,k,previo+1,k+1});
+                previo=k;
+            }
             m.vertices=v;
-            m.triangles=new[]{0,2,3,0,3,1, 2,4,5,2,5,3, 4,6,7,4,7,5};
+            m.SetTriangles(caras,0);
             m.RecalculateBounds();
             ownedMeshes.Add(m);
             var soporte=new GameObject(m.name){layer=8};
@@ -226,6 +242,12 @@ namespace TT
                     var a=puntos[i];var b=puntos[i+1];
                     var aL=Encuentro(puntos,i)*semiancho;
                     var bL=Encuentro(puntos,i+1)*semiancho;
+                    // Terminar paralelo al frente del primer peldaño. Si una
+                    // esquina pisa la rampa invisible, levanta media baldosa.
+                    if(puntos==SubidaLucia&&i==puntos.Length-2){
+                        b=new Vector2(222.73f,-419.85f);
+                        bL=new Vector2(.202f,.9794f)*.899f;
+                    }
                     float longitud=(b-a).magnitude;
                     bool tramoEscalon=!pista&&(lucia?i<15:i==31||i==32);
                     bool atrio=!pista&&(lucia?i==20:i>=42);
@@ -235,6 +257,7 @@ namespace TT
                         pista?0xAE9978:lucia?0xC2B398:0xB19A7C;
                     byte clase=atrio?Loseta:tramoEscalon?Marble:Revestimiento;
                     int n=CeilToInt(longitud/(tramoEscalon?.323f:atrio?.398f:.733f));
+                    if(atrio&&lucia)n=CeilToInt(longitud/.18f);
                     g.r=new Vector3(b.x-a.x,0,b.y-a.y).normalized;
                     g.f=Vector3.Cross(U,g.r);
                     Vector2 Pos(int j,float lado){

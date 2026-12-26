@@ -5,7 +5,7 @@ namespace TT
 {
     internal sealed partial class FacadeRelief
     {
-        static bool ZocaloEscalonado(string codigo)=>codigo=="JC63"||codigo=="PPSRAZ"||codigo.StartsWith("PPB");
+        static bool ZocaloEscalonado(string codigo)=>codigo=="JC63"||codigo=="PPSRAZ"||codigo.StartsWith("PPB")||codigo.StartsWith("PPCT")||codigo.StartsWith("PPRV")||codigo.StartsWith("PPSE");
 
         // Los ejes t de cada paño se miden desde el extremo B. Los del
         // bloque azul aumentan desde el cruce inferior hacia la plaza.

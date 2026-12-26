@@ -14,6 +14,8 @@ namespace TT
         readonly List<Mesh> upperFloors=new List<Mesh>();
         readonly List<Sector> sectors=new List<Sector>();
         readonly IbiGrade grade=new IbiGrade();
+        internal RegistroIbi Registro=>grade.registro;
+
         sealed class Sector
         {
             internal MeshFilter solid,lit;
@@ -92,7 +94,7 @@ namespace TT
                 }
                 mr.sharedMaterial=atlas;
             }
-            grade.registro=FacadeRelief.Centro(transform,details,upperFloors,cercanos,out tinta);
+            grade.registro=FacadeRelief.Centro(transform,details,upperFloors,cercanos,grade,out tinta);
             FacadeRelief.UpperFloors(transform,details,upperFloors);
             Refresh(new Vector2(cam.transform.position.x,cam.transform.position.z));
             for(int i=0;i<3 && pending.Count>0;i++) Construct();
@@ -104,7 +106,11 @@ namespace TT
             {
                 var mesh=filter.sharedMesh;
                 if(!mesh || !mesh.isReadable)continue;
-                if(filter.gameObject.layer==8){grade.AddTerrain(mesh);continue;}
+                if(filter.gameObject.layer==8){
+                    grade.AddTerrain(mesh);
+
+                    continue;
+                }
                 string label=mesh.name;
                 bool window=label.EndsWith("[1]",System.StringComparison.Ordinal);
                 if(!window && !label.EndsWith("[0]",System.StringComparison.Ordinal))continue;

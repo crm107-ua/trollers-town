@@ -245,6 +245,7 @@ namespace TT
         {
             if(service==null)return;
             foreach(var p in service){
+                if(walk&&(PlazaSolids.SurtidorHistoria(p)||PlazaSolids.CabinaHistoria(p)))continue;
                 Vector2 pos=ProjectMap(p);
                 float sz=viewMode==2?17:8;
                 if(!Free(new Rect(pos.x-sz*.5f,pos.y-sz*.5f,sz,sz)))continue;

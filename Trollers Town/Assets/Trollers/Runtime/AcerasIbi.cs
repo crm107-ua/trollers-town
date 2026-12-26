@@ -42,25 +42,11 @@ namespace TT
         {
             var datos=banda.xz;
             Vector2 Punto(int i)=>banda.Punto(i);
-            // Reutilizar la última sección para que no se abran las curvas.
-            var fila=new Vector3[8];var anterior=new Vector3[8];
-            void Corte(Vector2 borde,Vector2 fondo,bool primero)
-            {
-                var canto=Vector2.MoveTowards(borde,fondo,.16f);
-                for(int k=0;k<fila.Length;k++){
-                    var p=k==0?borde:Vector2.Lerp(canto,fondo,(k-1)/6f);
-                    fila[k]=PuntoJV(p,k==0?.026f:.031f);
-                    if(primero||k==0)continue;
-                    BandaJV(anterior[k-1],fila[k-1],fila[k],anterior[k],
-                        k==1?0xBCAF99:0xB9AA98,k==1?Marble:Loseta);
-                }
-                var tmp=fila;fila=anterior;anterior=tmp;
-            }
-            Corte(Punto(0),Punto(2),true);
             for(int i=4;i<datos.Length;i+=4){
                 var a=Punto(i-4);var b=Punto(i-2);var c=Punto(i);var d=Punto(i+2);
-                int n=CeilToInt(Max(Vector2.Distance(a,c),Vector2.Distance(b,d))/.52f);
-                for(int j=1;j<=n;j++)Corte(Vector2.Lerp(a,c,(float)j/n),Vector2.Lerp(b,d,(float)j/n),false);
+                var p=Vector2.MoveTowards(a,b,.16f);var q=Vector2.MoveTowards(c,d,.16f);
+                rasante.Pavimentar(this,a,c,q,p,.026f,0xBCAF99,Marble);
+                rasante.Pavimentar(this,p,q,d,b,.031f,0xB9AA98,Loseta);
             }
         }
 

@@ -12,6 +12,7 @@ namespace TT
     internal sealed class IbiGrade
     {
         internal RegistroIbi registro;
+
         const float Cell=12f;
         readonly List<Vector3> triangles=new List<Vector3>();
         readonly Dictionary<Vector2Int,List<int>> grid=new Dictionary<Vector2Int,List<int>>();
@@ -90,6 +91,49 @@ namespace TT
             }
             return k;
         }
+        // Recorte convexo en XZ. Al interpolar también Y se conserva cada quiebro
+        // del terreno, incluso cuando una baldosa atraviesa varias pendientes.
+        static int Borde(Vector3[] src,int n,Vector3[] dst,Vector2 a,Vector2 b,float signo)
+        {
+            if(n<3)return 0;
+            Vector2 v=b-a;
+            float Distancia(Vector3 p)=>signo*(v.x*(p.z-a.y)-v.y*(p.x-a.x));
+            int k=0;
+            var p=src[n-1];
+            float dp=Distancia(p);
+            for(int j=0;j<n;j++){
+                var q=src[j];
+                float dq=Distancia(q);
+                if((dp<0&&dq>0)||(dp>0&&dq<0))dst[k++]=p+(q-p)*(dp/(dp-dq));
+                if(dq>=0)dst[k++]=q;
+                p=q;dp=dq;
+            }
+            return k;
+        }
+
+        internal void Pavimentar(FacadeRelief obra,Vector2 a,Vector2 b,Vector2 c,Vector2 d,float h,int tono,byte mat)
+        {
+            Vector2 lo=Vector2.Min(Vector2.Min(a,b),Vector2.Min(c,d));
+            Vector2 hi=Vector2.Max(Vector2.Max(a,b),Vector2.Max(c,d));
+            var centro=(lo+hi)*.5f;
+            Terrain(new Bounds(new Vector3(centro.x,0,centro.y),new Vector3(hi.x-lo.x,1,hi.y-lo.y)));
+            float signo=Mathf.Sign((b.x-a.x)*(c.y-a.y)-(b.y-a.y)*(c.x-a.x));
+            ticket++;
+            for(int x=X(lo.x);x<=X(hi.x);x++)for(int z=X(lo.y);z<=X(hi.y);z++){
+                if(!grid.TryGetValue(new Vector2Int(x,z),out var caras))continue;
+                foreach(int i in caras){
+                    if(stamps[i/3]==ticket)continue;
+                    stamps[i/3]=ticket;
+                    one[0]=triangles[i];one[1]=triangles[i+1];one[2]=triangles[i+2];
+                    int n=Borde(one,3,two,a,b,signo);
+                    n=Borde(two,n,one,b,c,signo);
+                    n=Borde(one,n,two,c,d,signo);
+                    n=Borde(two,n,one,d,a,signo);
+                    if(n>=3)obra.PoligonoSuelo(one,n,h,tono,mat);
+                }
+            }
+        }
+
         internal struct Grade
         {
             internal float low,high,roof;

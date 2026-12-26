@@ -11,6 +11,33 @@ namespace TT
         void CalzadaCentro(RegistroIbi registro)
         {
             PlataformaMajor(registro);
+            PlataformaGuillem();
+            // Bordes compartidos en los quiebros. Los solares abiertos
+            // conservan la alineación de las casas contiguas.
+            void Plataforma(Vector2[] filas,float margen,int centro,int lado){
+                for(int i=2;i<filas.Length;i+=2){
+                    var a=filas[i-2];var b=filas[i-1];var c=filas[i];var d=filas[i+1];
+                    var u=(b-a).normalized*margen;var v=(d-c).normalized*margen;
+                    rasante.Pavimentar(this,a,a+u,c+v,c,.028f,lado,Loseta);
+                    rasante.Pavimentar(this,a+u,b-u,d-v,c+v,.028f,centro,23);
+                    rasante.Pavimentar(this,b-u,b,d,d-v,.028f,lado,Loseta);
+                }
+            }
+            Plataforma(new Vector2[]{
+                new(-31.05f,-101.75f),new(-25.73f,-101.75f),new(-31.03f,-107.73f),new(-25.88f,-107.73f),
+                new(-31.15f,-114.09f),new(-25.89f,-114.09f),new(-31.33f,-122.49f),new(-25.82f,-122.49f),
+                new(-31.32f,-124.56f),new(-25.68f,-124.56f),new(-31.47f,-129.45f),new(-26.21f,-129.45f),
+                new(-31.5f,-132.78f),new(-26.59f,-132.78f),new(-31.84f,-139.14f),new(-27.4f,-139.14f),
+                new(-32.16f,-145.2f),new(-27.9f,-145.2f),new(-32.48f,-151.82f),new(-28.42f,-151.82f),
+                new(-32.72f,-158.32f),new(-28.71f,-158.32f),new(-33.12f,-163.36f),new(-28.57f,-163.36f)
+            },.54f,0x625B58,0xC1AF95);
+            Plataforma(new Vector2[]{
+                new(6.53f,-119.1f),new(12.81f,-119.1f),new(7.61f,-125.43f),new(12.94f,-125.43f),
+                new(8.83f,-133.22f),new(13.1f,-133.22f),new(8.12f,-142.31f),new(12.91f,-142.31f),
+                new(8.68f,-148.14f),new(12.37f,-148.14f),new(9.21f,-153.99f),new(12.61f,-153.99f),
+                new(9.81f,-160.94f),new(13.78f,-160.94f),new(10.12f,-164.19f),new(14.29f,-164.19f),
+                new(11.01f,-172.18f),new(15.27f,-172.18f),new(11.79f,-185.22f),new(16.53f,-185.22f),
+                new(12.28f,-193),new(17.04f,-193)},.28f,0xA7A49B,0xB49E86);
             var suelo=new PavimentoCentro(this);
             suelo.Palla();
             suelo.SantVicent();
@@ -18,6 +45,38 @@ namespace TT
             suelo.Desagües();
             suelo.Bandas();
             suelo.Encuentros();
+        }
+
+        // Plataforma única de la Palla a Conill. Los extremos de cada
+        // sección siguen ambas fachadas, incluso donde cambia la anchura.
+        static readonly (Vector2 norte,Vector2 sur)[] guillem={
+            (new(-15.53f,13.61f),new(-16.68f,20.28f)),
+            (new(-31.31f,11.05f),new(-32.21f,18.35f)),
+            (new(-48.03f,8.31f),new(-49.61f,16.38f))
+        };
+        static IEnumerable<Vector2> HitosGuillem()
+        {
+            for(int i=1;i<guillem.Length;i++){
+                var a=guillem[i-1];var b=guillem[i];
+                for(int j=0;j<4;j++){
+                    float t=(j+.5f)*.25f;
+                    var n=Vector2.Lerp(a.norte,b.norte,t);
+                    var s=Vector2.Lerp(a.sur,b.sur,t);
+                    yield return Vector2.MoveTowards(n,s,1.56f);
+                    yield return Vector2.MoveTowards(s,n,1.56f);
+                }
+            }
+        }
+        void PlataformaGuillem()
+        {
+
+            foreach(var p in HitosGuillem()){
+                var pie=PlazaSolids.Pie(p.x,p.y);
+                Pipe(0x373D40,pie-U*.04f,pie+U*.81f,.057f);
+                Pipe(0x9B9D98,pie+U*.716f,pie+U*.75f,.059f);
+                BaseHortes(pie,0);
+                Box(Iron,0,.8f,.055f,.11f,.018f,.11f,Metal);
+            }
         }
 
         // Tramo 2-0352-05. Las dos alineaciones avanzan hacia el sur.
@@ -88,87 +147,9 @@ namespace TT
             static readonly int[] Granito={0xC4AB86,0xC0A787,0xB49D7F,0xC5AC8D,0xBDA789};
             static Vector2 Perpendicular(Vector2 eje)=>new Vector2(eje.y,-eje.x);
 
-            // Misma retícula y diagonal que Town.CotaCasco. Cada vértice de
-            // una banda pertenece al plano que pisa el jugador. De este modo
-            // una rejilla larga no corta la cuesta ni hace puente en sus valles.
-            const int Paso=4,OrigenZ=-203;
-            readonly Dictionary<Vector2Int,float> cotas=new Dictionary<Vector2Int,float>();
-            readonly Vector2[] pol=new Vector2[12],tmp=new Vector2[12],celda=new Vector2[12];
-
-            float Cota(int x,int z)
-            {
-                var llave=new Vector2Int(x,z);
-                if(cotas.TryGetValue(llave,out float valor))return valor;
-                var p=new Vector3(x,-100,z);
-                valor=Town.Ground(p);
-                // Las aristas de dos MeshCollider pueden coincidir con el nodo.
-                if(valor==p.y)valor=Town.Ground(p+new Vector3(.001f,0,.001f));
-                cotas.Add(llave,valor);
-                return valor;
-            }
-
-            // Intersección de un polígono convexo con un semiplano.
-            static int Recorte(Vector2[] src,int n,Vector2[] dst,Vector2 normal,float dist)
-            {
-                if(n<3)return 0;
-                int salida=0;
-                var a=src[n-1];
-                float da=Vector2.Dot(a,normal)-dist;
-                for(int i=0;i<n;i++){
-                    var b=src[i];
-                    float db=Vector2.Dot(b,normal)-dist;
-                    if((da<0&&db>0)||(da>0&&db<0))dst[salida++]=a+(b-a)*(da/(da-db));
-                    if(db>=0)dst[salida++]=b;
-                    a=b;da=db;
-                }
-                return salida;
-            }
-
-            void Plano(int x,int z,int paso,int n,int rgb,byte clase,float altura)
-            {
-                if(n<3)return;
-                float a=Cota(x,z),b=Cota(x+paso,z),c=Cota(x,z+paso);
-                if(a< -99||b< -99||c< -99)return;
-                Vector3 Punto(Vector2 p)=>new Vector3(p.x,a+altura+
-                    ((p.x-x)*(b-a)+(p.y-z)*(c-a))/paso,p.y);
-                // Mantener los cuadriláteros sin cortes y triangular solo al
-                // encontrar la frontera oblicua o una arista del terreno.
-                var primero=Punto(tmp[0]);
-                var segundo=Punto(tmp[1]);
-                for(int i=2;i<n;i++){
-                    var tercero=Punto(tmp[i]);
-                    float sentido=Vector3.Cross(segundo-primero,tercero-primero).y;
-                    if(Abs(sentido)>1e-8f){
-                        bool par=i+1<n;
-                        var cuarto=par?Punto(tmp[++i]):tercero;
-                        if(sentido>0)obra.Quad(rgb,primero,segundo,tercero,cuarto,clase);
-                        else if(par)obra.Quad(rgb,primero,cuarto,tercero,segundo,clase);
-                        else obra.Quad(rgb,primero,tercero,segundo,primero,clase);
-                        segundo=cuarto;
-                    }else segundo=tercero;
-                }
-            }
-
+            // Se recortan las losetas con la misma superficie que las calles.
             void Pieza(Vector2 a,Vector2 b,Vector2 c,Vector2 d,float nivel,int rgb,byte clase=0)
-            {
-                var lo=Vector2.Min(Vector2.Min(a,b),Vector2.Min(c,d));
-                var hi=Vector2.Max(Vector2.Max(a,b),Vector2.Max(c,d));
-                int x0=FloorToInt(lo.x/Paso)*Paso;
-                int z0=FloorToInt((lo.y-OrigenZ)/Paso)*Paso+OrigenZ;
-                pol[0]=a;pol[1]=b;pol[2]=c;pol[3]=d;
-                for(int x=x0;x<hi.x;x+=Paso)
-                for(int z=z0;z<hi.y;z+=Paso){
-                    int n=Recorte(pol,d==a?3:4,tmp,Vector2.right,x);
-                    n=Recorte(tmp,n,celda,Vector2.left,-x-Paso);
-                    n=Recorte(celda,n,tmp,Vector2.up,z);
-                    n=Recorte(tmp,n,celda,Vector2.down,-z-Paso);
-                    if(n<3)continue;
-                    int bajo=Recorte(celda,n,tmp,-Vector2.one,-x-z-Paso);
-                    Plano(x,z,Paso,bajo,rgb,clase,nivel);
-                    int alto=Recorte(celda,n,tmp,Vector2.one,x+z+Paso);
-                    Plano(x+Paso,z+Paso,-Paso,alto,rgb,clase,nivel);
-                }
-            }
+                =>obra.rasante.Pavimentar(obra,a,b,c,d,nivel,rgb,clase);
 
             void Trazo(Vector2 a,Vector2 b,float ancho,float nivel,int rgb,byte clase=0)
             {
@@ -208,7 +189,7 @@ namespace TT
                 var oeste=new List<Vector2>{new Vector2(12.74f,-25)};
                 var este=new List<Vector2>();
                 foreach(var f in registro.frentes){
-                    if(f.code=="PPEM34")continue; // retorno perpendicular
+                    if(f.code=="PPEM34"||f.code=="PPEM10R")continue; // retornos perpendiculares
                     if(!f.code.StartsWith("PPEM")&&f.code!="PPMSO"&&f.code!="E10S"&&f.code!="E11S")continue;
                     var lado=f.az<f.bz?oeste:este;
                     lado.Add(new Vector2(f.ax,f.az));
@@ -230,7 +211,7 @@ namespace TT
                 var motivos=new[]{new Vector2(31,-101),new Vector2(34.36f,-115.1f),
                     new Vector2(57.3f,-161),new Vector2(66.63f,-184)};
                 for(int fila=0;;fila++){
-                    float z=-25.3f-fila*1.5f*radio;
+                    float z=-33.28f-fila*1.5f*radio;
                     if(z< -193.3f)break;
                     float iz=Borde(oeste,z),de=Borde(este,z);
                     float offset=(fila&1)*paso*.5f;
@@ -244,7 +225,7 @@ namespace TT
                             if(Abs(d-.33f)<.14f||Abs(d-.91f)<.14f)rgb=0xC2A392;
                         }
                         float l=x-paso*.488f,r=x+paso*.488f,h=radio*.488f;
-                        var a=new Vector2(x,z-2*h);var b=new Vector2(x,z+2*h);
+                        var a=new Vector2(x,z-2*h);var b=new Vector2(x,fila==0?z+h:z+2*h);
                         Pieza(a,new Vector2(l,z-h),new Vector2(l,z+h),b,.009f,rgb);
                         Pieza(b,new Vector2(r,z+h),new Vector2(r,z-h),a,.009f,rgb);
                     }

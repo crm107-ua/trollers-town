@@ -8,7 +8,53 @@ En El viernes, abre **I** o **Tab → Provisiones** para gestionar el bolsillo, 
 
 El [kit de máquinas](MAQUINAS.md) incluye cuatro módulos y cinco conjuntos sin colocar. Se validaron compras y referencias de los nueve prefabs al reimportarlos en una escena vacía de Unity. El siguiente paso es colocar los conjuntos y conectar la selección de compra a la interacción. En Vodafone hay dos máquinas del encargo que deben seguir operativas. Las posiciones y los accesos definitivos requieren revisión en el mapa.
 
+## Prioridad actual · continuidad desde la Palla
+
+Integración del mapa sobre 4f989e6 en trabajo-3d. WebGL compilado en Windows y servidor Linux amd64 regenerado. Pasaron 949 comprobaciones de Unity, go vet, go test y la validación de los cinco paquetes. Queda recorrer la Palla y Manuel Soler en Play y WebGL para revisar los encuentros con los nuevos interiores.
+
+Se extendió la división del terreno al perímetro ya trabajado, sin ampliar el mapa. Regenerar RedPeatonal.json con Tools/Cartografia/red_peatonal.py cuando cambien los perfiles. Revisar los recorridos y las cuatro fachadas de [Inspección](IBI-INSPECCION.md). Las aberturas laterales y los anchos requieren contraste en calle.
+
+En copia de Unity 6000.7.1f1 para Windows se compararon 23 encuadres diurnos, se pasaron 758 comprobaciones de reglas y se regeneraron juntos 6416 puntos y 70898 segmentos. En 58 lotes no se detectaron contornos de giro no convexos. La subdivisión añadió 107037 triángulos frente a la malla de partida del ensayo. Pendiente medir el rendimiento en Play y WebGL y repetir los recorridos con lluvia.
+
+SueloCasco divide la superficie visible de Conill, Mossèn Guillem, la Palla, Manuel Soler y Constitución en calzada, bordillo y pavimento peatonal. Los encuentros de las vías comparten sección. Las pendientes y la malla de colisión se conservan. Se retiraron los antiguos alcorques de la fila trasladada. Mantener el plano común al ajustar los bordes de calle. Las anchuras y el granito continuo son aproximaciones visuales.
+
+La cabina, el surtidor, el cartel y la mesa de registro se activan en Historia. Los servicios vuelven a sus anclajes originales. En una copia de Viernes se compararon seis vistas del editor y se activó y desactivó el grupo de la plaza con sus dos colisiones. Queda probar E en Historia, volver a Paseo libre y comprobar la ausencia de marcadores y obstáculos. O recorre Mossèn Guillem y 7 recorre Constitución.
+
+La exportación conserva las 6416 posiciones de reparto y contiene 70 898 segmentos. En [el inventario](ibi_suelo.csv) quedan 5 P1, 11 P2 y 261 P3. El nuevo P2 mide 85 cm entre el eje cartográfico y una farola junto al banco. Se conservan los umbrales. Los 14 recorridos geométricos pasan. Falta jugar en escritorio y WebGL, verificar el paso en las esquinas con el personaje y continuar por los retornos de las calles laterales. [Referencias y puntos de control](IBI-INSPECCION.md).
+
+## Pasada anterior · repaso de los 24 avisos de Ibi
+
+En la rama local constitucio los nueve P1 y quince P2 de la primera pasada quedan en cinco P1 y diez P2 con los mismos umbrales. [Detalle y referencias](IBI-INSPECCION.md) y [mediciones del editor](ibi_suelo.csv). Se retiran el último cartel suspendido y columnas de paso, se ajustan plantas bajas, arbolado y aceras y se corrigen las uniones del terreno. La captura de control en Les Eres desde (166, −169) a 104° permite comprobar la continuidad de las aceras.
+
+Unity 6000.7.1f1 en copia cerrada de Windows, 758 pruebas de reglas, 20 271 secciones con suelo y nueve recorridos geométricos con al menos 94 cm al segmento más próximo. Exportados juntos 6416 puntos y 70 846 segmentos. Para continuar, probar a pie el acceso occidental de Santa Llúcia, con 73 mm de desviación máxima en la transición del rellano a los cinco escalones. Faltan Play, WebGL actualizado, rendimiento en dispositivo y la prueba de carreras de Go por falta de cgo. Sin publicación.
+
+En Les Eres se han corregido cinco paños y los cerramientos de las dos terrazas. La fachada PPRV98 queda con un solo acceso. Total de 1850 huecos. Repetir la vista de control desde (217, −158) a 104° y comprobar las esquinas de las terrazas a pie.
+
+## Primera pasada · suelo y paso por toda la zona trabajada
+
+Antes de ampliar el mapa, revisar los [277 tramos](ibi_suelo.csv) según el [protocolo de inspección](IBI-INSPECCION.md). Los firmes ajustados siguen los triángulos del suelo y se han cerrado dos discontinuidades. En la copia de Unity 6000.7.1f1 para Windows, 20 271 secciones con cota, 9 P1 y 15 P2. Empezar por las transiciones de Santa Llúcia y Sant Miquel. Comparar después el eje jugable con el cartográfico en Ravalet y Les Eres antes de tocar alzados.
+
+Pruebas locales de editor por lotes, 758 comprobaciones correctas, exportación repetida idéntica de 6416 puntos y 70 850 segmentos. Pasan la estructura con paquetes existentes, go vet y go test. Falta cgo para la prueba de carreras. Pendientes el recorrido en Play, WebGL actualizado y medir el coste de los recortes en dispositivo. El lote de frentes pasa de 3 692 404 a 3 857 410 vértices. Sin publicación.
+
 ## Plaça de la Palla · prioridad 1
+
+Decimocuarta pasada · Sant Josep y Les Eres
+
+Se incorporaron 139 paños, 444 huecos de planta baja, la nave de ladrillo, tapias, faroles, vegetación, pasos y ajustes de aceras. Las tres conexiones trabajadas son Escoleta, Carme y Santiago Rico Molina. Se añadieron 27 tramos en revisión. Las proporciones y posiciones son estimaciones visuales. En Paseo libre pulsa K y usa 9 o Mayús + 9 para recorrer [las 16 vistas](IBI-INSPECCION.md#sant-josep-y-les-eres). Revisar en particular el escalonado de Carme, los portales de Escoleta y el encuentro del pavimento junto a Picasso.
+
+Comparativa de editor en una copia de Unity 6000.7.1f1 en Windows, a 860 × 510, con cámara a 1,90 m, luz diurna fija y sin la capa dinámica de vegetación. Pasaron 758 comprobaciones de reglas, el verificador de frentes, go vet y go test. RoomBake mantuvo las 6416 ubicaciones y exportó 71 046 segmentos. Quedan pendientes Play, WebGL y la prueba de carreras de Go, que requiere cgo.
+
+Decimotercera pasada · Constitución, Ravalet y cruces
+
+Se han ajustado las dos aceras de Constitución y la subida de Ravalet. Se añadieron 80 paños y 176 huecos, incluidas las esquinas de Manuel Soler, Sant Josep y Les Eres. En [Paseo libre](IBI-INSPECCION.md#ravalet-y-les-eres) pulsar K y después 8. Recorrer las once vistas en ambos sentidos y comprobar el paso junto a la librería y las dos terrazas. Los cuatro tramos de Ravalet y los retornos siguen en revisión. Quedan por medir bordillos, vuelos y posiciones de mobiliario, especialmente el tramo de bolardos fotografiado en 2022.
+
+En Windows se compararon vistas fijas del editor Unity 6000.7.1f1 a 860 × 510 con luz diurna. Las cámaras de detalle se separaron de las comparativas. RoomBake omite las cajas desactivadas de las columnas antiguas. La exportación conserva los 6.416 puntos de reparto y produce 70.566 segmentos. Pasaron 758 comprobaciones de reglas, 545 paños y 1.407 huecos, go vet y go test. El detector de carreras requiere CGo y compilador C. Pendientes el paseo en Play, WebGL y la sesión en red. Antes de confirmar hay que regenerar los artefactos de AGENTS.md.
+
+Duodécima pasada · Carrer de la Constitució
+
+Se añadieron 27 paños y 107 huecos de calle y se ajustó el alzado de PPB118 junto al mercado. Los cuatro tramos del eje 371 quedan en revisión. En [Paseo libre](IBI-INSPECCION.md#carrer-de-la-constitució) usar K y 7 para revisar los siete puntos, en especial el cruce ante los cierres verdes y la bajada al mercado.
+
+Comparación de editor en Windows con Unity 6000.7.1f1, misma cámara, luz diurna fija y 860 × 510. Se comprobaron 465 paños, 1.231 huecos y 758 pruebas de reglas. La exportación conserva 6.416 ubicaciones y 70.518 segmentos. Pendientes las medidas de aceras y mobiliario, el recorrido en Play y WebGL y la regeneración de los artefactos antes de confirmar.
 
 Undécima pasada · edificios de Sanchis Banús y calles adyacentes
 

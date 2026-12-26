@@ -13,6 +13,23 @@ namespace TT
         bool BajoOeste(string c,string tipo,float x,float y,float b,float h)
         {
             if(!FrenteOeste(c))return false;
+            if(c=="PPCN58"){
+                Marco(x,y,b,h,0xCFC6B3,false);
+                Tablero(x,y,b,h,0x302620,2);
+                for(int lado=-1;lado<=1;lado+=2){
+                    float eje=x+lado*b*.25f;
+                    Face(0x171719,eje,y+.51f,.18f,b*.38f,h-.68f);
+                    Hierro(eje,y+.51f,b*.38f,h-.68f,.21f,true);
+                    Face(Brass,eje,y+.32f,.187f,.29f,.055f,Metal);
+                }
+                return true;
+            }
+            if(c=="PPCN59"&&tipo=="reja"){
+                float nivel=Piso(x)+.37f;
+                Face(Iron,x,nivel,.099f,.48f,.25f,Metal);
+                for(int i=-2;i<=2;i++)Face(Stone,x+i*.084f,nivel,.108f,.018f,.25f,Metal);
+                return true;
+            }
             if(c=="PPCN13"){
                 // Dos portones con montantes de madera y una serie de
                 // ventanales altos sobre respiraderos a ras de calle.
@@ -173,6 +190,11 @@ namespace TT
                 }
             }
             if(c=="PPCN56")Cartela("JOSÉ NOMDEDEU",Eje(.13f),2.93f,.214f,.18f,1.31f,Chalk,Iron);
+            if(c=="PPCN59"){
+                for(int i=0;i<2;i++)Box(Chalk,0,1.27f+i*1.76f,.089f,ancho,.058f,.06f,Marble);
+                Box(0x60443A,Eje(.46f),1.23f,.22f,.33f,.39f,.17f,Metal);
+                Face(Stone,Eje(.46f),1.53f,.225f,.26f,.032f,Metal);
+            }
             if(c=="PPCN43")Box(0xB85442,0,-1.84f,.071f,ancho,2.96f,.057f,Revestimiento);
             if(c=="PPCN38")Box(0x494447,0,2.92f,.23f,ancho,.36f,.24f,Marble);
             if(c=="PPCN26")for(int s=-1;s<=1;s+=2)
@@ -211,7 +233,12 @@ namespace TT
                         VentanaBloque(x,y+v,.079f,b,a,perfil,persiana);
                     }
                     if(estilo=="flores")Balcon(x,y,Min(1.86f,ancho/e.Length-.12f),false,true);
-                    if(estilo=="balcon")VueloConill(x,y,Min(1.81f,ancho/e.Length-.16f),.506f);
+                    if(c=="PPCN59"&&j==0){
+                        if(k==0){
+                            Box(Chalk,x,y,.43f,1.61f,.095f,.46f,Marble);
+                            BarandaBanus(x,y+.095f,1.55f,.42f,Chalk);
+                        }
+                    }else if(estilo=="balcon")VueloConill(x,y,Min(1.81f,ancho/e.Length-.16f),.506f);
                     if(estilo=="antepecho")Hierro(x,y+.073f,b,.85f,.178f,false);
                 }
             }

@@ -494,7 +494,7 @@ namespace TT
                 RoscaE(CalErmita,0,5.777f,.529f,6.879f,.001f,.304f,13,Revestimiento);
                 // Los cinco peldaños absorben el desnivel al terminar
                 // el sendero. La cara inferior arranca bajo el apoyo más bajo.
-                float llegada=Piso(.267f,1.694f)+.024f;
+                float llegada=Piso(.96f,1.694f)+.024f;
                 for(int j=0;j<5;j++)
                 {
                     float y=Lerp(Min(llegada,-.086f),0,(j+1)*.2f),z=1.752f-j*.345f;

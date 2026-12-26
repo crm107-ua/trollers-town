@@ -15,11 +15,60 @@ namespace TT
             switch(codigo){
                 case "PPSV51": TeatroRio(true);break;
                 case "PPSV64": TeatroRio(false);break;
-                case "PPSV90": Box(0xBD976F,0,-3,.05f,ancho,RioAlto-o.y+3,.055f,Marble);break;
+                case "PPSV90": LateralAlicante();break;
                 case "PPSV39": PortadaVicent();break;
                 case "PPSV30": FuenteVicent();break;
                 case "PPSV35": HiedraVicent();break;
             }
+        }
+
+        // Calle Alicante, frente posterior a la plaza. Despiece horizontal
+        // y huecos pequeños, sin repetir las puertas de la fachada principal.
+        void LateralAlicante()
+        {
+            float h=RioAlto-o.y;
+            Face(0xB29D86,0,-3,.044f,ancho,h+3,Marble);
+            int columnas=RoundToInt(ancho/1.36f);
+            float paso=ancho/columnas;
+            for(int j=0;j<28;j++){
+                float y=h-(j+1)*.57f;
+                for(int k=0;k<columnas;k++)
+                    Face((k+3*j)%4==0?0xD6BFA2:0xE2CDAE,(k+.5f)*paso-ancho*.5f,y,.057f,paso-.012f,.56f,Marble);
+            }
+            Box(Aluminio,0,3.54f,.28f,ancho,.14f,.29f,Metal);
+            Box(Aluminio,0,h-.19f,.44f,ancho,.18f,.45f,Metal);
+            for(int j=0;j<2;j++)
+                for(int k=0;k<10;k++){
+                    float x=Eje(.054f+k*.097f),y=4.83f+j*2.96f;
+                    Box(0xBFA78B,x,y,.095f,.85f,.95f,.054f,Marble);
+                    Face(0x484441,x,y+.095f,.102f,.63f,.78f);
+                    Box(Stone,x,y,.159f,.85f,.065f,.115f,Marble);
+                }
+            foreach(float t in new[]{.07f,.31f,.58f,.85f})
+                Face(0x53463C,Eje(t),.27f,.071f,.37f,2.95f);
+        }
+
+        void GaleriaAlicante(RegistroIbi.Frente casa)
+        {
+            float h=casa.roof-o.y;
+            int cal=Pigmento(casa.paint);
+            Face(cal,0,-2,.033f,ancho,h+2,Revestimiento);
+            Face(Pigmento(casa.@base),0,-2,.052f,ancho,2.94f,Marble);
+            locales.TryGetValue(casa.code,out local);
+            PlantaBaja(casa,casa.entry[0]);
+            float x=Eje(casa.axes[0]),paso=(h-3.68f)/4;
+            for(int j=0;j<4;j++){
+                float y=3.48f+j*paso;
+                Face(0x6C5846,x,y,.068f,2.83f,paso);
+                Bastidor(x,y+.04f,1.52f,2.12f,Walnut,true);
+                for(int lado=-1;lado<=1;lado+=2)
+                    Box(cal,x+lado*1.52f,y,.46f,.24f,paso,.43f,Revestimiento);
+                Box(cal,x,y+paso-.19f,.46f,3.28f,.19f,.43f,Revestimiento);
+                Pipe(Iron,P(x-1.42f,y+.94f,.4f),P(x+1.42f,y+.94f,.4f),.027f);
+                for(int k=-9;k<=9;k++)
+                    Pipe(Iron,P(x+k*.151f,y,.4f),P(x+k*.151f,y+.94f,.4f),.014f);
+            }
+            Box(cal,0,h-.2f,.47f,ancho,.2f,.46f,Revestimiento);
         }
 
         void TeatroRio(bool principal)

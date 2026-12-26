@@ -139,7 +139,7 @@ namespace TT
         }
 
         internal static void MoverPies(BakedTown art,List<Mesh> propios,string nombre,Bounds zona,
-            (float x,float z,float u,float v)[] cambios)
+            (float x,float z,float u,float v)[] cambios,bool buscarTrasPiezasDesconocidas=false)
         {
             var deltas=new Vector3[cambios.Length];
             for(int j=0;j<cambios.Length;j++){
@@ -166,7 +166,10 @@ namespace TT
                 bool cambio=false;
                 for(int i=0;i<v.Length;){
                     int n=Town.CotaCasco.Pieza(id,v,uv,i,out var pie);
-                    if(n==0||i+n>v.Length)break;
+                    if(n==0||i+n>v.Length){
+                        if(!buscarTrasPiezasDesconocidas)break;
+                        i+=4;continue;
+                    }
                     int j=Buscar(pie,id==1?1.05f:.03f);
                     if(j>=0){
                         for(int k=i;k<i+n;k++)v[k]+=deltas[j];
@@ -193,6 +196,7 @@ namespace TT
                 }
             }
             Anclas(art.trees,.03f);Anclas(art.lamps,1.05f);
+            Anclas(art.benches,.03f);
             foreach(var cartel in art.signs)if(cartel){
                 int j=Buscar(cartel.transform.position,.14f);
                 if(usados.Contains(j))cartel.transform.position+=deltas[j];

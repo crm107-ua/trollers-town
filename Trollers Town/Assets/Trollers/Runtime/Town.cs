@@ -336,8 +336,11 @@ namespace TT
             AjustarCotas(art);
             LesHortes.Replantear(art,ownedMeshes);
             FacadeRelief.ObstaculosBanus(art,ownedMeshes);
+            FacadeRelief.ReplantearRavalet(art,ownedMeshes);
+            FacadeRelief.ReplantearEres(art,ownedMeshes);
             PlazaSolids.Replantear(art);
             PlazaSolids.Alumbrado(art,ownedMeshes);
+            DespejarCalzadas(art);
             roads=art.roads;
             if(art.trees!=null)trees.AddRange(art.trees);
             if(art.faces!=null)faces.AddRange(art.faces);

@@ -49,16 +49,73 @@ namespace TT
         }
         // Solo se modifican copias de los lotes de mobiliario. Conservar
         // los índices de fachada para la sustitución posterior de alzados.
+        internal static bool SurtidorHistoria(Vector3 p)=>Mathf.Abs(p.x+5.8f)<.025f&&Mathf.Abs(p.z-5.1f)<.025f;
+        internal static bool CabinaHistoria(Vector3 p,float margen=.025f)=>new Vector2(p.x+7,p.z-12).sqrMagnitude<margen*margen;
+
+        static void Extraer(BakedTown city,MeshFilter lote,Vector3[] vertices,Vector2[] uv,int inicio,int cantidad,
+            System.Collections.Generic.List<Mesh> propias)
+        {
+            // Town.Quad usa cuatro vértices independientes por cara. Se
+            // conservan ambos lados del atlas, incluidos los emisores.
+            var src=lote.sharedMesh;
+            var pieza=new Mesh{name=src.name+" · Historia"};
+            pieza.SetVertices(vertices,inicio,cantidad);
+            pieza.SetNormals(src.normals,inicio,cantidad);
+            pieza.SetUVs(0,uv,inicio,cantidad);
+            var indices=new int[cantidad/4*6];
+            for(int i=0,k=0;i<cantidad;i+=4){
+                indices[k++]=i;indices[k++]=i+1;indices[k++]=i+2;
+                indices[k++]=i;indices[k++]=i+2;indices[k++]=i+3;
+            }
+            pieza.triangles=indices;
+            propias.Add(pieza);
+            var nodo=Studio.Group(city.Historia,pieza.name).gameObject;
+            nodo.AddComponent<MeshFilter>().sharedMesh=pieza;
+            var original=lote.GetComponent<MeshRenderer>();
+            var renderer=nodo.AddComponent<MeshRenderer>();
+            renderer.sharedMaterial=original.sharedMaterial;
+            renderer.shadowCastingMode=original.shadowCastingMode;
+        }
         public static void Alumbrado(BakedTown city,System.Collections.Generic.List<Mesh> propias)
         {
             foreach(var f in city.GetComponentsInChildren<MeshFilter>()){
                 Mesh src=f.sharedMesh;
                 if(!src||!src.isReadable||f.gameObject.layer==8||
-                   !(src.name.EndsWith("[0]")||src.name.EndsWith("[1]"))||
+                   !(src.name.EndsWith("[0]")||src.name.EndsWith("[1]")||src.name.EndsWith("[2]"))||
                    !src.bounds.Intersects(new Bounds(new Vector3(1,2,-7),new Vector3(29,6,57))))continue;
                 var uv=src.uv;
                 var v=src.vertices;
                 bool cambio=false;
+                int Tono(int i)=>(int)(uv[i].x*8)+8*(int)(uv[i].y*16);
+                // GeoIbi termina con las dos cajas del cartel central. El
+                // surtidor de Town.Fountain separa cuerpo, luz y chorro.
+                bool opaco=src.name.EndsWith("[0]");
+                for(int j=0;j+24<=uv.Length;j+=4){
+                    var centro=(v[j]+v[j+6])*.5f;
+                    int n=0;
+                    if(opaco&&j+144<=uv.Length&&Tono(j)==27&&Tono(j+24)==31&&CabinaHistoria(centro))n=144;
+                    if(!opaco&&Tono(j)==40&&CabinaHistoria(centro,.9f))n=24;
+                    if(opaco&&j+48<=uv.Length&&Tono(j)==28&&Tono(j+24)==25&&
+                       Mathf.Abs(centro.x+3.2f)<.01f&&Mathf.Abs(centro.z-3.1f)<.01f)n=48;
+                    if(opaco&&j+416<=uv.Length&&Tono(j)==17&&Tono(j+64)==28&&SurtidorHistoria(v[j+4]))n=416;
+                    if(!opaco&&j+48<=uv.Length&&Tono(j)==40&&Tono(j+24)==50&&
+                       new Vector2(centro.x+5.8f,centro.z-5.1f).sqrMagnitude<.04f)n=48;
+                    // El arbolado próximo ya usa la nueva fila. Retirar también
+                    // el alcorque del árbol antiguo, que no oculta el shader.
+                    bool arbol=false;
+                    if(opaco&&Tono(j)==20&&j+280<=uv.Length&&Tono(j+64)==39){
+                        int tam=Town.CotaCasco.Pieza(0,v,uv,j,out var pie);
+                        foreach(var p in anteriores)
+                            if((new Vector2(pie.x,pie.z)-p).sqrMagnitude<.0001f&&j+tam<=v.Length){
+                                n=tam;arbol=true;break;
+                            }
+                    }
+                    if(n==0)continue;
+                    if(!arbol)Extraer(city,f,v,uv,j,n,propias);
+                    for(int k=j;k<j+n;k++)v[k]=centro;
+                    cambio=true;j+=n-4;
+                }
+                if(src.name.EndsWith("[2]")&&!cambio)continue;
                 for(int i=0;i<uv.Length;i++){
                     int k=(int)(uv[i].x*8)+8*(int)(uv[i].y*16);
                     if(k!=24&&k!=25&&k!=42&&k!=58)continue;
@@ -77,6 +134,32 @@ namespace TT
 
         public static void Replantear(BakedTown city)
         {
+            if(!city.Historia){
+                city.Historia=Studio.Group(city.transform,"La Palla · Historia");
+                city.Historia.gameObject.SetActive(false);
+                foreach(var caja in city.GetComponentsInChildren<BoxCollider>(true)){
+                    var p=caja.transform.position;
+                    if((SurtidorHistoria(p)&&Mathf.Abs(caja.size.y-1.6f)<.001f)||
+                       (CabinaHistoria(p)&&Mathf.Abs(caja.size.y-2.54f)<.001f))
+                    {
+                        // La instancia de Viernes mantiene su jerarquía también en el editor.
+                        Object.Instantiate(caja,city.Historia,true);
+                        caja.gameObject.SetActive(false);
+                    }
+                }
+                for(int i=0;i<city.signs.Length;i++){
+                    var cartel=city.signs[i];
+                    if(!cartel)continue;
+                    var p=cartel.transform.position;
+                    if((cartel.text=="WC"&&CabinaHistoria(p,1))||
+                       (cartel.text=="AIGUA"&&new Vector2(p.x+5.8f,p.z-5.1f).sqrMagnitude<.04f)||
+                       (cartel.text=="PLAÇA DE LA PALLA"&&new Vector2(p.x+3.2f,p.z-3.1f).sqrMagnitude<.04f))
+                    {
+                        city.signs[i]=Object.Instantiate(cartel,city.Historia,true);
+                        cartel.gameObject.SetActive(false);
+                    }
+                }
+            }
             BoxCollider[] cajas=null;
             if(System.Array.Exists(city.lamps,p=>Cerca(p,.93f))){
                 cajas=city.GetComponentsInChildren<BoxCollider>(true);

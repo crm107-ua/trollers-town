@@ -18,14 +18,33 @@ namespace TT
             readonly float referencia;
             readonly int xMin=-44,xMax=156,zMin=-267,zMax=-119;
             readonly int cx,cz,radio,nucleo;
-            public CotaCasco(TextAsset asset,int monte)
+            readonly CotaCasco casco;
+            public CotaCasco(TextAsset asset,int monte,CotaCasco anterior=null)
             {
+                casco=anterior;
                 if(monte!=0){
                     cx=monte==1?-640:232;cz=monte==1?-152:-430;
                     radio=monte==1?108:68;nucleo=monte==1?21:18;
                     xMin=cx-radio-8;xMax=cx+radio+8;
                     zMin=FloorToInt((cz-radio-8+203)/4f)*4-203;
                     zMax=CeilToInt((cz+radio+8+203)/4f)*4-203;
+                }
+                if(monte==0){
+                    var calles=Resources.Load<TextAsset>("RasantesIbi");
+                    if(calles){
+                        using var lector=new BinaryReader(new MemoryStream(calles.bytes));
+                        while(lector.BaseStream.Position<lector.BaseStream.Length){
+                            int x=lector.ReadInt16(),z=lector.ReadInt16();
+                            float y=lector.ReadSingle();
+                            if(x%Paso!=0||(z+203)%Paso!=0||Margen(x,z)<44)
+                                throw new InvalidDataException("RasantesIbi · nodo fuera de la retícula");
+                            nodos.Add(new Vector2Int(x,z),new Vector2(y,1));
+                            xMin=Min(xMin,x-Paso);xMax=Max(xMax,x+Paso);
+                            zMin=Min(zMin,z-Paso);zMax=Max(zMax,z+Paso);
+                            for(int i=-1;i<=0;i++)for(int j=-1;j<=0;j++)
+                                callesActivas.Add(new Vector2Int(x/Paso+i,(z+203)/Paso+j));
+                        }
+                    }
                 }
                 datos=asset.bytes;
                 using var r=new BinaryReader(new MemoryStream(datos));
@@ -54,26 +73,62 @@ namespace TT
             // Paso de representación de 4 m sobre la fuente IGN de 5 m.
             const int Paso=4;
             static float Margen(float x,float z)=>Max(Max(2-x,x-110),Max(-223-z,z+164));
-            bool Toca(Vector3 lo,Vector3 hi)=>lo.x<xMax&&hi.x>xMin&&lo.z<zMax&&hi.z>zMin;
-            bool Dentro(Vector3 p)=>radio==0?Margen(p.x,p.z)<46:
+            readonly HashSet<Vector2Int> callesActivas=new HashSet<Vector2Int>();
+            bool Toca(Vector3 lo,Vector3 hi)
+            {
+                if(lo.x>=xMax||hi.x<=xMin||lo.z>=zMax||hi.z<=zMin)return false;
+                if(radio>0||lo.x<156&&hi.x> -44&&lo.z< -119&&hi.z> -267)return true;
+                for(int i=FloorToInt(lo.x/Paso);i<=FloorToInt(hi.x/Paso);i++)
+                for(int j=FloorToInt((lo.z+203)/Paso);j<=FloorToInt((hi.z+203)/Paso);j++)
+                    if(callesActivas.Contains(new Vector2Int(i,j)))return true;
+                return false;
+            }
+            bool Dentro(Vector3 p)=>radio==0?Margen(p.x,p.z)<46||
+                callesActivas.Contains(new Vector2Int(FloorToInt(p.x/Paso),FloorToInt((p.z+203)/Paso))):
                 (p.x-cx)*(p.x-cx)+(p.z-cz)*(p.z-cz)<(radio+5)*(radio+5);
 
             // Cada vértice de la retícula comparte una altura entre materiales.
             // La transición conserva la superficie anterior al llegar al borde.
             readonly Dictionary<Vector2Int,Vector2> nodos=new Dictionary<Vector2Int,Vector2>();
+            float Ladera(int x,int z)
+            {
+                float d=Sqrt((x-cx)*(x-cx)+(z-cz)*(z-cz));
+                float t=Clamp01((d-nucleo)/(radio-nucleo));
+                float k=t<.15f?t*t/.255f:t>.85f?1-(1-t)*(1-t)/.255f:(t-.075f)/.85f;
+                float y=Cota(x,z);
+                if(k<=0)return y;
+                // En la costura, leer el nodo exacto. Un rayo sobre una
+                // arista compartida puede devolver la cara equivocada.
+                var baseY=casco.Nivel(x,z);
+                return Lerp(y,baseY.y>0?baseY.x:Ground(new Vector3(x,y,z)),k);
+            }
+
             Vector2 Nivel(int x,int z)
             {
                 var llave=new Vector2Int(x,z);
                 if(nodos.TryGetValue(llave,out var previo))return previo;
                 if(radio>0){
                     float d=Sqrt((x-cx)*(x-cx)+(z-cz)*(z-cz));
-                    if(d>=radio+Paso)return Vector2.zero;
+                    // Conservar los dos extremos de una cara ya proyectada.
+                    // Dejar uno a peso cero duplicaría la interpolación.
+                    if(d>=radio+Paso)return casco.Nivel(x,z);
                     // MDT relativo al mismo cero altimétrico del pueblo. La
                     // banda de empalme conserva una derivada nula en los bordes
                     // sin concentrar la pendiente en mitad de la ladera.
-                    float y=Cota(x,z),t=Clamp01((d-nucleo)/(radio-nucleo));
-                    float k=t<.15f?t*t/.255f:t>.85f?1-(1-t)*(1-t)/.255f:(t-.075f)/.85f;
-                    if(k>0)y=Lerp(y,Ground(new Vector3(x,y,z)),k);
+                    // Suavizar el enlace con el relieve horneado sin afectar
+                    // a las plataformas de las ermitas ni al borde exterior.
+                    float y=Ladera(x,z);
+                    // Plataforma occidental de Santa Llúcia. Reducir el peralte
+                    // junto a los peldaños, pivotando en la cota de la nave.
+                    if(cx==232&&x>=216&&x<=228&&z>=-423&&z<=-419){
+                        float influencia=x==216||x==228?.45f:1;
+                        y+=(z==-419?.46f:-.514f)*influencia;
+                    }
+                    float peso=SmoothStep(0,1,(d-nucleo)/12)*SmoothStep(0,1,(radio+Paso-d)/8);
+                    if(peso>0){
+                        float media=(Ladera(x-Paso,z)+Ladera(x+Paso,z)+Ladera(x,z-Paso)+Ladera(x,z+Paso))*.25f;
+                        y+=Clamp((media-y)*.65f,-.16f,.16f)*peso;
+                    }
                     return nodos[llave]=new Vector2(y,1);
                 }
                 float margen=Margen(x,z);
@@ -197,6 +252,19 @@ namespace TT
                 var v=src.vertices;
                 var b=new Batch();
                 for(int i=0;i+2<v.Length;i+=3)Partir(b,v[i],v[i+1],v[i+2]);
+                // Dos extremos de una marca de 18 cm se perdieron al cortar
+                // el mapa en x=420 y x=660. Cerrar solo el lote con el vértice
+                // interior de cada hueco, tanto en el dibujo como en la física.
+                void Cerrar(Vector3 a,Vector3 c,Vector3 d,Vector3 e){
+                    if(!src.bounds.Contains(c)||!System.Array.Exists(v,p=>p==c))return;
+                    Partir(b,a,c,d);Partir(b,a,d,e);
+                }
+                if(radio==0){
+                    Cerrar(new(420,4.506f,84.74449f),new(419.88199f,4.509f,84.82936f),
+                        new(419.9871f,4.496f,84.97549f),new(420,4.495f,84.96621f));
+                    Cerrar(new(660,14.049f,-137.09219f),new(659.88025f,14.044f,-137.08751f),
+                        new(659.88733f,14.038f,-136.90765f),new(660,14.043f,-136.91206f));
+                }
                 var mesh=new Mesh{name=src.name};
                 if(b.pos.Count>65534)mesh.indexFormat=IndexFormat.UInt32;
                 mesh.SetVertices(b.pos);mesh.SetNormals(b.norm);mesh.SetUVs(0,b.uv);
@@ -312,7 +380,9 @@ namespace TT
                     }else if(Dentro(pie)){
                         float delta=Desplazamiento(pie);
                         for(int j=i;j<i+n;j++)v[j].y+=delta;
-                        if(id==0){
+                        // MoverPies y SustituirColumnas reconocen las piezas por
+                        // la altura del primer módulo. Conservarla en los ejes nuevos.
+                        if(id==0&&(radio>0||Margen(pie.x,pie.z)<46)){
                             // Alargar solo los pies hacia el terreno. El asiento,
                             // el cuerpo del kiosco y el tronco conservan la vertical.
                             float suelo=Ground(pie);
@@ -345,13 +415,37 @@ namespace TT
                 }
                 return copia??original;
             }
+            // En los tres encuentros entre el casco y las calles nuevas, filtrar
+            // la cuadrícula ya mezclada. Nunca reutilizar un vecino filtrado.
+            void EnlazarCalles()
+            {
+                var cambios=new Dictionary<Vector2Int,Vector2>();
+                foreach(var centro in new Vector2Int[]{new(12,-159),new(-28,-131),new(148,-175)}){
+                    for(int i=-2;i<=2;i++)for(int j=-2;j<=2;j++){
+                        var p=centro+new Vector2Int(i*Paso,j*Paso);
+                        var h=Nivel(p.x,p.y);
+                        if(h.y==0||Margen(p.x,p.y)<=0)continue;
+                        float media=0;
+                        for(int u=-1;u<=1;u++)for(int v=-1;v<=1;v++){
+                            var q=Nivel(p.x+u*Paso,p.y+v*Paso);
+                            media+=(q.y==0?h.x:q.x)*(u==0?2:1)*(v==0?2:1);
+                        }
+                        float peso=1-SmoothStep(0,1,(i*i+j*j)/9f);
+                        cambios[p]=new Vector2(h.x+Clamp(media/16-h.x,-.12f,.12f)*peso,1);
+                    }
+                }
+                foreach(var par in cambios)nodos[par.Key]=par.Value;
+            }
             public void Aplicar(BakedTown art,List<Mesh> propios)
             {
                 var filtros=art.GetComponentsInChildren<MeshFilter>(true);
                 Physics.SyncTransforms();
                 Anotar(art);
-                for(int x=xMin+Paso;x<xMax;x+=Paso)
-                for(int z=zMin+Paso;z<zMax;z+=Paso)Nivel(x,z);
+                // El resto de nodos ya llega muestreado. Leer la transición
+                // original antes de sustituir el primer colisionador.
+                for(int x=(radio==0?-44:xMin)+Paso;x<(radio==0?156:xMax);x+=Paso)
+                for(int z=(radio==0?-267:zMin)+Paso;z<(radio==0?-119:zMax);z+=Paso)Nivel(x,z);
+                if(radio==0)EnlazarCalles();
                 foreach(var f in filtros){
                     var src=f.sharedMesh;
                     if(!src||!src.isReadable||f.gameObject.layer!=8||!Toca(src.bounds.min,src.bounds.max))continue;
@@ -398,7 +492,9 @@ namespace TT
                 Physics.SyncTransforms();
                 var p=P(-674,-98);
                 float y=Ground(p);
-                for(int monte=0;monte<3;monte++)new CotaCasco(mdt,monte).Aplicar(art,ownedMeshes);
+                var casco=new CotaCasco(mdt,0);
+                casco.Aplicar(art,ownedMeshes);
+                for(int monte=1;monte<3;monte++)new CotaCasco(mdt,monte,casco).Aplicar(art,ownedMeshes);
                 ReubicarErmitas(art,Ground(p)-y);
             }
             else Debug.LogWarning("[TT] Falta CotasIbi. Se conserva el terreno del prefab.");

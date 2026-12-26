@@ -13,5 +13,8 @@ namespace TT
         public Light[] pool;
         public TextMesh[] signs;
         public Material windows;
+        // Se extrae una vez de los lotes horneados. Inactivo en título,
+        // paseo y salas, también durante la exportación de obstáculos.
+        public Transform Historia { get; internal set; }
     }
 }

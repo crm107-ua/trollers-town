@@ -1,5 +1,130 @@
 # Inspección en Paseo libre
 
+## Revisión del perímetro existente
+
+Desde la Palla, comprobar primero la continuidad hacia Major y Quatre Cantons. Seguir Sant Roc, Doctor Ochoa, Sanchis Banús y Mercado. Volver por Constitución y subir por Ravalet hacia Sant Josep, Carme y Les Eres. En Vilanova comprobar que el aparcamiento se retira antes de los pasos. En Les Hortes y Juan Carlos I se mantienen las calzadas existentes. Revisar a ras de suelo las entradas a los parques y los cambios de pendiente.
+
+La revisión de volúmenes entre fachadas personalizadas localizó cuatro frentes genéricos en edificios existentes. Los siguientes enlaces abren la posición de observación de Street View y pueden mostrar una fecha más reciente.
+
+- [Major, noviembre de 2018](https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=38.626057,-0.575968&heading=126&pitch=18). M29R entre la farmacia y M33. Marcos salmón, balcones de hierro y local oscuro. Sin atribuir número ni negocio.
+- [Acceso desde Conill, junio de 2025](https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=38.6259038,-0.5762845&heading=144&pitch=12). PPCN19R. El extremo visible junto a los escalones muestra revoco crema, zócalo rojo y rejas. El resto de Trinquet queda estimado.
+- [Empedrat, noviembre de 2013](https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=38.62648684,-0.57557542&heading=354&pitch=12). PPEM10R. Se ve la esquina de Quatre Cantons con muro granate, zócalo claro y bajante. Falta confirmar el resto del paño.
+- [Alicante, junio de 2025](https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=38.624684,-0.576984&heading=316&pitch=12). PPSV66 con galerías blancas y portón. En el lateral contiguo del Teatro Río, PPSV90, se distinguen placas de piedra, dos filas de huecos cuadrados y ranuras verticales.
+
+Alturas, medidas y tonos son aproximados. La búsqueda entre frentes conocidos no descarta que falten edificios fuera de esas alineaciones.
+
+## Continuidad de aceras desde la Palla
+
+Para repetir las vistas del editor, usar imagen 800 × 450, posición local X y Z y altura desde Town.Ground. Los ángulos se dan en grados de Unity antes del reflejo de la cámara de juego. La comparación comprueba continuidad visual respecto a la versión anterior. Los anchos son estimados.
+
+| Encuadre | X | Z | Altura | Giro Y | Inclinación X |
+|---|---:|---:|---:|---:|---:|
+| Conill | -37 | -29 | 3,3 | 102 | 20 |
+| Mossèn Guillem | -55 | 12 | 3,2 | 110 | 21 |
+| Palla y Empedrat | 8 | -23 | 3,1 | 103 | 23 |
+| Manuel Soler | 53 | -10 | 3,2 | 78 | 24 |
+| Enlace con Ravalet | 76 | -5 | 3,1 | 76 | 19 |
+| Doctor Ochoa | 52 | 132 | 3,1 | -88 | 21 |
+| Servicios de Historia | -10 | 15 | 3,1 | 151 | 21 |
+
+Para ver Conill sin el balcón en primer plano, usar X −37, Z −32, altura 2,3 y los mismos ángulos. En la plaza comprobar que al desactivar el grupo desaparecen también los dos obstáculos y que el surtidor ornamental permanece.
+
+Comparación en Unity 6000.7.1f1, Windows, luz diurna fija y campo vertical de 67°. Se activaron también el mobiliario de proximidad y los herrajes de Breeze. La vegetación dinámica y la partida no se reproducen por completo. Las distancias de paso se miden desde el eje de prueba hasta el obstáculo más próximo y se limitan a un metro.
+
+| Tramo | Referencia y comprobación |
+|---|---|
+| La Palla | [Vista hacia Major](https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=38.62536,-0.5761&heading=42&pitch=-5) y [vista inversa](https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=38.625502,-0.576073&heading=158&pitch=-11), noviembre de 2018. La retícula gris cruza el paso de servicio. El cartel, la cabina y el surtidor se activan en Historia. En Paseo libre quedan ocultos, incluidos los dos obstáculos y los marcadores de servicio. No se afirma que estos servicios existan en la calle. |
+| Mossèn Guillem | [Hacia Conill](https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=38.6253322,-0.5763515&heading=275&pitch=-9) y [hacia la Palla](https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=38.6253322,-0.5763515&heading=98&pitch=-12), noviembre de 2018. Dos filas de bolardos con separación estimada. Sin buzones, macetas de relleno ni los dos postes antiguos. Comparar desde (−31, 14,7) a −82° y (−52, 12,4) a 98°. |
+| Constitución | [Bajos frente al paso](https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=38.624369,-0.575366&heading=103&pitch=6), [lado de Onix](https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=38.624369,-0.575366&heading=272&pitch=2) y [chaflán de BBVA](https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=38.62392,-0.57547&heading=37&pitch=-6), junio de 2025. Rótulos según la foto, dimensiones y posiciones estimadas. Revisar la antigua carcasa flotante desde (59, 93) a 158° y (52, 120) a 125°. |
+
+En los 14 recorridos de `auditar_suelo.py --pasos` el margen mínimo es de 52,0 cm al oeste y 51,9 cm al este de Constitución. El paso de servicio y Mossèn Guillem alcanzan el tope de un metro. Los recorridos de acera no incluyen rodear cada esquina. El eje de calle de 2-0371-01 queda en P2 al acercarse a 85 cm del poste situado a la altura de Z 153. No se ha desplazado el eje para eliminar ese aviso.
+
+## Segunda pasada · casas, mobiliario y accesos de los 24 tramos
+
+En Les Eres, vistas de junio de 2025 del [lado norte](https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=38.626874,-0.573478&heading=32&pitch=16), [lado sur](https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=38.626864,-0.573421&heading=190&pitch=12) y [terrazas](https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=38.626828,-0.573237&heading=280&pitch=12). PPRV100 y 103 llevan ladrillo y balcones corridos. PPRV98 tiene dos plantas sobre el bajo, un único portal y pérgola. Se estima la continuidad del alzado en el retorno PPRV94. En PPRV101 quedan ventanas sin vuelo. Dos árboles de posición estimada flanquean los cerramientos de listones al norte y barras al sur. El texto del bajo sur no se distingue con seguridad.
+
+El mismo [CSV](ibi_suelo.csv) conserva el eje del callejero y los límites originales. Tras la revisión hay 5 P1, 10 P2 y 262 P3. Los nueve recorridos de control de `auditar_suelo.py --pasos` miden además la distancia desde el centro del pavimento dibujado hasta la oclusión, cada 10 cm como máximo. Carme da 94,9 cm y los otros ocho alcanzan el tope de un metro. Son medidas geométricas. No reproducen el movimiento del jugador ni el tráfico.
+
+| Avisos iniciales | Resultado en Unity y alcance |
+|---|---|
+| P1 · 5-0330-01 | Santa Llúcia pasa de 195 a 73 mm. Se adapta el rellano de 3,6 m a los cinco peldaños. Revisar a pie los laterales y el encuentro con el talud. |
+| P1 · 10-0711-04 y 25-0711-01 | Sant Miquel pasa de 68 a 13 mm en el enlace. El segundo eje roza el muro, pero el camino representado lo rodea con más de un metro de margen. |
+| P1 · 1A y 2-0901-05 | Árbol desplazado del eje de la plaza, zaguán doble y arcos en la casa frente al lateral de la iglesia. Ambos pasan a P3. |
+| P1 · 2-0346-01 y 02 | En Ravalet se ajustan el garaje, ladrillo, persianas y vuelos. El callejero corta la esquina del 52. El eje jugable queda libre. |
+| P1 · 6-0901-02 y 8-0566-02 | Se conservan las terrazas verificadas y se elimina el tablero flotante. En Juan Carlos I se despeja el paso bicolor y se conserva la farola lateral. |
+| P2 · 5-0330-02, 03, 04 y 5-0331-01 | El enlace entre mallas deja 44, 27, 19 y 24 mm respectivamente. No se ha nivelado la montaña. |
+| P2 · 25-0784-01, 02, 03, 25-0711-02 y 25-0993-01 | Quedan 34, 29, 41, 25 y 23 mm en la ladera. Sin imágenes directas de estos caminos. |
+| P2 · 2-0352-02 y 1C | En Major se prolonga la losa entre fachadas y se retira la columna de la esquina. La desviación baja de 39 a 29 mm. La otra alerta está junto al retorno del 2. |
+| P2 · 2-0353-04 y 2-0901-04 | Conill pasa de 28 a 18 mm y Les Eres de 26 a 21 mm. Portones, rejas, dos árboles en acera, garajes y balcones corridos. |
+| P2 · 6-0349-02 y 6-0346-04 | Adoquín y bandas laterales de Carme, bolardo en el giro de Ravalet y corrección de los márgenes de paso. |
+
+Referencias de Street View de junio de 2025 en [Ravalet](https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=38.625783,-0.574603&heading=135), [esquina del 52](https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=38.625864,-0.574489&heading=315), [Les Eres](https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=38.626972,-0.574064&heading=190), [Conill](https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=38.626630,-0.576303&heading=0) y [Major](https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=38.626873,-0.575832&heading=2). La vista de [Carme](https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=38.626018,-0.572261&heading=0) es de noviembre de 2013 y la de [Ravalet alto](https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=38.626558,-0.573616&heading=19) de diciembre de 2022. Son referencias visuales con medidas y adscripción de paños estimadas. Se conserva el volumen catastral donde un solar de la fotografía no se identifica con seguridad.
+
+El último pase ajustó vértices inferiores en 2919 bases de mobiliario de la zona. La cifra incluye pequeños huecos parciales en pendiente. Los contadores acumulados de limpieza son 50 tableros y 53 obstáculos. Se mantienen los soportes verificados y se ajustan sus colisiones y anclas. Las imágenes de las ermitas generadas en Unity se contrastan con el modelo de elevaciones, sin panorama válido de la entrada.
+
+## Primera pasada · área de trabajo, suelo y obstáculos
+
+El [inventario](ibi_suelo.csv) cubre los 277 tramos con estado distinto de pendiente en ibi_progress.json. Suman 9581,825 m de ejes, incluidos ramales que se solapan. El muestreo cada 50 cm como máximo mide en el eje y a un metro a cada lado. La desviación máxima compara el centro de una regla de un metro con la media de sus extremos en ambos sentidos. X y Z localizan la sección. El paso libre mide distancia del eje al segmento de oclusión más próximo, limitada a 100 cm y sin considerar altura. No representa el ancho útil de la calle. Las coordenadas de paso se guardan aparte.
+
+- P1 si falta cota, la desviación alcanza 60 mm o el paso baja de 45 cm. P2 desde 25 mm o por debajo de 90 cm. P3 para seguimiento.
+- En la aproximación cartográfica los P1 pasan de 78 a 7. El CSV publicado aquí usa la medición del editor, que incluye los accesos especiales. Resultan 9 P1, 15 P2 y 253 P3. Las 20 271 secciones devuelven suelo. La primera revisión debe distinguir el escalón previsto de una rotura en 5-0330-01 (195 mm) y 10-0711-04 (68 mm). Mantener las pendientes naturales.
+- Otros siete P1 por proximidad. Revisar la trayectoria real junto a la iglesia, el camino de Sant Miquel, Ravalet, Les Eres y Juan Carlos I. En [Ravalet](https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=38.625747,-0.574592&heading=45) el eje de referencia se acerca a casas donde el pavimento del juego ya está desplazado.
+- Street View de junio de 2025 muestra el árbol lateral de [la iglesia](https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=38.627171,-0.574948&heading=285), las dos terrazas en [Les Eres 38](https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=38.626873,-0.573478&heading=76) y la farola de la [isleta](https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=38.622387,-0.575407&heading=143). Se conservan con posición estimada. Se retiran el banco del eje ante [Juan Carlos I 79](https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=38.620739,-0.580185&heading=105) y el árbol del [cruce de Rojas](https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=38.621090,-0.577566&heading=240).
+- El resto de la limpieza se basa en geometría. Se retiran 47 objetos generados sobre asfalto a menos de 1,65 m de los ejes, se mueve un banco en Sorozábal y se suprime texto genérico en 50 posiciones, con 49 soportes de cartel localizados. Falta cotejo fotográfico individual. Los encuadres de control en Windows usan luz direccional de intensidad 0,68 con giro (53, −137, 0) y ambiente gris 0,28. Comparar Manuel Soler desde (83, −3) a −104° y el este desde (640, −136) a 93°.
+
+### Repetir en una copia cerrada
+
+1. Desde la raíz de la copia, ejecutar `py -3 "Trollers Town/Tools/Cartografia/auditar_suelo.py" --puntos puntos.txt`. Añadir `--generar` solo al recalcular RasantesIbi.bytes. Sin mediciones de Unity el resultado es una aproximación.
+2. En Unity 6000.7.1f1 usar `-batchmode -quit -projectPath "Trollers Town" -executeMethod TT.RoomBake.AuditarSuelo`. Este paso también reescribe Armeros.json y server/paredes.bin. Revisar e integrar ambos juntos.
+3. Ejecutar `py -3 "Trollers Town/Tools/Cartografia/auditar_suelo.py" --unity reales.txt --csv docs/ibi_suelo.csv`. Mantener los dos TXT temporales fuera del índice. Revisar los P1 en el recorrido antes de retirar obstáculos adicionales.
+
+## Sant Josep y Les Eres
+
+En Paseo libre pulsa K y después 9. Mayús + 9 retrocede. Las imágenes de Street View consultadas son de junio de 2025 salvo las dos excepciones indicadas. Los enlaces abren el panorama disponible para cada punto. Al comparar, usa las esquinas como referencia. Las capturas directas de la cámara del editor presentan los lados intercambiados respecto a Street View.
+
+| Vista | Referencia y detalle |
+| --- | --- |
+| 1–3 | [San José](https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=38.626315,-0.573352&heading=120&pitch=7&fov=105), [Escoleta](https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=38.626180,-0.573042&heading=122&pitch=7&fov=105) de enero de 2009 y [Carme](https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=38.625837,-0.572307&heading=116&pitch=7&fov=105). Revisar rejas, balcones, faroles y rótulo de la pastelería. |
+| 4–5 | [Cerramiento y toldos](https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=38.625675,-0.571744&heading=112&pitch=7&fov=105) y [balcones corridos](https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=38.625504,-0.571170&heading=111&pitch=7&fov=105). Comprobar el cambio de anchura hasta la avenida. |
+| 6–8 | [Bolardos junto a la iglesia](https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=38.627035,-0.574305&heading=285&pitch=7&fov=105), [terraza](https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=38.626792,-0.573134&heading=103&pitch=7&fov=105) y [garajes](https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=38.626603,-0.572157&heading=91&pitch=7&fov=105). |
+| 9–11 | [Jardines y paso](https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=38.626576,-0.571457&heading=92&pitch=7&fov=105), [nave de ladrillo](https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=38.626621,-0.570423&heading=89&pitch=7&fov=105) y [final de los ventanales](https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=38.626648,-0.569355&heading=89&pitch=7&fov=105). |
+| 12–13 | [Salida este](https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=38.626675,-0.568494&heading=90&pitch=7&fov=105) y [regreso](https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=38.626693,-0.567897&heading=273&pitch=7&fov=105). Revisar aparcamiento, toldos, tapias y paso junto a Picasso. |
+| 14–16 | [Carme](https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=38.626144,-0.572226&heading=350&pitch=7&fov=105) de noviembre de 2013, [Santiago Rico Molina](https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=38.626081,-0.571422&heading=0&pitch=7&fov=105) y [Escoleta](https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=38.626459,-0.572915&heading=347&pitch=7&fov=105). |
+
+Los 139 paños PPSE se apoyan en aristas existentes. Se estiman medidas, ritmos de ventanas, accesos, posiciones del arbolado y farolas. Los jardines se representan mediante cierres y vegetación. Siguen pendientes los interiores de parcela, las escaleras de Carme, el contraste de los portales individuales y la confirmación del acceso al hotel. Las calles laterales fuera de estas tres conexiones solo tienen ajustes de esquina.
+
+## Ravalet y Les Eres
+
+Pulsa K en Paseo libre y usa 8 para avanzar por las once vistas. Mayús + 8 vuelve a la anterior. Para revisar el inicio de la ruta desde el mercado usa 7. Las referencias de Google Street View se consultaron con imágenes de junio de 2025 salvo donde se indica otra fecha. La fecha que abra cada enlace puede variar.
+
+| Vista | Referencia y comprobación |
+| --- | --- |
+| 1 y 2 | [Cruce](https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=38.625477,-0.575005&heading=44&pitch=7&fov=105) y [Manuel Soler](https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=38.625477,-0.575005&heading=260&pitch=7&fov=105). Comparar Ítaca, la transición del suelo peatonal, la barandilla y el paso. La placa de calle tiene también una [vista de noviembre de 2013](https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=38.625495,-0.575074&heading=172&pitch=3&fov=105). |
+| 3 | [Ravalet 62](https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=38.625666,-0.574764&heading=43&pitch=7&fov=105). Mirar el muro bajo, los soportales y las marcas de motos. |
+| 4 y 5 | [Portales de la subida](https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=38.625882,-0.574477&heading=42&pitch=7&fov=105) y [fachada roja](https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=38.626099,-0.574190&heading=45&pitch=7&fov=105). Comprobar toldos, azulejo, zócalos y faroles murales. |
+| 6 y 7 | [Paso previo al cruce](https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=38.626333,-0.573891&heading=45&pitch=7&fov=105), [rejillas](https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=38.626477,-0.573696&heading=302&pitch=7&fov=105) y [Miralles](https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=38.626477,-0.573696&heading=90&pitch=7&fov=105). Revisar chaflán, bandas verdes y escaparates. |
+| 8 | [Ravalet 10](https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=38.626549,-0.573662&heading=24&pitch=7&fov=105) y [salida](https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=38.626792,-0.573512&heading=18&pitch=7&fov=105). En diciembre de 2022 se ven bandas claras y bolardos. Se omitió la decoración de temporada. |
+| 9 y 10 | [Les Eres hacia la iglesia](https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=38.626855,-0.573467&heading=264&pitch=7&fov=105) y [terrazas](https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=38.626855,-0.573478&heading=112&pitch=0&fov=105). Comprobar cruces y alineación de las copas. |
+| 11 | Volver hacia Constitución y comparar [las farolas de copa](https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=38.624819,-0.575224&heading=194&pitch=0&fov=105) y [la zona de Druni](https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=38.625135,-0.575132&heading=11&pitch=0&fov=105). |
+
+La pendiente y los extremos de paño proceden de la malla. El ancho de las aceras, los balcones, las alturas intermedias, los árboles y la ubicación de las luces son estimaciones visuales. Los nombres de comercios corresponden a las imágenes consultadas. En Sant Josep y Les Eres se han tratado los retornos de Ravalet, con tramos pendientes más allá de los cruces.
+
+## Carrer de la Constitució
+
+En Paseo libre pulsa K y después 7. Repite 7 para avanzar o Mayús + 7 para volver. El eje 371 mide 186,91 m. Las vistas de referencia son de junio de 2025 y los enlaces pueden abrir una edición posterior.
+
+| Vista | Qué comparar en Street View |
+| --- | --- |
+| 1 | [Cabecera](https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=38.625360,-0.575051&heading=192&pitch=18&fov=105). Las galerías largas frente al bloque de ventanas claras. |
+| 2 | [Número 5](https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=38.625144,-0.575120&heading=288&pitch=18&fov=105). Portal, cierre de Plumier y barandillas claras. Enfrente, [di blu y los toldos](https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=38.625099,-0.575132&heading=106&pitch=18&fov=105). |
+| 3 | [Torre](https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=38.624964,-0.575178&heading=164&pitch=18&fov=105). Chaflán estrecho de piedra y balcones a los lados. |
+| 4 | [Bloque de ladrillo](https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=38.624531,-0.575315&heading=329&pitch=18&fov=105). Rótulo rosa y toldos turquesa. Enfrente, [Keca](https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=38.624702,-0.575258&heading=130&pitch=18&fov=105). |
+| 5 | [Farmacia Central](https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=38.624405,-0.575350&heading=100&pitch=18&fov=105). Cruz perpendicular al escaparate y baranda horizontal. |
+| 6 | [Banco](https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=38.624108,-0.575442&heading=104&pitch=18&fov=105). Banda azul y primera planta con persianas. Revisar también [el paso de peatones](https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=38.624270,-0.575396&heading=288&pitch=18&fov=105) y los balcones curvos. |
+| 7 | [Llegada desde el mercado](https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=38.623955,-0.575476&heading=14&pitch=18&fov=105). Comprobar la pendiente y el encuentro con el 24. |
+
+Las posiciones de los huecos, el vuelo de las terrazas y la altura de los dinteles se han estimado sobre la malla. Faltan medidas de los bordillos, los árboles y las luminarias. Los negocios representan la fecha de la foto.
+
 ## Sanchis Banús, Sant Roc y Waksman
 
 ### Alzados y bajos comerciales

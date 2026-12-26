@@ -11,6 +11,36 @@ namespace TT
     public static class RoomBake
     {
         [Serializable] sealed class Places { public List<Vector3> spots=new List<Vector3>(); }
+        // Generar puntos.txt con auditar_suelo.py en la raíz de la copia de pruebas.
+        public static void AuditarSuelo()
+        {
+            var root=Path.GetFullPath(Application.dataPath+"/../../");
+            var puntos=File.ReadAllLines(Path.Combine(root,"puntos.txt"));
+            Export();
+            using var salida=new StreamWriter(Path.Combine(root,"reales.txt"));
+            foreach(var linea in puntos){
+                var datos=linea.Split(' ');
+                float Leer(int j)=>float.Parse(datos[j],System.Globalization.CultureInfo.InvariantCulture);
+                var p=new Vector3(Leer(1),-100,Leer(2));
+                var eje=new Vector3(Leer(3),0,Leer(4));
+                var lado=new Vector3(-eje.z,0,eje.x);
+                float error=0;
+                int huecos=0;
+                for(int k=-1;k<=1;k++){
+                    var a=p+lado*k;
+                    float y=Town.Ground(a);
+                    void Medir(Vector3 d){
+                        float u=Town.Ground(a-d*.5f),v=Town.Ground(a+d*.5f);
+                        if(Mathf.Min(y,Mathf.Min(u,v))< -90){huecos++;return;}
+                        error=Mathf.Max(error,Mathf.Abs(y-(u+v)*.5f));
+                    }
+                    Medir(eje);
+                    Medir(lado);
+                }
+                salida.WriteLine(linea+" "+Mathf.RoundToInt(error*1000)+" "+huecos);
+            }
+        }
+
         public static void Export()
         {
             if(!Application.isBatchMode)throw new InvalidOperationException("Usa una copia cerrada en batch.");
@@ -140,7 +170,7 @@ namespace TT
                     }
                 }
                 foreach(var collider in city.GetComponentsInChildren<BoxCollider>()){
-                    if(collider.gameObject.layer!=0)continue;
+                    if(!collider.enabled||collider.gameObject.layer!=0)continue;
                     Vector3 size=collider.size*.5f;
                     Vector3 P(int j)=>collider.transform.TransformPoint(collider.center+new Vector3(j%4<2?size.x:-size.x,0,(j+1)%4<2?size.z:-size.z));
                     for(int j=0;j<4;j++)Wall(P(j),P(j+1),collider.bounds.min.y,collider.bounds.max.y);

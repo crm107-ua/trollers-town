@@ -85,6 +85,46 @@ namespace TT
             (-278,-14,-168,0,"Entrada del aparcamiento"),
             (-310,-54,-75,-9,"Sorozábal")
         };
+        readonly (float x,float z,float giro,float inclinacion,string nombre)[] vistasEres={
+            (228,-96,60,-9,"Sant Josep"),
+            (254,-81,60,-9,"Escoleta"),
+            (318,-44,66,-9,"Carme"),
+            (396,-14,69,-9,"Santiago Rico"),
+            (489,18,-110,-9,"Avenida"),
+            (158,-172,-105,-9,"Les Eres"),
+            (250,-149,76,-9,"Terraza"),
+            (335,-127,90,-9,"Viviendas"),
+            (396,-125,92,-9,"Jardines"),
+            (482,-130,92,-9,"Velázquez"),
+            (576,-133,92,-9,"Sempere"),
+            (640,-136,93,-9,"Salida este"),
+            (700,-138,-88,-9,"Cruce"),
+            (326,-77,169,-9,"Carme · subida"),
+            (396,-70,0,-9,"Santiago Rico · subida"),
+            (266,-112,-19,-9,"Escoleta · subida"),
+        };
+        readonly (float x,float z,float giro,float inclinacion,string nombre)[] vistasRavalet={
+            (82,5,148,-10,"Constitució"),
+            (83,-3,-104,-10,"Manuel Soler"),
+            (102,-16,134,-10,"Arcadas"),
+            (131,-43,134,-10,"Tramo central"),
+            (163,-80,134,-10,"Subida"),
+            (193,-109,99,-10,"Sant Josep"),
+            (198,-114,90,-10,"Miralles"),
+            (204,-123,161,-10,"Bolardos"),
+            (217,-158,-106,-10,"Les Eres"),
+            (217,-158,75,-10,"Terrazas"),
+            (188,-104,-46,-10,"Bajada")
+        };
+        readonly (float x,float z,float giro,float inclinacion,string nombre)[] vistasConstitucio={
+            (80,9,-14,-14,"Cabecera"),
+            (72,37,163,-12,"Galerías"),
+            (69,55,13,-27,"Torre"),
+            (59,93,-27,-15,"Locales"),
+            (52,120,88,-12,"Farmacia Central"),
+            (47,147,110,-12,"Banco"),
+            (43,170,165,-19,"Doctor Marañón")
+        };
         readonly (float x,float z,float giro,float inclinacion,string nombre)[] vistasBanus={
             (-27,109,24,-10,"Sant Roc · Doctor Ochoa"),
             (-17,159,130,-9,"Sant Roc · Último tramo"),
@@ -95,7 +135,7 @@ namespace TT
             (53,270,109,-9,"Doctor Ferran"),
             (98,264,-58,-8,"Waksman")
         };
-        int puntoOeste=-1,puntoEmpedrat=-1,puntoVicent=-1,puntoHortes=-1,puntoBanus=-1;
+        int puntoOeste=-1,puntoEmpedrat=-1,puntoVicent=-1,puntoHortes=-1,puntoEres=-1,puntoRavalet=-1,puntoConstitucio=-1,puntoBanus=-1;
 
         int role,walkStep,credits,readDecree;
         string seedField="2712",toast="",prompt="",service="";
@@ -259,16 +299,21 @@ namespace TT
             shadows=null; cargo=null;n=null;avatar=null;lamp.enabled=false;
             phone=started=third=back=running=busy=settled=endingBonus=false;
             service=toast=prompt="";toastTime=stepDelay=totalTime=serviceTime=floorSpeed=gait=invTimer=glitch=0;
-            puntoBanus=puntoHortes=puntoVicent=puntoEmpedrat=puntoOeste=puntoAcera=puntoCentro=-1;walkStep=credits=0;mapTab=0;
+            puntoEres=puntoRavalet=puntoConstitucio=puntoBanus=puntoHortes=puntoVicent=puntoEmpedrat=puntoOeste=puntoAcera=puntoCentro=-1;walkStep=credits=0;mapTab=0;
         }
         public void Title()
         {
-            DisconnectRoom();ClearInvite();ResetRun();Page(false);RefreshCover();walk=false;desk.gameObject.SetActive(false);front.gameObject.SetActive(true);SetMode(ScreenMode.Title);Stage();
+            DisconnectRoom();ClearInvite();ResetRun();Page(false);RefreshCover();walk=false;MostrarHistoria(false);front.gameObject.SetActive(true);SetMode(ScreenMode.Title);Stage();
+        }
+        void MostrarHistoria(bool activa)
+        {
+            desk.gameObject.SetActive(activa);
+            if(city.Historia)city.Historia.gameObject.SetActive(activa);
         }
         public void StartRun(int seed,int actor,bool walk=false,bool chaseCam=false)
         {
             ResetRun(); this.walk=walk; role=actor=Mathf.Clamp(actor,0,Cabinet.Count-1); ResetCamera(chaseCam);
-            front.gameObject.SetActive(false);desk.gameObject.SetActive(true);
+            front.gameObject.SetActive(false);MostrarHistoria(!walk);
             run=Group(transform,walk?"Paseo · Casco antiguo":"Viernes · "+seed);
             BuildManuelSolerInterior();
             n=new Night(seed,role);n.message=Say;
@@ -444,6 +489,9 @@ namespace TT
             }
             if(walk && !phone && encounter==null && myState==null){
                 if(Down(Key.Digit6))Inspeccion(vistasBanus,ref puntoBanus,"Sanchis Banús","6");
+                if(Down(Key.Digit7))Inspeccion(vistasConstitucio,ref puntoConstitucio,"Constitució","7");
+                if(Down(Key.Digit9))Inspeccion(vistasEres,ref puntoEres,"Sant Josep y Les Eres","9");
+                if(Down(Key.Digit8))Inspeccion(vistasRavalet,ref puntoRavalet,"Ravalet","8");
                 else if(Down(Key.Z))Inspeccion(vistasHortes,ref puntoHortes,"Les Hortes","Z");
                 else if(Down(Key.X))Inspeccion(vistasVicent,ref puntoVicent,"Sant Vicent","X");
                 else if(Down(Key.T))Inspeccion(vistasEmpedrat,ref puntoEmpedrat,"Empedrat","T");
@@ -478,7 +526,7 @@ namespace TT
                 Say($"Aceras {puntoAcera+1}/7 · {nombre}   /   N · Siguiente   Mayús N · Anterior");
             }
             if(walk && !phone && encounter==null && myState==null && (Down(Key.J)||Down(Key.K))){
-                if(Down(Key.K))puntoBanus=puntoHortes=puntoVicent=puntoEmpedrat=puntoOeste=puntoAcera=-1;
+                if(Down(Key.K))puntoEres=puntoRavalet=puntoConstitucio=puntoBanus=puntoHortes=puntoVicent=puntoEmpedrat=puntoOeste=puntoAcera=-1;
                 // J recorre el sector en orden. K deja la iglesia como próxima parada.
                 const int paradas=42;
                 bool volver=Held(Key.LeftShift)||Held(Key.RightShift);

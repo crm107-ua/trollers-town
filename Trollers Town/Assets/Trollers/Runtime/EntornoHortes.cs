@@ -85,13 +85,12 @@ namespace TT
         // Rectángulos teselados sobre la rasante, incluidos pintura y alcorques.
         void PisoHortes(int color,float x,float d,float anchoP,float largo,float h=.045f,byte mat=0)
         {
-            int m=CeilToInt(anchoP/1.6f),n=CeilToInt(largo/1.6f);
-            Vector3 V(int i,int j){
-                float a=x+anchoP*((float)i/m-.5f),b=largo*(.5f-(float)j/n)-d;
-                return P(a,Piso(a,b)+h,b);
+            Vector2 Esquina(float u,float v){
+                var p=P(x+u*anchoP,0,v*largo-d);
+                return new Vector2(p.x,p.z);
             }
-            for(int i=0;i<m;i++)for(int j=0;j<n;j++)
-                Quad(color,V(i,j),V(i,j+1),V(i+1,j+1),V(i+1,j),mat);
+            rasante.Pavimentar(this,Esquina(-.5f,.5f),Esquina(-.5f,-.5f),
+                Esquina(.5f,-.5f),Esquina(.5f,.5f),h,color,mat);
         }
         void BloqueHortes(int color,float x,float y,float z,float w,float h,float d,byte mat=0)
         {

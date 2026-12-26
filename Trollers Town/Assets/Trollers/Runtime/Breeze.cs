@@ -16,6 +16,7 @@ namespace TT
         static readonly Vector3 East = Vector3.right;
         static readonly Vector3 South = Vector3.forward;
         readonly Transform root;
+        readonly Transform historia;
         readonly List<Vector3> trees, taps, faces;
         readonly List<Jet> jets = new List<Jet>();
         readonly List<Vector3> near = new List<Vector3>(48);
@@ -96,6 +97,8 @@ namespace TT
             lit = MaterialFor(false);
             bright = MaterialFor(true);
             InstallFinish(parent);
+            var ciudad=parent.GetComponentInChildren<BakedTown>(true);
+            historia=ciudad?ciudad.Historia:null;
             water = new Batch(this,"Corriente · Ondas y gotas",bright,true);
             cloth = new Batch(this,"Ráfagas · Tendido",lit,true);
             string[] tints = {
@@ -336,6 +339,7 @@ namespace TT
             }
             for(int i=0;i<taps.Count;i++)
             {
+                if(historia&&!historia.gameObject.activeInHierarchy&&PlazaSolids.SurtidorHistoria(taps[i]))continue;
                 var axis=faces!=null && faces.Count>i ? faces[i] : East;
                 var spout=taps[i]-axis*.39f+Up*1.058f;
                 float d=(viewer-spout).sqrMagnitude;

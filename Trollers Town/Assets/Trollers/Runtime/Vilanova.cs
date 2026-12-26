@@ -41,13 +41,18 @@ namespace TT
             }
             return 6.4f;
         }
+        static readonly float[] pasosJV={6.57f,74.9f,104.1f,167.3f,230.1f};
         // Abrir el paso únicamente en las bocacalles del lado correspondiente.
-        static bool CruceJV(float s,int lado)
-        {
-            if(s<5.2f||s>590.6f||Abs(s-69.23f)<4.03f||Abs(s-173.224f)<4.04f)return true;
-            if(lado<0)return Abs(s-31.317f)<4.1f||Abs(s-110.276f)<4.6f;
-            return Abs(s-224.463f)<3.45f||Abs(s-282.089f)<4.16f||
-                Abs(s-480.271f)<3.7f||Abs(s-497.355f)<3.5f;
+        static readonly (float centro,float radio,int lado)[] bocasJV={
+            (0,5.2f,0),(69.23f,3.05f,0),(173.224f,4.04f,0),
+            (31.317f,4.1f,-1),(110.276f,4.6f,-1),(224.463f,3.45f,1),
+            (282.089f,4.16f,1),(480.271f,3.7f,1),(497.355f,3.5f,1)
+        };
+        static bool CruceJV(float s,int lado){
+            if(s>590.6f)return true;
+            foreach(var boca in bocasJV)
+                if((boca.lado==0||boca.lado==lado)&&Abs(s-boca.centro)<boca.radio)return true;
+            return false;
         }
         static Vector3 PuntoJV(Vector2 q,float nivel)
         {
@@ -92,61 +97,82 @@ namespace TT
         {
             for(int i=-4;i<=4;i++){
                 var p=centro+normal*(i*.87f);
-                for(int j=0;j<4;j++){
-                    var a=p+eje*((j-2)*.75f);var b=a+eje*.75f;
-                    Vector2 v=normal*.219f;
-                    BandaJV(PuntoJV(a-v,.016f),PuntoJV(b-v,.016f),PuntoJV(b+v,.016f),
-                        PuntoJV(a+v,.016f),0xE2DFD1,0);
-                }
+                var a=p-eje*1.5f;var b=p+eje*1.5f;
+                var v=normal*.219f;
+                rasante.Pavimentar(this,a-v,b-v,b+v,a+v,.016f,0xE2DFD1,0);
             }
         }
+        // Las secciones y los cruces comparten un único recorte con Les Eres.
+        internal static void TrazarVilanova(SueloCasco plano)
+        {
+            Vector2 Normal(int j){
+                var d=(ejeJV[j+1]-ejeJV[j]).normalized;
+                return new Vector2(-d.y,d.x);
+            }
+            Vector2 Seccion(int j){
+                if(j==0)return Normal(0);
+                if(j==ejeJV.Length-1)return Normal(j-1);
+                var m=Normal(j-1)+Normal(j);
+                return m/Vector2.Dot(m,Normal(j));
+            }
+            float s=0;
+            for(int i=1;i<ejeJV.Length;i++){
+                var a=ejeJV[i-1];var b=ejeJV[i];
+                float largo=Vector2.Distance(a,b);
+                for(int lado=-1;lado<=1;lado+=2){
+                    // Sólo los cambios de sección y extremos de cruces exigen corte.
+                    var cortes=new System.Collections.Generic.SortedSet<float>{s,s+largo};
+                    void Corte(float m){if(m>s+.01f&&m<s+largo-.01f)cortes.Add(m);}
+                    foreach(var tramo in seccionesJV)Corte(tramo.x);
+                    foreach(var boca in bocasJV)if(boca.lado==0||boca.lado==lado){
+                        float inicio=boca.centro-boca.radio,fin=boca.centro+boca.radio;
+                        Corte(inicio-6);Corte(inicio-2.8f);Corte(inicio);
+                        Corte(fin);Corte(fin+2.8f);Corte(fin+6);
+                    }
+                    foreach(float paso in pasosJV){
+                        Corte(paso-5);Corte(paso-2);Corte(paso+2);Corte(paso+5);
+                    }
+                    Corte(172);Corte(181);Corte(590.6f);
+                    Vector2 origen=default,borde=default,exterior=default;
+                    float anterior=s;
+                    foreach(float d in cortes){
+                        float t=(d-s)/largo;
+                        var p=Vector2.Lerp(a,b,t);
+                        var v=Vector2.Lerp(Seccion(i-1),Seccion(i),t)*lado;
+                        float ancho=AnchoJV(d,lado);
+                        // Retirar el aparcamiento antes de la esquina y del paso de peatones.
+                        float factor=1;
+                        foreach(var boca in bocasJV)if(boca.lado==0||boca.lado==lado)
+                            factor=Min(factor,Clamp01((Abs(d-boca.centro)-boca.radio-2.8f)/3.2f));
+                        foreach(float paso in pasosJV)factor=Min(factor,Clamp01((Abs(d-paso)-2)/3));
+                        float radio=4.225f+Clamp(ancho-6.55f,0,2.035f)*Clamp01((181-d)/9)*factor;
+                        var q=p+v*radio;
+                        var fondo=p+v*ancho;
+                        if(d>anterior)
+                            plano.SeccionVial(origen,borde,exterior,p,q,fondo,CruceJV((anterior+d)*.5f,lado));
+                        anterior=d;
+                        origen=p;borde=q;exterior=fondo;
+                    }
+                }
+                s+=largo;
+            }
+        }
+
         void Vilanova()
         {
             float s=0;
             // Solo se montan pasos y farolas en los entornos observados.
-            float[] pasos={6.57f,74.9f,104.1f,167.3f,230.1f};
             float[] postes={-20.4f,44.9f,61.34f,-77.3f,105.5f,-98.6f,-119.4f,
                 -132.4f,-145.7f,-160.9f,238.4f,302.1f};
             for(int i=1;i<ejeJV.Length;i++){
                 Vector2 a=ejeJV[i-1],b=ejeJV[i],eje=(b-a).normalized;
                 Vector2 normal=new Vector2(-eje.y,eje.x);
                 float largo=(b-a).magnitude;
-                Vector2 Miter(int j){
-                    if(j==0||j==ejeJV.Length-1)return normal;
-                    var m=((ejeJV[j]-ejeJV[j-1]).normalized+(ejeJV[j+1]-ejeJV[j]).normalized).normalized;
-                    var perpendicular=new Vector2(-m.y,m.x);
-                    return perpendicular/Vector2.Dot(perpendicular,normal);
-                }
-                var inicio=Miter(i-1);var fin=Miter(i);
-                foreach(float d in pasos)if(s<=d&&d<s+largo)PasoJV(a+eje*(d-s),eje,normal);
+
+                foreach(float d in pasosJV)if(s<=d&&d<s+largo)PasoJV(a+eje*(d-s),eje,normal);
                 foreach(float d in postes)if(s<=Abs(d)&&Abs(d)<s+largo){
                     float x=Sign(d)*Min(AnchoJV(Abs(d),d>0?1:-1)-.68f,6.83f);
                     FarolaJV(PuntoJV(a+eje*(Abs(d)-s)+normal*x,.027f),new Vector3(eje.x,0,eje.y));
-                }
-                int n=CeilToInt(largo/1.055f);
-                for(int lado=-1;lado<=1;lado+=2){
-                    Vector3 pin=default,ext=default,central=default,orilla=default;
-                    for(int j=0;j<=n;j++){
-                        float t=j/(float)n,medida=s+largo*t;
-                        var p=Vector2.Lerp(a,b,t);
-                        var v=Vector2.Lerp(inicio,fin,t)*lado;
-                        float anchoLateral=AnchoJV(medida,lado);
-                        // La banda de aparcamiento ocupa parte de las aceras
-                        // anchas entre el Ayuntamiento y el Patronato.
-                        float borde=4.225f+Clamp(anchoLateral-6.55f,0,2.035f)*Clamp01((181-medida)/9);
-                        float cota=1;
-                        foreach(float d in pasos)cota=Min(cota,Clamp01((Abs(d-medida)-1.37f)/1.118f));
-                        var calle=PuntoJV(p+v*4.11f,.014f);
-                        var canto=PuntoJV(p+v*borde,.016f);
-                        var baldosa=PuntoJV(p+v*(borde+.142f),.021f+.021f*cota);
-                        var fondo=PuntoJV(p+v*anchoLateral,.027f);
-                        if(j>0&&!CruceJV(medida-largo/(2*n),lado)){
-                            BandaJV(central,calle,canto,orilla,0x646267,0);
-                            BandaJV(orilla,canto,baldosa,pin,0xBEB39F,Marble);
-                            BandaJV(pin,baldosa,fondo,ext,0xBAA48F,Loseta);
-                        }
-                        central=calle;orilla=canto;pin=baldosa;ext=fondo;
-                    }
                 }
                 s+=largo;
             }

@@ -39,17 +39,10 @@ namespace TT
 
             // Pintura en la rasante, subdividida al encontrar una arista entre
             // triángulos. La cota real se obtiene también en cada extremo.
-            void Raya(Vector2 a,Vector2 b,float ancho,int profundidad=0,int color=Pintura)
+            void Raya(Vector2 a,Vector2 b,float ancho,int color=Pintura)
             {
-                var m=(a+b)*.5f;
-                if(profundidad<4 && Abs(Nivel(m,0).y-(Nivel(a,0).y+Nivel(b,0).y)*.5f)>.005f){
-                    Raya(a,m,ancho,profundidad+1,color);
-                    Raya(m,b,ancho,profundidad+1,color);
-                    return;
-                }
                 var v=Derecha((b-a).normalized)*(ancho*.5f);
-                const float y=.012f;
-                g.Quad(color,Nivel(a-v,y),Nivel(a+v,y),Nivel(b+v,y),Nivel(b-v,y),Revestimiento);
+                g.rasante.Pavimentar(g,a-v,a+v,b+v,b-v,.012f,color,Revestimiento);
             }
 
             void Paso(float x,float z,float dx,float dz,int n,bool rojo=false)
@@ -61,7 +54,7 @@ namespace TT
                     var punto=centro+lado*((j-(n-1)*.5f)*.96f);
                     if(rojo && j+1<n){
                         var entre=punto+lado*.48f;
-                        Raya(entre-eje*1.78f,entre+eje*1.78f,.48f,0,0xB66453);
+                        Raya(entre-eje*1.78f,entre+eje*1.78f,.48f,0xB66453);
                     }
                     Raya(punto-eje*1.78f,punto+eje*1.78f,.48f);
                 }
@@ -156,7 +149,7 @@ namespace TT
                 // en IbiCartografia. Tampoco se duplica la discontinua del eje.
                 Paso(-72.5f,436,.81f,-.59f,20,true);
                 Semaforos();
-                Paso(54.5f,342,.81f,-.59f,21);
+                Paso(54.5f,342,.81f,-.59f,21,true);
                 Paso(131.5f,287,.81f,-.59f,20);
                 Paso(212.2f,229,.81f,-.59f,20);
                 Paso(293,170.8f,.824f,-.566f,20);

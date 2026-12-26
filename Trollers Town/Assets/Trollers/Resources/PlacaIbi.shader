@@ -141,6 +141,8 @@ Shader "Trollers/Ibi/Placa"
                 InputData input;
                 InitializeInputData(i,half3(0,0,1),input);
                 float kind=IBI_KIND;
+                bool casco=kind==61;
+                if(casco)kind=19;
                 float3 n=input.normalWS;
                 float dist=distance(_WorldSpaceCameraPos,p);
                 float nearField=1-smoothstep(12,40,dist);
@@ -300,7 +302,7 @@ Shader "Trollers/Ibi/Placa"
                         float2 q=p.xz;
                         bool centro=plaza && q.x>9 && q.x<96 && q.y< -187 && q.y> -223;
                         if(centro)q=float2(dot(q,float2(.89,.456)),dot(q,float2(-.456,.89)));
-                        bool palla=plaza && abs(q.x)<16 && abs(q.y)<36;
+                        bool palla=plaza && (casco || (abs(q.x)<16 && abs(q.y)<36));
                         if(palla) q=float2(dot(q,float2(.985,.172)),dot(q,float2(-.172,.985)));
                         float2 sz=centro?float2(.154,.104):palla?float2(.82,.41):plaza?float2(.86,.43):walk?float2(.375,.375):float2(.239,.139);
                         // Evaluate the physical pixel footprint BEFORE staggering
@@ -338,7 +340,7 @@ Shader "Trollers/Ibi/Placa"
                         }
                         float3 stone=plaza?float3(.48,.419,.348):walk?float3(.24,.212,.176):float3(.348,.282,.213);
                         if(palla){
-                            stone=lerp(float3(.264,.291,.312),float3(.397,.419,.443),.39+.34*heat);
+                            stone=lerp(float3(.126,.143,.152),float3(.191,.21,.222),.39+.34*heat);
                             // Piezas oscuras aisladas en la retícula de granito.
                             float2 offset=abs(frac(q/1.64+.5)-.5)*1.64;
                             float inset=1-smoothstep(.065,.083,max(offset.x,offset.y));

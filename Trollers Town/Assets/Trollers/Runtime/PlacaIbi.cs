@@ -124,10 +124,27 @@ namespace TT
                     }
                     renderer.sharedMaterial=m;
                 }
+                if(floors.TryGetValue(16,out var firme)&&floors.TryGetValue(20,out var losa)&&
+                   floors.TryGetValue(19,out var granito)){
+                    city.TryGetComponent<IbiFacades>(out var fachadas);
+                    var plano=new SueloCasco(fachadas?fachadas.Registro:null);
+                    var bordillo=Keep(new Material(losa));
+                    bordillo.SetFloat("_DetailNormalMapScale",17);
+                    var plaza=Keep(new Material(granito));
+                    plaza.SetFloat("_DetailNormalMapScale",61);
+                    var materiales=new Material[]{null,firme,bordillo,losa,plaza};
+                    foreach(var renderer in city.GetComponentsInChildren<MeshRenderer>(true)){
+                        if(renderer.gameObject.layer!=8||!renderer.sharedMaterial)continue;
+                        var nuevo=plano.Revestir(renderer,materiales);
+                        if(nuevo)Keep(nuevo);
+                    }
+                }
                 // Identify the exact placement scale from each baked tree's
                 // narrow collision box. Tree positions and collisions stay put.
                 foreach(var box in city.GetComponentsInChildren<BoxCollider>(true)){
-                    if(!box.gameObject.activeSelf)continue;
+                    // Las piezas sustituidas conservan su caja desactivada en
+                    // la escena. No reconstruir la carcasa ni su sombra.
+                    if(!box.enabled||!box.gameObject.activeInHierarchy)continue;
                     contacts.Fixture(box);
                     RegisterStreetDetail(box);
                     var s=box.size;

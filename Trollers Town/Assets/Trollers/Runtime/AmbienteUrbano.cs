@@ -41,6 +41,36 @@ namespace TT
         Vector2 anchor=Vector2.positiveInfinity;
         int made;
         AcerasIbi.Zona[] aceras;
+        // Reservar el espacio de cada frente detallado para el mobiliario
+        // dibujado expresamente. Consultar solo las aristas de la celda.
+        readonly Dictionary<Vector2Int,List<RegistroIbi.Frente>> frentes=new();
+        const float Margen=9;
+        static Vector2Int Celda(float x,float z)=>new(FloorToInt(x/Cell),FloorToInt(z/Cell));
+        void Reservar(RegistroIbi registro)
+        {
+            if(registro==null)return;
+            foreach(var f in registro.frentes){
+                var a=Celda(Min(f.ax,f.bx)-Margen,Min(f.az,f.bz)-Margen);
+                var b=Celda(Max(f.ax,f.bx)+Margen,Max(f.az,f.bz)+Margen);
+                for(int x=a.x;x<=b.x;x++)for(int z=a.y;z<=b.y;z++){
+                    var clave=new Vector2Int(x,z);
+                    if(!frentes.TryGetValue(clave,out var lista))frentes[clave]=lista=new();
+                    lista.Add(f);
+                }
+            }
+        }
+        bool Reservado(Vector3 p)
+        {
+            if(!frentes.TryGetValue(Celda(p.x,p.z),out var lista))return false;
+            p.y=0;
+            foreach(var frente in lista){
+                var v=frente.B-frente.A;
+                var d=p-frente.A;
+                float t=Clamp01(Vector3.Dot(d,v)/Max(.001f,v.sqrMagnitude));
+                if((d-v*t).sqrMagnitude<Margen*Margen)return true;
+            }
+            return false;
+        }
 
         public static void Install(BakedTown city,Camera cam)
         {
@@ -61,6 +91,8 @@ namespace TT
         {
             eye=cam;
             aceras=AcerasIbi.Leer();
+            var fachadas=city.GetComponent<IbiFacades>();
+            if(fachadas)Reservar(fachadas.Registro);
             finish=new Material(city.windows){name="Ibi · Equipamiento de calle"};
             finish.DisableKeyword("_EMISSION");finish.SetColor("_EmissionColor",Color.black);
             finish.SetFloat("_Smoothness",.22f);
@@ -114,7 +146,7 @@ namespace TT
                 if(Surface(p,out var hit)!=30||hit.normal.y<.978f)continue;
                 if(Surface(p-side*.81f,out var curb)!=26)continue;
                 p=hit.point;
-                if(Protected(p))return false;
+                if(Protected(p)||Reservado(p))return false;
                 // No superponer macetas, armarios o bicicletas de relleno.
                 var punto=new Vector2(p.x,p.z);
                 foreach(var zona in aceras)
@@ -169,6 +201,7 @@ namespace TT
             int placed=0;
             foreach(var s in tile.samples){
                 if(placed>=14)break;
+                if(Reservado(s.point))continue;
                 if(Surface(s.point,out var road)!=26)continue;
                 if(s.id%5==1&&road.normal.y>.989f)tools.DrainCover(road.point,road.normal,s.side,true);
                 if(Furnish(s,s.side)||Furnish(s,-s.side))placed++;
