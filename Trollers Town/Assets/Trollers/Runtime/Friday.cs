@@ -251,7 +251,7 @@ namespace TT
             StowSupply(); bottles.Clear(); pointed=null; useFire=false; selectedSupply=0; shop=false;
             StopRelief();stream=null;splashes=null;
             if(run){run.gameObject.SetActive(false);Destroy(run.gameObject);}
-            solerRoot=null;solerLift=null;solerLiftLabel=null;solerGate=null;solerLiftDoorLeft=null;solerLiftDoorRight=null;
+            solerRoot=null;solerLift=null;solerLiftLabel=null;solerGate=null;solerLiftDoorLeft=null;solerLiftDoorRight=null;solerLiftBarrier=null;
             solerDoors.Clear();solerPendingDoor=null;solerDoorBusy=false;solerDoorEnter=false;solerDoorExit=false;solerDoorWait=0;
             solerGateAmount=0;solerGateTargetOpen=false;solerLiftDoorAmount=0;solerLiftDoorTargetOpen=false;solerLiftMoving=false;solerLiftRiding=false;solerLiftTargetFloor=0;solerLiftStartY=0;solerLiftTargetY=0;solerLiftTravel=0;
             solerBuilt=false;solerInside=false;solerRoomSide=0;

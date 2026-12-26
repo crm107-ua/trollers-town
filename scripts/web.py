@@ -22,7 +22,10 @@ FILES = {
     "index.html": "text/html; charset=utf-8",
     "Build/Web.loader.js": "application/javascript",
     "Build/Web.framework.js.gz": "application/javascript",
-    "Build/Web.data.gz": "application/octet-stream",
+    # Safari rejects Unity's precompressed data when it is labelled as
+    # application/octet-stream. application/gzip keeps the wire format
+    # explicit while Chrome and Firefox continue to decode it normally.
+    "Build/Web.data.gz": "application/gzip",
     "Build/Web.wasm.gz": "application/wasm",
 }
 LICENSES = {

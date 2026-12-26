@@ -470,7 +470,7 @@ func (p *peer) write() {
 
 var mimeOf = map[string]string{
 	"/": "text/html; charset=utf-8", "/index.html": "text/html; charset=utf-8",
-	"/Build/Web.data.gz": "application/octet-stream", "/Build/Web.loader.js": "application/javascript",
+	"/Build/Web.data.gz": "application/gzip", "/Build/Web.loader.js": "application/javascript",
 	"/Build/Web.framework.js.gz": "application/javascript", "/Build/Web.wasm.gz": "application/wasm",
 	"/CREDITOS.txt": "text/plain; charset=utf-8", "/Apache-2.0.txt": "text/plain; charset=utf-8",
 	"/Anton-OFL.txt": "text/plain; charset=utf-8", "/Senales.json": "application/json", "/Callejero-Ibi.geojson": "application/geo+json", "/LEEME.md": "text/plain; charset=utf-8",

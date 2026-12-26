@@ -27,7 +27,7 @@ func TestWebGL(t *testing.T) {
 		{"/health", "application/json", "", 200},
 		{"/Build/Web.framework.js.gz", "application/javascript", "gzip", 200},
 		{"/Build/Web.wasm.gz", "application/wasm", "gzip", 200},
-		{"/Build/Web.data.gz", "application/octet-stream", "gzip", 200},
+		{"/Build/Web.data.gz", "application/gzip", "gzip", 200},
 		{"/not-public.txt", "", "", 404},
 	} {
 		req := httptest.NewRequest(http.MethodGet, sample.path, nil)

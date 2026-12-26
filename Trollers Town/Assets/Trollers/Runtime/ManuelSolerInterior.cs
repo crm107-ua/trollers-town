@@ -28,6 +28,7 @@ namespace TT
         }
         Transform solerRoot, solerLift, solerLiftLabel, solerGate;
         Transform solerLiftDoorLeft, solerLiftDoorRight;
+        Transform solerLiftBarrier;
         readonly List<SolerDoorState> solerDoors = new List<SolerDoorState>(10);
         SolerDoorState solerPendingDoor;
         bool solerDoorBusy, solerDoorEnter, solerDoorExit;
@@ -100,8 +101,20 @@ namespace TT
             {
                 Shape(solerRoot, "6E574C", 0, y - .045f, 2.25f, 6.30f, .09f, 4.50f, 0, false, true);
                 Shape(solerRoot, "6E574C", -2.85f, y - .045f, 6.65f, .60f, .09f, 4.30f, 0, false, true);
-                Shape(solerRoot, "6E574C", 1.13f, y - .045f, 6.65f, 4.04f, .09f, 4.30f, 0, false, true);
+                // The lift has a real shaft opening. Keep the public path in
+                // front of it and return the floor around the rear of the
+                // cabin so the landing never intersects the moving cabin.
+                Shape(solerRoot, "6E574C", 1.13f, y - .045f, 5.42f, 4.04f, .09f, 1.84f, 0, false, true);
+                Shape(solerRoot, "6E574C", -.245f, y - .045f, 7.42f, 1.29f, .09f, 2.76f, 0, false, true);
+                Shape(solerRoot, "6E574C", 2.855f, y - .045f, 7.42f, .59f, .09f, 2.76f, 0, false, true);
                 Shape(solerRoot, "6E574C", 0, y - .045f, 9.05f, 6.30f, .09f, .50f, 0, false, true);
+                // Hidden safety deck below the stair flight. It catches a
+                // missed edge without changing the visible stair profile.
+                ColliderOnly(solerRoot, -1.72f, y - .075f, 6.75f, 1.66f, .04f, 4.50f);
+                // Low plaster curbs define the stairwell edge and stop the
+                // capsule from slipping sideways into the shaft.
+                Shape(solerRoot, "B8A99A", -2.57f, y + .48f, 6.75f, .10f, .96f, 4.50f, 0, false, true);
+                Shape(solerRoot, "B8A99A", -.87f, y + .48f, 6.75f, .10f, .96f, 4.50f, 0, false, true);
             }
             else Shape(solerRoot, "6E574C", 0, y - .045f, 4.65f, 6.30f, .09f, 9.30f, 0, false, true);
             // A restrained terrazzo grid makes each landing read as a real
@@ -141,6 +154,16 @@ namespace TT
             }
             Shape(solerRoot, "FFF0C2", 0, y + 2.72f, 4.40f, 1.15f, .06f, .18f, 1, true);
             Shape(solerRoot, "FFF0C2", 0, y + 2.77f, 4.40f, .25f, .05f, .25f, 1, true);
+            // Warm wall sconces make the hall readable in first person and
+            // keep the stair edge visible without flattening the night mood.
+            for (int side = -1; side <= 1; side += 2)
+            {
+                Shape(solerRoot, "3A302C", side * 2.48f, y + 1.84f, 2.02f, .07f, .34f, .12f, 0, false, true);
+                Shape(solerRoot, "FFF0C2", side * 2.48f, y + 1.87f, 1.93f, .12f, .22f, .04f, 1, true);
+                Shape(solerRoot, "3A302C", side * 2.48f, y + 1.84f, 5.22f, .07f, .34f, .12f, 0, false, true);
+                Shape(solerRoot, "FFF0C2", side * 2.48f, y + 1.87f, 5.13f, .12f, .22f, .04f, 1, true);
+            }
+            Shape(solerRoot, "5B4A40", 0, y + .045f, 4.44f, .12f, .018f, 8.28f);
             Shape(solerRoot, "A9A094", 0, y + .09f, .87f, 4.12f, .035f, .06f);
             Shape(solerRoot, "A9A094", 0, y + 2.60f, .87f, 4.12f, .035f, .06f);
             Label(solerRoot, floorName, new Vector3(0, y + 2.45f, .79f), .08f, SolerWarm);
@@ -161,6 +184,13 @@ namespace TT
 
         void Wall(Transform parent, string material, float x, float y, float z, float w, float h, float d)
             => Shape(parent, material, x, y, z, w, h, d, 0, false, true);
+
+        void ColliderOnly(Transform parent, float x, float y, float z, float w, float h, float d)
+        {
+            var floor = Shape(parent, "403834", x, y, z, w, h, d, 0, false, true);
+            var renderer = floor ? floor.GetComponent<Renderer>() : null;
+            if (renderer) renderer.enabled = false;
+        }
 
         void BuildApartment(int floor, int side, float y)
         {
@@ -239,6 +269,19 @@ namespace TT
                     f == 4 ? SolerWarm : Alpha(White, .55f));
             solerLiftLabel = Group(solerLift, "Ascensor · flecha", new Vector3(0, 2.72f, -.78f));
             Label(solerLiftLabel, "ASCENSOR", Vector3.zero, .065f, SolerWarm);
+            // The closed landing doors are a real barrier. It is disabled only
+            // after the animated leaves have cleared the opening, so a player
+            // cannot slip sideways into the shaft or get the camera inside a
+            // closed panel.
+            solerLiftBarrier = Shape(solerRoot, "222329", 1.48f, 1.36f, 6.24f,
+                2.18f, 2.72f, .08f, 0, false, true);
+            var barrierRenderer = solerLiftBarrier ? solerLiftBarrier.GetComponent<Renderer>() : null;
+            if (barrierRenderer) barrierRenderer.enabled = false;
+            // Fixed shaft cheeks close the void around the moving cabin while
+            // leaving the front opening controlled by the barrier above.
+            Wall(solerRoot, "292A2E", .34f, 1.36f, 7.16f, .08f, 2.72f, 1.84f);
+            Wall(solerRoot, "292A2E", 2.62f, 1.36f, 7.16f, .08f, 2.72f, 1.84f);
+            Wall(solerRoot, "292A2E", 1.48f, 1.36f, 8.05f, 2.36f, 2.72f, .08f);
         }
 
         void BuildSolerDetailedSalon(int floor, float y)
@@ -381,6 +424,11 @@ namespace TT
                 solerLiftDoorLeft.localPosition = new Vector3(Lerp(-.50f, -1.12f, solerLiftDoorAmount), 1.35f, -.86f);
             if (solerLiftDoorRight)
                 solerLiftDoorRight.localPosition = new Vector3(Lerp(.50f, 1.12f, solerLiftDoorAmount), 1.35f, -.86f);
+            if (solerLiftBarrier)
+            {
+                var barrierCollider = solerLiftBarrier.GetComponent<Collider>();
+                if (barrierCollider) barrierCollider.enabled = solerLiftDoorAmount < .96f;
+            }
 
             if (solerDoorBusy && solerPendingDoor != null)
             {
