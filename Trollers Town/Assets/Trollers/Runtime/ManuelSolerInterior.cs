@@ -13,7 +13,11 @@ namespace TT
     public sealed partial class Friday
     {
         const float SolerFloorHeight = 3.02f;
-        static readonly Vector3 SolerPortal = new Vector3(31f, 0, -16.5f);
+        // PPMSN is the Manuel Soler frontage. The previous anchor sat in the
+        // carriageway, which made the portal and interior slabs render as an
+        // obstacle in the middle of the street. This point is the measured
+        // facade position of the central 0.493 entry bay.
+        static readonly Vector3 SolerPortal = new Vector3(31.44f, 0, -19.02f);
         Transform solerRoot, solerLift, solerLiftLabel;
         readonly List<Transform> solerDoors = new List<Transform>(10);
         bool solerInside;
@@ -29,7 +33,7 @@ namespace TT
             if (!run || solerBuilt) return;
             solerBaseY = Town.Ground(SolerPortal);
             solerRoot = Group(run, "Calle Manuel Soler 1 · Portal e interiores", SolerPortal);
-            solerRoot.localRotation = Quaternion.Euler(0, -167, 0);
+            solerRoot.localRotation = Quaternion.Euler(0, 167, 0);
             solerRoot.localPosition = new Vector3(SolerPortal.x, solerBaseY, SolerPortal.z);
             solerBuilt = true;
             BuildSolerPortal();
@@ -297,34 +301,34 @@ namespace TT
         void EnterSoler()
         {
             solerInside = true; solerRoomSide = 0; solerFloor = 0;
-            Warp(solerRoot.TransformPoint(new Vector3(0, .12f, 1.45f)), -167);
+            Warp(solerRoot.TransformPoint(new Vector3(0, .12f, 1.45f)), 167);
             Say("Manuel Soler nº1 · portal · rellano 0º");
         }
         void ExitSoler()
         {
             solerInside = false; solerRoomSide = 0;
-            Warp(new Vector3(SolerPortal.x, solerBaseY, SolerPortal.z) + Quaternion.Euler(0, -167, 0) * new Vector3(0, .12f, -.90f), -167);
+            Warp(new Vector3(SolerPortal.x, solerBaseY, SolerPortal.z) + Quaternion.Euler(0, 167, 0) * new Vector3(0, .12f, -.90f), 167);
             Say("Has salido al portal de Manuel Soler nº1");
         }
         void EnterApartment(int side)
         {
             solerRoomSide = side;
             Vector3 local = new Vector3(side * 5.25f, solerFloor * SolerFloorHeight + .12f, 1.05f);
-            Warp(solerRoot.TransformPoint(local), side > 0 ? -167 : 13);
+            Warp(solerRoot.TransformPoint(local), side > 0 ? 167 : -13);
             Say(solerFloor == 4 && side > 0 ? "4º derecha · salón de referencia" : $"{solerFloor}º {(side > 0 ? "derecha" : "izquierda")}");
         }
         void ExitApartment()
         {
             int floor = solerFloor;
             solerRoomSide = 0;
-            Warp(solerRoot.TransformPoint(new Vector3(0, floor * SolerFloorHeight + .12f, 3.18f)), -167);
+            Warp(solerRoot.TransformPoint(new Vector3(0, floor * SolerFloorHeight + .12f, 3.18f)), 167);
             Say($"Rellano {floor}º");
         }
         void UseSolerLift(int floor)
         {
             solerFloor = floor; solerRoomSide = 0;
             if (solerLift) solerLift.localPosition = new Vector3(1.48f, floor * SolerFloorHeight + .08f, 7.16f);
-            Warp(solerRoot.TransformPoint(new Vector3(1.48f, floor * SolerFloorHeight + .12f, 7.16f)), -167);
+            Warp(solerRoot.TransformPoint(new Vector3(1.48f, floor * SolerFloorHeight + .12f, 7.16f)), 167);
             Say($"Ascensor · planta {floor}");
         }
     }

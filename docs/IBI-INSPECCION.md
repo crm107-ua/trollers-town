@@ -153,7 +153,7 @@ La vista interior de Mossèn Guillem es de noviembre de 2018. La entrada de Sant
 | 34 | Santa Lucía · Última rampa | 241.23 | -383.2 | -163° | -20° |
 | 35 | Santa Lucía · Atrio | 232 | -404 | -174° | -25° |
 | 36 | Santa Lucía · Mirador | 222.7 | -420.12 | -29° | 4° |
-| 37 | Manuel Soler · Cancela | 31 | -16.5 | -167° | -7° |
+| 37 | Manuel Soler · Cancela | 31.03 | -17.28 | 167° | -7° |
 | 38 | Manuel Soler · Balcones | 51 | -11.6 | 172° | -17° |
 | 39 | La Palla · Portal 14 | -8.7 | -3.3 | -70° | -5° |
 | 40 | Sant Roc · Dos cancelas | -24.4 | 76.1 | 87° | -9° |

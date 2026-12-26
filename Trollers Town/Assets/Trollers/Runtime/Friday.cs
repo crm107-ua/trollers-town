@@ -520,7 +520,7 @@ namespace TT
                     case 33:view=new Vector3(241.23f,0,-383.2f);angle=-163f;tilt=-20f;place="Santa Lucía   ·   Última rampa";break;
                     case 34:view=new Vector3(232f,0,-404f);angle=-174f;tilt=-25f;place="Santa Lucía   ·   Atrio";break;
                     case 35:view=new Vector3(222.7f,0,-420.12f);angle=-29f;tilt=4f;place="Santa Lucía   ·   Mirador";break;
-                    case 36:view=new Vector3(31f,0,-16.5f);angle=-167f;tilt=-7f;place="Manuel Soler · Cancela";break;
+                    case 36:view=new Vector3(31.03f,0,-17.28f);angle=167f;tilt=-7f;place="Manuel Soler · Cancela";break;
                     case 37:view=new Vector3(51f,0,-11.6f);angle=172f;tilt=-17f;place="Manuel Soler · Balcones";break;
                     case 38:view=new Vector3(-8.7f,0,-3.3f);angle=-70f;tilt=-5f;place="La Palla · Portal 14";break;
                     case 39:view=new Vector3(-24.4f,0,76.1f);angle=87f;tilt=-9f;place="Sant Roc · Dos cancelas";break;
