@@ -104,6 +104,20 @@ namespace TT
                 Shape(solerRoot, "6E574C", 0, y - .045f, 9.05f, 6.30f, .09f, .50f, 0, false, true);
             }
             else Shape(solerRoot, "6E574C", 0, y - .045f, 4.65f, 6.30f, .09f, 9.30f, 0, false, true);
+            // A restrained terrazzo grid makes each landing read as a real
+            // shared hall while stopping before the open stairwell.
+            if (floor < 4)
+            {
+                for (int ix = -5; ix <= 5; ix++)
+                    Shape(solerRoot, "8C7466", ix * .52f, y + .012f, 2.25f, .012f, .018f, 4.18f);
+                for (int iz = 0; iz <= 4; iz++)
+                    Shape(solerRoot, "8C7466", 0, y + .012f, .42f + iz * .86f, 5.96f, .018f, .012f);
+            }
+            Shape(solerRoot, "B8A99A", -2.57f, y + .13f, 1.20f, .08f, .16f, 2.40f);
+            Shape(solerRoot, "B8A99A", -2.57f, y + .13f, 6.35f, .08f, .16f, 5.30f);
+            Shape(solerRoot, "B8A99A", 2.57f, y + .13f, 1.20f, .08f, .16f, 2.40f);
+            Shape(solerRoot, "B8A99A", 2.57f, y + .13f, 6.35f, .08f, .16f, 5.30f);
+            Shape(solerRoot, "B8A99A", 0, y + .13f, 8.86f, 5.18f, .16f, .08f);
             Shape(solerRoot, "E1DDD2", -2.34f, y + 2.80f, 4.65f, .52f, .08f, 9.30f);
             Shape(solerRoot, "E1DDD2", .96f, y + 2.80f, 4.65f, 3.28f, .08f, 9.30f);
             // Side walls leave a real door opening at z=3.18. The stair lane
@@ -126,6 +140,7 @@ namespace TT
                 Shape(solerRoot, "EEE3CF", x, y + 2.78f, 3.18f, .18f, .14f, 1.42f);
             }
             Shape(solerRoot, "FFF0C2", 0, y + 2.72f, 4.40f, 1.15f, .06f, .18f, 1, true);
+            Shape(solerRoot, "FFF0C2", 0, y + 2.77f, 4.40f, .25f, .05f, .25f, 1, true);
             Shape(solerRoot, "A9A094", 0, y + .09f, .87f, 4.12f, .035f, .06f);
             Shape(solerRoot, "A9A094", 0, y + 2.60f, .87f, 4.12f, .035f, .06f);
             Label(solerRoot, floorName, new Vector3(0, y + 2.45f, .79f), .08f, SolerWarm);
@@ -177,11 +192,18 @@ namespace TT
             for (int floor = 0; floor < 4; floor++)
             {
                 float y = floor * SolerFloorHeight;
+                // A continuous collision ramp makes the flight reliable for
+                // CharacterController and touch controls. The visible treads
+                // remain separate geometry, but their risers no longer trap
+                // the capsule at the first step.
+                var ramp = Shape(solerRoot, "806A5C", -1.72f, y + 1.51f, 6.75f,
+                    1.48f, .14f, 4.50f, 0, false, true);
+                ramp.localRotation = Quaternion.Euler(-41.9f, 0, 0);
                 for (int i = 0; i < 15; i++)
                 {
                     float h = (i + 1) * .201f;
                     Shape(solerRoot, "806A5C", -1.72f, y + h * .5f, 4.90f + i * .27f,
-                        1.48f, h, .30f, 0, false, true);
+                        1.48f, h, .30f, 0, false, false);
                 }
                 // A top landing ends before the rear wall and bridges cleanly
                 // to the next continuous slab.
@@ -191,6 +213,9 @@ namespace TT
                     float x = -1.72f + sign * .76f;
                     Shape(solerRoot, "8C7868", x, y + 1.48f, 6.88f, .045f, 1.0f, .045f, 2, false, true);
                     Shape(solerRoot, "8C7868", x, y + 1.0f, 4.90f, .045f, .045f, 4.0f, 0, false, true);
+                    var handrail = Shape(solerRoot, "8C7868", x, y + 1.92f, 6.75f,
+                        .07f, .07f, 4.50f, 0, false, true);
+                    handrail.localRotation = Quaternion.Euler(-41.9f, 0, 0);
                 }
             }
         }
@@ -339,7 +364,8 @@ namespace TT
             {
                 float target = door.targetOpen ? 1f : 0f;
                 door.amount = MoveTowards(door.amount, target, dt / .42f);
-                door.hinge.localRotation = Quaternion.Euler(0, -82f * door.amount, 0);
+                // Both leaves swing into the hall and clear the threshold.
+                door.hinge.localRotation = Quaternion.Euler(0, 82f * door.amount, 0);
                 var doorCollider = door.leaf ? door.leaf.GetComponent<Collider>() : null;
                 if (doorCollider) doorCollider.enabled = door.amount < .16f;
                 if (!door.targetOpen && door.amount <= .001f) door.closeDelay = 0;
