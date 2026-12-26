@@ -20,7 +20,7 @@ namespace TT
             Color dark=Alpha(Ink,.89f);
             StreetHUD(dark);
             if(phone)return;
-            if(!walk) EffectOverlay();
+            if(!walk){EffectOverlay();StreetOverlay();}
             Box(24,22,475,91,dark); Box(24,22,5,91,Mint);
             Text(45,32,423,25,walk?"IBI   /   CASCO ANTIGUO":"0"+(n.stage+1)+"    /    "+Chapters[n.stage]+"      ·      "+n.points+" PTS",15,Mint);
             Text(45,57,446,50,Goal,18,Peach);

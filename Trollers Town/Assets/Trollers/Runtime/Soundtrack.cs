@@ -59,6 +59,16 @@ namespace TT
 
         public void Play(string id)
         {
+            if ((id is "tin" or "clink" or "shatter" or "rustle" or "splashCup") && !clips.ContainsKey(id))
+            {
+                Begin(.24);Air(0,.1,.6,.003,.27);Note(0,.2,710,.22,350);Save("tin",.3f);
+                Begin(.35);Note(0,.31,1320,.21,1315);Save("clink",.3f);
+                Begin(.6);Air(0,.32,.88,.002,.25);
+                for(int i=0;i<8;i++)Note(.04*i,.22,1370+i*273,.11,1150+i*240);
+                Save("shatter",.48f);
+                Begin(.22);Air(0,.14,.72,.01,.12);Save("rustle",.25f);
+                Begin(.44);Air(0,.34,.33,.06,.22);Note(.09,.16,280,.11,580);Save("splashCup",.28f);
+            }
             if ((id is "retch" or "ring" or "groan") && !clips.ContainsKey(id)) SymptomSounds();
             if (id == "step") id = "step" + ((foot++) & 3);
             if (id == "breath")

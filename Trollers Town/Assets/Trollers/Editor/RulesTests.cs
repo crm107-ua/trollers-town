@@ -232,6 +232,9 @@ namespace TT
                 Check(item.Left==r.servings-1, "Cantidad restante " + r.name);
                 for(int i=1;i<r.servings;i++) Check(stock.Consume(item), "Ración " + r.name);
                 Check(item.Empty && !stock.Consume(item), "Envase agotado " + r.name);
+                Check(item.Waste==(r.id!=Product.Water) && item.Label==item.Residue,"Residuo "+r.name);
+                Check(!item.Actions.HasFlag(ObjectAction.Consume) && item.Actions.HasFlag(ObjectAction.Dispose)==item.Waste,
+                    "Acciones del envase "+r.name);
                 Near(stock.hunger,80+r.hunger,"Hambre " + r.name);
                 Near(stock.thirst,Math.Min(100,80+r.thirst),"Sed " + r.name);
                 Near(stock.bladder,10+r.bladder,"Vejiga " + r.name);

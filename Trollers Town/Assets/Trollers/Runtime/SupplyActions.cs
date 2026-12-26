@@ -8,7 +8,7 @@ namespace TT
 {
     public sealed partial class Friday
     {
-        const int LooseLimit = 8;
+        const int LooseLimit = 100;
         sealed class SupplyBody
         {
             public Provision item;
@@ -16,9 +16,20 @@ namespace TT
             public MeshFilter model;
             public BoxCollider box;
             public Rigidbody body;
-            public Vector3 safe;
+            public Vector3 safe, previous;
+            public float age;
+            public int actor;
+            public bool thrown, struck, landed, broken, parked;
         }
         readonly List<SupplyBody> bottles = new List<SupplyBody>(LooseLimit + 1);
+        readonly struct DistantItem
+        {
+            public readonly Provision item;
+            public readonly Vector3 position;
+            public readonly Quaternion rotation;
+            public DistantItem(SupplyBody b){item=b.item;position=b.safe;rotation=b.body.rotation;}
+        }
+        readonly List<DistantItem> distant=new List<DistantItem>(LooseLimit);
         SupplyModels models;
         SupplyBody inHand, pointed;
         float portionTime, groundCheck;
@@ -42,8 +53,11 @@ namespace TT
                 obj.body.isKinematic = true;
                 obj.body.mass = .22f;
                 obj.body.maxAngularVelocity = 6;
+                var tracked=obj;
+                root.gameObject.AddComponent<SupplyImpact>().hit=c=>Impact(tracked,c);
                 bottles.Add(obj);
             }
+            obj.parked=false;
             obj.item = item;
             obj.root.gameObject.SetActive(true);
             UpdateModel(obj);
@@ -72,6 +86,7 @@ namespace TT
         }
         void StowSupply()
         {
+            charge=0;
             EndPortion();
             if (inHand == null) return;
             inHand.root.gameObject.SetActive(false);
@@ -82,84 +97,125 @@ namespace TT
         void Equip(Provision item, SupplyBody picked = null)
         {
             StowSupply();
+            Street.Recover(item);
             inHand = picked ?? GetBody(item);
+            inHand.parked=false;
             inHand.body.collisionDetectionMode = CollisionDetectionMode.Discrete;
             inHand.body.isKinematic = true;
             inHand.box.enabled = false;
             PositionSupply();
             Sound("zip");
         }
-        void DropHeld()
+        void DropHeld(float power=0)
         {
+            charge=0;
             EndPortion();
-            int loose = 0;
-            SupplyBody rubbish = null;
-            foreach (var b in bottles)
-                if (b != inHand && b.item != null)
-                {
-                    loose++;
-                    if (b.item.Empty && b.item.recipe.id != Product.Water) rubbish = b;
-                }
-            if (loose >= LooseLimit && rubbish == null)
+            int loose=distant.Count, active=0;
+            foreach(var b in bottles)
+                if(b!=inHand && b.item!=null){loose++;if(!b.parked)active++;}
+            if(loose>=LooseLimit || active>=12)
             {
-                Say("Hay ocho objetos en el suelo. Recoge uno antes de soltar más.");
+                Say(loose>=LooseLimit?"Recoge algo del suelo antes de soltar más.":"Espera a que caiga otro objeto.");
                 return;
             }
-            var p = player.position + Vector3.up * 1.08f;
-            if (Physics.SphereCast(p,.16f,player.forward,out _,.62f,Physics.DefaultRaycastLayers,QueryTriggerInteraction.Ignore))
+            var p=player.position+Vector3.up*1.08f;
+            var eye=cam.transform;
+            Vector3 dir=power>0?(eye.position+eye.forward*12-p).normalized:player.forward;
+            if(Physics.SphereCast(p,.16f,dir,out _,.62f,Physics.DefaultRaycastLayers,QueryTriggerInteraction.Ignore))
             {
                 Say("Necesitas espacio delante para soltarlo.");
                 return;
             }
-            if (!n.DropSupply(inHand.item)) return;
-            if (loose >= LooseLimit)
-            {
-                rubbish.root.gameObject.SetActive(false);
-                rubbish.item = null;
-            }
-            var obj = inHand;
-            obj.safe = p + player.forward * .62f;
-            obj.body.position = obj.safe;
-            obj.body.rotation = player.rotation;
-            obj.box.enabled = true;
-            Physics.IgnoreCollision(obj.box, motor, true);
-            obj.body.isKinematic = false;
-            obj.body.collisionDetectionMode = CollisionDetectionMode.ContinuousSpeculative;
-            obj.body.linearVelocity = player.forward * 1.2f;
-            obj.body.angularVelocity = player.right * 2;
-            inHand = null;
-            prompt = "";
+            if(!n.DropSupply(inHand.item))return;
+            var obj=inHand;
+            obj.actor=n.actor;
+            obj.thrown=power>0;
+            obj.age=0;
+            obj.landed=obj.broken=obj.struck=false;
+            obj.safe=obj.previous=p+dir*.62f;
+            obj.body.position=obj.safe;
+            obj.body.rotation=player.rotation;
+            obj.box.sharedMaterial=obj.item.Material==Packaging.Can?canBounce:null;
+            obj.box.enabled=true;
+            Physics.IgnoreCollision(obj.box,motor,true);
+            obj.body.isKinematic=false;
+            obj.body.collisionDetectionMode=CollisionDetectionMode.ContinuousSpeculative;
+            float fatigue=Mathf.Clamp01(1-n.energy/100f);
+            float error=(fatigue*3+n.Impairment*9)*Mathf.Sin(effectClock*7);
+            float speed=(5+power*11)*(1-.32f*fatigue);
+            if(obj.item.Waste && obj.item.Material is Packaging.Paper or Packaging.Bag or Packaging.Cardboard)speed*=.56f;
+            obj.body.linearVelocity=obj.thrown?Quaternion.Euler(error*.4f,error,0)*dir*speed+Vector3.up*1.3f:dir*1.2f;
+            obj.body.angularVelocity=player.right*(2+power*5);
+            inHand=null;
+            prompt="";
             Sound("zip");
         }
 
         void ScanSupplies(float dt)
         {
             pointed = null;
+            Street.Tick(dt);
+            if(phone || n.Incapacitated)charge=0;
+            FindBin();
             if (bottles.Count == 0) return;
             groundCheck -= dt;
             bool check = groundCheck <= 0;
-            if (check) groundCheck = .3f;
+            if (check)
+            {
+                groundCheck=.3f;
+                for(int i=distant.Count-1;i>=0;i--)
+                {
+                    var saved=distant[i];
+                    if((saved.position-player.position).sqrMagnitude>26*26)continue;
+                    var obj=GetBody(saved.item);
+                    obj.body.collisionDetectionMode=CollisionDetectionMode.Discrete;
+                    obj.body.isKinematic=true;
+                    obj.box.enabled=false;
+                    obj.parked=obj.landed=true;
+                    obj.broken=false;
+                    obj.safe=saved.position;
+                    obj.root.SetPositionAndRotation(saved.position,saved.rotation);
+                    distant.RemoveAt(i);
+                }
+            }
             float best = .58f;
             var eye = cam.transform;
             foreach (var obj in bottles)
             {
                 if (obj == inHand || obj.item == null) continue;
-                Vector3 p = obj.body.position;
+                if(obj.broken){obj.root.gameObject.SetActive(false);obj.item=null;continue;}
+                Vector3 p = obj.parked?obj.safe:obj.body.position;
+                obj.age+=dt;
+                if(!obj.parked && obj.landed && !obj.item.Empty && obj.item.Material==Packaging.Cup &&
+                    (obj.body.rotation*Vector3.up).y<.56f)Spill(obj,p);
                 float distance = (p - player.position).sqrMagnitude;
                 if (check)
                 {
-                    bool far = distance > 20*20;
-                    if (far != obj.body.isKinematic) obj.body.isKinematic = far;
-                    if (far) continue;
-                    if (p.y < Town.Ground(p) - 1.5f)
+                    if(!obj.parked && p.y < Town.Ground(p) - 1.5f)
                     {
                         obj.body.position = obj.safe;
                         obj.body.linearVelocity = Vector3.zero;
                         continue;
                     }
+                    if(!obj.parked && obj.landed && (obj.body.IsSleeping() || obj.age>5 && obj.body.linearVelocity.sqrMagnitude<.25f))
+                    {
+                        obj.safe=p;
+                        obj.parked=true;
+                        obj.box.enabled=false;
+                        obj.body.collisionDetectionMode=CollisionDetectionMode.Discrete;
+                        obj.body.isKinematic=true;
+                    }
+                    if(obj.parked && distance>900)
+                    {
+                        distant.Add(new DistantItem(obj));
+                        obj.root.gameObject.SetActive(false);
+                        obj.item=null;
+                        continue;
+                    }
                 }
                 if (distance > 2.45f*2.45f || inHand != null || cargo.Loaded || !Focus(p,2.4f)) continue;
                 float aim = Vector3.Cross(p-eye.position,eye.forward).magnitude;
+                if(distance<1.6f*1.6f)aim*=.35f;
                 if (aim > best) continue;
                 Vector3 origin = player.position + Vector3.up * 1.38f;
                 if (Physics.Linecast(origin,p,out var hit,Physics.DefaultRaycastLayers,QueryTriggerInteraction.Ignore)
@@ -196,11 +252,32 @@ namespace TT
                 if (Down(Key.C) || Down(Key.Q)) Say("Guarda o suelta primero lo que llevas en la mano.");
                 return false;
             }
-            if ((click || mobilePickDown) && (inHand != null || pointed != null))
+            if(inHand!=null && (charge>0 || click || mobilePickDown))
+            {
+                EndPortion();
+                if(MobileFireHeld || Mouse.current!=null && Mouse.current.leftButton.isPressed)
+                {
+                    charge=Mathf.Min(1.25f,charge+dt);
+                    prompt="Suelta para lanzar   /   F para guardar";
+                    if(Down(Key.F))StowSupply();
+                    PositionSupply();
+                }
+                else DropHeld(Power);
+                return true;
+            }
+            if(inHand!=null && nearest && Down(Key.E))
+            {
+                if(!nearest.Accepts(HeldSupply))Say(nearest.Hint);
+                else if(n.DropSupply(HeldSupply))
+                {
+                    Street.Disposed++;StowSupply();Sound("zip");Say("Envase depositado.");
+                }
+                return true;
+            }
+            if ((click || mobilePickDown) && pointed != null)
             {
                 useFire = MobileFireHeld;
-                if (inHand != null) DropHeld();
-                else if (n.RecoverSupply(pointed.item)) Equip(pointed.item,pointed);
+                if (n.RecoverSupply(pointed.item)) Equip(pointed.item,pointed);
                 else Say("Sin espacio o ya tienes cantimplora.");
                 pointed = null;
                 return true;
@@ -243,6 +320,7 @@ namespace TT
                     portionTime -= PortionDuration;
                     if (n.Consume(item))
                     {
+                        if(item.Waste)Street.Generated++;
                         Sound(drink ? "water" : "bite");
                         UpdateModel(inHand);
                     }
@@ -251,7 +329,7 @@ namespace TT
             }
             else serviceTime = 0;
             service = eating ? (drink ? "Beber" : "Comer") : "";
-            prompt = eating ? item.UsingHint : MobileTouchMode ? item.TouchHint : item.CarryHint;
+            prompt = nearest && item.Waste ? (nearest.Accepts(item) ? (MobileTouchMode?"USA":"E")+"   ·   Depositar residuo" : nearest.Hint) : eating ? item.UsingHint : MobileTouchMode ? item.TouchHint : item.CarryHint;
             PositionSupply();
             return true;
         }

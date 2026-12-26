@@ -112,7 +112,7 @@ namespace TT
                 if(Home && empty && r.id!=Product.Water && Button(782,538,389,39,"Reciclar envase"))
                 {
                     if(current==HeldSupply) StowSupply();
-                    n.DropSupply(current);
+                    if(n.DropSupply(current))Street.Disposed++;
                     supplyNote="Envase reciclado.";
                 }
                 if(Home && r.id==Product.Water && current.Left<2 && Button(782,538,389,39,"Rellenar gratis"))

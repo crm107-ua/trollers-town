@@ -44,7 +44,7 @@ namespace TT
         });
     }
 
-    public sealed class Provision
+    public sealed partial class Provision
     {
         public readonly Recipe recipe;
         public int Left { get; private set; }
@@ -61,10 +61,10 @@ namespace TT
         {
             Left = left;
             Amount = left + " / " + recipe.servings;
-            Label = recipe.name + "  ·  " + (Empty ? "Sin contenido" : Amount);
+            Label = Empty ? Residue : recipe.name + "  ·  " + Amount;
             UsingHint = Label + "   ·   Suelta para parar";
-            CarryHint = Label + "   ·   F  Guardar    Clic  Soltar";
-            TouchHint = Label + "   ·   GUARDAR / SOLTAR";
+            CarryHint = Label + "   ·   F Guardar   Clic / Mantén para lanzar";
+            TouchHint = Label + "   ·   GUARDAR / Mantén SOLTAR";
             HandLabel = "MANO   /   " + Label;
         }
     }

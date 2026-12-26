@@ -75,8 +75,17 @@ namespace TT
             int accent=12+(int)id;
             if(item.Empty && !item.recipe.drink)
             {
-                Block(accent,0,0,0,12,1.4f,8);Block(0,0,.8f,0,5,.3f,8);
-                Block(2,-6,0,0,1,2,8);Block(2,6,0,0,1,2,8);
+                if(id==Product.Pizza){
+                    Block(8,0,0,0,19,2,18);Block(0,0,1,0,19,.4f,18);Block(accent,0,1.3f,0,11,.3f,7);
+                }else if(id==Product.Gum){
+                    Block(accent,0,0,0,9,1,4);Block(0,4,.7f,0,2,.4f,4);
+                }else{
+                    bool foil=item.Material==Packaging.Paper;
+                    int c=foil?2:accent;
+                    float w=id==Product.Chocolate?9:13;
+                    Block(c,0,0,0,w,.8f,foil?8:12);Block(foil?0:2,0,.5f,0,5,.6f,7);
+                    Block(c,-w*.46f,.4f,0,1,2,8);Block(c,w*.46f,.4f,0,1,2,8);
+                }
             }
             else switch(id)
             {

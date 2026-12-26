@@ -77,7 +77,9 @@ namespace TT
 
         void EffectPhone()
         {
-            Text(88,136,626,35,"CUERPO     /     "+n.AlcoholState,21,Mint);
+            if(Button(88,136,313,37,"Estado físico",!streetTab))streetTab=false;
+            if(Button(410,136,320,37,"Infracciones",streetTab)){streetTab=true;streetPage=0;}
+            if(streetTab){StreetPhone();return;}
             Text(759,136,422,35,"EFECTOS ACTIVOS",21,Mint);
             void Meter(int row,int id,string title,float value,string note)
             {
@@ -90,7 +92,7 @@ namespace TT
                 Box(157,y+38,552,5,Ink);Box(157,y+38,552*value/100,5,tint);
                 Text(157,y+47,553,27,note,15,Mist,false);
             }
-            Meter(0,0,"Alcohol",n.Alcohol,"Pendiente de absorber   +"+n.Pending.ToString("0.0"));
+            Meter(0,0,"Alcohol   /   "+n.AlcoholState,n.Alcohol,"Pendiente de absorber   +"+n.Pending.ToString("0.0"));
             Meter(1,1,"Náuseas",n.Nausea,n.CanVomit?(MobileTouchMode?"Mantén VOMITAR en la calle.":"Cierra el móvil y mantén X para vomitar."):"A partir de 90 puedes vomitar sin aviso.");
             Meter(2,2,"Resaca",n.Hangover,n.HangoverState+"   /   Agua, comida y descanso ayudan.");
             Meter(3,3,"Equilibrio",n.Balance,"Camina despacio y evita los giros bruscos.");

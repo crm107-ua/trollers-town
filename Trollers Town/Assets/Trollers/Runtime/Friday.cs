@@ -282,6 +282,7 @@ namespace TT
         void OnDestroy()
         {
             models?.Dispose();
+            if(canBounce)Destroy(canBounce);
             if (drunkMaterial) Destroy(drunkMaterial);
             UnityEngine.Rendering.RenderPipelineManager.beginCameraRendering-=PrepararCamara;
             Time.timeScale=1; Cursor.lockState=CursorLockMode.None; Cursor.visible=true;
@@ -290,7 +291,7 @@ namespace TT
         void ResetRun()
         {
             ResetSymptoms();
-            StowSupply(); bottles.Clear(); pointed=null; useFire=false; selectedSupply=0; shop=false;
+            EndStreet();StowSupply(); bottles.Clear(); distant.Clear(); pointed=null; useFire=false; selectedSupply=0; shop=false;
             StopRelief();stream=null;splashes=null;
             if(run){run.gameObject.SetActive(false);Destroy(run.gameObject);}
             solerRoot=null;solerLift=null;solerLiftLabel=null;solerGate=null;solerLiftDoorLeft=null;solerLiftDoorRight=null;solerLiftBarrier=null;
@@ -327,6 +328,7 @@ namespace TT
             avatar.root.gameObject.SetActive(third);
             cargo=new Cargo();
             if(!walk){
+                BeginStreet();
                 cargo.Build(this,Group(run,"Encargos"));
                 shadows=new Shadows(this,Group(run,"Entidades"));
             }
@@ -346,6 +348,7 @@ namespace TT
         }
         void SetMode(ScreenMode next)
         {
+            charge=0;
             EndPortion();
             if(Relief.Active)StopRelief();
             mode=next;phone=false;LensMode();
@@ -623,7 +626,7 @@ namespace TT
             DebugControls();
 #endif
         }
-        void FixedUpdate(){ if(live && !walk) cargo.FixedTick(Time.fixedDeltaTime); }
+        void FixedUpdate(){ if(live && !walk){cargo.FixedTick(Time.fixedDeltaTime);CheckThrows();} }
         void Look(float dt)
         {
             var delta=Mouse.current!=null?Mouse.current.delta.ReadValue():Vector2.zero;

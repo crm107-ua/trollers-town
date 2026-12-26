@@ -2,6 +2,12 @@
 
 **Punto de entrada** · Abre `Trollers Town` con Unity 6000.7.1f1 y selecciona **Trollers → Abrir el viernes**. Usa la semilla **2712**. En un equipo nuevo consulta [Montaje](MONTAJE.md). Para continuar con un asistente, empieza por [AGENTS.md](../AGENTS.md).
 
+## Residuos e infracciones · fases 4G-A a 4G-E
+
+En El viernes, mantén C hasta terminar el bocadillo. Mantén clic y suelta para lanzar el papel. Consulta Tab → Efectos → Infracciones. La sospecha requiere testigos y no hay cobros. Los seis prefabs de [papeleras y reciclaje](RESIDUOS.md) están preparados para que el equipo de mapa decida su ubicación.
+
+Verificado en Unity con 1.139 comprobaciones de reglas y en Play con recogida, descarga a distancia, depósito en una papelera de prueba, rotura de cristal y cambio a Paseo. En Chrome local se comprobó el lanzamiento y la anotación sin testigos con saldo intacto. Queda medir el rendimiento en móviles físicos y probar las ubicaciones definitivas cuando estén colocadas.
+
 ## Alcohol y resaca · fases 4E y 4F
 
 En El viernes, abre **I → Comprar en la sede → Bebidas con alcohol**. Equipa una bebida desde el bolsillo, mantén Q y consulta **Tab → Efectos** para distinguir la dosis pendiente del alcohol absorbido. La absorción sigue durante la preparación. La resaca puede persistir al quedar sobrio. Mantén X o VOMITAR cuando esté disponible.

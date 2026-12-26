@@ -7,7 +7,7 @@ namespace TT
     // Bounded population around the player. The existing street polylines
     // are the walking network, with extra crossings in the six open squares.
     // People yield visually. They have no colliders, objectives or receipts.
-    public sealed class Pedestrians
+    public sealed partial class Pedestrians
     {
         const int Ground=1<<8;
         const int Obstacles=Physics.DefaultRaycastLayers & ~Ground;
@@ -43,6 +43,8 @@ namespace TT
             public readonly int appearance;
             public bool active;
             public Vector3 start, goal, position, velocity, target, threat, facing;
+            public float attention;
+            public Vector3 attentionPoint;
             public float pace, nextCheck, pause, thinkTime, poseTime, alarm, look, lane, blocked;
             public Resident(int id){appearance=id;}
         }
@@ -150,7 +152,7 @@ namespace TT
                 if(other.active&&DistanceSquared(at,other.position)<5.4f)return false;
             if(!Floor(ref at,true)||!Free(at)||!Clear(at,d,1.35f))return false;
             r.active=true;r.start=Flat(a);r.goal=Flat(b);r.position=at;
-            r.facing=d;r.velocity=d*.76f;r.target=r.velocity;
+            r.attention=0;r.facing=d;r.velocity=d*.76f;r.target=r.velocity;
             r.thinkTime=0;r.poseTime=.08f;r.look=0;r.pause=0;r.alarm=0;r.blocked=0;
             r.lane=Range(.18f,.76f);r.pace=Range(.94f,1.52f);
             r.nextCheck=age+Range(4,17);
@@ -322,6 +324,7 @@ namespace TT
         void Advance(Resident r,float dt,float range)
         {
             r.alarm=Max(0,r.alarm-dt);
+            r.attention=Max(0,r.attention-dt);
             r.pause=Max(0,r.pause-dt);
             r.thinkTime-=dt;
             if(r.thinkTime<=0){
@@ -355,7 +358,7 @@ namespace TT
             r.model.root.SetPositionAndRotation(r.position,Quaternion.LookRotation(r.facing));
             r.poseTime+=dt;
             if(range<13||r.poseTime>=(range<31?.042f:.09f)){
-                r.model.Look=r.look;
+                r.model.Look=r.attention>0?Clamp(Vector3.SignedAngle(r.facing,Flat(r.attentionPoint-r.position),Vector3.up),-57,57):r.look;
                 r.model.Animate(r.poseTime,r.velocity);
                 r.poseTime=0;
             }

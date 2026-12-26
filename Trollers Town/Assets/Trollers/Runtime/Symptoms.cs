@@ -38,6 +38,7 @@ namespace TT
                 EndPortion();StopRelief();busy=false;service=prompt="";serviceTime=0;
                 if(down)
                 {
+                    Street?.Emit(player.position,12);
                     if(inHand!=null)DropHeld();
                     if(cargo.Loaded)cargo.Drop();
                 }
