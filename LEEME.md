@@ -105,8 +105,8 @@ En **Normal** hay cuatro infectados por jugador en la primera ronda, seis en la 
 
 Protege a tus compañeros y elimina a todos los infectados. **En este modo puedes disparar sin dañar al equipo ni perder el escudo.** Abajo a la izquierda, las marcas de la ronda se agrupan de cinco en cinco. Arriba a la derecha aparecen las bajas del equipo y los infectados restantes, incluidos los que todavía tienen que aparecer.
 
-1. Busca la **cruz blanca sobre turquesa** del radar. Acércate al botiquín y pulsa **E** para recogerlo. Puedes llevar **dos** a la vez.
-2. Si un compañero cae, sigue el **rombo naranja**. Acércate a **3,2 m o menos** sin paredes entre los dos. Comprueba el nombre que aparece en pantalla y pulsa **F** para reanimar al compañero más cercano. Gastas un botiquín y tu compañero vuelve donde cayó, con 65 de salud, 3 segundos de escudo y su inventario.
+1. Busca la **cruz blanca sobre turquesa** del radar. Acércate al botiquín y pulsa **E** para recogerlo. Puedes llevar **dos** a la vez. La recogida muestra una barra breve y puedes seguir caminando.
+2. Si un compañero cae, sigue el **rombo naranja**. Acércate a **3,2 m o menos** sin paredes entre los dos. Comprueba el nombre que aparece en pantalla y pulsa **F** para reanimar al compañero más cercano. Gastas un botiquín y tu compañero vuelve donde cayó, con 65 de salud, 3 segundos de escudo y su inventario. La reanimación tiene una animación de progreso y no bloquea tu movimiento.
 3. Si te quedas en el suelo y alguien sobrevive, vuelves automáticamente al comenzar la siguiente ronda con 100 de salud y tu inventario. Esta vuelta no consume botiquines. Aprovecha la cuenta atrás para reagruparte y busca nuevas cajas al empezar la ronda.
 
 **La partida termina en cuanto cae el último jugador**, aunque queden botiquines. Pulsa **Intro** o **Esc** para volver a la portada. Si dejas el resultado abierto, la sala se libera automáticamente tras 50 segundos.
@@ -134,6 +134,7 @@ En los combates en línea y en la plaza sin conexión, busca en el radar las pis
 | F | En Zombis, usar un botiquín para reanimar a un compañero a 3,2 m o menos |
 | 1–5 | Seleccionar un arma que tengas. **1** Ráfaga · **2** Martillo · **3** Centella · **4** Bruma · **5** Trueno |
 | Rueda o G | Cambiar entre las armas que llevas |
+| Rueda del ratón | Abrir el selector radial con iconos y aplicar el objeto elegido al instante |
 | Clic izquierdo | Disparar |
 | Mantener el botón derecho | Apuntar temporalmente |
 | R | Recargar si queda munición de reserva |

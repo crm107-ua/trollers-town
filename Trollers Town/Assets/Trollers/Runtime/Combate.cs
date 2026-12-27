@@ -110,6 +110,7 @@ namespace TT
         {
             var e=encounter;
             float dt=Min(.12f,elapsed);
+            TickMedkitAnimation(dt);
             if(e.online&&e.hp<=0){avatar.root.gameObject.SetActive(false);e.weapon.root.gameObject.SetActive(false);return;}
             var mouse=Mouse.current;
             e.recoil=Max(0,e.recoil-dt*7); e.delay-=dt;e.marker-=dt;
@@ -117,7 +118,10 @@ namespace TT
                 Requisition(e);
                 WeaponWheelInput(e,dt);
                 if(e.reload<=0){
-                    int next=Down(Key.Digit1)?0:Down(Key.Digit2)?1:Down(Key.Digit3)?2:Down(Key.Digit4)?3:Down(Key.Digit5)?4:-1;
+                    // La rueda radial ya procesa las teclas 1–5 y envía el
+                    // cambio de arma. Mantener aquí otra ruta duplicaría la
+                    // orden en salas online mientras llega el snapshot.
+                    int next=-1;
                     if(Down(Key.G)){
                         int d=mouse!=null&&mouse.scroll.ReadValue().y<0?4:1;
                         next=e.gun;

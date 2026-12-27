@@ -4,7 +4,7 @@ Juego en desarrollo con modos individuales, competitivos y cooperativos para mac
 
 ## Cambios de la versión 0.11.5
 
-WebGL publica un favicon SVG de calavera con la misma identidad cobre y azul noche del menú. El selector radial de inventario se abre con la rueda del ratón y reúne armas, botiquines y consumibles en una única interacción.
+WebGL publica un favicon SVG de calavera con la misma identidad cobre y azul noche del menú. El selector radial de inventario se abre con la rueda del ratón y reúne armas, botiquines y consumibles en una única interacción. La rueda usa iconos vectoriales, estados de disponibilidad y selección instantánea con cursor, rueda, teclas 1–5 o cruceta. En Zombis, recoger un botiquín y gastarlo para reanimar muestran una barra y un pulso de asistencia sin bloquear el movimiento del jugador.
 
 En Zombis, el servidor filtra los puntos de aparición a un mínimo de ocho metros de cualquier jugador y evita la acumulación entre infectados. Cada aparición comunica su progreso y su contexto, con una animación de suelo, puerta o ventana en el cliente. La persecución empieza al completar la entrada. Los infectados derrotados se ocultan y reducen su escala de forma progresiva antes de retirarse.
 

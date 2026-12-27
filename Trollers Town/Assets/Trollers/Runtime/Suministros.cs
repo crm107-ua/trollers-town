@@ -30,6 +30,7 @@ namespace TT
         {
             drops.Clear();cases.Clear();nearby=null;scan=0;
             weaponWheelOpen=false;weaponWheelSlot=-1;weaponWheelLife=0;
+            ResetMedkitAnimation();
             opponents.Clear();myState=null;roomNumber=0;coOp=exhausted=false;ResetHorde();
         }
         void Scatter()
@@ -117,7 +118,15 @@ namespace TT
             if(nearby==null||!Down(Key.E))return;
             if(e.online){
                 if(nearby.Kind==6&&myState.Kits>=2){Say("Ya tienes dos botiquines");return;}
-                SendPosition();SendOrder("take",site:nearby.Site);
+                SendPosition();
+                if(nearby.Kind==6){
+                    // La orden se envía al estar junto al objeto. La barra y
+                    // el pulso continúan mientras el jugador se mueve.
+                    medkitPickupSite=nearby.Site;
+                    medkitPickupTime=MedkitPickupDuration;
+                    Sound("zip");Say("Recogiendo botiquín · puedes moverte");
+                }
+                SendOrder("take",site:nearby.Site);
             }else{
                 Give(e,nearby.Kind);drops.Remove(nearby);
                 Sound("reward");Say(nearby.Kind==5?"Munición recogida":WeaponView.Name(nearby.Kind)+" equipada");

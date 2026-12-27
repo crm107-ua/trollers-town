@@ -12,7 +12,7 @@
 
 ## Novedades de 0.11.5
 
-La portada WebGL incorpora un favicon de calavera minimalista. En Zombis, las apariciones respetan una distancia mínima de ocho metros, se anclan a puntos urbanos con contexto de suelo, puerta o ventana y muestran una entrada progresiva antes de perseguir. Las bajas se desvanecen gradualmente. La rueda del ratón abre un selector radial para armas, botiquines y objetos con fondo atenuado y cambio rápido.
+La portada WebGL incorpora un favicon de calavera minimalista. En Zombis, las apariciones respetan una distancia mínima de ocho metros, se anclan a puntos urbanos con contexto de suelo, puerta o ventana y muestran una entrada progresiva antes de perseguir. Las bajas se desvanecen gradualmente. La rueda del ratón abre un selector radial con iconos vectoriales, estados claros y cambio inmediato de armas, botiquines y objetos sin detener el movimiento. Recoger un botiquín y reanimar a un compañero muestran una animación de progreso que permite seguir caminando.
 
 ## Novedades de 0.11.4
 
