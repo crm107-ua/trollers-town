@@ -19,7 +19,20 @@ namespace TT
         int ActiveLight=>coOp&&n!=null?(lightRun==n?siegeLight:2):lightChoice;
         public string WeatherName=>weatherModes[weatherChoice];
         public string LightName=>lightModes[ActiveLight];
-        public void SetWeather(int index)=>weatherChoice=Mathf.Clamp(index,0,weatherModes.Length-1);
+        public void SetWeather(int index)
+        {
+            weatherChoice=Mathf.Clamp(index,0,weatherModes.Length-1);
+            // El modo automático queda bajo la autoridad del manager central.
+            // Los cuatro modos clásicos siguen siendo presets manuales rápidos
+            // para conservar los controles y las pruebas históricas.
+            if(environment==null)return;
+            if(weatherChoice==0){environment.SetAutomaticWeather(true);return;}
+            environment.RequestWeather(weatherChoice switch{
+                1=>EnvironmentManager.WeatherPreset.Clear,
+                2=>EnvironmentManager.WeatherPreset.Cloudy,
+                3=>EnvironmentManager.WeatherPreset.LightRain,
+                _=>EnvironmentManager.WeatherPreset.Thunderstorm},false);
+        }
         public void SetLight(int index)
         {
             index=Mathf.Clamp(index,0,lightModes.Length-1);
@@ -146,6 +159,32 @@ namespace TT
             if(play && live && !Held(Key.LeftAlt)&&!Held(Key.RightAlt)){
                 if(Down(Key.Y)||(Application.platform!=RuntimePlatform.WebGLPlayer&&Down(Key.F5))){NextWeather();Say("Clima · "+WeatherName);}
                 if(Down(Key.U)||(Application.platform!=RuntimePlatform.WebGLPlayer&&Down(Key.F6))){NextLight();Say("Luz · "+LightName);}
+            }
+            if(environment!=null && weatherChoice==0)
+            {
+                // Friday aplica estos valores al cielo, la niebla, las
+                // farolas y la cortina de lluvia. El estado lo decide el
+                // EnvironmentManager, evitando dos relojes de clima.
+                weatherTime+=dt;
+                rainTravel+=dt*(.72f+environment.WindStrength*1.9f);
+                minutes=environment.GameMinutes;
+                coverage=environment.CloudCoverage;
+                rain=environment.RainIntensity;
+                soak=environment.Wetness;
+                low=environment.Twilight;
+                dark=environment.Darkness;
+                dawn=environment.Dawn;
+                sunHeight=environment.SunAltitude;
+                if(ActiveLight!=0)
+                {
+                    switch(ActiveLight){
+                        case 1:low=1;dark=.074f;dawn=0;sunHeight=8;break;
+                        case 2:low=1;dark=1;dawn=0;sunHeight=37;break;
+                        case 3:low=0;dark=.174f;dawn=1;sunHeight=10;break;
+                        case 4:low=dark=dawn=0;sunHeight=52;break;
+                    }
+                }
+                return;
             }
             if(play)weatherTime+=dt;
             // Each seeded front brings sun, gathering clouds, a shower,

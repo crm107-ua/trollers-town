@@ -37,6 +37,7 @@ namespace TT
         Soundtrack audioKit;
         Breeze breeze;
         Material sky;
+        EnvironmentManager environment;
         bool phone,started,third,walk,back,settled,endingBonus,skipLook;
         float pitch,yaw,floorSpeed,gait,stepDelay,invTimer,toastTime,serviceTime,totalTime,glitch;
         int puntoCentro=-1;
@@ -202,6 +203,8 @@ namespace TT
             Application.targetFrameRate=60;Application.runInBackground=true;
             profile=Profile.Load();
             ReadOptions();
+            environment=EnvironmentManager.Ensure();
+            environment.Configure(transform);
             sky=new Material(Resources.Load<Shader>("Cielo"));
             RenderSettings.skybox=sky;RenderSettings.ambientMode=AmbientMode.Trilight;
             RenderSettings.sun=sun;RenderSettings.fog=true;RenderSettings.fogMode=FogMode.ExponentialSquared;
@@ -298,6 +301,7 @@ namespace TT
             solerDoors.Clear();solerPendingDoor=null;solerDoorBusy=false;solerDoorEnter=false;solerDoorExit=false;solerDoorWait=0;
             solerGateAmount=0;solerGateTargetOpen=false;solerLiftDoorAmount=0;solerLiftDoorTargetOpen=false;solerLiftMoving=false;solerLiftRiding=false;solerLiftTargetFloor=0;solerLiftStartY=0;solerLiftTargetY=0;solerLiftTravel=0;
             solerBuilt=false;solerInside=false;solerRoomSide=0;
+            environment?.SetActive(false);
             ClearField();gente=null;encounter=null;stride=default;
             shadows=null; cargo=null;n=null;avatar=null;lamp.enabled=false;
             phone=started=third=back=running=busy=settled=endingBonus=false;
@@ -326,6 +330,9 @@ namespace TT
             motor.center=Vector3.up*.90f;motor.stepOffset=.355f;motor.skinWidth=.033f;motor.slopeLimit=50;motor.minMoveDistance=0;
             avatar=new Figure(player,role,profile.green,profile.badge);
             avatar.root.gameObject.SetActive(third);
+            environment?.Configure(player);
+            environment?.SetFollowTarget(player);
+            environment?.SetActive(true);
             cargo=new Cargo();
             if(!walk){
                 BeginStreet();
@@ -422,6 +429,8 @@ namespace TT
         void Update()
         {
             UpdateMobileControls();
+            environment?.SetActive(live);
+            environment?.SetAudioGain(AmbienceGain);
             audioKit.SetEffects(audioMuted?0:effects.Gain,audioMuted?0:notices.Gain);
             RoomPump();
             audioKit.Score(encounter!=null&&encounter.online,coOp,NearbyThreat(),intermission,endOfWaves);
