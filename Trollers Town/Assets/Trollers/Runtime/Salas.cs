@@ -177,7 +177,11 @@ namespace TT
             }
             if(me.Energy<=1)exhausted=true;
             if(me.Energy>=20)exhausted=false;
-            weatherTime=p.Age+(coOp?34:0);
+            // El reloj ambiental pertenece a EnvironmentManager durante una
+            // partida. El age de red solo sirve para el fallback de escenas
+            // antiguas sin manager activo.
+            if(environment==null || !environment.IsActive)
+                weatherTime=p.Age+(coOp?34:0);
             if(p.Loot!=null&&p.Loot.Length>0){
                 drops.Clear();scan=0;
                 foreach(var d in p.Loot)

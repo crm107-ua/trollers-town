@@ -4,11 +4,15 @@
 
 **Ibi, viernes, 20:00.** Recoge la cena, consigue las bebidas y monta la quedada en el Derramador. Tienes hasta las siete de la mañana para volver a la sede y cobrar. Si oyes dos chasquidos, enciende la linterna.
 
-**0.11.3** · Unity 6000.7.1f1 · Individual y multijugador · Teclado y ratón · macOS, Windows, Ubuntu x64 y WebGL
+**0.11.4** · Unity 6000.7.1f1 · Individual y multijugador · Teclado y ratón · macOS, Windows, Ubuntu x64 y WebGL
 
 [Jugar en game.trollers.es](https://game.trollers.es/) · [Guía del navegador](docs/WEB.md) · [Descargar el juego](Builds/README.md) · [Controles y misiones](LEEME.md) · [Arquitectura](docs/ARQUITECTURA.md) · [Guía para agentes](AGENTS.md) · [Próximas tareas](docs/CONTINUIDAD.md)
 
 ![La Palla en Unity con el nuevo arbolado, quiosco y pavimento](docs/imagenes/Plaza2.png)
+
+## Novedades de 0.11.4
+
+El reloj y el clima tienen ahora una única fuente de verdad en `EnvironmentManager`. Los presets manuales y el modo automático pasan por el mismo estado, y las salas ya no pueden sobrescribir la fase ambiental con su edad de red. La lluvia, la humedad, el viento, el cielo, la niebla y las farolas permanecen sincronizados durante toda la partida.
 
 ## Novedades de 0.11.3
 

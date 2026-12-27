@@ -81,6 +81,6 @@ else
     -listen 127.0.0.1:4644 -web "$WEB" -sites "$LIVE/Armeros.json" -walls "$LIVE/paredes.bin" >/dev/null
 fi
 sleep 2
-curl -fsS http://127.0.0.1:4644/health | grep -q '"version":"0.11.3"'
+curl -fsS http://127.0.0.1:4644/health | grep -q '"version":"0.11.4"'
 printf '%s\n' "$SHA" > "$LIVE/deployed.commit"
 echo "$(date -Is) desplegado $SHA"

@@ -1,6 +1,12 @@
-# Estado de producción · One More Friday 0.11.3
+# Estado de producción · One More Friday 0.11.4
 
 Juego en desarrollo con modos individuales, competitivos y cooperativos para macOS universal, Windows x64, Windows ARM64, Ubuntu x64 y navegador de escritorio con WebGL 2. Proyecto en Unity 6000.7.1f1 con URP y el nuevo Input System. Las dos escenas comparten la ciudad y permiten recorrerla a pie.
+
+## Cambios de la versión 0.11.4
+
+El reloj ambiental queda centralizado en `EnvironmentManager`. `Friday` consume sus minutos, clima, viento y fases de luz tanto en automático como en los cuatro presets manuales, y deriva la fase visual de lluvia desde ese estado. El fallback heredado solo se usa cuando una escena no tiene un gestor activo. Las salas tampoco vuelven a imponer su edad de red sobre el reloj ambiental. Esto elimina la doble progresión de clima y evita desincronizaciones entre lluvia, humedad, cielo y farolas.
+
+La compilación WebGL y el servidor publican la versión `0.11.4`. El despliegue comprueba la misma versión en `/health` antes de marcar el commit como activo.
 
 ## Cambios de la versión 0.11.3
 

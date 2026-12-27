@@ -35,6 +35,9 @@ type packet struct {
 	Loot                      []Drop      `json:",omitempty"`
 	Error                     string      `json:",omitempty"`
 }
+
+const releaseVersion = "0.11.4"
+
 type peer struct {
 	socket       *websocket.Conn
 	out          chan []byte
@@ -485,7 +488,7 @@ func (h *hub) handler(public string) http.Handler {
 		h.Unlock()
 		w.Header().Set("Content-Type", "application/json")
 		w.Header().Set("Cache-Control", "no-store")
-		json.NewEncoder(w).Encode(map[string]any{"version": "0.11.3", "rooms": seats, "capacity": maxPlayers, "limit": maxRooms})
+		json.NewEncoder(w).Encode(map[string]any{"version": releaseVersion, "rooms": seats, "capacity": maxPlayers, "limit": maxRooms})
 	})
 	downloads := make(chan struct{}, 10)
 	mux.HandleFunc("/", func(w http.ResponseWriter, r *http.Request) {
@@ -554,6 +557,6 @@ func main() {
 	h := &hub{scene: scene, peers: map[*peer]bool{}}
 	go h.run()
 	srv := http.Server{Addr: *addr, Handler: h.handler(*root), ReadHeaderTimeout: 4 * time.Second, IdleTimeout: 30 * time.Second, WriteTimeout: 240 * time.Second, MaxHeaderBytes: 8192}
-	log.Printf("Trollers Town 0.11.3 · %s · %d ubicaciones · máximo %d salas de %d", *addr, len(scene.Spots), maxRooms, maxPlayers)
+	log.Printf("Trollers Town %s · %s · %d ubicaciones · máximo %d salas de %d", releaseVersion, *addr, len(scene.Spots), maxRooms, maxPlayers)
 	log.Fatal(srv.ListenAndServe())
 }

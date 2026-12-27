@@ -160,13 +160,20 @@ namespace TT
                 if(Down(Key.Y)||(Application.platform!=RuntimePlatform.WebGLPlayer&&Down(Key.F5))){NextWeather();Say("Clima · "+WeatherName);}
                 if(Down(Key.U)||(Application.platform!=RuntimePlatform.WebGLPlayer&&Down(Key.F6))){NextLight();Say("Luz · "+LightName);}
             }
-            if(environment!=null && weatherChoice==0)
+            // Cuando el manager central está activo es la única fuente de
+            // tiempo y clima. Los controles manuales solo cambian el preset
+            // solicitado en EnvironmentManager, nunca vuelven a activar el
+            // reloj heredado de Friday.
+            if(environment!=null && environment.IsActive)
             {
                 // Friday aplica estos valores al cielo, la niebla, las
                 // farolas y la cortina de lluvia. El estado lo decide el
                 // EnvironmentManager, evitando dos relojes de clima.
-                weatherTime+=dt;
-                rainTravel+=dt*(.72f+environment.WindStrength*1.9f);
+                // Estos valores se derivan de la fuente central en cada paso.
+                // Así los shaders conservan una fase estable sin que Friday
+                // mantenga un reloj paralelo que pueda desincronizarse.
+                weatherTime=environment.GameMinutes;
+                rainTravel=environment.GameMinutes*(1.07f+rain*2.7f)+environment.WindAngle*8f;
                 minutes=environment.GameMinutes;
                 coverage=environment.CloudCoverage;
                 rain=environment.RainIntensity;
