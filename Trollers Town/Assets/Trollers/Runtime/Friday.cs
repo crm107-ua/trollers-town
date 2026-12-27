@@ -285,6 +285,7 @@ namespace TT
         void OnDestroy()
         {
             models?.Dispose();
+            if(weaponWheelDisc)Destroy(weaponWheelDisc);
             if(canBounce)Destroy(canBounce);
             if (drunkMaterial) Destroy(drunkMaterial);
             UnityEngine.Rendering.RenderPipelineManager.beginCameraRendering-=PrepararCamara;
@@ -355,6 +356,7 @@ namespace TT
         }
         void SetMode(ScreenMode next)
         {
+            if(next!=ScreenMode.Play)weaponWheelOpen=false;
             charge=0;
             EndPortion();
             if(Relief.Active)StopRelief();

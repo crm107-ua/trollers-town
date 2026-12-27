@@ -373,9 +373,42 @@ func TestHordeStyles(t *testing.T) {
 		if z.Style < 0 || z.Style > 5 || z.Speed < 2.45 || z.Speed > 3.411 || z.HP != 54 {
 			t.Fatal("estilo o dificultad", z)
 		}
+		for _, player := range r.players {
+			if player.HP > 0 && distance(z.position(), player.position()) < 8 {
+				t.Fatal("aparición demasiado cercana", z.position(), player.position())
+			}
+		}
+		progress := z.snapshot(4.2).Spawn
+		if progress <= 0 || progress >= 1 {
+			t.Fatal("animación de entrada sin progreso", progress)
+		}
 		mask |= 1 << z.Style
 	}
 	if mask != 63 {
 		t.Fatal("faltan estilos", mask)
+	}
+}
+
+func TestHordeSpawnPresentation(t *testing.T) {
+	r := coop(world(t), 1)
+	p := r.players[1]
+	r.Wave = 1
+	r.waiting = 1
+	r.spawnEnemy(10)
+	if len(r.zombies) != 1 {
+		t.Fatal("sin enemigo")
+	}
+	z := r.zombies[0]
+	if d := distance(z.position(), p.position()); d < 8 {
+		t.Fatalf("aparición demasiado cercana: %.2f m", d)
+	}
+	if z.Entry < 0 || z.Entry > 2 {
+		t.Fatal("entrada inválida", z.Entry)
+	}
+	if got := z.snapshot(10).Spawn; got != 0 {
+		t.Fatal("la entrada no empieza en cero", got)
+	}
+	if got := z.snapshot(11).Spawn; got != 1 {
+		t.Fatal("la entrada no termina", got)
 	}
 }

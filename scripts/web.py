@@ -20,6 +20,7 @@ SUMS = PACK.with_name("SHA256SUMS")
 TEMPLATE = ROOT / "scripts/web/index.html"
 FILES = {
     "index.html": "text/html; charset=utf-8",
+    "favicon.svg": "image/svg+xml",
     "Build/Web.loader.js": "application/javascript",
     "Build/Web.framework.js.gz": "application/javascript",
     # Safari rejects Unity's precompressed data when it is labelled as
@@ -52,7 +53,11 @@ def sha(file):
 
 
 def prepare():
-    for name in set(FILES) - {"index.html"}:
+    favicon = ROOT / "scripts/web/favicon.svg"
+    if not favicon.is_file():
+        raise ValueError(f"Falta el favicon web {favicon}")
+    shutil.copyfile(favicon, OUT / "favicon.svg")
+    for name in set(FILES) - {"index.html", "favicon.svg"}:
         path = OUT / name
         with path.open("rb") as f:
             if name.endswith(".gz") and f.read(2) != b"\x1f\x8b":

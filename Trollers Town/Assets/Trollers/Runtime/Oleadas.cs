@@ -11,7 +11,8 @@ namespace TT
         [Serializable] sealed class ZombieState
         {
             public int Id,HP,MaxHP,Style,Attack;
-            public float X,Y,Z,Yaw,Speed,Stun;
+            public float X,Y,Z,Yaw,Speed,Stun,Spawn;
+            public int Entry;
             public Vector3 Pos=>new Vector3(X,Y,Z);
         }
 #pragma warning restore 0649
@@ -19,7 +20,8 @@ namespace TT
         {
             public Infectado body;
             public ZombieState last;
-            public float swing,fall,nextCry,flinch;
+            public float swing,fall,nextCry,flinch,spawn;
+            public int entry;
             public bool falling,seen;
         }
         readonly Dictionary<int,InfectedView> swarm=new Dictionary<int,InfectedView>();
@@ -59,7 +61,7 @@ namespace TT
                 if(!swarm.TryGetValue(a.Id,out var z)){
                     var b=new Infectado(run,a.Style);
                     b.root.SetPositionAndRotation(a.Pos,Quaternion.Euler(0,a.Yaw,0));
-                    z=new InfectedView{body=b,nextCry=Time.unscaledTime+Repeat(.513f*a.Id,2.7f)};
+                    z=new InfectedView{body=b,entry=Clamp(a.Entry,0,2),spawn=Clamp01(a.Spawn),nextCry=Time.unscaledTime+Repeat(.513f*a.Id,2.7f)};
                     swarm.Add(a.Id,z);
                 }
                 if(z.last!=null&&a.Attack>z.last.Attack){
@@ -87,9 +89,25 @@ namespace TT
                 var t=z.body.root;
                 float sq=(a.Pos-player.position).sqrMagnitude;
                 float amount=1-Exp(-17*dt);
-                t.SetPositionAndRotation(Vector3.Lerp(t.position,a.Pos,amount),Quaternion.Slerp(t.rotation,Quaternion.Euler(0,a.Yaw,0),amount));
+                t.rotation=Quaternion.Slerp(t.rotation,Quaternion.Euler(0,a.Yaw,0),amount);
+                z.spawn=Max(z.spawn,SmoothStep(0,1,Clamp01(a.Spawn)));
+                var entryOffset=Vector3.zero;
+                if(z.spawn<.999f){
+                    // La entrada se presenta como suelo, puerta o ventana,
+                    // manteniendo el ancla de calle sin atravesar colisiones.
+                    float reveal=SmoothStep(0,1,z.spawn);
+                    entryOffset=z.entry==1
+                        ? t.right*Lerp(1.15f,0,reveal)
+                        : z.entry==2
+                            ? Vector3.up*Lerp(-1.35f,0,reveal)
+                            : Vector3.up*Lerp(-.82f,0,reveal);
+                    t.localScale=Vector3.one*Lerp(.54f,1,reveal);
+                }else if(!z.falling)t.localScale=Vector3.one;
+                t.position=Vector3.Lerp(t.position,a.Pos+entryOffset,amount);
                 if(z.falling){
                     z.fall+=dt*1.41f;
+                    float vanish=SmoothStep(.25f,1,Clamp01(z.fall/3.1f));
+                    t.localScale=Vector3.one*Lerp(1,.05f,vanish);
                     if(z.fall>3.1f){
                         vanished.Add(pair.Key);Destroy(t.gameObject);continue;
                     }
@@ -108,7 +126,7 @@ namespace TT
         }
         float HordeRange(Ray ray,float range)
         {
-            foreach(var z in swarm.Values)if(!z.falling){
+            foreach(var z in swarm.Values)if(!z.falling&&z.last!=null&&z.last.Spawn>.999f){
                 var delta=z.body.root.position-ray.origin;
                 float t=Vector3.Dot(delta+Vector3.up,ray.direction);
                 if(t<=0||t>=range)continue;

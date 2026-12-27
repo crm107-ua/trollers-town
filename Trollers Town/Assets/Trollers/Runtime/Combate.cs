@@ -115,9 +115,10 @@ namespace TT
             e.recoil=Max(0,e.recoil-dt*7); e.delay-=dt;e.marker-=dt;
             if(!e.Done){
                 Requisition(e);
+                WeaponWheelInput(e,dt);
                 if(e.reload<=0){
                     int next=Down(Key.Digit1)?0:Down(Key.Digit2)?1:Down(Key.Digit3)?2:Down(Key.Digit4)?3:Down(Key.Digit5)?4:-1;
-                    if(Down(Key.G)||mouse!=null&&Abs(mouse.scroll.ReadValue().y)>.01f){
+                    if(Down(Key.G)){
                         int d=mouse!=null&&mouse.scroll.ReadValue().y<0?4:1;
                         next=e.gun;
                         for(int j=0;j<5;j++){next=(next+d)%5;if((e.bag&(1<<next))!=0)break;}
@@ -223,7 +224,7 @@ namespace TT
             if(p.Zombies==null&&p.Break<=0)return;
             foreach(var pair in swarm){
                 var z=pair.Value;
-                if(z.falling||z.last==null)continue;
+                if(z.falling||z.last==null||z.last.Spawn<.999f)continue;
                 ZombieState current=null;
                 if(p.Zombies!=null)foreach(var a in p.Zombies)if(a.Id==pair.Key){current=a;break;}
                 if(current!=null&&current.HP>=z.last.HP)continue;
@@ -414,6 +415,7 @@ namespace TT
         void CombatHUD()
         {
             var e=encounter;
+            DrawWeaponWheel();
             if(flash&&invTimer>0)Box(0,0,1280,720,Alpha(Red,.26f*invTimer));
             Box(38,34,274,74,Alpha(Ink,.83f));
             Text(55,43,235,26,e.online?"SALA 0"+roomNumber+"    /    "+e.hits+" BAJAS":"LA PALLA     /     "+e.hits+" DE 3",17,Ivory);

@@ -29,6 +29,7 @@ namespace TT
         void ClearField()
         {
             drops.Clear();cases.Clear();nearby=null;scan=0;
+            weaponWheelOpen=false;weaponWheelSlot=-1;weaponWheelLife=0;
             opponents.Clear();myState=null;roomNumber=0;coOp=exhausted=false;ResetHorde();
         }
         void Scatter()
@@ -137,7 +138,7 @@ namespace TT
                         }
                         else if(coOp)radar.Mark(o.state.Position,6);
                     }
-                    if(coOp)foreach(var z in swarm.Values)if(!z.falling)radar.Mark(z.body.root.position,2);
+                    if(coOp)foreach(var z in swarm.Values)if(!z.falling&&z.last!=null&&z.last.Spawn>.999f)radar.Mark(z.body.root.position,2);
                 }else foreach(var a in encounter.group)if(a.hp>0)radar.Mark(a.model.root.position,2);
             }
             radar.Tick(dt);

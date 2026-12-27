@@ -36,7 +36,7 @@ type packet struct {
 	Error                     string      `json:",omitempty"`
 }
 
-const releaseVersion = "0.11.4"
+const releaseVersion = "0.11.5"
 
 type peer struct {
 	socket       *websocket.Conn
@@ -298,7 +298,7 @@ func (h *hub) snapshot(r *Room, t float64) packet {
 	if !r.Over && len(r.zombies) > 0 {
 		s.Zombies = make([]ZombieState, len(r.zombies))
 		for j := range r.zombies {
-			s.Zombies[j] = r.zombies[j].snapshot()
+			s.Zombies[j] = r.zombies[j].snapshot(t)
 		}
 	}
 	return s
@@ -473,6 +473,7 @@ func (p *peer) write() {
 
 var mimeOf = map[string]string{
 	"/": "text/html; charset=utf-8", "/index.html": "text/html; charset=utf-8",
+	"/favicon.svg":       "image/svg+xml",
 	"/Build/Web.data.gz": "application/gzip", "/Build/Web.loader.js": "application/javascript",
 	"/Build/Web.framework.js.gz": "application/javascript", "/Build/Web.wasm.gz": "application/wasm",
 	"/CREDITOS.txt": "text/plain; charset=utf-8", "/Apache-2.0.txt": "text/plain; charset=utf-8",

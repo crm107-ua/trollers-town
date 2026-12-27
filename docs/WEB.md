@@ -115,7 +115,7 @@ La carga HTML muestra el paisaje, el nombre del juego y el progreso. La marca ap
 
 Al publicar una nueva compilación incrementa `revision` en la plantilla. Los cuatro recursos de Unity reciben la misma versión en su URL. Si una descarga falla, el cargador reintenta una sola vez sin reutilizar las URL anteriores. Conserva los parámetros de invitación. La página puede distinguir fallos de memoria, pérdida del contexto gráfico y problemas de conexión. En redes con verificación de Cloudflare el acceso directo desde un cliente sin navegador puede recibir 403 aunque la página web funcione.
 
-## Qué comprobar en la versión 0.11.4
+## Qué comprobar en la versión 0.11.5
 
 Sigue la [ruta de 42 paradas](IBI-INSPECCION.md). Para contar dibujos WebGL, añade `?perfil=1` al abrir el juego y mira los mensajes de consola con el prefijo `[TT] WebGL`. El contador local registra las llamadas de dibujo de WebGL2 durante cuatro segundos. Se desactiva al quitar el parámetro. Compara los mismos encuadres con idéntico tamaño de ventana. Una ejecución en segundo plano no sirve para medir la fluidez.
 

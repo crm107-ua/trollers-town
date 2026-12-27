@@ -1,6 +1,6 @@
 # The Trollers · One More Friday
 
-**Versión 0.11.4** · Un jugador y salas en línea · Teclado y ratón · Unity 6000.7.1f1
+**Versión 0.11.5** · Un jugador y salas en línea · Teclado y ratón · Unity 6000.7.1f1
 
 Es viernes en Ibi. Son las 20:00. Tienes que recoger la cena, comprar bebidas y montar una quedada junto al estanque. **Vuelve a la sede y confirma el cobro antes de las 07:00** para conservar los puntos de la noche.
 

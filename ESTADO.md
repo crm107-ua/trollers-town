@@ -1,6 +1,12 @@
-# Estado de producción · One More Friday 0.11.4
+# Estado de producción · One More Friday 0.11.5
 
 Juego en desarrollo con modos individuales, competitivos y cooperativos para macOS universal, Windows x64, Windows ARM64, Ubuntu x64 y navegador de escritorio con WebGL 2. Proyecto en Unity 6000.7.1f1 con URP y el nuevo Input System. Las dos escenas comparten la ciudad y permiten recorrerla a pie.
+
+## Cambios de la versión 0.11.5
+
+WebGL publica un favicon SVG de calavera con la misma identidad cobre y azul noche del menú. El selector radial de inventario se abre con la rueda del ratón y reúne armas, botiquines y consumibles en una única interacción.
+
+En Zombis, el servidor filtra los puntos de aparición a un mínimo de ocho metros de cualquier jugador y evita la acumulación entre infectados. Cada aparición comunica su progreso y su contexto, con una animación de suelo, puerta o ventana en el cliente. La persecución empieza al completar la entrada. Los infectados derrotados se ocultan y reducen su escala de forma progresiva antes de retirarse.
 
 ## Cambios de la versión 0.11.4
 

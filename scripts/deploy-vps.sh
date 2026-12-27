@@ -66,7 +66,7 @@ unzip -tq "$TMP/web.zip"
 install -m755 "$TMP/trollers-server" "$LIVE/trollers-server"
 install -m640 "$TMP/Armeros.json" "$LIVE/Armeros.json"
 install -m640 "$TMP/paredes.bin" "$LIVE/paredes.bin"
-for file in index.html CREDITOS.txt Apache-2.0.txt Anton-OFL.txt Callejero-Ibi.geojson LEEME.md Senales.json; do
+for file in index.html favicon.svg CREDITOS.txt Apache-2.0.txt Anton-OFL.txt Callejero-Ibi.geojson LEEME.md Senales.json; do
   install -m644 "$TMP/web/$file" "$WEB/$file"
 done
 for file in Web.data.gz Web.framework.js.gz Web.loader.js Web.wasm.gz; do
@@ -81,6 +81,6 @@ else
     -listen 127.0.0.1:4644 -web "$WEB" -sites "$LIVE/Armeros.json" -walls "$LIVE/paredes.bin" >/dev/null
 fi
 sleep 2
-curl -fsS http://127.0.0.1:4644/health | grep -q '"version":"0.11.4"'
+curl -fsS http://127.0.0.1:4644/health | grep -q '"version":"0.11.5"'
 printf '%s\n' "$SHA" > "$LIVE/deployed.commit"
 echo "$(date -Is) desplegado $SHA"

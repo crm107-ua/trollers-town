@@ -7,16 +7,20 @@ import "math"
 type ZombieState struct {
 	Id, HP, MaxHP, Style, Attack int
 	X, Y, Z, Yaw, Speed, Stun    float64
+	// Spawn es la progresión de entrada de la criatura. Entry selecciona una
+	// animación contextual en el cliente: suelo, puerta o ventana.
+	Spawn float64
+	Entry int
 }
 type zombie struct {
 	ZombieState
-	nextAttack, stunnedUntil, nextPlan, stalled float64
-	goal                                        Point
-	target                                      int
+	nextAttack, stunnedUntil, nextPlan, stalled, spawnAt float64
+	goal                                                 Point
+	target                                               int
 }
 
 func (z *zombie) position() Point { return Point{z.X, z.Y, z.Z} }
-func (z *zombie) snapshot() ZombieState {
+func (z *zombie) snapshot(now float64) ZombieState {
 	// Keep full precision in the simulation. Centimetres suffice on the wire.
 	v := z.ZombieState
 	v.X = math.Round(v.X*100) / 100
@@ -25,6 +29,7 @@ func (z *zombie) snapshot() ZombieState {
 	v.Yaw = math.Round(v.Yaw*10) / 10
 	v.Speed = math.Round(v.Speed*100) / 100
 	v.Stun = math.Round(v.Stun*100) / 100
+	v.Spawn = math.Min(1, math.Max(0, (now-z.spawnAt)/.85))
 	return v
 }
 
@@ -233,9 +238,11 @@ func (r *Room) spawnEnemy(now float64) {
 		r.serial++
 		speed := min(level.maxSpeed, level.pace*(2.45+.32*float64(r.rng.Intn(4))+.135*float64(r.Wave-1)))
 		yaw := math.Atan2(p.X-v.X, p.Z-v.Z) * 180 / math.Pi
+		entry := r.scene.entryKind(v)
 		r.zombies = append(r.zombies, zombie{
-			ZombieState: ZombieState{Id: r.serial, HP: hp, MaxHP: hp, Style: style, X: v.X, Y: v.Y, Z: v.Z, Yaw: yaw, Speed: speed},
+			ZombieState: ZombieState{Id: r.serial, HP: hp, MaxHP: hp, Style: style, X: v.X, Y: v.Y, Z: v.Z, Yaw: yaw, Speed: speed, Entry: entry},
 			nextAttack:  now + 1,
+			spawnAt:     now,
 		})
 		r.waiting--
 		return

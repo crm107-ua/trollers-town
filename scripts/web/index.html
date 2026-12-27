@@ -6,7 +6,8 @@
   <meta name="theme-color" content="#080e13">
   <meta name="color-scheme" content="dark">
   <title>Trollers Town · One More Friday</title>
-  <link rel="icon" href="data:,">
+  <link rel="icon" type="image/svg+xml" href="favicon.svg?v=0115-01">
+  <link rel="alternate icon" href="favicon.svg?v=0115-01">
   <style>
     *{box-sizing:border-box}
     :root{--ink:#080e13;--ivory:#fff8e9;--copper:#f3cc8f;--bar:48px;color:var(--ivory);background:var(--ink);font:15px/1.45 system-ui,sans-serif}
@@ -185,7 +186,7 @@
       const canvas = $("unity-canvas"), stage = $("stage"), expand = $("expand");
       $("year").textContent = String(new Date().getFullYear());
       let player, failed = false, previous = -1;
-      const revision = "0114-01";
+      const revision = "0115-01";
       const source = new URL(location.href);
       // Muestra local y opcional. No se envían datos al servidor.
       if (source.searchParams.get("perfil") === "1" && window.WebGL2RenderingContext) {
@@ -395,7 +396,7 @@
         streamingAssetsUrl: "StreamingAssets",
         companyName: "Trollers",
         productName: "Trollers Town",
-        productVersion: "0.11.4",
+        productVersion: "0.11.5",
         autoSyncPersistentDataPath: true,
         matchWebGLToCanvasSize: false,
         devicePixelRatio: Math.min(1.5, window.devicePixelRatio || 1),

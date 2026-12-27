@@ -57,13 +57,15 @@ func (s *Scene) ground(v, anchor Point, sites []int) float64 {
 func (r *Room) entryPoint(p *Player) (Point, bool) {
 	origin := p.position()
 	sites := r.scene.around(origin, 46)
-	// Prefer a verified site in sight of a player, away from players and
-	// previous arrivals. No static wall may cut across the first approach.
+	// Prefer a verified site with enough approach distance. Spawning on top of
+	// the team is disorienting and makes the first bite unavoidable. The route
+	// remains visible from the street so the navigation mesh can converge
+	// without ever placing a body inside a wall.
 	score := -1e9
 	var best Point
 	consider := func(v Point, penalty float64) {
 		dist := distance(origin, v)
-		if !inTown(v, 1) || dist < 3.2 || dist > 33 {
+		if !inTown(v, 1) || dist < 8 || dist > 46 {
 			return
 		}
 		nearest := dist
@@ -72,15 +74,17 @@ func (r *Room) entryPoint(p *Player) (Point, bool) {
 				nearest = min(nearest, distance(q.position(), v))
 			}
 		}
-		if nearest < 3.2 {
+		// Keep every arrival outside the immediate combat bubble, including
+		// players other than the one selected for this spawn.
+		if nearest < 8 {
 			return
 		}
 		for i := range r.zombies {
-			if distance(v, r.zombies[i].position()) < 1.6 {
+			if distance(v, r.zombies[i].position()) < 3.2 {
 				return
 			}
 		}
-		value := r.rng.Float64()*7 - math.Abs(13-dist) - 3*max(0, 8-nearest) - penalty
+		value := r.rng.Float64()*7 - math.Abs(18-dist) - 3*max(0, 12-nearest) - penalty
 		if value > score && r.scene.clear(v, origin) {
 			best, score = v, value
 		}
@@ -91,7 +95,7 @@ func (r *Room) entryPoint(p *Player) (Point, bool) {
 	if score < -2 {
 		angle := r.rng.Float64() * 2 * math.Pi
 		for i := 0; i < 32; i++ {
-			radius := max(4, 17-4*float64(i/8)) + r.rng.Float64()
+			radius := max(8, 24-4*float64(i/8)) + r.rng.Float64()
 			angle += 2.39996323
 			v := Point{origin.X + math.Cos(angle)*radius, origin.Y, origin.Z + math.Sin(angle)*radius}
 			v.Y = r.scene.ground(v, origin, sites)
@@ -101,7 +105,45 @@ func (r *Room) entryPoint(p *Player) (Point, bool) {
 	return best, score > -1e9
 }
 
+// entryKind gives the presentation layer a stable source of context. The
+// server only has the surveyed collision segments, so the closest tall wall
+// is treated as a window or doorway facade while open road sites use a floor
+// emergence. This never changes collision or navigation decisions.
+func (s *Scene) entryKind(v Point) int {
+	best := 2.8
+	kind := 0
+	for x := cell(v.X - 3); x <= cell(v.X+3); x++ {
+		for z := cell(v.Z - 3); z <= cell(v.Z+3); z++ {
+			for _, w := range s.walls[[2]int{x, z}] {
+				ux, uz := w.EndX-w.X, w.EndZ-w.Z
+				length := math.Hypot(ux, uz)
+				if length < .01 {
+					continue
+				}
+				t := ((v.X-w.X)*ux + (v.Z-w.Z)*uz) / (length * length)
+				t = max(0, min(1, t))
+				d := math.Hypot(v.X-(w.X+ux*t), v.Z-(w.Z+uz*t))
+				if d >= best {
+					continue
+				}
+				best = d
+				if w.High-w.Low > 2.2 {
+					kind = 2 // ventana alta o hueco de galería
+				} else {
+					kind = 1 // puerta o persiana a pie de calle
+				}
+			}
+		}
+	}
+	return kind
+}
+
 func (r *Room) pursue(z *zombie, now, dt float64, search *bool) bool {
+	// Give the entry animation time to finish before the creature starts
+	// navigating. It emerges from the selected floor, door or window anchor.
+	if now-z.spawnAt < .85 {
+		return true
+	}
 	from := z.position()
 	var victim *Player
 	nearest := math.Inf(1)
