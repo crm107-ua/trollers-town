@@ -71,7 +71,7 @@ Abre `"Trollers Town"` en Unity, elige **Trollers → Abrir el viernes** y pulsa
 | --- | --- |
 | Comprobar las calles en Play | El informe muestra tramos, apoyos y servicios, sin excepciones por obstáculos, falta de suelo o accesos bloqueados. |
 | Recorrido completo en Play | Se verifican las calles, la carga con los tres personajes iniciales, el Suplente, el Pato y el reinicio. El resumen termina con «A08, A09, A10, A15 correctas. Sin cambios en el perfil.». |
-| A19 · Cambio de gabinete en Play | El mensaje «OK A19» confirma 18 avatares, sus dobles, 108 poses y la continuidad de la partida durante los cambios. |
+| A19 · Cambio de gabinete en Play | El mensaje «OK A19» confirma 18 avatares, sus dobles, 108 poses, locomoción en plano y la continuidad de la partida durante los cambios. En el índice 5 se comprueban la inclinación de la pelvis, el desplazamiento hacia ambos apoyos, el retardo del giro del pecho y su flexión. En recta se limita el ladeo de cabeza y se exige que conserve movimiento vertical con menor recorrido que los hombros. |
 
 Detén **Play** al terminar. Para inspeccionar el itinerario sin encargos abre **Trollers → Abrir paseo por Ibi** y vuelve a pulsar **Play**.
 

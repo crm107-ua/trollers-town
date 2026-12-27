@@ -47,6 +47,7 @@ El ajuste parte de una vista principal por personaje. La resolución original, l
 [Stride](../Trollers%20Town/Assets/Trollers/Runtime/Stride.cs) suaviza la velocidad mundial antes de mover el `CharacterController`. Distingue aceleración, frenada, inversión, carga y control en el aire. Tras un teletransporte, `Warp` reinicia ese impulso. [Figure.Animate](../Trollers%20Town/Assets/Trollers/Runtime/Figure.cs) recibe la velocidad efectiva en ejes locales, el estado de salto, la carga, el asiento y la inclinación de cámara.
 
 - El esqueleto corporal conserva 15 articulaciones. Los pies usan cinemática inversa de dos segmentos, apoyo en el terreno de la capa 8 y rotación de talón y punta. La pelvis ajusta la altura y el peso lateral. Los hombros compensan el giro.
+- La tela reparte el giro entre pelvis y pecho hasta las costillas bajas. En los trajes, la transición termina en la base de las solapas. El pecho se flexiona al cargar la pierna. La cervical amortigua hasta 9 mm del rebote local y orienta la mirada respecto al personaje para que el giro de los hombros no ladee la cabeza.
 - La mano sigue el punto de carga en coordenadas mundiales. Las deformaciones de agarre, mochila y respiración se aplican antes del movimiento de los huesos. El pelo largo tiene su propio movimiento secundario.
 - El probador aísla los modelos en la capa 10 y usa tiempo sin escala. `SwitchActor` cambia la figura, la habilidad y el aspecto del doble. Debe conservar la misma noche, posición, reloj, cámara, mochila y carga.
 
@@ -57,6 +58,20 @@ El ajuste parte de una vista principal por personaje. La resolución original, l
 `Friday.StartRun` crea el vecindario bajo la raíz de la partida. `Pedestrians.Tick` selecciona tramos cercanos de `AtlasRoads`, el callejero de `BakedTown` y cruces de las plazas. Antes de avanzar comprueba suelo, pendiente y obstáculos. Los peatones ajustan el rumbo, se miran, ceden espacio, hacen pausas y reaccionan a `Friday.Noise` mediante `Alert`. No tienen colisionadores propios. En espacios estrechos pueden solaparse o dar media vuelta.
 
 El límite es de 12 peatones en escritorio y 7 al compilar con `UNITY_WEBGL`. Las figuras se reutilizan y las poses lejanas se actualizan con menor frecuencia. Es una simulación local. Al volver a un barrio puede cambiar la población. El límite web es una decisión de presupuesto y queda por medir el rendimiento en cada navegador de destino.
+
+## Malla corporal y flexión
+
+En `FigureRig`, el torso usa 31 anillos de 40 lados, el cuello 32 lados y cada palma 12. Las puntadas de los tirantes son superficies de dos triángulos. La palma y el antebrazo comparten la misma transición de pesos en la muñeca. Si cambian las longitudes de `Figure`, revisa también los centros de mezcla en reposo de rodilla (0,495 m), codo (1,098 m) y muñeca (0,831 m).
+
+En Unity 6000.7.1f1 para Windows, al recorrer los 18 índices con `new Figure(parent, i)`, la suma de las mallas corporales pasó de 224.114 a 157.550 vértices y de 365.754 a 241.194 triángulos respecto a d27fd03. Lee `vertexCount` y `GetIndexCount(0) / 3` del `sharedMesh` del renderizador de la raíz. El recuento incluye la mochila y excluye la cabeza, el pelo y los accesorios de otros renderizadores.
+
+A19 comprueba por cuerpo un máximo de 9.600 vértices y 15.000 triángulos, una submalla y hasta dos pesos normalizados por vértice. Al comparar siluetas, revisa también las muñecas con carga y la cara interna de las rodillas al sentarse.
+
+## Cómo revisar la marcha
+
+En el probador, **Caminar** muestra una marcha a 1,5 m/s. En partida, sin Shift, el personaje recorre 4,1 m/s y trota. Para comparar cambios de animación conserva la velocidad en ambas tomas. Observa de perfil si la pierna se estira al pasar el peso sobre el pie, si el talón de atrás se levanta antes de despegar y si la pelvis vuelve a bajar al recibir el siguiente paso.
+
+La revisión se apoya en la [comparación de locomoción procedural con captura de movimiento](https://locomotion.pablopx.com/docs/naturalness.html) para separar la postura por fases y en el [análisis de Little Polygon](https://blog.littlepolygon.com/posts/loco2/) para el recorrido del pie al aterrizar. No se han importado clips ni datos de captura.
 
 ## Cambios y validación
 

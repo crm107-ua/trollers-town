@@ -53,6 +53,14 @@ namespace TT
             var skin=model.root.GetComponent<SkinnedMeshRenderer>();
             var bones=skin.bones;
             Check(bones.Length==15 && skin.sharedMesh.bindposes.Length==15,"esqueleto común",who);
+            var mesh=skin.sharedMesh;
+            Check(skin.quality==SkinQuality.Bone2 && mesh.subMeshCount==1,"coste del cuerpo",who);
+            Check(mesh.vertexCount<=9600 && mesh.GetIndexCount(0)<=45000,"presupuesto de malla corporal",who);
+            var weights=mesh.boneWeights;
+            Check(weights.Length==mesh.vertexCount,"pesos incompletos",who);
+            foreach(var w in weights)
+                Check(w.weight0>=w.weight1 && w.weight1>=0 && w.weight2==0 && w.weight3==0 &&
+                      Mathf.Abs(w.weight0+w.weight1-1)<.0001f,"pesos de articulación",who);
             var root=model.root;
             Vector3 Joint(int i)=>root.InverseTransformPoint(bones[i].position);
             float HeadY()=>root.InverseTransformPoint(model.head.position).y;
@@ -116,6 +124,110 @@ namespace TT
             Check(a.z>relaxedL.z+.14f && b.z>relaxedR.z+.14f && a.x<centre.x && b.x>centre.x &&
                   Vector3.Distance(a,centre)<.43f && Vector3.Distance(b,centre)<.43f,"agarre con ambas manos",who);
             Observe("portavasos");
+        }
+
+        // Mover una figura aislada para activar los anclajes sin desplazar
+        // al jugador. La capa del probador proporciona un suelo plano.
+        static void Locomotion()
+        {
+            const int who=5;
+            var model=new Figure(null,who);
+            var root=model.root;
+            try
+            {
+                root.gameObject.layer=10;
+                var b=root.GetComponent<SkinnedMeshRenderer>().bones;
+                foreach(int hz in new[]{30,60,120})
+                {
+                    float dt=1f/hz;
+                    var stride=new Stride();
+                    foreach(float speed in new[]{1.5f,2.44f,Stride.WalkSpeed,5.8f,Stride.RunSpeed,0f})
+                    {
+                        int contacts=0;
+                        int supports=0;
+                        float bendSum=0;
+                        float forward=0,back=0;
+                        float hipSway=0,chestSway=0,hipRoll=0;
+                        int loaded=0;
+                        float lag=0;
+                        float minHead=3,maxHead=0,minChest=3,maxChest=0;
+                        float minFlex=90,maxFlex=-90;
+                        for(int j=0;j<2*hz;j++)
+                        {
+                            var velocity=stride.Step(Vector3.forward*speed,dt,true,false);
+                            var previous=b[11].position;
+                            float hip=b[1].position.y;
+                            float hipYaw=Mathf.DeltaAngle(0,b[1].localEulerAngles.y);
+                            float chestYaw=Mathf.DeltaAngle(0,b[0].localEulerAngles.y);
+                            root.position+=velocity*dt;
+                            model.Animate(dt,velocity.magnitude,false,false,velocity);
+                            float rise=Mathf.Abs(b[1].position.y-hip)*hz;
+                            Check(rise<3 && b[1].position.y>.78f,"salto de pelvis al cambiar de ritmo",who);
+                            if(j<hz || speed==0)continue;
+                            Check(rise<(speed<3?.8f:1.8f),"tirón vertical en apoyo",who);
+                            var chest=(b[6].position+b[12].position)*.5f;
+                            float headY=model.head.position.y;
+                            minHead=Mathf.Min(minHead,headY);
+                            maxHead=Mathf.Max(maxHead,headY);
+                            minChest=Mathf.Min(minChest,chest.y);
+                            maxChest=Mathf.Max(maxChest,chest.y);
+                            float flex=Mathf.DeltaAngle(0,b[0].localEulerAngles.x);
+                            minFlex=Mathf.Min(minFlex,flex);
+                            maxFlex=Mathf.Max(maxFlex,flex);
+                            Check(Mathf.Abs(model.head.right.y)<.012f,"ladeo de cabeza en recta",who);
+                            // Área orientada del ciclo de giro. Es cero si el
+                            // pecho invierte el giro a la vez que la pelvis.
+                            lag+=chestYaw*Mathf.DeltaAngle(hipYaw,b[1].localEulerAngles.y)
+                                -hipYaw*Mathf.DeltaAngle(chestYaw,b[0].localEulerAngles.y);
+                            if(speed==1.5f){
+                                for(int i=0;i<2;i++){
+                                    var ankle=b[5+6*i].position;
+                                    if(ankle.y>.087f || Mathf.Abs(ankle.z-root.position.z)>.05f)continue;
+                                    float side=i==0?-1:1;
+                                    Check(side*b[1].localPosition.x>.03f && side*(chest.x-root.position.x)>.012f,
+                                        "peso fuera del lado de apoyo",who);
+                                    loaded|=1<<i;
+                                }
+                            }
+                            hipSway=Mathf.Max(hipSway,Mathf.Abs(b[1].position.x-root.position.x));
+                            chestSway=Mathf.Max(chestSway,Mathf.Abs(chest.x-root.position.x));
+                            hipRoll=Mathf.Max(hipRoll,Mathf.Abs(Mathf.DeltaAngle(0,b[1].localEulerAngles.z)));
+                            float swing=b[14].position.z-b[8].position.z;
+                            forward=Mathf.Max(forward,swing);
+                            back=Mathf.Min(back,swing);
+                            var foot=b[11].position;
+                            // Un ciclo suave también puede mantener las rodillas
+                            // encogidas. Medir cuando el peso pasa sobre el pie.
+                            if(foot.y<.087f && Mathf.Abs(foot.z-b[9].position.z)<.06f){
+                                bendSum+=Vector3.Angle(b[10].position-b[9].position,foot-b[10].position);
+                                supports++;
+                            }
+                            if(previous.y<.087f && foot.y<.087f){
+                                contacts++;
+                                Check(Mathf.Abs(foot.z-previous.z)<.004f,"deslizamiento en apoyo plano",who);
+                            }
+                        }
+                        if(speed==0)
+                            Check(b[5].position.y<.09f && b[11].position.y<.09f,"pies al detenerse",who);
+                        else {
+                            if(speed==1.5f)Check(loaded==3,"falta transferencia bilateral",who);
+                            Check(lag>35,"giro de hombros sin retardo",who);
+                            Check(maxFlex-minFlex>.45f,"tronco rígido durante la pisada",who);
+                            Check(maxHead-minHead>.005f && maxHead-minHead<maxChest-minChest,
+                                "cabeza fija o sin amortiguación",who);
+                            Check(forward>.18f && back<-.18f,"balanceo alterno de brazos",who);
+                            Check(hipRoll>2.7f && hipRoll<5.5f && hipSway>.018f && chestSway<hipSway*.7f,
+                                "pelvis inmóvil o tronco solidario con la pelvis",who);
+                            if(hz>=60)Check(contacts>0,"falta apoyo plano",who);
+                            if(hz>=60 && speed<=Stride.WalkSpeed){
+                                float limit=speed<3?20:38;
+                                Check(supports>0 && bendSum/supports<limit,"rodilla encogida durante el apoyo",who);
+                            }
+                        }
+                    }
+                }
+            }
+            finally { Object.Destroy(root.gameObject); }
         }
 
         [MenuItem("Trollers/Pruebas/A19 · Cambio de gabinete en Play")]
@@ -192,7 +304,8 @@ namespace TT
                     Look(echo,bank,i,true);
                     Poses(model,i,grip,scratch,samples);
                 }
-                return "OK A19 · 18 avatares y sus 18 dobles · 108 poses inspeccionadas · misma partida, reloj, posición, cámara, mochila y portavasos · sin cobro.";
+                Locomotion();
+                return "OK A19 · 18 avatares y sus 18 dobles · 108 poses inspeccionadas · locomoción a 30, 60 y 120 Hz · misma partida, reloj, posición, cámara, mochila y portavasos · sin cobro.";
             }
             finally
             {

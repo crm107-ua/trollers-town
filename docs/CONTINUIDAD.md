@@ -1,5 +1,65 @@
 # Relevo de desarrollo · 0.11.3
 
+## Integración provisional de personajes sobre a1fdb0d
+
+Se conservan los cambios de provisiones, síntomas y residuos de main. Esta entrega mejora las mallas, la transferencia de peso y la estabilidad de la cabeza. La naturalidad del movimiento sigue pendiente de revisión artística. Para reproducir la comparación, abrir Personajes, alternar Caminar y Correr con el 01 y el 06 y girar a perfil. En Paseo libre quedan por medir los tiempos de fotograma y revisar arranques, frenadas y giros con carga en pendiente.
+
+La copia integrada de Unity 6000.7.1f1 en Windows superó 1.139 comprobaciones y A19 con los 18 personajes y sus dobles, 108 poses y locomoción a 30, 60 y 120 Hz. Se mantiene la excepción previa de SearchDatabase del editor. Las capturas y ensayos de navegador de las pasadas inferiores corresponden a la rama anterior a la integración.
+
+WebGL integrado compiló con cero errores en copia cerrada. Se regeneraron el ZIP y el servidor Linux amd64. Pasaron go vet, go test y go test -race con la biblioteca de sincronización del SDK de Windows. No se ha comprobado el despliegue en el VPS.
+
+## Personajes · columna y cabeza
+
+Se repartió el giro entre cintura y costillas y se añadió flexión del pecho al recibir el apoyo. La cervical filtra el rebote local con un límite de 9 mm y compensa el giro del pecho para estabilizar la mirada. Se conservan las 15 articulaciones, dos influencias por vértice y los recuentos de las 18 mallas.
+
+En Unity 6000.7.1f1 para Windows, índice 5 en plano a 120 Hz, se midió el recorrido vertical de la cabeza durante dos segundos tras uno de estabilización. Frente a la pasada de apoyo, bajó de 25,8 a 21,2 mm a 1,5 m/s, de 22,4 a 17,3 mm a 4,1 m/s y de 23,6 a 18,1 mm a 7,6 m/s. La comparativa se capturó con cabeza, cámara en giro y luz de arranque iguales a ambos lados. Pasaron 949 comprobaciones y A19 a 30, 60 y 120 Hz. Persiste la excepción de SearchDatabase del editor. Pendiente probar giros en cuesta con carga y medir el tiempo de fotograma en equipos de destino.
+
+En los trajes 0 y 3 se adelantó la transición de pesos para que la camisa no atraviese las bandas largas de las solapas y la corbata. Se cotejó el índice 0 con cámara frontal en movimiento. Al reutilizar el puerto 8795 apareció un error de firma de WebAssembly que no se reprodujo al abrir la misma compilación desde un origen local limpio.
+
+## Personajes · apoyo e inercia de hombros
+
+Figure anticipa el desplazamiento de la pelvis hacia el apoyo y deja que el pecho la siga con retardo. En el índice 5 a 1,5 m/s, el desplazamiento lateral máximo desde el centro pasó de 4,0 a 4,5 cm en la pelvis y de 1,3 a 2,6 cm entre los hombros. A 4,1 m/s se midieron 3,0 y 1,6 cm respectivamente. Se comparó con la pasada de silueta en Unity 6000.7.1f1 para Windows, en plano, con la misma cámara en giro, luz de arranque y sin retrato.
+
+Pasaron las 949 comprobaciones y A19 ampliado a 30, 60 y 120 Hz. Sin cambios en los recuentos de las 18 mallas corporales. Persiste la excepción del índice SearchDatabase del editor. Para continuar, comparar Caminar y Correr en Personajes, después girar con carga en una pendiente en Paseo libre y medir tiempos de fotograma en el dispositivo de destino.
+
+La estructura pasó la revisión y WebGL compiló con cero errores. En el navegador local se probó la secuencia Caminar, Correr y Reposo del 01 en Personajes sin errores de consola.
+
+## Personajes · silueta y carrera
+
+Se ensancharon hombros y torso, se dio volumen a antebrazos, muslos y gemelos y se ajustaron mangas, solapas y botones. La mano descansa con los dedos curvados. Al correr se flexiona más el codo y el talón completa el impulso tras despegar. El cambio afecta a Figure. Walker conserva sus proporciones.
+
+En Unity 6000.7.1f1 para Windows, las 18 mallas corporales conservaron sus recuentos individuales de vértices y triángulos respecto a la pasada de pelvis. Pasaron 949 comprobaciones y A19, incluidas las transiciones a 30, 60 y 120 Hz. El registro del editor mantiene la excepción previa de SearchDatabase. Se compararon frente, perfil y espalda de los índices 0, 5, 11 y 13 en reposo y el giro del 5 en movimiento, con la misma luz de arranque y sin retrato. Pendiente comprobar la ropa con carga en pendientes y medir tiempos de fotograma en equipos de destino.
+
+Pasó también la comprobación estructural. WebGL compiló con cero errores. En el menú Personajes del navegador local se comprobó Caminar con el 01 y Correr con el 06 sin errores en consola. No se realizó una partida en navegador en esta pasada.
+
+## Personajes · pelvis y tronco
+
+Figure separa la transferencia de peso de la pelvis y el movimiento del pecho. La cintura reparte el giro entre los dos huesos y la mochila sigue al tronco. La cámara exterior deja de sumar el vaivén vertical del paso. El ajuste de primera persona se conserva. No cambian la topología ni las velocidades de juego.
+
+En una copia de Viernes para Windows, Unity 6000.7.1f1, pasaron 949 comprobaciones y A19 a 30, 60 y 120 Hz con límites de balanceo. Comparación trasera del índice 5 con cámara y luz fijas en plano. A 4,1 m/s el máximo lateral de pelvis pasó de 22 a 29 mm y el del punto medio entre hombros de 9 a 8 mm. La inclinación lateral máxima de pelvis pasó de 1° a 3,2°. El registro de Unity mantiene la excepción previa de SearchDatabase. Siguiente paso en Paseo libre, comprobar el ajuste del tirante y el bajo de la camisa en pendientes y durante giros con carga.
+
+WebGL local compilado sin errores y verificación estructural superada. Se abrió Paseo libre en tercera persona y se revisaron ciclos continuos de marcha y carrera en el probador web. No se verificó un trayecto sostenido por la calle ni el coste por fotograma.
+
+## Personajes · extensión de la rodilla en apoyo
+
+Se corrigió la postura encogida de Figure. El talón llega más cerca del cuerpo, la punta sostiene el final del paso y la pelvis se eleva antes. Caminar en el probador muestra 1,5 m/s. La partida conserva 4,1 m/s sin Shift y 7,6 m/s con Shift. A la velocidad normal del juego la animación es de trote.
+
+En Unity 6000.7.1f1 para Windows, índice 5 en plano a 120 Hz, se midió la flexión media durante dos segundos tras uno de adaptación. Se cuentan ambos lados cuando el tobillo está por debajo de 8,7 cm y a menos de 6 cm longitudinales de su cadera. A 1,5 m/s pasó de 23,8° a 11,1°, a 2,44 m/s de 29,6° a 15,0° y a 4,1 m/s de 49,8° a 32,7°. Son medidas del modelo, no objetivos clínicos. Se capturaron las dos versiones de perfil con la misma luz y cámara. Pasaron 949 comprobaciones y A19 con control de flexión. Queda revisar pendientes y frenadas con carga en tercera persona.
+
+## Personajes · marcha y carrera (pasada anterior)
+
+Figure coordina el balanceo de los brazos con el paso y retrasa el antebrazo. La pelvis sube sobre el apoyo al caminar y amortigua al correr. Se ajustó el recorrido del talón al cambiar de ritmo. Se conservan las mallas, las dos consultas de suelo y la velocidad de juego. Walker sigue con su propio ciclo.
+
+En Windows con Unity 6000.7.1f1 pasaron 949 comprobaciones y A19 con las nuevas transiciones a 30, 60 y 120 Hz. En una comparación lateral del índice 5 sobre plano, a 60 Hz y 2,44 m/s constantes, el máximo de velocidad vertical de pelvis en un segundo bajó de 1,04 a 0,49 m/s. A 5,8 m/s pasó de 1,27 a 1,13 m/s. Son muestras de animación, no medidas de rendimiento. Siguiente paso en Viernes con 2712 y cámara exterior, repetir la frenada en pendiente y la inversión con carga.
+
+WebGL local compilado sin errores. Se verificaron marcha, carrera y reposo del índice 5 en el probador. Pasó la comprobación de estructura. La comparación del cuerpo sin retrato se capturó en Unity con luz de arranque y cámara lateral fija, a 30 imágenes por segundo. El rendimiento en navegador queda por medir.
+
+## Personajes · primera revisión de cuerpos para WebGL
+
+Sobre d27fd03, cada cuerpo de Figure ahorra 3.698 vértices y 6.920 triángulos. Se centraron los pesos en rodillas, codos y muñecas. En copia de Viernes para Windows pasaron las 949 comprobaciones de reglas y A19 con 108 poses. Unity registró una excepción en SearchDatabase también en la copia de referencia. Se comparó el cuerpo del índice 5 sin retrato en marcha, carrera y asiento, con la misma cámara lateral y luz de arranque. Ver [medidas y límites](PERSONAJES.md#malla-corporal-y-flexión).
+
+WebGL local compilado sin errores. Se revisó el probador en navegador con el índice 5 en carrera y el 13 al caminar y girar. Pasó la verificación estructural con PYTHONUTF8=1. Siguiente revisión en Viernes con semilla 2712. Observar el encuentro del hombro con el tirante y repetir con carga y en un banco. Medir tiempos de fotograma en el navegador antes de atribuir una mejora de FPS a la reducción de geometría.
+
 **Punto de entrada** · Abre `Trollers Town` con Unity 6000.7.1f1 y selecciona **Trollers → Abrir el viernes**. Usa la semilla **2712**. En un equipo nuevo consulta [Montaje](MONTAJE.md). Para continuar con un asistente, empieza por [AGENTS.md](../AGENTS.md).
 
 ## Residuos e infracciones · fases 4G-A a 4G-E

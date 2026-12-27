@@ -81,7 +81,7 @@ namespace TT
         {
             cam.fieldOfView=viewAngle;
             float weight=1-focusWeight;
-            float bob=sway?Sin(gait)*.024f*weight:0;
+            float bob=sway&&!third?Sin(gait)*.024f*weight:0;
             var eye=player.position+Vector3.up*(1.577f+bob);
             var rot=Quaternion.Euler(pitch,yaw,flash&&glitch>0?Sin(glitch*56)*1.3f:0);
             if(!walk && live && n!=null) SymptomCamera(ref rot,ref eye);

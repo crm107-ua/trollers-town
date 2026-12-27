@@ -87,7 +87,7 @@ namespace TT
             cam.fieldOfView=2*Mathf.Atan2(visible*.5f,dist)*Mathf.Rad2Deg;
             cam.transform.SetPositionAndRotation(booth.position+new Vector3(x,fullLook?.764f:candidate==12?1.57f:1.506f,-dist),Quaternion.identity);
             model.root.localRotation=Quaternion.Euler(0,180+turn,0);
-            float speed=demonstration==1?2.44f:demonstration==2?5.8f:0;
+            float speed=demonstration==1?1.5f:demonstration==2?5.8f:0;
             model.Animate(Time.unscaledDeltaTime,speed,demonstration==3,false,Vector3.forward*speed);
         }
         void UpdateRoster(){

@@ -17,7 +17,7 @@ namespace TT
         internal void Flex(float grip,float sprint,float pace,float vertical,float breath)
         {
             if(!skin||!mesh)return;
-            skin.SetBlendShapeWeight(0,100*Max(grip,.72f*sprint));
+            skin.SetBlendShapeWeight(0,100*Max(grip,.82f*sprint));
             skin.SetBlendShapeWeight(1,(43+42*vertical)*pace);
             skin.SetBlendShapeWeight(2,(48+46*breath)*(1-.4f*sprint));
         }
@@ -29,7 +29,7 @@ namespace TT
             var delta=new Vector3[pos.Count];
             for(int side=0;side<2;side++){
                 int sign=side==0?-1:1;
-                float origin=shape*sign*.182f;
+                float origin=shoulderX*sign;
                 for(int j=fingerFrom[side];j<fingerTo[side];j++){
                     var p=pos[j];
                     float bend=SmoothStep(0,1,InverseLerp(.765f,.69f,p.y));
@@ -64,7 +64,7 @@ namespace TT
         List<int> tri;
         List<BoneWeight> weight;
         int who;
-        float shape;
+        float shape,shoulderX;
         const float Tau=2*PI;
         static Vector3 P(float x,float y,float z)=>new Vector3(x,y,z);
 
@@ -85,10 +85,11 @@ namespace TT
         {
             who=id;
             shape=form;
-            pos=new List<Vector3>(3100);
-            tri=new List<int>(12000);
-            uv=new List<Vector2>(3100);
-            weight=new List<BoneWeight>(3100);
+            shoulderX=Abs(bones[6].localPosition.x);
+            pos=new List<Vector3>(9600);
+            tri=new List<int>(45000);
+            uv=new List<Vector2>(pos.Capacity);
+            weight=new List<BoneWeight>(pos.Capacity);
             Tailor(green,phantom);
             Torso();
             garmentEnd=pos.Count;
@@ -96,10 +97,13 @@ namespace TT
             {
                 int side=i==0?-1:1;
                 Trousers(side,3+6*i,spread*side);
-                Sleeve(side,6+6*i,form*side*.182f);
+                Sleeve(side,6+6*i,shoulderX*side);
             }
             luggageStart=pos.Count;
             Rucksack(badge);
+            // La mochila cuelga de los hombros. La base no debe retorcerse
+            // con la pelvis como el bajo de la camisa.
+            for(int j=luggageStart;j<pos.Count;j++)weight[j]=Pair(0,0,0);
             var bind=new Matrix4x4[bones.Length];
             for(int i=0;i<bones.Length;i++)
                 bind[i]=bones[i].worldToLocalMatrix * transform.localToWorldMatrix;
@@ -312,21 +316,33 @@ namespace TT
             if(f>.5f) return new BoneWeight{boneIndex0=b,boneIndex1=a,weight0=f,weight1=1-f};
             return new BoneWeight{boneIndex0=a,boneIndex1=b,weight0=1-f,weight1=f};
         }
-        static BoneWeight Binding(int bone,float y)
+        // Centrar la mezcla en el pivote de reposo y suavizar los dos
+        // extremos para que la flexión no deje un quiebro en la tela.
+        static BoneWeight Joint(int upper,float y,float pivot,float radius)
+            =>Pair(upper+1,upper,SmoothStep(0,1,InverseLerp(pivot-radius,pivot+radius,y)));
+
+        BoneWeight Binding(int bone,float y)
         {
-            if(bone==0) return Pair(1,0,InverseLerp(.93f,1.128f,y));
+            // Repartir la torsión desde la cintura hasta las costillas bajas.
+            // En el traje, las solapas y la corbata son bandas largas.
+            // Su extremo inferior debe seguir el mismo giro que la camisa.
+            if(bone==0){
+                float ribs=who==0 || who==3 ? 1.116f : 1.255f;
+                return Pair(1,0,SmoothStep(0,1,InverseLerp(.935f,ribs,y)));
+            }
             if(bone==2) return Pair(0,2,InverseLerp(1.43f,1.51f,y));
             if(bone==3||bone==9)
             {
                 if(y>.807f) return Pair(bone,1,InverseLerp(.807f,.953f,y));
-                return Pair(bone+1,bone,InverseLerp(.431f,.567f,y));
+                return Joint(bone,y,.495f,.102f);
             }
             if(bone==6||bone==12)
             {
                 if(y>1.392f) return Pair(bone,0,InverseLerp(1.392f,1.484f,y)*.62f);
-                if(y<.897f) return Pair(bone+2,bone+1,InverseLerp(.817f,.894f,y));
-                return Pair(bone+1,bone,InverseLerp(1.044f,1.163f,y));
+                if(y<.897f) return Joint(bone+1,y,.831f,.045f);
+                return Joint(bone,y,1.098f,.089f);
             }
+            if(bone==8||bone==14) return Joint(bone-1,y,.831f,.045f);
             return Pair(bone,bone,0);
         }
         void Vertex(int bone,int mat,Vector3 p,float u,float v)
@@ -360,9 +376,12 @@ namespace TT
             bool sleeve=arm && mat==Cloth;
             int k=pos.Count;
             float low=profile[0].y,high=profile[profile.Length-1].y;
-            if(torso)sides=56;
+            // Conservar los perfiles de las prendas y los pliegues del torso.
+            if(torso)sides=40;
+            else if(bone==2 && mat==Skin)sides=32;
+            else if((bone==8||bone==14) && mat==Skin)sides=12;
             else if(tailoredCloth||mat==Skin||mat==Pack||mat==Shoe)sides+=8;
-            int sub=torso?4:profile.Length>=5?2:1;
+            int sub=profile.Length>=5?2:1;
             int last=(profile.Length-1)*sub;
             for(int row=0;row<=last;row++)
             {
@@ -375,14 +394,8 @@ namespace TT
                     Cut a=profile[Max(0,index-1)],d=profile[Min(profile.Length-1,index+2)];
                     Cut b=profile[index+1];
                     float Mid(float m,float n,float p,float q)=>Clamp((9*(n+p)-m-q)/16,Min(n,p),Max(n,p));
-                    float t=(float)(row%sub)/sub;
-                    float Curve(float left,float p,float q,float right)
-                    {
-                        float m=Mid(left,p,q,right);
-                        return Lerp(p,q,t)+(m-.5f*(p+q))*4*t*(1-t);
-                    }
-                    c=R(Lerp(c.y,b.y,t),Curve(a.w,c.w,b.w,d.w),Curve(a.d,c.d,b.d,d.d),
-                        Curve(a.z,c.z,b.z,d.z),Curve(a.x,c.x,b.x,d.x));
+                    c=R((c.y+b.y)*.5f,Mid(a.w,c.w,b.w,d.w),Mid(a.d,c.d,b.d,d.d),
+                        Mid(a.z,c.z,b.z,d.z),Mid(a.x,c.x,b.x,d.x));
                 }
                 seams.Add((pos.Count,pos.Count+sides));
                 for(int i=0;i<=sides;i++)
@@ -555,18 +568,18 @@ namespace TT
             bool sweatshirt=who==6 || who==9 || who==10 || who==15;
             bool coat=who==2;
             float hem=tailored?.852f:coat?.863f:sweatshirt?.926f:.94f;
-            float waist=(who==13?.147f:.168f)*shape;
-            float chest=.189f*shape;
+            float waist=(who==13?.154f:.177f)*shape;
+            float chest=.203f*shape;
             // A sequence of cross-sections describes the fitted waist, loose
             // material, belly, upper chest and sloping line of the shoulders.
             Form(0,Cloth,0,20,
-                R(hem,.192f*shape,.142f,-.004f),R(hem+.019f,.195f*shape,.147f,-.004f),
-                R(.976f,.185f*shape,.131f,.003f),R(.999f,.181f*shape,.129f,.002f),
-                R(1.025f,.172f*shape,.118f,.004f),R(1.052f,.178f*shape,.125f,.002f),
-                R(1.097f,waist,.119f,.003f),R(1.133f,waist+.008f,.124f,.002f),
-                R(1.165f,waist+.005f,.119f,.001f),R(1.235f,chest*.94f,.132f,.003f),
+                R(hem,.202f*shape,.148f,-.004f),R(hem+.019f,.205f*shape,.151f,-.004f),
+                R(.976f,.195f*shape,.137f,.003f),R(.999f,.191f*shape,.135f,.002f),
+                R(1.025f,.183f*shape,.127f,.004f),R(1.052f,.189f*shape,.132f,.002f),
+                R(1.097f,waist,.126f,.003f),R(1.133f,waist+.008f,.129f,.002f),
+                R(1.165f,waist+.005f,.126f,.001f),R(1.235f,chest*.94f,.135f,.003f),
                 R(1.311f,chest,.137f,.002f),R(1.349f,chest,.132f,-.003f),
-                R(1.406f,chest*1.04f,.106f,-.006f),R(1.439f,chest*.88f,.092f,-.005f),
+                R(1.406f,chest*1.04f,.114f,-.006f),R(1.439f,chest*.91f,.097f,-.005f),
                 R(1.462f,chest*.646f,.082f,-.003f),R(1.477f,.078f,.070f,-.001f));
             // Hide the base of the neck under the cloth even when the head turns.
             // The shirt placket above supplies the visible skin on open collars.
@@ -626,12 +639,12 @@ namespace TT
                     float x=s*.127f;
                     if(tailored)
                     {
-                        Band(0,Light,P(s*.008f,1.096f,.151f),P(s*.153f,1.316f,.107f),
-                            P(s*.087f,1.376f,.133f),P(s*.053f,1.371f,.15f));
-                        Band(0,Light,P(s*.056f,1.371f,.148f),P(s*.139f,1.357f,.115f),
-                            P(s*.099f,1.456f,.076f),P(s*.074f,1.451f,.077f));
-                        Band(0,Shade,P(x-.047f,.999f,.109f),P(x+.047f,1.013f,.106f),
-                            P(x+.047f,1.026f,.107f),P(x-.047f,1.013f,.109f));
+                        Band(0,Light,P(s*.008f,1.096f,.151f),P(s*.153f,1.316f,.116f),
+                            P(s*.087f,1.376f,.141f),P(s*.053f,1.371f,.15f));
+                        Band(0,Light,P(s*.056f,1.371f,.148f),P(s*.139f,1.357f,.122f),
+                            P(s*.099f,1.456f,.081f),P(s*.074f,1.451f,.082f));
+                        Band(0,Shade,P(x-.047f,.999f,.117f),P(x+.047f,1.013f,.114f),
+                            P(x+.047f,1.026f,.115f),P(x-.047f,1.013f,.117f));
                     }
                     if(shirt)Cord(0,who==4?Ink:Shade,.002f,P(s*.004f,low,.147f),
                         P(s*.048f,1.419f,.118f),P(s*.043f,1.47f,.094f));
@@ -653,18 +666,18 @@ namespace TT
                     Band(0,Accent,P(-.022f,1.368f,.152f),P(.022f,1.368f,.152f),
                         P(.014f,1.431f,.129f),P(-.014f,1.431f,.129f));
                     Form(0,Accent,0,6,R(1.416f,.012f,.01f,.134f),R(1.45f,.024f,.018f,.116f),R(1.474f,.025f,.015f,.094f));
-                    Band(0,Shirt,P(-.139f,1.28f,.105f),P(-.081f,1.289f,.137f),
-                        P(-.098f,1.311f,.134f),P(-.121f,1.305f,.116f));
+                    Band(0,Shirt,P(-.139f,1.28f,.112f),P(-.081f,1.289f,.144f),
+                        P(-.098f,1.311f,.141f),P(-.121f,1.305f,.123f));
                 }
                 for(float y=.998f; y < low-.02f; y+=.081f)
                 {
-                    float z=y>1.187f?.147f:.134f;
+                    float z=y>1.187f?.147f:y<1.04f?.141f:.136f;
                     Form(0,tailored?Ink:who==4?White:Brass,.001f,8,R(y,.004f,.003f,z),
                         R(y+.005f,.006f,.004f,z),R(y+.01f,.003f,.002f,z));
                 }
                 if(shirt)
                 {
-                    Cord(0,who==4?Ink:Shade,.002f,P(.008f,.976f,.134f),P(.008f,1.16f,.127f),P(.008f,low,.144f));
+                    Cord(0,who==4?Ink:Shade,.002f,P(.008f,.976f,.142f),P(.008f,1.16f,.135f),P(.008f,low,.144f));
                     if(who==4){
                         Form(0,Ink,-.096f,10,R(1.26f,.006f,.006f,.132f),R(1.288f,.017f,.008f,.132f),
                             R(1.298f,.013f,.007f,.132f));
@@ -715,18 +728,22 @@ namespace TT
         {
             if(s<0)
             {
-                Form(1,Denim,0,16,R(.816f,.125f,.088f,-.016f),R(.846f,.169f,.118f,-.015f),
-                    R(.888f,.186f,.132f,-.011f),R(.95f,.179f,.117f),R(.991f,.156f,.112f));
+                Form(1,Denim,0,16,R(.802f,.103f,.072f,-.019f),R(.845f,.174f,.118f,-.021f),
+                    R(.888f,.195f,.135f,-.014f),R(.95f,.184f,.12f),R(.991f,.156f,.112f));
                 Form(1,Strap,0,16,R(.923f,.176f,.118f),R(.955f,.174f,.115f));
             }
             int cloth=who==12 && s==1?Cloth:Denim;
-            Form(k,cloth,x,12,R(.084f,.059f,.066f),R(.106f,.064f,.07f,.003f),
-                R(.139f,.058f,.063f,-.002f),R(.162f,.065f,.069f,-.001f),R(.186f,.059f,.069f,.002f),
-                R(.281f,.064f,.079f,-.009f),R(.365f,.068f,.085f,-.013f),
-                R(.439f,.059f,.069f),R(.463f,.068f,.075f,.007f),
-                R(.477f,.063f,.069f,.006f),R(.511f,.069f,.08f,.009f),
-                R(.563f,.07f,.081f,.006f),R(.675f,.079f,.088f,.004f),
-                R(.763f,.087f,.105f),R(.844f,.093f,.117f,-.009f),R(.917f,.087f,.105f,-.009f));
+            // Gemelo posterior, rótula adelantada y muslo más ancho por
+            // fuera. La entrepierna conserva holgura al cruzar el apoyo.
+            float thigh=.097f+.045f*(shape-1);
+            Form(k,cloth,x,12,R(.084f,.062f,.069f),R(.106f,.068f,.073f,.003f),
+                R(.139f,.061f,.067f,-.002f),R(.162f,.068f,.072f,-.001f),R(.186f,.063f,.071f,.002f),
+                R(.281f,.073f,.085f,-.012f),R(.354f,.078f,.093f,-.017f,-s*.003f),
+                R(.427f,.069f,.078f,-.006f),R(.463f,.074f,.081f,.004f),
+                R(.477f,.069f,.075f,.005f),R(.511f,.073f,.084f,.01f),
+                R(.563f,.078f,.091f,.008f),R(.675f,thigh-.005f,.105f,.008f,s*.003f),
+                R(.763f,thigh,.116f,.001f,s*.005f),R(.844f,thigh+.004f,.126f,-.01f,s*.004f),
+                R(.917f,.092f,.111f,-.009f));
             // Sole, toe, instep, tongue and crossed laces share an ankle pivot.
             bool formal=who==0||who==3||who==16;
             Form(k+2,formal?Ink:White,x,12,R(-.009f,.061f,.128f,.059f),
@@ -750,47 +767,47 @@ namespace TT
             if(who==13)
             {
                 // Sleeveless jersey. Keep wrist, elbow and deltoid continuous.
-                Form(k,Skin,x,14,R(.834f,.024f,.032f),R(.89f,.028f,.034f),
-                    R(.963f,.036f,.041f,.004f),R(1.025f,.042f,.048f,.006f),
-                    R(1.087f,.038f,.045f,-.006f),R(1.142f,.041f,.049f,-.002f),
-                    R(1.207f,.048f,.055f,.001f),R(1.294f,.053f,.061f),
-                    R(1.369f,.059f,.068f,-.004f,-s*.005f),R(1.418f,.061f,.063f,-.004f,-s*.011f),
+                Form(k,Skin,x,14,R(.834f,.027f,.033f),R(.89f,.032f,.037f),
+                    R(.963f,.042f,.045f,.004f),R(1.025f,.048f,.053f,.006f),
+                    R(1.087f,.042f,.048f,-.006f),R(1.142f,.046f,.054f,-.002f),
+                    R(1.207f,.054f,.062f,.001f),R(1.294f,.056f,.066f),
+                    R(1.369f,.065f,.073f,-.004f,-s*.005f),R(1.418f,.067f,.068f,-.004f,-s*.011f),
                     R(1.446f,.046f,.05f,-.004f,-s*.018f),R(1.453f,.018f,.025f,-.004f,-s*.025f));
             }
             else if(tee||rolled)
             {
                 float cuff=tee?1.209f:1.036f;
-                Form(k,Skin,x,10,R(.834f,.025f,.034f),R(.883f,.029f,.036f),R(.956f,.036f,.044f,.004f),
-                    R(1.028f,.045f,.052f,.008f),R(1.103f,.04f,.05f,-.005f),
-                    R(1.17f,.048f,.057f),R(1.257f,.053f,.065f));
-                Form(k,color,x,12,R(cuff,.065f,.077f),R(cuff+.027f,.07f,.08f),R(1.303f,.071f,.086f),
-                    R(1.392f,.075f,.086f),R(1.429f,.069f,.077f,-.002f,-s*.01f),
+                Form(k,Skin,x,10,R(.834f,.029f,.036f),R(.883f,.034f,.039f),R(.956f,.045f,.05f,.004f),
+                    R(1.023f,.054f,.06f,.006f,s*.003f),R(1.099f,.047f,.053f,-.006f),
+                    R(1.17f,.058f,.067f,.002f),R(1.257f,.062f,.072f));
+                Form(k,color,x,12,R(cuff,.069f,.08f),R(cuff+.027f,.075f,.084f),R(1.303f,.076f,.09f),
+                    R(1.392f,.082f,.094f),R(1.429f,.075f,.081f,-.002f,-s*.01f),
                     R(1.454f,.047f,.054f,-.005f,-s*.023f),R(1.461f,.022f,.028f,-.005f,-s*.035f));
-                Form(k,who==12?Accent:Shade,x,10,R(cuff-.003f,.066f,.079f),R(cuff+(tee?.01f:.045f),.072f,.083f));
+                Form(k,who==12?Accent:Shade,x,10,R(cuff-.003f,.071f,.082f),R(cuff+(tee?.01f:.045f),.077f,.087f));
                 if(rolled)
-                    Form(k,Light,x,10,R(1.074f,.074f,.084f),R(1.104f,.069f,.081f));
+                    Form(k,Light,x,10,R(1.074f,.081f,.092f),R(1.104f,.081f,.092f));
             }
             else
             {
                 Form(k,color,x,12,R(.873f,.045f,.058f),R(.91f,.053f,.063f),
                     R(.94f,.048f,.058f),R(.97f,.056f,.062f),
-                    R(1.019f,.059f,.066f),R(1.069f,.062f,.071f,.005f),
-                    R(1.095f,.055f,.066f,-.003f),R(1.123f,.062f,.068f,-.007f),
-                    R(1.143f,.058f,.063f,-.007f),R(1.17f,.064f,.073f),
-                    R(1.261f,.067f,.082f),R(1.372f,.077f,.094f,-.002f),
-                    R(1.427f,.072f,.082f,-.004f,-s*.007f),R(1.453f,.049f,.062f,-.005f,-s*.02f),
+                    R(1.019f,.064f,.071f),R(1.069f,.066f,.075f,.005f),
+                    R(1.095f,.059f,.069f,-.003f),R(1.123f,.066f,.072f,-.007f),
+                    R(1.143f,.063f,.068f,-.007f),R(1.17f,.07f,.079f),
+                    R(1.261f,.074f,.087f),R(1.372f,.083f,.099f,-.002f),
+                    R(1.427f,.079f,.088f,-.004f,-s*.007f),R(1.453f,.055f,.065f,-.005f,-s*.02f),
                     R(1.461f,.026f,.03f,-.005f,-s*.03f));
                 Form(k,who==0||who==3||who==16?Shirt:Shade,x,10,
                     R(.837f,.04f,.049f),R(.864f,.042f,.052f),R(.89f,.045f,.053f));
             }
             if(s<0 && (tee||rolled))
             {
-                Form(k,Strap,x,10,R(.867f,.032f,.04f),R(.89f,.034f,.043f));
-                Form(k,Brass,x-.031f,8,R(.861f,.005f,.012f),R(.877f,.01f,.019f),R(.895f,.005f,.013f));
+                Form(k,Strap,x,10,R(.867f,.036f,.042f),R(.89f,.039f,.046f));
+                Form(k,Brass,x-.036f,8,R(.861f,.005f,.012f),R(.877f,.01f,.019f),R(.895f,.005f,.013f));
             }
             // Palm thickness, four knuckles, individual curled fingers and thumb.
-            Form(k+2,Skin,x,10,R(.755f,.018f,.036f),R(.778f,.025f,.043f),R(.802f,.026f,.042f),
-                               R(.831f,.023f,.033f),R(.865f,.025f,.034f));
+            Form(k+2,Skin,x,10,R(.755f,.02f,.037f),R(.778f,.028f,.046f),R(.802f,.029f,.045f),
+                               R(.831f,.027f,.036f),R(.865f,.028f,.035f));
             int index=s<0?0:1;
             fingerFrom[index]=pos.Count;
             for(int j=0;j<4;j++)
@@ -844,14 +861,21 @@ namespace TT
                     var delta=Vector3.right*.022f;
                     Band(0,Strap,path[i-1]-delta,path[i-1]+delta,path[i]+delta,path[i]-delta);
                 }
-                // Raised stitching follows the spline of each shoulder strap.
+                // Una puntada plana sobre el tirante en vez de un tubo cerrado.
+                var halfThread=Vector3.right*.00063f;
                 for(int b=-1;b<=1;b+=2)for(int i=7;i<=16;i++){
                     var a=path[i-1]+Vector3.right*(.015f*b);
                     var v=path[i]-path[i-1];
                     var outwards=Vector3.Cross(Vector3.right,v).normalized*.00165f;
                     for(int t=0;t<3;t++){
                         var start=a+outwards+v*(t/3f);
-                        Cord(0,Pack,.00063f,start,start+v*.193f);
+                        var end=start+v*.193f;
+                        int first=pos.Count;
+                        Vertex(0,Pack,start-halfThread,0,0);
+                        Vertex(0,Pack,start+halfThread,1,0);
+                        Vertex(0,Pack,end-halfThread,0,1);
+                        Vertex(0,Pack,end+halfThread,1,1);
+                        Link(first,1);
                     }
                 }
                 Band(0,Ink,P(x-.027f,1.17f,.111f),P(x+.027f,1.17f,.111f),
