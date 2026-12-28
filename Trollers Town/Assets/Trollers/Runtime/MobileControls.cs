@@ -1,9 +1,48 @@
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.InputSystem;
+using FingerPhase = UnityEngine.InputSystem.TouchPhase;
 
 namespace TT
 {
+    // Coordenadas del HUD. El segundo toque se mide desde el inicio del primero.
+    public struct StoryStick
+    {
+        public Vector2 Origin { get; private set; }
+        public Vector2 Value { get; private set; }
+        public bool Sprint { get; private set; }
+        double start;
+        bool tap, pending, second;
+
+        public void Begin(Vector2 p,double now)
+        {
+            second=pending && now-start<=.30 && (Origin-p).sqrMagnitude<=64*64;
+            pending=false;
+            tap=!second;
+            start=now;
+            Origin=p;
+            Value=Vector2.zero;
+            Sprint=false;
+        }
+
+        public void Drag(Vector2 p,float radius)
+        {
+            Vector2 offset=p-Origin;
+            float length=offset.magnitude;
+            float amount=Mathf.InverseLerp(.15f*radius,radius,length);
+            if(amount>0)tap=false;
+            Value=amount>0?offset*(amount/length):Vector2.zero;
+            Sprint=second && amount>.05f;
+        }
+
+        public void End(double now,bool canceled)
+        {
+            pending=!canceled && tap && now-start<=.22;
+            Value=Vector2.zero;
+            Sprint=second=tap=false;
+        }
+    }
+
     // Touch input stays beside the IMGUI HUD so every device uses the same
     // 1280 × 720 safe area. Keyboard and mouse remain valid fallbacks.
     public sealed partial class Friday
@@ -22,6 +61,32 @@ namespace TT
             mobileLampDown, mobileCycleDown, mobileActionHeld;
         Vector2 mobileMoveOrigin = new Vector2(142, 575);
         const float MobileStickRadius = 82;
+        StoryStick storyStick;
+        Vector2 lookRemainder;
+        float touchSensitivity;
+        readonly List<int> vanishedButtons=new List<int>(10);
+        bool StoryTouch => !walk && encounter==null && n!=null;
+        bool TouchMoving => !StoryTouch ? MobileMove.sqrMagnitude>.0144f : MobileMove.sqrMagnitude>0;
+        bool storyTouchFrame;
+#if UNITY_WEBGL && !UNITY_EDITOR
+        [System.Runtime.InteropServices.DllImport("__Internal")]
+        static extern int TTStoryTouches(int enabled, [System.Runtime.InteropServices.Out] float[] samples);
+        readonly float[] webSamples=new float[10*5];
+        bool bridgeActive;
+#endif
+
+        void ClearStoryTouches()
+        {
+#if UNITY_WEBGL && !UNITY_EDITOR
+            if(bridgeActive)TTStoryTouches(0,webSamples);
+            bridgeActive=false;
+#endif
+            storyStick=default;
+            mobileButtons.Clear();
+            mobileMoveFinger=mobileLookFinger=-1;
+            mobileLookValue=mobileMoveValue=lookRemainder=Vector2.zero;
+            mobileSprint=storyTouchFrame=false;
+        }
 
         public bool MobileTouchMode => Application.isMobilePlatform || SystemInfo.deviceType == DeviceType.Handheld || Touchscreen.current != null;
         public bool MobileVisible => MobileTouchMode && live && !phone && !chatOpen;
@@ -31,7 +96,8 @@ namespace TT
         public bool MobileActionDown => mobileActionDown;
         public bool MobileReloadDown => mobileReloadDown;
         public bool MobileKitDown => mobileKitDown;
-        public Vector2 MobileMove => mobileMoveValue;
+        // El HUD mide Y hacia abajo. En Historia el avance del personaje usa +Z.
+        public Vector2 MobileMove => StoryTouch ? new Vector2(mobileMoveValue.x,-mobileMoveValue.y) : mobileMoveValue;
         public Vector2 MobileLook => mobileLookValue;
 
         Vector2 MobileGuiPoint(Vector2 screenPosition)
@@ -57,7 +123,7 @@ namespace TT
             if (MobileCircle(p, new Vector2(1196, 470), 42)) return MobileButton.Swap;
             if (MobileCircle(p, new Vector2(860, 586), 43)) return MobileButton.Action;
             if (MobileCircle(p, new Vector2(860, 485), 38)) return MobileButton.Kit;
-            if (MobileCircle(p, new Vector2(255, 635), 38)) return MobileButton.Sprint;
+            if (!StoryTouch && MobileCircle(p, new Vector2(255, 635), 38)) return MobileButton.Sprint;
             if (new Rect(1035, 28, 102, 39).Contains(p)) return MobileButton.Chat;
             if (new Rect(1147, 28, 105, 39).Contains(p)) return MobileButton.Pause;
             if (new Rect(795, 28, 104, 39).Contains(p)) return MobileButton.View;
@@ -114,22 +180,61 @@ namespace TT
             mobileSwapDown = mobileKitDown = mobileChatDown = mobileLampDown = mobileCycleDown = false;
             mobileLookValue = Vector2.zero;
             mobileFire = mobileAim = mobileSprint = mobileActionHeld = false;
+            bool story=StoryTouch;
+            if(story && !MobileVisible)
+            {
+                ClearStoryTouches();
+                return;
+            }
+            storyTouchFrame=false;
             if (!MobileTouchMode) return;
 
             var screen = Touchscreen.current;
-            if (screen == null) return;
+            int count=screen==null?0:screen.touches.Count;
+#if UNITY_WEBGL && !UNITY_EDITOR
+            if(story)
+            {
+                bridgeActive=true;
+                count=TTStoryTouches(1,webSamples);
+            }
+            else if(bridgeActive)ClearStoryTouches();
+            if(!story && screen==null)return;
+#else
+            if(screen==null){if(story)ClearStoryTouches();return;}
+#endif
             var active = activeTouches;
             active.Clear();
-            for (int i = 0; i < screen.touches.Count; i++)
+            for (int i = 0; i < count; i++)
             {
-                var touch = screen.touches[i];
-                int id = touch.touchId.ReadValue();
-                var phase = touch.phase.ReadValue();
-                bool pressed = touch.press.isPressed;
-                if (!pressed && phase != UnityEngine.InputSystem.TouchPhase.Ended && phase != UnityEngine.InputSystem.TouchPhase.Canceled)
-                    continue;
-                Vector2 p = MobileGuiPoint(touch.position.ReadValue());
+                int id;
+                FingerPhase phase;
+                Vector2 p;
+                bool pressed;
+                double timestamp=Time.unscaledTimeAsDouble;
+#if UNITY_WEBGL && !UNITY_EDITOR
+                if(story)
+                {
+                    int k=5*i;
+                    id=(int)webSamples[k];
+                    phase=(int)webSamples[k+1] switch {
+                        1=>FingerPhase.Began,2=>FingerPhase.Moved,3=>FingerPhase.Ended,_=>FingerPhase.Canceled
+                    };
+                    pressed=phase==FingerPhase.Began || phase==FingerPhase.Moved;
+                    p=MobileGuiPoint(new Vector2(webSamples[k+2]*Screen.width,webSamples[k+3]*Screen.height));
+                    timestamp=webSamples[k+4];
+                }
+                else
+#endif
+                {
+                    var touch=screen.touches[i];
+                    id=touch.touchId.ReadValue();
+                    phase=touch.phase.ReadValue();
+                    pressed=touch.press.isPressed;
+                    if(!pressed && phase!=FingerPhase.Ended && phase!=FingerPhase.Canceled)continue;
+                    p=MobileGuiPoint(touch.position.ReadValue());
+                }
                 active.Add(id);
+                if(story)storyTouchFrame=true;
 
                 if (phase == UnityEngine.InputSystem.TouchPhase.Began && !mobileButtons.ContainsKey(id) && !phone)
                 {
@@ -139,12 +244,13 @@ namespace TT
                         mobileButtons[id] = button.Value;
                         MobileButtonPressed(button.Value);
                     }
-                    else if (p.x < 390 && p.y > 395)
+                    else if (p.x < 390 && p.y > 395 && (!story || mobileMoveFinger<0))
                     {
                         mobileMoveFinger = id;
+                        if(story)storyStick.Begin(p,timestamp);
                         mobileMoveValue = Vector2.zero;
                     }
-                    else if (p.x > 420 && p.y > 90)
+                    else if (p.x > 420 && p.y > 90 && (!story || mobileLookFinger<0))
                     {
                         mobileLookFinger = id;
                         mobileLookLast = p;
@@ -157,6 +263,13 @@ namespace TT
                     if (!released || (heldButton != MobileButton.Relief && !SupplyButtons))
                         MobileButtonHeld(heldButton);
                 }
+                else if(story && id==mobileMoveFinger)
+                {
+                    if(released)storyStick.End(timestamp,phase==FingerPhase.Canceled);
+                    else storyStick.Drag(p,MobileStickRadius);
+                    mobileMoveValue=storyStick.Value;
+                    mobileSprint=storyStick.Sprint;
+                }
                 else if (id == mobileMoveFinger)
                 {
                     Vector2 delta = p - mobileMoveOrigin;
@@ -167,7 +280,17 @@ namespace TT
                 }
                 else if (id == mobileLookFinger)
                 {
-                    mobileLookValue += p - mobileLookLast;
+                    if(!story)mobileLookValue+=p-mobileLookLast;
+                    else if(!released)
+                    {
+                        // El HUD crece hacia abajo, la cámara recibe desplazamientos hacia arriba.
+                        var delta=p-mobileLookLast;
+                        delta=-delta;
+                        lookRemainder+=Vector2.ClampMagnitude(delta,100);
+                        float blend=1-Mathf.Exp(-Time.unscaledDeltaTime*42);
+                        mobileLookValue=lookRemainder*blend;
+                        lookRemainder-=mobileLookValue;
+                    }
                     mobileLookLast = p;
                 }
 
@@ -175,8 +298,18 @@ namespace TT
                 {
                     mobileButtons.Remove(id);
                     if (id == mobileMoveFinger) { mobileMoveFinger = -1; mobileMoveValue = Vector2.zero; }
-                    if (id == mobileLookFinger) { mobileLookFinger = -1; mobileLookLast = default; }
+                    if (id == mobileLookFinger) { mobileLookFinger = -1; mobileLookLast = lookRemainder = default; }
                 }
+            }
+            if(story)
+            {
+                if(mobileMoveFinger>=0 && !active.Contains(mobileMoveFinger))storyStick=default;
+                if(!active.Contains(mobileLookFinger))lookRemainder=Vector2.zero;
+                // Un navegador puede perder un contacto sin emitir Ended.
+                vanishedButtons.Clear();
+                foreach(var pair in mobileButtons)
+                    if(!active.Contains(pair.Key))vanishedButtons.Add(pair.Key);
+                foreach(int missing in vanishedButtons)mobileButtons.Remove(missing);
             }
             if (mobileMoveFinger >= 0 && !active.Contains(mobileMoveFinger)) { mobileMoveFinger = -1; mobileMoveValue = Vector2.zero; }
             if (mobileLookFinger >= 0 && !active.Contains(mobileLookFinger)) { mobileLookFinger = -1; mobileLookLast = default; }
@@ -218,12 +351,16 @@ namespace TT
         void MobileControlsGui()
         {
             if (!MobileVisible || Event.current.type != EventType.Repaint) return;
-            Vector2 basePoint = mobileMoveOrigin;
+            Vector2 basePoint = StoryTouch && mobileMoveFinger>=0 ? storyStick.Origin : mobileMoveOrigin;
             Vector2 knob = basePoint + mobileMoveValue * MobileStickRadius * .78f;
             MobileRing(basePoint, MobileStickRadius, Alpha(Mist, .36f), 3);
             MobileRing(basePoint, MobileStickRadius * .62f, Alpha(Ink, .46f), 2);
             MobileRing(knob, 31, Alpha(mobileMoveFinger >= 0 ? Mint : White, .70f), 3);
-            Center(basePoint.x - 70, basePoint.y + 88, 140, 21, "MOVER", 13, Alpha(White, .70f));
+            if(StoryTouch)
+                Center(Mathf.Max(0,basePoint.x-108),Mathf.Min(692,basePoint.y+88),216,21,
+                    mobileSprint && running?"CORRIENDO":mobileMoveFinger>=0?"MOVER":"DOBLE TOQUE PARA CORRER",13,
+                    mobileSprint && running?Orange:White);
+            else Center(basePoint.x - 70, basePoint.y + 88, 140, 21, "MOVER", 13, Alpha(White, .70f));
             Center(447, 607, 250, 22, "DESLIZA PARA MIRAR", 12, Alpha(White, .40f));
 
             MobileCircleButton(new Vector2(1110, 574), 66, !walk && encounter==null ?
@@ -236,7 +373,7 @@ namespace TT
             if(!walk && encounter==null && n.CanVomit) MobileCircleButton(new Vector2(753,440),39,"VOMITAR",touchRetch,Orange);
             if (!walk && encounter == null) MobileCircleButton(reliefButton, 39, "MEAR", Relief.Active, Peach);
             MobileCircleButton(new Vector2(860, 485), 38, inHand!=null?"GUARDAR":"BOT", false, Peach);
-            MobileCircleButton(new Vector2(255, 635), 38, "CORRE", mobileSprint, Orange);
+            if(!StoryTouch)MobileCircleButton(new Vector2(255, 635), 38, "CORRE", mobileSprint, Orange);
             MobileTopButton(new Rect(795, 28, 104, 39), "VISTA", mobileCycleDown);
             MobileTopButton(new Rect(915, 28, 104, 39), "LUZ", mobileLampDown);
             MobileTopButton(new Rect(1035, 28, 102, 39), encounter == null ? "MÓVIL" : "CHAT", mobileChatDown);

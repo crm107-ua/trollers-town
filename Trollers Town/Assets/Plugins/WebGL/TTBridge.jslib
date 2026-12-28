@@ -1,4 +1,62 @@
 mergeInto(LibraryManager.library, {
+  // Solo durante el control del personaje en Historia. El navegador puede
+  // entregar dos pulsaciones entre frames. Conservar sus tiempos y orden.
+  TTStoryTouches: function(enabled, output) {
+    var state=Module.ttStoryTouch;
+    if (!enabled) {
+      if (state) state.stop();
+      return 0;
+    }
+    if (!state) {
+      var canvas=Module.canvas;
+      var points=new Map(), types=['touchstart','touchmove','touchend','touchcancel'];
+      var clear=function(){ points.clear(); };
+      var receive=function(e) {
+        if (e.target!==canvas) return;
+        if (e.cancelable) e.preventDefault();
+        e.stopImmediatePropagation();
+        var rect=canvas.getBoundingClientRect();
+        if (!rect.width || !rect.height) { clear(); return; }
+        for (var i=0;i<e.changedTouches.length;i++) {
+          var t=e.changedTouches[i], id=t.identifier;
+          var point=points.get(id);
+          if (!point) {
+            if (e.type!=='touchstart' || points.size>=10) continue;
+            point={queue:[],last:null};
+            points.set(id,point);
+          }
+          var phase=e.type==='touchstart'?1:e.type==='touchmove'?2:e.type==='touchend'?3:4;
+          var q=point.queue;
+          if (phase===2 && q.length && q[q.length-1].phase===2) q.pop();
+          if (q.length>=12) { clear(); return; }
+          q.push({phase:phase,x:(t.clientX-rect.left)/rect.width,
+            y:1-(t.clientY-rect.top)/rect.height,time:e.timeStamp*.001});
+        }
+      };
+      types.forEach(function(name){window.addEventListener(name,receive,{capture:true,passive:false});});
+      window.addEventListener('blur',clear);
+      document.addEventListener('visibilitychange',clear);
+      state=Module.ttStoryTouch={points:points,stop:function(){
+        types.forEach(function(name){window.removeEventListener(name,receive,true);});
+        window.removeEventListener('blur',clear);
+        document.removeEventListener('visibilitychange',clear);
+        Module.ttStoryTouch=null;
+      }};
+    }
+    var at=output>>2,count=0;
+    state.points.forEach(function(point,id) {
+      var next=point.queue.shift() || point.last;
+      HEAPF32[at++]=id;
+      HEAPF32[at++]=next.phase;
+      HEAPF32[at++]=next.x;
+      HEAPF32[at++]=next.y;
+      HEAPF32[at++]=next.time;
+      count++;
+      if (next.phase>=3 && !point.queue.length) state.points.delete(id);
+      else { point.last=next; next.phase=2; }
+    });
+    return count;
+  },
   TTSetInvite: function(link) {
     if (typeof window['ttSetInvite'] === 'function') window['ttSetInvite'](UTF8ToString(link));
   },

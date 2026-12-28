@@ -62,6 +62,14 @@ WebGL local compilado sin errores. Se revisó el probador en navegador con el í
 
 **Punto de entrada** · Abre `Trollers Town` con Unity 6000.7.1f1 y selecciona **Trollers → Abrir el viernes**. Usa la semilla **2712**. En un equipo nuevo consulta [Montaje](MONTAJE.md). Para continuar con un asistente, empieza por [AGENTS.md](../AGENTS.md).
 
+## Controles táctiles · 4G-F y 4G-G
+
+En El viernes, apoya el pulgar en la zona inferior izquierda y arrastra desde ahí. El primer 15 % del recorrido absorbe los movimientos involuntarios. Para correr, da un toque corto y vuelve a tocar cerca de donde empezaste antes de 300 ms. Mantén y arrastra el segundo toque. Al soltarlo termina la carrera. La energía y la carga siguen limitándola. En Paseo y combate se conserva CORRE.
+
+Desliza otro dedo en la zona de cámara. En la pausa de Historia con entrada táctil, Ajustes permite cambiar la sensibilidad de Cámara táctil independientemente del ratón. Comprobar desplazamiento diagonal, cámara simultánea, pulsación de un botón con un tercer dedo y pérdida de foco. Repetir en Android e iOS reales antes de dar por cerrado el ajuste de sensibilidad.
+
+Para 4H queda pendiente unificar el inventario por capacidad, con equipamiento inicial según ministro, mochila adquirible, mano secundaria pasiva y animación corta de equipamiento. Pausar solo en Historia individual.
+
 ## Residuos e infracciones · fases 4G-A a 4G-E
 
 En El viernes, mantén C hasta terminar el bocadillo. Mantén clic y suelta para lanzar el papel. Consulta Tab → Efectos → Infracciones. La sospecha requiere testigos y no hay cobros. Los seis prefabs de [papeleras y reciclaje](RESIDUOS.md) están preparados para que el equipo de mapa decida su ubicación.

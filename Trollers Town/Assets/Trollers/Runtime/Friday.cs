@@ -268,6 +268,7 @@ namespace TT
         void ReadOptions()
         {
             sensitivity=PlayerPrefs.GetFloat("tt_aim",.112f);
+            touchSensitivity=PlayerPrefs.GetFloat("tt_story_touch",.16f);
             audioMuted=PlayerPrefs.GetInt("tt_mute",0)!=0;
             music=new AudioFader("tt_tune",.35f,.35f);
             effects=new AudioFader("tt_fx",.67f,.67f);
@@ -278,6 +279,7 @@ namespace TT
         void SaveOptions()
         {
             PlayerPrefs.SetFloat("tt_aim",sensitivity);
+            PlayerPrefs.SetFloat("tt_story_touch",touchSensitivity);
             PlayerPrefs.SetInt("tt_mute",audioMuted?1:0);
             music.Save();ambience.Save();notices.Save();effects.Save();
             PlayerPrefs.SetInt("tt_sway",sway?1:0); PlayerPrefs.SetInt("tt_fxlight",flash?1:0); PlayerPrefs.Save();
@@ -295,6 +297,7 @@ namespace TT
         void ResetRun()
         {
             ResetSymptoms();
+            if(StoryTouch)ClearStoryTouches();
             EndStreet();StowSupply(); bottles.Clear(); distant.Clear(); pointed=null; useFire=false; selectedSupply=0; shop=false;
             StopRelief();stream=null;splashes=null;
             if(run){run.gameObject.SetActive(false);Destroy(run.gameObject);}
@@ -358,6 +361,7 @@ namespace TT
         {
             if(next!=ScreenMode.Play)weaponWheelOpen=false;
             charge=0;
+            if(StoryTouch)ClearStoryTouches();
             EndPortion();
             if(Relief.Active)StopRelief();
             mode=next;phone=false;LensMode();
@@ -373,6 +377,7 @@ namespace TT
         }
         void OnApplicationFocus(bool focus)
         {
+            if(!focus && StoryTouch)ClearStoryTouches();
             if(focus){skipLook=true;LockCursor();}
             else if(live&&!endOfWaves)SetMode(ScreenMode.Pause);
         }
@@ -491,7 +496,7 @@ namespace TT
             }
             float dt=Time.deltaTime;
             toastTime-=dt; invTimer-=dt;glitch-=dt;
-            bool moving=(walk || !n.Incapacitated) && !phone && (MobileMove.sqrMagnitude>.0144f || Held(Key.A)||Held(Key.D)||Held(Key.W)||Held(Key.S));
+            bool moving=(walk || !n.Incapacitated) && !phone && (TouchMoving || Held(Key.A)||Held(Key.D)||Held(Key.W)||Held(Key.S));
             running=moving && !exhausted && (Held(Key.LeftShift)||Held(Key.RightShift)) && (walk || n.CanRun(cargo.Heavy));
             if(!phone && Down(Key.L)){lamp.enabled=!lamp.enabled;Sound("switch");}
             CameraInput(dt);
@@ -641,7 +646,9 @@ namespace TT
         void Look(float dt)
         {
             var delta=Mouse.current!=null?Mouse.current.delta.ReadValue():Vector2.zero;
-            if(MobileTouchMode)delta+=MobileLook;
+            if(StoryTouch && storyTouchFrame)
+                delta=MobileLook*(touchSensitivity/Mathf.Max(.03f,sensitivity));
+            else if(MobileTouchMode)delta+=MobileLook;
             if(!phone && !skipLook && (walk || !cargo.RotateHeld) && dt>0){
                 float turnRate=120*LookScale;delta*=LookScale;
                 float horizontal=(Held(Key.RightArrow)?1:0)-(Held(Key.LeftArrow)?1:0);
@@ -662,7 +669,16 @@ namespace TT
             // cabin or leaf is moving. Avoid feeding a disabled controller a
             // second Move call on the same frame.
             if (solerLiftMoving || solerDoorBusy) { stride = default; return; }
-            var axes=phone||chatOpen?Vector3.zero:MobileMove.sqrMagnitude>.0144f?new Vector3(MobileMove.x,0,MobileMove.y).normalized:new Vector3((Held(Key.A)?1:0)-(Held(Key.D)?1:0),0,(Held(Key.W)?1:0)-(Held(Key.S)?1:0)).normalized;
+            var axes=Vector3.zero;
+            if(!phone && !chatOpen)
+            {
+                if(TouchMoving)
+                {
+                    axes=new Vector3(MobileMove.x,0,MobileMove.y);
+                    if(walk)axes.Normalize();
+                }
+                else axes=new Vector3((Held(Key.A)?1:0)-(Held(Key.D)?1:0),0,(Held(Key.W)?1:0)-(Held(Key.S)?1:0)).normalized;
+            }
             float speed=running?Stride.RunSpeed:Stride.WalkSpeed;
             if(!walk) ImpairedMovement(ref axes,ref speed,dt);
             if(motor.isGrounded){floorSpeed=-2;safe=player.position;

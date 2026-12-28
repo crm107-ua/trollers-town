@@ -159,7 +159,9 @@ namespace TT
                     ChannelRow("Sonidos y avisos",306,ref notices);
                     ChannelRow("Efectos",357,ref effects);
                     Box(x,415,w,1,Alpha(Mist,.26f));
-                    sensitivity=Slider("Sensibilidad del ratón",430,sensitivity,.03f,.28f);
+                    if(StoryTouch && MobileTouchMode)
+                        touchSensitivity=Slider("Cámara táctil",430,touchSensitivity,.04f,.32f);
+                    else sensitivity=Slider("Sensibilidad del ratón",430,sensitivity,.03f,.28f);
                     if(Button(x,481,308,46,"Balanceo    "+(sway?"Sí":"No")))sway=!sway;
                     if(Button(x+324,481,308,46,"Destellos    "+(flash?"Sí":"No")))flash=!flash;
                     if(Button(x,557,245,52,"Restablecer audio")){

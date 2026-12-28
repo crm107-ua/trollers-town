@@ -15,6 +15,33 @@ namespace TT
         public static string Run()
         {
             int assertions = 0;
+            foreach(int fps in new[]{30,60,120})
+            {
+                var stick=new StoryStick();
+                var origin=new Vector2(260,620);
+                stick.Begin(origin,0);
+                stick.Drag(origin+Vector2.right*14,100);
+                Check(stick.Value==Vector2.zero,"Zona muerta táctil");
+                stick.Drag(origin+Vector2.up*57.5f,100);
+                Check(Mathf.Abs(stick.Value.y-.5f)<.001f,"Marcha proporcional");
+                stick.End(.1,false);
+                stick.Begin(origin,.2);
+                stick.Drag(origin+Vector2.one*120,100);
+                Check(!stick.Sprint && Mathf.Abs(stick.Value.magnitude-1)<.001f,"Arrastre y diagonal");
+                stick.End(.25,false);
+                stick.Begin(origin,1);
+                stick.End(1+2d/fps,false);
+                stick.Begin(origin+Vector2.right*8,1.25);
+                stick.Drag(origin+Vector2.up*120,100);
+                Check(stick.Sprint,"Doble toque "+fps);
+                stick.End(2,true);
+                Check(!stick.Sprint && stick.Value==Vector2.zero,"Soltar al cancelar");
+                stick.Begin(origin,3);
+                stick.End(3.1,false);
+                stick.Begin(origin,3.31);
+                stick.Drag(origin+Vector2.up*100,100);
+                Check(!stick.Sprint,"Segundo toque tardío");
+            }
             void Check(bool ok, string description)
             {
                 if (!ok) throw new InvalidOperationException("The Trollers · " + description);
