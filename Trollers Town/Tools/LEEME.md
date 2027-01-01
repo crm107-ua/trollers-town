@@ -45,7 +45,7 @@ Desde la raíz, ejecuta `py -3 -B "Trollers Town/Tools/Personajes/maria.py"` con
 
 ### Alejandro Gisbert · Agricultura
 
-Desde la raíz, ejecuta `py -3 -B "Trollers Town/Tools/Personajes/gisbert.py"` con NumPy y `Anatomia.bytes` disponibles. La máscara sustituye los ojos de la base y comparte la técnica de montura de Martín. Revisa las puntas del gorro en Frente y las gafas en Perfil. Comprueba los pompones del pecho en Carrera y Carga.
+Desde la raíz, ejecuta `py -3 -B "Trollers Town/Tools/Personajes/gisbert.py"` con NumPy y `Anatomia.bytes` disponibles. La máscara sustituye los ojos de la base. Revisa las puntas del gorro en Frente y las gafas en Perfil. Comprueba los pompones del pecho en Carrera y Carga.
 
 ### Alex Moltó · Igualdad
 
@@ -57,11 +57,11 @@ Desde la raíz, ejecuta `py -3 -B "Trollers Town/Tools/Personajes/mico.py"` con 
 
 ### Stivo Martínez · Hacienda
 
-Desde la raíz, ejecuta `py -3 -B "Trollers Town/Tools/Personajes/stivo.py"` con NumPy y `Anatomia.bytes` disponibles. Reutiliza el pelo corto de `vestuario.py`. Comprueba en Detalle y Perfil la transición de la barba al cuello y en Carrera el ribete de la sudadera.
+Desde la raíz, ejecuta `py -3 -B "Trollers Town/Tools/Personajes/stivo.py"` con NumPy y `Anatomia.bytes` disponibles. El generador da relieve al pelo con anillos continuos y añade siete mechones sobre la frente. El iris, la barba y el bigote siguen en el mismo atlas de la sudadera. Comprueba en Frente y Detalle los párpados, el flequillo y las comisuras, en Perfil la transición de la barba al cuello y en Carrera el ribete de la sudadera.
 
 ### Martín Olivares · Educación y Deportes
 
-Desde la raíz, ejecuta `py -3 -B "Trollers Town/Tools/Personajes/martin.py"` con NumPy y `Anatomia.bytes` disponibles. La montura de doble puente se genera con sección triangular y sin superficie de cristal. Revisa las patillas de perfil, el tupé desde atrás y la caída de los tirantes al correr.
+Desde la raíz, ejecuta `py -3 -B "Trollers Town/Tools/Personajes/martin.py"` con NumPy y `Anatomia.bytes` disponibles. Martín va sin gafas. La proyección del bigote comparte el borde del labio antes de deformar la sonrisa. Revisa las comisuras en Frente, la transición entre nuca y hombros en Perfil y la separación entre barbilla y pecho en Carrera.
 
 ### Manuel Rocamora · Sanidad
 

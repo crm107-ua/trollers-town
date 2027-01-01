@@ -63,7 +63,7 @@ namespace TT
                     skin.sharedMaterial.GetTexture("_BaseMap").width==256,"gorra de Formación",index);
             if(index==Cabinet.Martin)
                 Check(mesh && mesh.name.Contains("Martín Olivares") &&
-                    skin.sharedMaterial.GetTexture("_BaseMap").width==256,"gafas de aviador de Formación",index);
+                    skin.sharedMaterial.GetTexture("_BaseMap").width==256,"malla y atlas de Martín Olivares",index);
             if(index==Cabinet.Stivo)
                 Check(mesh && mesh.name.Contains("Stivo Martínez") &&
                     skin.sharedMaterial.GetTexture("_BaseMap").width==256,"sudadera gris de Formación",index);

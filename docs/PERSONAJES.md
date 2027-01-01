@@ -28,8 +28,8 @@ El horneado suaviza la diferencia de anchura entre tórax y cintura, ajusta la c
 | Jose Alberto Oltra · Formación | 7.750 | 15.194 | 24 | Hasta 2 |
 | Rubén Agulló · Formación | 7.804 | 15.074 | 24 | Hasta 2 |
 | Manuel Rocamora · Formación | 7.701 | 15.148 | 24 | Hasta 2 |
-| Martín Olivares · Formación | 7.378 | 14.584 | 24 | Hasta 2 |
-| Stivo Martínez · Formación | 7.102 | 14.074 | 24 | Hasta 2 |
+| Martín Olivares · Formación | 7.560 | 14.884 | 24 | Hasta 2 |
+| Stivo Martínez · Formación | 7.776 | 15.298 | 24 | Hasta 2 |
 | Carlos Micó · Formación | 7.677 | 14.922 | 24 | Hasta 2 |
 | Alex Moltó · Formación | 7.932 | 15.460 | 24 | Hasta 2 |
 | Alejandro Gisbert · Formación | 7.607 | 14.876 | 24 | Hasta 2 |
@@ -57,9 +57,9 @@ Alex Moltó (`Cabinet.Alex`, índice 11) lleva melena rizada castaña, pendiente
 
 Carlos Micó (`Cabinet.Mico`, índice 10) lleva flequillo ladeado, barba corta, sudadera negra SCORPIUM y pantalón claro según la [referencia de Formación](../PERSONAJES/Carlos_Mico/Ficha.md). Se omiten las gafas que sostiene para mantener las manos libres. La espalda y el calzado son interpretaciones.
 
-Stivo Martínez (`Cabinet.Stivo`, índice 9) lleva pelo corto, barba oscura y sudadera gris de canalé sobre camiseta negra según la [referencia de Formación](../PERSONAJES/Stivo_Martinez/Ficha.md). La barba modifica el contorno de la mandíbula. La espalda, los vaqueros y las zapatillas son interpretaciones.
+Stivo Martínez (`Cabinet.Stivo`, índice 9) conserva la sudadera gris de canalé sobre camiseta negra de la [referencia de Formación](../PERSONAJES/Stivo_Martinez/Ficha.md). Las referencias adicionales guían el pelo corto rizado, las mejillas, la sonrisa leve y la barba oscura. El bigote sigue el contorno del labio y la barba da volumen a la mandíbula. La espalda, los vaqueros y las zapatillas son interpretaciones.
 
-Martín Olivares (`Cabinet.Martin`, índice 8) lleva el tupé, las gafas de aviador y la camiseta roja de la [referencia de Formación](../PERSONAJES/Martin_Olivares/Ficha.md). La chaqueta y los tirantes se integran en la textura. El pantalón, las zapatillas y la espalda son interpretaciones.
+Martín Olivares (`Cabinet.Martin`, índice 8) aparece sin gafas y conserva la camiseta roja de la [referencia de Formación](../PERSONAJES/Martin_Olivares/Ficha.md). Las fotos adicionales guían el pelo ondulado, las cejas arqueadas, los párpados, las mejillas y la sonrisa asimétrica. El bigote sigue el labio superior. El cuello se acorta en la malla, sin modificar los huesos compartidos. El pantalón, las zapatillas y la espalda son interpretaciones.
 
 Manuel Rocamora (`Cabinet.Manuel`, índice 7) corresponde a la persona en primer plano con gorra clara en la [referencia de Formación](../PERSONAJES/Manuel_Rocamora/Ficha.md). Lleva visera curva, barba corta y camiseta gris carbón. La espalda, los vaqueros y las zapatillas son interpretaciones.
 
