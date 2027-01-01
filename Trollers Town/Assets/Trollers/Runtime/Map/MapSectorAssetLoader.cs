@@ -389,7 +389,11 @@ namespace TT.Map
                     var instance = Instantiate(prefab, transform, false);
                     instance.name = entry.name;
                     loaded[key] = new Loaded { coordinate = key, instance = instance, lastUse = Time.unscaledTime };
-                    if (postProcessReady) Town.ApplyExternalSector(instance);
+                    if (postProcessReady)
+                    {
+                        Town.ApplyExternalSector(instance);
+                        GetComponentInParent<TT.IbiFacades>()?.AddExternalSector(instance.GetComponent<BakedTown>());
+                    }
                     HideBootstrapGroundWhenSectorReady(key);
                     GetComponent<MapSectorStreamer>()?.HideBakedMapForExternalBundles();
                 }

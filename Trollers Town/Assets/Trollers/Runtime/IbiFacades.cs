@@ -63,6 +63,29 @@ namespace TT
             if(!shader || !shader.isSupported) return;
             city.gameObject.AddComponent<IbiFacades>().Prepare(cam,shader);
         }
+        // AssetBundle sectors arrive after the initial Collect call. Register
+        // their openings in the same grade so late buildings receive the
+        // identical facade alignment and generated carpentry.
+        internal void AddExternalSector(BakedTown city)
+        {
+            if (!city || !details || !atlas) return;
+            int first = sectors.Count;
+            Collect(city, grade, sectors);
+            for (int i = first; i < sectors.Count; i++)
+            {
+                var sector = sectors[i];
+                if (!sector.solid) continue;
+                var renderer = sector.solid.GetComponent<MeshRenderer>();
+                if (renderer) renderer.sharedMaterial = atlas;
+                if (sector.lit && !lit)
+                    lit = sector.lit.GetComponent<MeshRenderer>().sharedMaterial;
+            }
+            if (!eye) return;
+            var here = new Vector2(eye.transform.position.x, eye.transform.position.z);
+            Refresh(here);
+            for (int i = 0; i < 3 && pending.Count > 0; i++) Construct();
+        }
+
         static void LoadFinishes(Material material)
         {
             void Surface(string key,string resource)
