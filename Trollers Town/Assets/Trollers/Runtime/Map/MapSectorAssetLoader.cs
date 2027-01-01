@@ -56,6 +56,7 @@ namespace TT.Map
         HexMapCoordinate origin;
         bool hasOrigin;
         bool catalogReady;
+        bool titleWarmup;
         bool loading;
         int inFlight;
         AssetBundle sharedBundle;
@@ -129,14 +130,25 @@ namespace TT.Map
         {
             if (!RequiresExternalBundles) yield break;
             if (IsMemoryConstrainedRuntime) EnsureBootstrapGround();
+            titleWarmup = IsMemoryConstrainedRuntime;
             if (!catalogReady) yield return LoadCatalog();
             if (!catalogReady) yield break;
             yield return LoadShared();
             var start = HexMapCoordinate.FromWorld(Vector3.zero, sectorRadius);
-            origin = start; hasOrigin = true;
-            // Request the ground tile first so the title never presents a
-            // frame without a surface below the opening camera.
-            QueueInitialSectors();
+            // Safari must render the title from one map sector only. The
+            // opening camera and first spawn are covered by q0,r-1. The
+            // origin sector is requested later when the player approaches it.
+            if (IsMemoryConstrainedRuntime && catalog.ContainsKey(new HexMapCoordinate(0, -1)))
+            {
+                origin = new HexMapCoordinate(0, -1);
+                hasOrigin = true;
+                Enqueue(origin);
+            }
+            else
+            {
+                origin = start; hasOrigin = true;
+                QueueInitialSectors();
+            }
             QueueDesired();
             Pump();
             while (inFlight > 0 || pending.Count > 0)
@@ -150,6 +162,7 @@ namespace TT.Map
         public void Configure(Transform followTarget)
         {
             target = followTarget;
+            titleWarmup = false;
             if (!target || !RequiresExternalBundles) return;
             if (!catalogReady)
             {
@@ -174,6 +187,7 @@ namespace TT.Map
             if (!hasOrigin || next != origin)
             {
                 origin = next; hasOrigin = true; QueueDesired();
+                if (IsMemoryConstrainedRuntime) Evict();
             }
             Pump();
             foreach (var item in loaded.Values)
@@ -187,6 +201,7 @@ namespace TT.Map
             if (force || !hasOrigin || next != origin)
             {
                 origin = next; hasOrigin = true; QueueDesired();
+                if (IsMemoryConstrainedRuntime) Evict();
             }
             Pump();
         }
@@ -194,6 +209,7 @@ namespace TT.Map
         bool InitialSectorsReady()
         {
             if (!loaded.ContainsKey(origin)) return false;
+            if (IsMemoryConstrainedRuntime) return true;
             if (initialSectorOffsets != null)
                 foreach (var offset in initialSectorOffsets)
                 {
@@ -202,7 +218,6 @@ namespace TT.Map
                     // legitimately omit an offset at the edge of a map.
                     if (catalog.ContainsKey(coordinate) && !loaded.ContainsKey(coordinate)) return false;
                 }
-            if (IsMemoryConstrainedRuntime) return true;
             return loaded.Count >= InitialVisibleCount();
         }
 
@@ -359,10 +374,10 @@ namespace TT.Map
             foreach (var item in loaded.Values)
             {
                 var distance = origin.DistanceTo(item.coordinate);
-                // Keep the neighbouring ground tile for the title and spawn
-                // while the player is still in the origin sector. It is the
-                // only deliberate two-sector exception in the mobile profile.
-                if (origin == new HexMapCoordinate(0, 0) && IsInitialSector(item.coordinate)) continue;
+                // Keep the title warmup only until the player is configured.
+                // After that point mobile never retains a second sector while
+                // the next region is being downloaded.
+                if (titleWarmup && IsInitialSector(item.coordinate)) continue;
                 if (distance > EffectivePrefetchRadius || loaded.Count > limit && distance > visibleRadius) victims.Add(item);
             }
             victims.Sort((a, b) => a.lastUse.CompareTo(b.lastUse));
