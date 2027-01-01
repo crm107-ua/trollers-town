@@ -65,9 +65,13 @@ namespace TT.Map
 
         public bool Enabled => forceExternal || Application.platform == RuntimePlatform.WebGLPlayer || Application.isMobilePlatform;
         public bool RequiresExternalBundles => Enabled || forceExternal;
-        bool IsMemoryConstrainedRuntime => Application.isMobilePlatform || SystemInfo.deviceType == DeviceType.Handheld
-            || Application.platform == RuntimePlatform.WebGLPlayer && Mathf.Min(Screen.width, Screen.height) <= 1024;
-        // A mobile WebGL heap cannot absorb a visible ring of large bundles.
+        // Safari on macOS has the same contiguous WebAssembly heap limit as
+        // iOS. Use the single-sector profile for every WebGL player instead
+        // of deriving it from the reported CSS viewport, which can be a
+        // desktop-sized 1920x1080 surface even when Safari is under pressure.
+        bool IsMemoryConstrainedRuntime => Application.platform == RuntimePlatform.WebGLPlayer
+            || Application.isMobilePlatform || SystemInfo.deviceType == DeviceType.Handheld;
+        // A WebGL heap cannot absorb a visible ring of large bundles safely.
         // Keep one authoritative sector in memory and use the bootstrap floor
         // while the next sector is being requested.
         int EffectivePrefetchRadius => IsMemoryConstrainedRuntime ? 0 : prefetchRadius;

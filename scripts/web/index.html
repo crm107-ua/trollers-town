@@ -6,8 +6,8 @@
   <meta name="theme-color" content="#080e13">
   <meta name="color-scheme" content="dark">
   <title>Trollers Town · One More Friday</title>
-  <link rel="icon" type="image/svg+xml" href="favicon.svg?v=0115-03">
-  <link rel="alternate icon" href="favicon.svg?v=0115-03">
+  <link rel="icon" type="image/svg+xml" href="favicon.svg?v=0115-04">
+  <link rel="alternate icon" href="favicon.svg?v=0115-04">
   <style>
     *{box-sizing:border-box}
     :root{--ink:#080e13;--ivory:#fff8e9;--copper:#f3cc8f;--bar:48px;color:var(--ivory);background:var(--ink);font:15px/1.45 system-ui,sans-serif}
@@ -195,7 +195,7 @@
       let player, failed = false, previous = -1;
       // Bump this whenever WebGL memory or AssetBundle startup changes. Safari
       // keeps Unity's data cache by URL and must receive a new asset identity.
-      const revision = "0115-03";
+      const revision = "0115-04";
       const source = new URL(location.href);
       // Width is included because embedded Safari shells can report a fine
       // pointer while still running the narrow mobile WebGL surface. It also
@@ -426,7 +426,12 @@
         showBanner(message, type) {
           if (type === "error") startupError(message);
           else console.warn(message);
-        }
+        },
+        // Unity's default abort handler calls window.alert for heap errors.
+        // Route startup and runtime aborts through the page's accessible
+        // recovery panel so Safari never traps the user in a native dialog.
+        startupErrorHandler: startupError,
+        errorHandler: startupError
       };
       const loader = document.createElement("script");
       loader.src = file("Web.loader.js");
