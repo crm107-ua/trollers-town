@@ -28,8 +28,8 @@ BUILD_SHA=$(tr -d "[:space:]" < "$TMP/BUILD_COMMIT")
 case "$BUILD_SHA" in
   "$SHA") ;;
   [0-9a-f]*)
-    curl -fsSL "https://api.github.com/repos/crm107-ua/trollers-town/compare/$BUILD_SHA...$SHA" -o "$TMP/compare.json"
-    python3 - "$TMP/compare.json" <<'PYTHON'
+    if curl -fsSL "https://api.github.com/repos/crm107-ua/trollers-town/compare/$BUILD_SHA...$SHA" -o "$TMP/compare.json"; then
+      python3 - "$TMP/compare.json" <<'PYTHON'
 import json, sys
 data = json.load(open(sys.argv[1]))
 files = [item["filename"] for item in data.get("files", [])]
@@ -47,6 +47,20 @@ if changed_runtime:
         print("faltan artefactos para cambios de código: " + ", ".join(missing), file=sys.stderr)
         raise SystemExit(1)
 PYTHON
+    else
+      echo "API de comparación no disponible, usando git diff local" >&2
+      GIT_LFS_SKIP_SMUDGE=1 git clone --filter=blob:none --no-checkout --no-single-branch "$REPO.git" "$TMP/repo" >/dev/null
+      CHANGED_FILES=$(git -C "$TMP/repo" diff --name-only "$BUILD_SHA" "$SHA")
+      CHANGED_RUNTIME=$(printf '%s\n' "$CHANGED_FILES" | grep -E '^(Trollers Town/|server/|ProjectSettings/)' || true)
+      if [ -n "$CHANGED_RUNTIME" ]; then
+        contains_changed() { printf '%s\n' "$CHANGED_FILES" | grep -Fxq "$1"; }
+        contains_changed "Builds/Paquetes/Trollers-Town-Web.zip" || { echo "falta Builds/Paquetes/Trollers-Town-Web.zip para cambios de código" >&2; exit 1; }
+        contains_changed "deploy/production.sha256" || { echo "falta deploy/production.sha256 para cambios de código" >&2; exit 1; }
+        if printf '%s\n' "$CHANGED_RUNTIME" | grep -q '^server/'; then
+          contains_changed "deploy/trollers-server-linux-amd64" || { echo "falta deploy/trollers-server-linux-amd64 para cambios del servidor" >&2; exit 1; }
+        fi
+      fi
+    fi
     ;;
   *) echo "BUILD_COMMIT inválido" >&2; exit 1 ;;
 esac
