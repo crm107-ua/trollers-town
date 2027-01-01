@@ -1,4 +1,5 @@
 using System;
+using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.InputSystem;
@@ -198,8 +199,10 @@ namespace TT
         bool Bonus => !walk && cargo.Bonus;
         bool Down(Key k) => (Keyboard.current!=null && Keyboard.current[k].wasPressedThisFrame) || MobileDown(k);
         bool Held(Key k) => (Keyboard.current!=null && Keyboard.current[k].isPressed) || MobileHeld(k);
-        void Awake()
+        IEnumerator Start()
         {
+            if (city && city.sectorStreamer && city.sectorStreamer.RequiresExternalBundles)
+                yield return city.sectorStreamer.PrepareInitialMap();
             Application.targetFrameRate=60;Application.runInBackground=true;
             profile=Profile.Load();
             ReadOptions();
@@ -216,7 +219,7 @@ namespace TT
             cam.layerCullDistances=cull;
             cam.farClipPlane=4700;cam.nearClipPlane=.045f;cam.clearFlags=CameraClearFlags.Skybox;
             town=new Town();
-            if(!city || city.roads==null || city.roads.Length==0){Debug.LogError("La escena requiere el prefab geográfico de Ibi.");enabled=false;return;}
+            if(!city || city.roads==null || city.roads.Length==0){Debug.LogError("La escena requiere el prefab geográfico de Ibi.");enabled=false;yield break;}
             // The navigation network, mission anchors and terrain use the same metre frame.
             // Reset the runtime instance only. Preserve unsaved placement experiments in the editor.
             var map=city.transform;

@@ -2,9 +2,9 @@
 
 ## Hito de mapa hexagonal · rama `feat/hex-map-streaming`
 
-Se añadió una base de arquitectura hexagonal para el mapa. `HexMapCoordinate` y `MapStreamingPolicy` forman el núcleo independiente de Unity. `MapSectorTag` etiqueta 4.276 lotes del `IbiUrbano.prefab` y `MapSectorStreamer` activa un anillo visible y otro de colisión alrededor del jugador en WebGL y móvil. Escritorio conserva todos los sectores activos.
+La segunda fase externaliza la geometría del mapa para WebGL. `HexMapCoordinate` y `MapStreamingPolicy` siguen formando el núcleo independiente de Unity. `MapSectorAssetLoader` descarga AssetBundles regionales con catálogo y hash, limita la concurrencia a dos solicitudes, mantiene un anillo visible y otro de precarga y libera las regiones alejadas. El prefab de la copia WebGL queda como ancla ligera, mientras escritorio conserva el prefab completo.
 
-El build WebGL y el servidor Linux se regeneraron en local con Unity 6000.7.1f1. Pasaron `scripts/check.py --packages`, `scripts/unity.py rules`, `go vet`, `go test` y el build WebGL con cero errores. La rama no se ha publicado en el VPS. El siguiente paso es sustituir el adaptador de activación por carga real de bundles por sector cuando se disponga del perfil de memoria móvil.
+La cartografía actual genera 4.276 lotes repartidos en 444 sectores, agrupados en bundles regionales de dos coordenadas. `Builds/Web/Map` se empaqueta junto al player y el cargador reusa `map_shared` para materiales y texturas. Pasaron `scripts/unity.py rules` y la compilación WebGL con cero errores. La rama no se ha publicado en el VPS. Falta la prueba manual en Safari iOS y el despliegue mediante el flujo habitual.
 
 ## Carlos Robles · revisión del rostro
 

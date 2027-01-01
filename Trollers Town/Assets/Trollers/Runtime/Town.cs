@@ -295,7 +295,11 @@ namespace TT
                 var g=new GameObject(mesh.name);
                 g.transform.SetParent(scene,false);
                 var sector = g.AddComponent<TT.Map.MapSectorTag>();
-                sector.Set(TT.Map.HexMapCoordinate.FromWorld(g.transform.localPosition, 96f), key.y == 4 || terrain);
+                // Mesh vertices carry the world metre frame while the batch
+                // GameObject itself stays at the scene origin. Sector tags use
+                // the mesh bounds center so adjacent lots land in their real
+                // hex instead of all collapsing into (0,0).
+                sector.Set(TT.Map.HexMapCoordinate.FromWorld(mesh.bounds.center, 192f), key.y == 4 || terrain);
                 if(key.y==5) g.layer=9;
                 if(terrain || key.y==4){
                     if(terrain)g.layer=8;

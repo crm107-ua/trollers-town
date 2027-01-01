@@ -4,17 +4,16 @@ using UnityEngine;
 namespace TT.Map
 {
     /// <summary>
-    /// Unity adapter for the hexagonal map policy. Desktop leaves every baked
-    /// sector active. WebGL and mobile keep a visible ring and a smaller
-    /// collision ring around the player while retaining a prefetch-friendly
-    /// ring in the prefab.
+    /// Unity adapter for the hexagonal map policy. A legacy baked prefab still
+    /// works as a fallback. The production WebGL path delegates to the bundle
+    /// loader so the scene never contains the complete city.
     /// </summary>
     [DefaultExecutionOrder(-100)]
     public sealed class MapSectorStreamer : MonoBehaviour
     {
         [SerializeField] bool enableOnDesktop;
         [SerializeField] bool forceStreaming;
-        [SerializeField] float sectorRadius = 96f;
+        [SerializeField] float sectorRadius = 192f;
         [SerializeField] int visibleRadius = 2;
         [SerializeField] int collisionRadius = 1;
         [SerializeField] float updateDistance = 18f;
@@ -26,11 +25,18 @@ namespace TT.Map
         HexMapCoordinate lastOrigin;
         bool initialized;
 
+        [SerializeField] MapSectorAssetLoader externalLoader;
+
+        public bool UsesExternalBundles => externalLoader && externalLoader.Enabled;
+        public bool RequiresExternalBundles => externalLoader && externalLoader.RequiresExternalBundles;
+
         public bool IsStreaming => forceStreaming || enableOnDesktop || Application.platform == RuntimePlatform.WebGLPlayer
             || Application.isMobilePlatform;
 
         void Awake()
         {
+            if (!externalLoader) externalLoader = GetComponent<MapSectorAssetLoader>();
+            if (externalLoader && externalLoader.Enabled) return;
             if (!IsStreaming) return;
             enabled = true;
             Initialize();
@@ -39,6 +45,11 @@ namespace TT.Map
 
         public void Configure(Transform followTarget)
         {
+            if (externalLoader && externalLoader.Enabled)
+            {
+                externalLoader.Configure(followTarget);
+                return;
+            }
             target = followTarget;
             enabled = target != null && IsStreaming;
             if (enabled) Initialize();
@@ -46,6 +57,7 @@ namespace TT.Map
 
         public void Initialize()
         {
+            if (externalLoader && externalLoader.Enabled) return;
             if (initialized) return;
             policy = new MapStreamingPolicy(visibleRadius, collisionRadius);
             sectors.Clear();
@@ -57,6 +69,12 @@ namespace TT.Map
             }
             initialized = true;
             if (target) Apply(true);
+        }
+
+        public System.Collections.IEnumerator PrepareInitialMap()
+        {
+            if (externalLoader && externalLoader.Enabled)
+                yield return externalLoader.PrepareInitial();
         }
 
         void LateUpdate()

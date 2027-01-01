@@ -219,8 +219,9 @@ def packages(full):
                 require(z.testzip() is None, f"ZIP dañado: {name}")
                 require(not any("DontShip" in p or "BackUpThisFolder" in p for p in z.namelist()), f"Respaldo de Unity en {name}")
                 if name == "Trollers-Town-Web.zip":
-                    from web import FILES, LICENSES
-                    require(set(z.namelist()) == set(FILES) | set(LICENSES), "Entrega web incompleta")
+                    from web import FILES, LICENSES, map_files
+                    expected = set(FILES) | set(LICENSES) | set(map_files())
+                    require(set(z.namelist()) == expected, "Entrega web incompleta")
                     for name_in_zip, source in [("index.html", "scripts/web/index.html"), ("web.py", "scripts/web.py")]:
                         require(z.read(name_in_zip).decode("utf-8").splitlines() == read(ROOT / source).splitlines(),
                                 f"Archivo web obsoleto en el ZIP: {name_in_zip}")

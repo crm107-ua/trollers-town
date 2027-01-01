@@ -15,6 +15,7 @@ HERE = Path(__file__).resolve().parent
 STANDALONE = (HERE / "Build/Web.loader.js").is_file() and (HERE / "index.html").is_file()
 ROOT = HERE if STANDALONE else HERE.parent
 OUT = HERE if STANDALONE else ROOT / "Builds/Web"
+MAP = OUT / "Map"
 PACK = ROOT / "Builds/Paquetes/Trollers-Town-Web.zip"
 SUMS = PACK.with_name("SHA256SUMS")
 TEMPLATE = ROOT / "scripts/web/index.html"
@@ -68,13 +69,24 @@ def prepare():
             shutil.copyfile(ROOT / source, OUT / name)
 
 
+def map_files():
+    if not MAP.is_dir():
+        raise ValueError(f'Falta el directorio de sectores {MAP}')
+    files = sorted(path.relative_to(OUT).as_posix() for path in MAP.iterdir()
+                   if path.is_file() and not path.name.endswith('.manifest'))
+    if 'Map/catalog.json' not in files:
+        raise ValueError(f'Falta el catálogo de sectores en {MAP}')
+    return files
+
+
 def pack():
     prepare()
     entries = hashes()
+    maps = map_files()
     with tempfile.TemporaryDirectory(dir=PACK.parent) as tmp:
         target = Path(tmp) / PACK.name
         with ZipFile(target, "w") as archive:
-            for name in [*FILES, *LICENSES]:
+            for name in [*FILES, *LICENSES, *maps]:
                 archive.write(OUT / name, name)
         with ZipFile(target) as archive:
             if archive.testzip() is not None:
@@ -103,7 +115,9 @@ def serve(port, local, launch):
     archive = None if local or STANDALONE else get_package()
     if local and not STANDALONE:
         prepare()
-    allowed = {**FILES, **{n: "text/plain; charset=utf-8" for n in LICENSES}}
+    maps = map_files() if local else ([n for n in archive.namelist() if n.startswith("Map/")] if archive else [])
+    allowed = {**FILES, **{n: "text/plain; charset=utf-8" for n in LICENSES},
+               **{n: "application/json" if n.endswith('.json') else "application/octet-stream" for n in maps}}
 
     class Game(BaseHTTPRequestHandler):
         def do_GET(self):
