@@ -42,6 +42,31 @@ Conserva las tres salas como límite global y un único proceso del servidor. Co
 
 Lee [el inventario](docs/IBI-POIS.md), [los avances de Major](docs/IBI-MAJOR.md) y el estado del tramo en [ibi_progress.json](docs/ibi_progress.json). Distingue la ficha de OSM de la posición del portal. Comprueba nombre y uso, fecha de la foto, soporte, rótulo y vanos. Cuando falte evidencia, registra la duda y conserva el hueco sin atribuir un negocio. Para edificios singulares documenta el volumen y la entrada de forma independiente. Regenera los JSON con los scripts de Cartografia y recorre el resultado en el navegador siguiendo [PRUEBAS](docs/PRUEBAS.md). Mantén en revisión los tramos con medidas pendientes.
 
+## Mapa por sectores y multijugador mobile
+
+La versión WebGL usa carga real bajo demanda. `Workshop.Web` trabaja en la copia aislada `Builds/WebEditor`, genera un ancla ligera de `IbiUrbano` y exporta la geometría a `Builds/Web/Map`. El paquete publicado debe contener `Map/catalog.json`, `map_shared` y los bundles regionales. El prefab completo se conserva para escritorio y para el editor.
+
+- `HexMapCoordinate` y `MapStreamingPolicy` son la lógica de dominio.
+- `MapSectorTag` marca los lotes horneados.
+- `MapSectorAssetLoader` descarga los prefabs desde `Map/`, valida el hash del catálogo, limita a dos descargas simultáneas, reintenta una descarga transitoria y libera regiones alejadas.
+- `MapSectorStreamer` sigue al jugador y conserva el puerto usado por el juego.
+- El radio físico es de 192 metros. El anillo visible es de un hexágono, la precarga llega a dos y el límite mobile es de siete sectores activos. Los prefabs se agrupan en regiones de dos coordenadas axiales.
+
+Cada cliente multijugador calcula el origen de streaming con su propio `Transform` de jugador. Dos jugadores pueden estar en regiones distintas y descargar bundles diferentes. La carga, descarga, visibilidad y colisiones del mapa son estado local del cliente y nunca se envían a la sala ni se usan para decidir la simulación del servidor. El servidor continúa enviando posiciones, acciones y estados en metros locales por `/v1`. Un cliente debe poder seguir recibiendo jugadores remotos aunque todavía esté precargando su propia región.
+
+No acoples eventos de AssetBundle al protocolo de sala. No hagas que un jugador espere a otro para cargar una región. La versión de WebGL, el catálogo y el binario se publican juntos para que todos compartan la misma geometría y los mismos GUID. Si cambia la cartografía, regenera siempre el ZIP WebGL y sus hashes antes de publicar.
+
+### Checklist mobile y producción
+
+1. Ejecuta `python3 scripts/unity.py web` y `python3 scripts/web.py --pack`.
+2. Comprueba que `Builds/Web/Build/Web.data.gz` no contiene el mapa completo y que el ZIP incluye `Map/`.
+3. Antes de publicar, verifica `python3 scripts/check.py --ci`, `go vet -mod=readonly ./...` y `go test -mod=readonly ./...`.
+4. Publica el ZIP, el binario Linux, `deploy/BUILD_COMMIT` y `deploy/production.sha256` con el flujo habitual del VPS. Nunca sustituyas solo el binario o solo el ZIP.
+5. Desde un navegador externo comprueba `GET /Map/catalog.json`, `GET /Map/map_shared` y un bundle regional con HTTP 200 y `Content-Length` distinto de cero. Comprueba también el handshake WebSocket de `/v1`.
+6. En Safari iOS prueba el arranque, una sala con dos clientes y un recorrido en el que cada cliente entre en una región distinta. Revisa que el jugador remoto siga apareciendo mientras la zona local carga, que no haya recargas automáticas y que las regiones lejanas se liberen al avanzar.
+
+El navegador integrado de Codex puede carecer de WebGL 2. Una prueba HTTP correcta y una compilación sin errores no sustituyen la comprobación manual en Safari iOS.
+
 ## Entrega
 
 Ejecuta `python3 scripts/check.py` con los archivos nuevos añadidos al índice. Para cambios de lógica ejecuta `python3 scripts/unity.py rules` o su opción del menú. Si cambia el juego, pasa el ensayo en Play más próximo al cambio. Para arte e interfaz muestra una captura de Unity. Distingue una comprobación estructural de una compilación y de una partida real en el equipo de destino.

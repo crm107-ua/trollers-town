@@ -18,3 +18,16 @@ python3 scripts/check.py --packages
 ```
 
 No hagas el commit hasta que todos esos pasos pasen. El commit debe incluir el código, el ZIP WebGL, `deploy/trollers-server-linux-amd64`, `deploy/BUILD_COMMIT` y `deploy/production.sha256`. El cron valida hashes y bloquea una publicación si el código requiere artefactos que no se han regenerado.
+
+## Arquitectura de mapa y salas mobile
+
+El mapa WebGL se sirve por AssetBundles externos. `Workshop.Web` genera una copia aislada con un ancla ligera de `IbiUrbano`, el catálogo `Builds/Web/Map/catalog.json`, `map_shared` y bundles regionales. El radio de sector es 192 metros, el cliente mantiene un anillo visible de un hexágono y precarga hasta dos hexágonos. `MapSectorAssetLoader` limita a dos descargas simultáneas, usa los hashes del catálogo, reintenta errores transitorios y libera regiones fuera de la precarga. El escritorio mantiene el prefab completo.
+
+El streaming es estrictamente local a cada jugador. En una sala multijugador, cada cliente calcula su propia región a partir de su jugador local y puede tener una cola de bundles distinta. No se envían al servidor eventos de carga, descarga, visibilidad o colisión de sectores. El servidor `/v1` sigue sincronizando posiciones y acciones en metros locales. La simulación y la presencia de jugadores remotos no pueden depender de que el bundle local haya terminado de cargar.
+
+### Reglas para cambios futuros
+
+- Mantén `MapSectorAssetLoader` fuera del protocolo de sala y no conviertas la carga local en una barrera para otros clientes.
+- Cambios de cartografía requieren regenerar WebGL, el ZIP, el binario y ambos ficheros de despliegue. Evita mezclar un catálogo con un player o un servidor de otra versión.
+- Comprueba en mobile el arranque, la precarga antes de cruzar una frontera, la liberación de regiones anteriores y una sala con jugadores en regiones distintas.
+- El navegador integrado puede no implementar WebGL 2. La verificación definitiva debe hacerse en Safari iOS con el paquete publicado.
