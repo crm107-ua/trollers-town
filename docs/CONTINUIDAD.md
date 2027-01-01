@@ -1,5 +1,11 @@
 # Relevo de desarrollo · 0.11.3
 
+## Hito de mapa hexagonal · rama `feat/hex-map-streaming`
+
+Se añadió una base de arquitectura hexagonal para el mapa. `HexMapCoordinate` y `MapStreamingPolicy` forman el núcleo independiente de Unity. `MapSectorTag` etiqueta 4.276 lotes del `IbiUrbano.prefab` y `MapSectorStreamer` activa un anillo visible y otro de colisión alrededor del jugador en WebGL y móvil. Escritorio conserva todos los sectores activos.
+
+El build WebGL y el servidor Linux se regeneraron en local con Unity 6000.7.1f1. Pasaron `scripts/check.py --packages`, `scripts/unity.py rules`, `go vet`, `go test` y el build WebGL con cero errores. La rama no se ha publicado en el VPS. El siguiente paso es sustituir el adaptador de activación por carga real de bundles por sector cuando se disponga del perfil de memoria móvil.
+
 ## Carlos Robles · revisión del rostro
 
 Índice 4. Se ajustaron mentón, mandíbula, mejillas, nariz, comisuras, cejas, barba y pelo a partir de varias referencias aportadas por el equipo. Se conservan las gafas de sol y la camisa de rayas de Formación. 7.880 vértices, 14.992 triángulos, 266.525 bytes, un material y atlas de 256 × 256. Las fotos quedan fuera del proyecto.
