@@ -57,6 +57,7 @@ namespace TT.Map
         bool hasOrigin;
         bool catalogReady;
         bool titleWarmup;
+        bool spawnWarmupActive;
         bool loading;
         int inFlight;
         AssetBundle sharedBundle;
@@ -83,7 +84,7 @@ namespace TT.Map
         {
             if (!RequiresExternalBundles) return true;
             var coordinate = HexMapCoordinate.FromWorld(transform.InverseTransformPoint(worldPosition), sectorRadius);
-            return bootstrapGround || loaded.TryGetValue(coordinate, out var item) && item.instance;
+            return bootstrapGround && bootstrapGround.activeSelf || loaded.TryGetValue(coordinate, out var item) && item.instance;
         }
 
         void Awake()
@@ -146,6 +147,7 @@ namespace TT.Map
             {
                 origin = new HexMapCoordinate(0, -1);
                 hasOrigin = true;
+                spawnWarmupActive = true;
                 Enqueue(origin);
             }
             else
@@ -173,6 +175,12 @@ namespace TT.Map
                 StartCoroutine(Bootstrap());
                 return;
             }
+            // The first player position is only a few metres from the title
+            // camera, while the hex rounding boundary lies at z=0. The real
+            // spawn floor belongs to q0,r-1, so do not replace it with q0,r0
+            // merely because the CharacterController starts at the origin.
+            if (spawnWarmupActive && IsWithinSpawnWarmup(target.position)) return;
+            spawnWarmupActive = false;
             UpdateOrigin(false);
         }
 
@@ -187,9 +195,15 @@ namespace TT.Map
         void LateUpdate()
         {
             if (!target || !catalogReady) return;
+            if (spawnWarmupActive)
+            {
+                if (IsWithinSpawnWarmup(target.position)) { Pump(); return; }
+                spawnWarmupActive = false;
+            }
             var next = HexMapCoordinate.FromWorld(transform.InverseTransformPoint(target.position), sectorRadius);
             if (!hasOrigin || next != origin)
             {
+                SetBootstrapGroundVisible(true);
                 origin = next; hasOrigin = true; QueueDesired();
                 if (IsMemoryConstrainedRuntime) Evict();
             }
@@ -197,6 +211,22 @@ namespace TT.Map
             foreach (var item in loaded.Values)
                 if (origin.DistanceTo(item.coordinate) <= visibleRadius) item.lastUse = Time.unscaledTime;
             if (Time.unscaledTime % 2f < Time.unscaledDeltaTime) Evict();
+        }
+
+        bool IsWithinSpawnWarmup(Vector3 worldPosition)
+        {
+            var local = transform.InverseTransformPoint(worldPosition);
+            return local.x * local.x + local.z * local.z <= 128f * 128f;
+        }
+
+        void SetBootstrapGroundVisible(bool visible)
+        {
+            if (bootstrapGround) bootstrapGround.SetActive(visible);
+        }
+
+        void HideBootstrapGroundWhenSectorReady(HexMapCoordinate coordinate)
+        {
+            if (coordinate == origin && loaded.ContainsKey(coordinate)) SetBootstrapGroundVisible(false);
         }
 
         void UpdateOrigin(bool force)
@@ -342,6 +372,7 @@ namespace TT.Map
                     var instance = Instantiate(prefab, transform, false);
                     instance.name = entry.name;
                     loaded[key] = new Loaded { coordinate = key, instance = instance, lastUse = Time.unscaledTime };
+                    HideBootstrapGroundWhenSectorReady(key);
                 }
             }
             loadingBundles.Remove(entry.name);

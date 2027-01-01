@@ -96,8 +96,9 @@ namespace TT
         public bool MobileActionDown => mobileActionDown;
         public bool MobileReloadDown => mobileReloadDown;
         public bool MobileKitDown => mobileKitDown;
-        // El HUD mide Y hacia abajo. En Historia el avance del personaje usa +Z.
-        public Vector2 MobileMove => StoryTouch ? new Vector2(mobileMoveValue.x,-mobileMoveValue.y) : mobileMoveValue;
+        // The touch HUD is top-down while world forward is +Z. Normalize this
+        // conversion for every mode so dragging up always moves forward.
+        public Vector2 MobileMove => new Vector2(mobileMoveValue.x,-mobileMoveValue.y);
         public Vector2 MobileLook => mobileLookValue;
 
         Vector2 MobileGuiPoint(Vector2 screenPosition)
@@ -353,9 +354,18 @@ namespace TT
             if (!MobileVisible || Event.current.type != EventType.Repaint) return;
             Vector2 basePoint = StoryTouch && mobileMoveFinger>=0 ? storyStick.Origin : mobileMoveOrigin;
             Vector2 knob = basePoint + mobileMoveValue * MobileStickRadius * .78f;
-            MobileRing(basePoint, MobileStickRadius, Alpha(Mist, .36f), 3);
-            MobileRing(basePoint, MobileStickRadius * .62f, Alpha(Ink, .46f), 2);
-            MobileRing(knob, 31, Alpha(mobileMoveFinger >= 0 ? Mint : White, .70f), 3);
+            // Glass rails keep the controls legible over streets without
+            // hiding the world. The active sector and all of its materials
+            // remain visible beneath the controls.
+            Box(34, 494, 330, 204, Alpha(Ink, .34f));
+            Box(34, 494, 330, 2, Alpha(Mint, .36f));
+            Box(924, 414, 322, 284, Alpha(Ink, .30f));
+            Box(924, 414, 322, 2, Alpha(Peach, .34f));
+            MobileRing(basePoint, MobileStickRadius + 14, Alpha(Ink, .62f), 7);
+            MobileRing(basePoint, MobileStickRadius + 10, Alpha(Mist, .58f), 2);
+            MobileRing(basePoint, MobileStickRadius * .64f, Alpha(Mint, .23f), 2);
+            MobileRing(knob, 32, Alpha(mobileMoveFinger >= 0 ? Mint : White, .88f), 4);
+            MobileRing(knob, 23, Alpha(Ink, .64f), 2);
             if(StoryTouch)
                 Center(Mathf.Max(0,basePoint.x-108),Mathf.Min(692,basePoint.y+88),216,21,
                     mobileSprint && running?"CORRIENDO":mobileMoveFinger>=0?"MOVER":"DOBLE TOQUE PARA CORRER",13,
@@ -395,10 +405,12 @@ namespace TT
 
         void MobileCircleButton(Vector2 center, float radius, string text, bool active, Color tone)
         {
-            Box(center.x - radius * .52f, center.y - radius * .52f, radius * 1.04f, radius * 1.04f,
-                Alpha(active ? tone : Ink, active ? .56f : .45f));
-            MobileRing(center, radius, Alpha(active ? tone : White, .80f), active ? 3 : 2);
-            Center(center.x - radius, center.y - 13, radius * 2, 26, text, radius > 50 ? 14 : 12, active ? White : Peach);
+            Color edge = active ? tone : Alpha(White, .64f);
+            MobileRing(center, radius + 5, Alpha(Ink, .52f), 5);
+            MobileRing(center, radius, Alpha(edge, active ? .96f : .74f), active ? 4 : 2);
+            MobileRing(center, radius * .76f, Alpha(active ? tone : Mist, active ? .25f : .16f), 2);
+            Center(center.x - radius, center.y - 13, radius * 2, 26, text, radius > 50 ? 14 : 12,
+                active ? White : Alpha(Peach, .90f));
         }
 
         void MobileTopButton(Rect rect, string text, bool active)
