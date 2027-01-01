@@ -39,13 +39,25 @@ namespace TT.Map
         void Awake()
         {
             if (!externalLoader) externalLoader = GetComponent<MapSectorAssetLoader>();
+            // Older map prefabs were saved with only the streamer component.
+            // Do not silently fall back to the monolithic baked map on WebGL:
+            // that path can hide the terrain ring and leaves Safari without a
+            // collision floor. Attach the loader at runtime as a compatibility
+            // bridge, then expose the same instance through BakedTown so
+            // Friday can enable terrain post-processing after Town.Attach.
+            if (!externalLoader && (Application.platform == RuntimePlatform.WebGLPlayer || Application.isMobilePlatform))
+            {
+                externalLoader = gameObject.AddComponent<MapSectorAssetLoader>();
+                var art = GetComponent<BakedTown>();
+                if (art) art.sectorLoader = externalLoader;
+            }
             if (externalLoader && externalLoader.Enabled)
             {
                 // Keep the baked batches visible until the first current
                 // AssetBundle has instantiated successfully. This gives a
                 // reliable terrain fallback when a mobile connection is slow
-                // or a bundle request fails. PrepareInitialMap hides them
-                // immediately after the real sector is ready. Capture only
+                // or a bundle request fails. The loader hides them only
+                // after the real terrain under the player is ready. Capture only
                 // the prefab tags now so a later hide cannot disable the
                 // freshly instantiated AssetBundle sector, which carries its
                 // own metadata components.
@@ -69,6 +81,14 @@ namespace TT.Map
                 if (tag) tag.gameObject.SetActive(false);
             }
             bakedMapHidden = true;
+        }
+
+        public void ShowBakedMapForExternalBundles()
+        {
+            if (!bakedMapHidden) return;
+            foreach (var tag in bakedTags)
+                if (tag) tag.gameObject.SetActive(true);
+            bakedMapHidden = false;
         }
 
         public void Configure(Transform followTarget)
@@ -103,11 +123,9 @@ namespace TT.Map
         {
             if (externalLoader && externalLoader.Enabled)
             {
+                // The loader finalizes the fallback after Configure has a
+                // player transform and a raycast confirms the real ground.
                 yield return externalLoader.PrepareInitial();
-                // The baked prefab remains a visual and collision fallback
-                // until a real current sector is present. Never leave the
-                // player over an empty scene after a failed mobile download.
-                if (externalLoader.HasReadyOrigin) HideBakedMapForExternalBundles();
             }
         }
 

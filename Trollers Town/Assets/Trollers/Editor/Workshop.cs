@@ -18,7 +18,10 @@ namespace TT
         const string Model="Assets/Trollers/IbiUrbano.prefab", Meshes="Assets/Trollers/IbiUrbano.asset";
         const string MapBundleAssets="Assets/Trollers/MapBundles";
         const string MapSharedAssets=MapBundleAssets+"/Shared";
-        const int BundleRegionSize=2;
+        // Keep one map sector per AssetBundle. A regional bundle with several
+        // prefabs retains every region's serialized data in Safari even when
+        // only one prefab is instantiated, which caused mobile OOMs.
+        const int BundleRegionSize=1;
         const float MapSectorRadius=192f;
         [MenuItem("Trollers/Abrir el viernes")]
         static void Open(){
