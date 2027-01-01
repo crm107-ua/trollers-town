@@ -69,6 +69,10 @@ El navegador integrado de Codex puede carecer de WebGL 2. Una prueba HTTP correc
 
 El artefacto del VPS siempre se compila para Linux amd64. Ejecuta el comando desde `server/` con `GOOS=linux GOARCH=amd64 CGO_ENABLED=0 go build -trimpath -o ../deploy/trollers-server-linux-amd64 .`, comprueba `file deploy/trollers-server-linux-amd64` y actualiza `deploy/production.sha256`. No uses el binario generado por defecto en macOS, porque es Mach-O y Ubuntu no puede ejecutarlo. El script de despliegue rechaza cualquier archivo que no sea ELF x86-64 antes de reiniciar PM2.
 
+Safari iOS requiere dos protecciones adicionales. `scripts/web/index.html` elimina `WebAssembly.promising` y `WebAssembly.Suspending` antes de cargar Unity 6, porque el callback táctil de Unity 6000 puede entrar fuera de `promising()` y lanzar `SuspendError`. `MapSectorAssetLoader` usa un solo sector inicial, un anillo de precarga, una descarga simultánea y retiene al jugador hasta que su sector local está listo. Si se cruza una frontera durante la descarga, el movimiento y la gravedad quedan pausados para evitar una caída al vacío.
+
+Unity 6000.7.1f1 puede serializar un heap inicial de 256 MB aunque el proyecto solicite menos. Mantén el máximo WebGL en 512 MB, conserva el crecimiento geométrico limitado a 64 MB y vuelve a probar Safari iOS después de cualquier cambio de memoria, bundles o escenas.
+
 ## Entrega
 
 Ejecuta `python3 scripts/check.py` con los archivos nuevos añadidos al índice. Para cambios de lógica ejecuta `python3 scripts/unity.py rules` o su opción del menú. Si cambia el juego, pasa el ensayo en Play más próximo al cambio. Para arte e interfaz muestra una captura de Unity. Distingue una comprobación estructural de una compilación y de una partida real en el equipo de destino.

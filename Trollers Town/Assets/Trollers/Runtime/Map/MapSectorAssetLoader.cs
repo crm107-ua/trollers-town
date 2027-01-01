@@ -56,6 +56,17 @@ namespace TT.Map
 
         public bool Enabled => forceExternal || Application.platform == RuntimePlatform.WebGLPlayer || Application.isMobilePlatform;
         public bool RequiresExternalBundles => Enabled || forceExternal;
+        bool IsMemoryConstrainedRuntime => Application.isMobilePlatform || SystemInfo.deviceType == DeviceType.Handheld
+            || Application.platform == RuntimePlatform.WebGLPlayer && Mathf.Min(Screen.width, Screen.height) <= 1024;
+        int EffectivePrefetchRadius => IsMemoryConstrainedRuntime ? Mathf.Min(1, prefetchRadius) : prefetchRadius;
+        int EffectiveMaxConcurrentDownloads => IsMemoryConstrainedRuntime ? 1 : maxConcurrentDownloads;
+
+        public bool IsSectorReady(Vector3 worldPosition)
+        {
+            if (!RequiresExternalBundles) return true;
+            var coordinate = HexMapCoordinate.FromWorld(transform.InverseTransformPoint(worldPosition), sectorRadius);
+            return loaded.TryGetValue(coordinate, out var item) && item.instance;
+        }
 
         string BaseUrl
         {
@@ -83,7 +94,7 @@ namespace TT.Map
             {
                 Pump();
                 yield return null;
-                if (loaded.Count >= InitialCount()) break;
+                if (loaded.ContainsKey(origin) && loaded.Count >= InitialCount()) break;
             }
         }
 
@@ -133,6 +144,7 @@ namespace TT.Map
 
         int InitialCount()
         {
+            if (IsMemoryConstrainedRuntime) return 1;
             int count = 0;
             foreach (var e in catalog.Values)
                 if (origin.DistanceTo(new HexMapCoordinate(e.q, e.r)) <= visibleRadius) count++;
@@ -156,7 +168,7 @@ namespace TT.Map
             foreach (var entry in list)
             {
                 var coordinate = new HexMapCoordinate(entry.q, entry.r);
-                if (origin.DistanceTo(coordinate) > prefetchRadius || loaded.ContainsKey(coordinate) || queued.Contains(coordinate)) continue;
+                if (origin.DistanceTo(coordinate) > EffectivePrefetchRadius || loaded.ContainsKey(coordinate) || queued.Contains(coordinate)) continue;
                 pending.Enqueue(coordinate); queued.Add(coordinate);
             }
         }
@@ -164,7 +176,7 @@ namespace TT.Map
         void Pump()
         {
             if (loading || !catalogReady) return;
-            while (inFlight < Mathf.Max(1, maxConcurrentDownloads) && pending.Count > 0)
+            while (inFlight < Mathf.Max(1, EffectiveMaxConcurrentDownloads) && pending.Count > 0)
             {
                 var coordinate = pending.Dequeue(); queued.Remove(coordinate);
                 if (loaded.ContainsKey(coordinate)) continue;
@@ -188,7 +200,7 @@ namespace TT.Map
             {
                 try
                 {
-                    var parsed = JsonUtility.FromJson<Catalog>(request.downloadHandler.text);
+                    var parsed = JsonUtility.FromJson<Catalog>(request.downloadHandler.text.TrimStart('\uFEFF'));
                     catalog.Clear();
                     if (parsed?.bundles != null)
                         foreach (var entry in parsed.bundles)
@@ -267,11 +279,11 @@ namespace TT.Map
             foreach (var item in loaded.Values)
             {
                 var distance = origin.DistanceTo(item.coordinate);
-                if (distance > prefetchRadius || loaded.Count > limit && distance > visibleRadius) victims.Add(item);
+                if (distance > EffectivePrefetchRadius || loaded.Count > limit && distance > visibleRadius) victims.Add(item);
             }
             victims.Sort((a, b) => a.lastUse.CompareTo(b.lastUse));
             bool evicted = false;
-            while (loaded.Count > limit && victims.Count > 0 || victims.Count > 0 && origin.DistanceTo(victims[0].coordinate) > prefetchRadius)
+            while (loaded.Count > limit && victims.Count > 0 || victims.Count > 0 && origin.DistanceTo(victims[0].coordinate) > EffectivePrefetchRadius)
             {
                 var victim = victims[0]; victims.RemoveAt(0);
                 if (victim.instance) Destroy(victim.instance);

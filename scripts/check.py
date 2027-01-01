@@ -152,6 +152,9 @@ def presentation():
     transport = read(TT / "Runtime/RoomLink.cs") + read(TT / "Runtime/Invitar.cs")
     for call in ("TTStart", "TTStatus", "TTPop", "TTWrite", "TTClose", "TTCopyInvite", "TTSetInvite"):
         require(call + ":" in bridge and call + "(" in transport, f"Puente WebGL incompleto en {call}")
+    template = read(ROOT / "scripts/web/index.html")
+    require("delete WebAssembly.promising" in template and "delete WebAssembly.Suspending" in template,
+            "Safari iOS necesita la ruta táctil sin JSPI de Unity 6")
     from xml.etree import ElementTree
     linker = ElementTree.parse(TT / "link.xml")
     physics = linker.find("assembly[@fullname='UnityEngine.PhysicsModule']")

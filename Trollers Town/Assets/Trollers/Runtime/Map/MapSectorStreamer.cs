@@ -30,6 +30,8 @@ namespace TT.Map
         public bool UsesExternalBundles => externalLoader && externalLoader.Enabled;
         public bool RequiresExternalBundles => externalLoader && externalLoader.RequiresExternalBundles;
 
+        public bool IsReadyAt(Vector3 worldPosition) => !RequiresExternalBundles || externalLoader.IsSectorReady(worldPosition);
+
         public bool IsStreaming => forceStreaming || enableOnDesktop || Application.platform == RuntimePlatform.WebGLPlayer
             || Application.isMobilePlatform;
 

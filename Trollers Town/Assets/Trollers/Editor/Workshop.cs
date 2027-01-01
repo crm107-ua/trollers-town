@@ -158,8 +158,11 @@ namespace TT
             Directory.CreateDirectory(folder);
             PlayerSettings.WebGL.compressionFormat=WebGLCompressionFormat.Gzip;
             PlayerSettings.WebGL.dataCaching=true;
-            PlayerSettings.WebGL.initialMemorySize=384;
-            PlayerSettings.WebGL.maximumMemorySize=2048;
+            // Safari iOS can reject a large contiguous heap before Unity
+            // renders its first frame. Keep startup and growth within a
+            // mobile-safe budget while map sectors stream externally.
+            PlayerSettings.WebGL.initialMemorySize=64;
+            PlayerSettings.WebGL.maximumMemorySize=512;
             var report=BuildPipeline.BuildPlayer(new BuildPlayerOptions{
                 scenes=new[]{Game,Tour},locationPathName=folder,target=BuildTarget.WebGL,options=BuildOptions.None});
             Debug.Log("[TT] WebGL / "+report.summary.result+" / "+report.summary.totalErrors+" errores / "+report.summary.totalSize+" bytes");
@@ -244,7 +247,7 @@ namespace TT
                     .Append("\",\"q\":").Append(entry.q).Append(",\"r\":").Append(entry.r).Append('}');
             }
             json.Append("]}");
-            File.WriteAllText(Path.Combine(output,"catalog.json"),json.ToString(),Encoding.UTF8);
+            File.WriteAllText(Path.Combine(output,"catalog.json"),json.ToString(),new UTF8Encoding(false));
             foreach(var file in Directory.GetFiles(output,"*.manifest"))File.Delete(file);
             Debug.Log("[TT] "+entries.Count+" sectores AssetBundle en "+output);
         }

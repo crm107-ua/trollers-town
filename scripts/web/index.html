@@ -180,6 +180,13 @@
     </footer>
   </main>
   <script>
+    // Unity 6 enables JSPI when the browser exposes these functions. Safari
+    // enters its touch callback outside a promising() context and throws a
+    // SuspendError on the first tap. Removing the optional JSPI entry points
+    // makes Unity use its non-suspending touch path until the engine fixes it.
+    try { delete WebAssembly.promising; delete WebAssembly.Suspending; } catch (e) {}
+  </script>
+  <script>
     (() => {
       "use strict";
       const $ = id => document.getElementById(id);

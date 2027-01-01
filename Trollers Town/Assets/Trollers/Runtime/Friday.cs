@@ -673,6 +673,15 @@ namespace TT
             // cabin or leaf is moving. Avoid feeding a disabled controller a
             // second Move call on the same frame.
             if (solerLiftMoving || solerDoorBusy) { stride = default; return; }
+            // Hold the player at the last safe position while its local map
+            // sector is downloading. This prevents a mobile client from
+            // falling through the gap between sector bundles.
+            if (city && city.sectorStreamer && city.sectorStreamer.RequiresExternalBundles &&
+                !city.sectorStreamer.IsReadyAt(player.position))
+            {
+                stride = default; floorSpeed = 0;
+                return;
+            }
             var axes=Vector3.zero;
             if(!phone && !chatOpen)
             {
@@ -696,7 +705,9 @@ namespace TT
             // A glancing collision can push the controller sideways past the edge.
             if(Termino.Margin(player.position)<.08f && Termino.Margin(prior)>=.08f)
                 motor.Move(prior-player.position);
-            bool warped=floorSpeed< -20 || player.position.y< -410;
+            bool streamedVoid=city && city.sectorStreamer && city.sectorStreamer.RequiresExternalBundles &&
+                              !motor.isGrounded && player.position.y < safe.y-.75f;
+            bool warped=streamedVoid || floorSpeed< -20 || player.position.y< -410;
             if(warped)Warp(safe+Vector3.up*.16f,yaw);
             float pace=new Vector2(motor.velocity.x,motor.velocity.z).magnitude;
             if(third){
