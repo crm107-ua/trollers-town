@@ -48,7 +48,7 @@ namespace TT.Map
         [SerializeField] bool forceExternal;
         // Bump with every map/player package so Safari cannot reuse an old
         // AssetBundle that lacks the current floor or terrain materials.
-        const string MapCacheRevision = "0115-09-webgl-oom";
+        const string MapCacheRevision = "0115-10-ground-safe";
 
         readonly Dictionary<HexMapCoordinate, CatalogEntry> catalog = new();
         readonly Dictionary<HexMapCoordinate, Loaded> loaded = new();
