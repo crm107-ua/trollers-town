@@ -330,6 +330,7 @@ namespace TT
             n=new Night(seed,role);n.message=Say;
             n.announce=i=>{readDecree=i;Sound("radio");SetMode(ScreenMode.Decree);};
             player=Group(run,"Jugador");player.gameObject.layer=2;
+            city.sectorStreamer?.Configure(player);
             motor=player.gameObject.AddComponent<CharacterController>();motor.height=1.79f;motor.radius=.316f;
             motor.center=Vector3.up*.90f;motor.stepOffset=.355f;motor.skinWidth=.033f;motor.slopeLimit=50;motor.minMoveDistance=0;
             avatar=new Figure(player,role,profile.green,profile.badge);

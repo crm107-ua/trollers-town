@@ -87,4 +87,6 @@ El nombre **El Limón** corresponde al índice 0. La clave de referencia `Eduard
 
 El mapa dibuja las vías de `BakedTown`. La guía calcula recorridos sobre una selección de calles de [AtlasRoads](../Trollers%20Town/Assets/Trollers/Runtime/AtlasRoads.cs). Para añadir un destino, conserva los índices de `Sites`, incorpora sus conexiones a `Streets` y a [BuildNetwork](../Trollers%20Town/Assets/Trollers/Runtime/Footpaths.cs), actualiza `Places` y comprueba los accesos con [StreetChecks](../Trollers%20Town/Assets/Trollers/Editor/StreetChecks.cs).
 
+La división espacial nueva está documentada en [MAP-STREAMING.md](MAP-STREAMING.md). `HexMapCoordinate` y `MapStreamingPolicy` forman el núcleo independiente de Unity. `MapSectorTag` y `MapSectorStreamer` son el adaptador que conserva todos los sectores en escritorio y activa los anillos cercanos en WebGL y móvil. Los lotes se etiquetan desde `Workshop` con el mismo origen métrico de La Palla.
+
 **Trabaja sobre una copia al regenerar la ciudad.** [Workshop.Install](../Trollers%20Town/Assets/Trollers/Editor/Workshop.cs) reutiliza el prefab si ya existe y reescribe ambas escenas y la lista de compilación. La [guía de generadores](../Trollers%20Town/Tools/LEEME.md) explica cómo preparar salidas nuevas y mantener sincronizadas geometría y rutas.

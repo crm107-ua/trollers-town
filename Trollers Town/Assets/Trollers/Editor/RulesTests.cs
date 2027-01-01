@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.IO;
 using UnityEditor;
 using UnityEngine;
+using TT.Map;
 
 namespace TT
 {
@@ -15,6 +16,15 @@ namespace TT
         public static string Run()
         {
             int assertions = 0;
+            var hexOrigin = new HexMapCoordinate(0, 0);
+            var policy = new MapStreamingPolicy(2, 1);
+            Check(policy.Evaluate(hexOrigin, hexOrigin).visible && policy.Evaluate(hexOrigin, hexOrigin).collidable,
+                "Mapa hexagonal · sector central");
+            Check(policy.Evaluate(hexOrigin, new HexMapCoordinate(2, 0)).visible
+                && !policy.Evaluate(hexOrigin, new HexMapCoordinate(2, 0)).collidable,
+                "Mapa hexagonal · anillo visible");
+            Check(!policy.Evaluate(hexOrigin, new HexMapCoordinate(3, 0)).visible,
+                "Mapa hexagonal · sector fuera de precarga");
             foreach(int fps in new[]{30,60,120})
             {
                 var stick=new StoryStick();

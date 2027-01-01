@@ -294,6 +294,8 @@ namespace TT
                 ownedMeshes.Add(mesh);
                 var g=new GameObject(mesh.name);
                 g.transform.SetParent(scene,false);
+                var sector = g.AddComponent<TT.Map.MapSectorTag>();
+                sector.Set(TT.Map.HexMapCoordinate.FromWorld(g.transform.localPosition, 96f), key.y == 4 || terrain);
                 if(key.y==5) g.layer=9;
                 if(terrain || key.y==4){
                     if(terrain)g.layer=8;

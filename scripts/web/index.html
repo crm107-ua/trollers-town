@@ -188,6 +188,9 @@
       let player, failed = false, previous = -1;
       const revision = "0115-01";
       const source = new URL(location.href);
+      const mobileWebGL = matchMedia("(pointer: coarse)").matches
+        || /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+      const retryKey = "tt-web-retry-" + revision;
       // Muestra local y opcional. No se envían datos al servidor.
       if (source.searchParams.get("perfil") === "1" && window.WebGL2RenderingContext) {
         const proto = WebGL2RenderingContext.prototype;
@@ -206,10 +209,15 @@
           requestAnimationFrame(tick);
         });
       }
-      const retried = source.searchParams.has("recargar");
+      const retried = source.searchParams.has("recargar") || sessionStorage.getItem(retryKey) === "1";
       const file = name => "Build/" + name + "?v=" + revision +
         (retried ? "&retry=" + Date.now() : "");
       function retry() {
+        if (mobileWebGL) {
+          fail("Safari móvil necesita una versión ligera del mapa. Cierra otras pestañas y vuelve a abrir la partida después de liberar memoria.");
+          return;
+        }
+        sessionStorage.setItem(retryKey, "1");
         source.searchParams.set("recargar", "1");
         location.replace(source.href);
       }
@@ -219,7 +227,7 @@
         if (!rect.width || !rect.height) return;
         // Fit any browser aspect without scaling 16:9 art across a wider screen.
         // Bound fragment work on HiDPI and ultrawide desktops.
-        const ratio = Math.min(window.devicePixelRatio || 1, 1.5,
+        const ratio = Math.min(mobileWebGL ? 1 : window.devicePixelRatio || 1, mobileWebGL ? 1 : 1.5,
           Math.sqrt(2073600 / (rect.width * rect.height)), 3840 / Math.max(rect.width,rect.height));
         const width = Math.max(2, 2 * Math.round(rect.width * ratio / 2));
         const height = Math.max(2, 2 * Math.round(rect.height * ratio / 2));
@@ -244,8 +252,10 @@
           fail("Memoria insuficiente. Cierra otras pestañas del juego y vuelve a intentarlo.",error);
         } else if (/context lost|context creation|webgl 2|webgl2/i.test(reason)) {
           fail("No se pudo iniciar WebGL 2. Comprueba la aceleración gráfica del navegador.", error);
-        } else if (!retried && navigator.onLine) {
+        } else if (!retried && !mobileWebGL && navigator.onLine) {
           retry();
+        } else if (mobileWebGL) {
+          fail("Safari móvil no pudo reservar la memoria necesaria para el mapa. Cierra otras pestañas y vuelve a intentarlo.",error);
         } else if (!navigator.onLine) {
           fail("Se ha interrumpido la conexión. Recupera la red y vuelve a intentarlo.",error);
         } else if (/403|challenge|html|unexpected token ['"]?</i.test(reason)) {
@@ -399,7 +409,7 @@
         productVersion: "0.11.5",
         autoSyncPersistentDataPath: true,
         matchWebGLToCanvasSize: false,
-        devicePixelRatio: Math.min(1.5, window.devicePixelRatio || 1),
+        devicePixelRatio: Math.min(mobileWebGL ? 1 : 1.5, window.devicePixelRatio || 1),
         showBanner(message, type) {
           if (type === "error") startupError(message);
           else console.warn(message);
@@ -417,6 +427,7 @@
           if (failed) return;
           if (retried) {
             source.searchParams.delete("recargar");
+            sessionStorage.removeItem(retryKey);
             history.replaceState(null,"",source);
           }
           progress(1);

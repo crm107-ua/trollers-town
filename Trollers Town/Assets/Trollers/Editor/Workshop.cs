@@ -14,6 +14,7 @@ namespace TT
     {
         public const string Game="Assets/Scenes/Viernes.unity", Tour="Assets/Scenes/CascoAntiguo.unity";
         const string Model="Assets/Trollers/IbiUrbano.prefab", Meshes="Assets/Trollers/IbiUrbano.asset";
+        const float MapSectorRadius=96f;
         [MenuItem("Trollers/Abrir el viernes")]
         static void Open(){
             if(EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo())EditorSceneManager.OpenScene(Game);
@@ -29,6 +30,7 @@ namespace TT
                 var t=new Town();
                 var block=new GameObject("Ibi");
                 var art=block.AddComponent<BakedTown>();
+                art.sectorStreamer=block.AddComponent<TT.Map.MapSectorStreamer>();
                 t.Build(block.transform,AssetDatabase.LoadAssetAtPath<TextAsset>("Assets/Trollers/Editor/IbiCartografia.bytes"));
                 var main=ScriptableObject.CreateInstance<DistrictData>();
                 string path=AssetDatabase.GenerateUniqueAssetPath(Meshes);
@@ -60,6 +62,45 @@ namespace TT
             int missing=0;var filters=obj.city.GetComponentsInChildren<MeshFilter>(true);
             foreach(var m in filters)if(!m.sharedMesh)missing++;
             return "Viernes + CascoAntiguo. Mallas "+filters.Length+" · ausentes "+missing+" · bancos "+obj.city.benches.Length;
+        }
+
+        [MenuItem("Trollers/Mapa/Preparar sectores hexagonales")]
+        public static void TagMapSectors()
+        {
+            if(Application.isPlaying)throw new InvalidOperationException("Detén la partida antes de preparar el mapa.");
+            EnsureMapSectors();
+            AssetDatabase.SaveAssets();
+            AssetDatabase.Refresh();
+            Debug.Log("[TT] Sectores hexagonales preparados en "+Model);
+        }
+
+        static void EnsureMapSectors()
+        {
+            var root=PrefabUtility.LoadPrefabContents(Model);
+            try
+            {
+                var art=root.GetComponentInChildren<BakedTown>(true);
+                if(!art)throw new Exception("El prefab geográfico no contiene BakedTown.");
+                var streamer=art.GetComponent<Map.MapSectorStreamer>();
+                if(!streamer)streamer=art.gameObject.AddComponent<Map.MapSectorStreamer>();
+                art.sectorStreamer=streamer;
+                int tagged=0;
+                foreach(var child in art.GetComponentsInChildren<Transform>(true))
+                {
+                    if(!child.name.StartsWith("Ibi ",StringComparison.Ordinal))continue;
+                    if(!child.GetComponent<MeshRenderer>() && !child.GetComponent<Collider>())continue;
+                    var tag=child.GetComponent<Map.MapSectorTag>() ?? child.gameObject.AddComponent<Map.MapSectorTag>();
+                    tag.Set(Map.HexMapCoordinate.FromWorld(child.localPosition,MapSectorRadius),child.GetComponent<Collider>()!=null);
+                    tagged++;
+                }
+                if(tagged==0)throw new Exception("No se encontraron lotes de malla para etiquetar.");
+                PrefabUtility.SaveAsPrefabAsset(root,Model);
+                Debug.Log("[TT] "+tagged+" lotes de mapa etiquetados");
+            }
+            finally
+            {
+                PrefabUtility.UnloadPrefabContents(root);
+            }
         }
         static void Setup(string path,bool walk)
         {
@@ -97,6 +138,8 @@ namespace TT
                 throw new Exception("Falta Web Build Support de Unity.");
             if(!File.Exists(Path.Combine(Application.dataPath,"../.tt-web")))
                 throw new InvalidOperationException("Usa python3 scripts/unity.py web desde la raíz del repositorio.");
+            EnsureMapSectors();
+            AssetDatabase.SaveAssets();
             var folder=Path.GetFullPath(Path.Combine(Application.dataPath,"../../Web"));
             Directory.CreateDirectory(folder);
             PlayerSettings.WebGL.compressionFormat=WebGLCompressionFormat.Gzip;
