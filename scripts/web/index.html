@@ -6,8 +6,8 @@
   <meta name="theme-color" content="#080e13">
   <meta name="color-scheme" content="dark">
   <title>Trollers Town · One More Friday</title>
-  <link rel="icon" type="image/svg+xml" href="favicon.svg?v=0115-08-map-ring">
-  <link rel="alternate icon" href="favicon.svg?v=0115-08-map-ring">
+  <link rel="icon" type="image/svg+xml" href="favicon.svg?v=0115-09-webgl-oom">
+  <link rel="alternate icon" href="favicon.svg?v=0115-09-webgl-oom">
   <style>
     *{box-sizing:border-box}
     :root{--ink:#080e13;--ivory:#fff8e9;--copper:#f3cc8f;--bar:48px;color:var(--ivory);background:var(--ink);font:15px/1.45 system-ui,sans-serif}
@@ -195,15 +195,27 @@
       let player, failed = false, previous = -1;
       // Bump this whenever WebGL memory or AssetBundle startup changes. Safari
       // keeps Unity's data cache by URL and must receive a new asset identity.
-      const revision = "0115-08-map-ring";
+      const revision = "0115-09-webgl-oom";
       const source = new URL(location.href);
       // Width is included because embedded Safari shells can report a fine
       // pointer while still running the narrow mobile WebGL surface. It also
       // keeps the lightweight profile deterministic in responsive testing.
-      const mobileWebGL = matchMedia("(pointer: coarse)").matches
+      const mobileWebGL = source.searchParams.get("tt_mobile") === "1"
+        || matchMedia("(pointer: coarse)").matches
         || /Android|iPhone|iPad|iPod/i.test(navigator.userAgent)
         || Math.min(window.innerWidth, window.innerHeight) <= 600;
+      // Safari can expose a desktop pointer while imposing the same tight
+      // WebAssembly heap limit as iOS. Tell Unity which profile it must use
+      // before createUnityInstance reads Application.absoluteURL.
+      const safariWebGL = /Safari/i.test(navigator.userAgent)
+        && !/Chrome|Chromium|CriOS|FxiOS|Edg\//i.test(navigator.userAgent);
+      const lowMemoryWebGL = Number.isFinite(navigator.deviceMemory) && navigator.deviceMemory <= 4;
+      const constrainedWebGL = mobileWebGL || safariWebGL || lowMemoryWebGL;
+      if (constrainedWebGL) source.searchParams.set("tt_mobile", "1");
+      if (safariWebGL) source.searchParams.set("tt_safari", "1");
+      if (constrainedWebGL) history.replaceState(null, "", source);
       const retryKey = "tt-web-retry-" + revision;
+      const memoryFallbackKey = "tt-memory-fallback-" + revision;
       // Muestra local y opcional. No se envían datos al servidor.
       if (source.searchParams.get("perfil") === "1" && window.WebGL2RenderingContext) {
         const proto = WebGL2RenderingContext.prototype;
@@ -226,8 +238,8 @@
       const file = name => "Build/" + name + "?v=" + revision +
         (retried ? "&retry=" + Date.now() : "");
       function retry() {
-        if (mobileWebGL) {
-          fail("Safari móvil necesita una versión ligera del mapa. Cierra otras pestañas y vuelve a abrir la partida después de liberar memoria.");
+        if (constrainedWebGL) {
+          fail("El navegador necesita una versión ligera del mapa. Cierra otras pestañas y vuelve a abrir la partida después de liberar memoria.");
           return;
         }
         sessionStorage.setItem(retryKey, "1");
@@ -240,7 +252,7 @@
         if (!rect.width || !rect.height) return;
         // Fit any browser aspect without scaling 16:9 art across a wider screen.
         // Bound fragment work on HiDPI and ultrawide desktops.
-        const ratio = Math.min(mobileWebGL ? 1 : window.devicePixelRatio || 1, mobileWebGL ? 1 : 1.5,
+        const ratio = Math.min(constrainedWebGL ? 1 : window.devicePixelRatio || 1, constrainedWebGL ? 1 : 1.5,
           Math.sqrt(2073600 / (rect.width * rect.height)), 3840 / Math.max(rect.width,rect.height));
         const width = Math.max(2, 2 * Math.round(rect.width * ratio / 2));
         const height = Math.max(2, 2 * Math.round(rect.height * ratio / 2));
@@ -261,14 +273,21 @@
       function startupError(error) {
         if (failed) return;
         const reason = String(error?.message || error || "");
-        if (/memory|allocation|array buffer/i.test(reason)) {
-          fail("Memoria insuficiente. Cierra otras pestañas del juego y vuelve a intentarlo.",error);
+        if (/memory|allocation|array buffer|cannot grow memory|oom/i.test(reason)) {
+          if (!source.searchParams.has("tt_mobile") && !sessionStorage.getItem(memoryFallbackKey)) {
+            sessionStorage.setItem(memoryFallbackKey, "1");
+            source.searchParams.set("tt_mobile", "1");
+            source.searchParams.set("recargar", "1");
+            location.replace(source.href);
+            return;
+          }
+          fail("Memoria insuficiente para el mapa. Se ha activado el perfil ligero de un sector.",error);
         } else if (/context lost|context creation|webgl 2|webgl2/i.test(reason)) {
           fail("No se pudo iniciar WebGL 2. Comprueba la aceleración gráfica del navegador.", error);
-        } else if (!retried && !mobileWebGL && navigator.onLine) {
+        } else if (!retried && !constrainedWebGL && navigator.onLine) {
           retry();
-        } else if (mobileWebGL) {
-          fail("Safari móvil no pudo reservar la memoria necesaria para el mapa. Cierra otras pestañas y vuelve a intentarlo.",error);
+        } else if (constrainedWebGL) {
+          fail("El navegador no pudo reservar la memoria necesaria para el mapa. Cierra otras pestañas y vuelve a intentarlo.",error);
         } else if (!navigator.onLine) {
           fail("Se ha interrumpido la conexión. Recupera la red y vuelve a intentarlo.",error);
         } else if (/403|challenge|html|unexpected token ['"]?</i.test(reason)) {
@@ -277,6 +296,14 @@
           fail("No se pudo iniciar la partida. " + (reason || "No se recibieron los archivos completos.").replace(/https?:\/\/[^\s]+/g,"").slice(0,160),error);
         }
       }
+      const nativeAlert = window.alert.bind(window);
+      window.alert = message => {
+        if (/Unity content|abort\(\s*["']OOM|cannot grow memory|out of memory/i.test(String(message))) {
+          startupError(message);
+          return;
+        }
+        nativeAlert(message);
+      };
       function progress(value) {
         const p = Math.min(100, Math.max(0, Math.round(value*100)));
         if (failed || p <= previous) return;
@@ -422,7 +449,7 @@
         productVersion: "0.11.5",
         autoSyncPersistentDataPath: true,
         matchWebGLToCanvasSize: false,
-        devicePixelRatio: Math.min(mobileWebGL ? 1 : 1.5, window.devicePixelRatio || 1),
+        devicePixelRatio: Math.min(constrainedWebGL ? 1 : 1.5, window.devicePixelRatio || 1),
         showBanner(message, type) {
           if (type === "error") startupError(message);
           else console.warn(message);
@@ -430,8 +457,8 @@
         // Unity's default abort handler calls window.alert for heap errors.
         // Route startup and runtime aborts through the page's accessible
         // recovery panel so Safari never traps the user in a native dialog.
-        startupErrorHandler: startupError,
-        errorHandler: startupError
+        startupErrorHandler(error) { startupError(error); return true; },
+        errorHandler(error) { startupError(error); return true; }
       };
       const loader = document.createElement("script");
       loader.src = file("Web.loader.js");
@@ -446,6 +473,7 @@
           if (retried) {
             source.searchParams.delete("recargar");
             sessionStorage.removeItem(retryKey);
+            sessionStorage.removeItem(memoryFallbackKey);
             history.replaceState(null,"",source);
           }
           progress(1);

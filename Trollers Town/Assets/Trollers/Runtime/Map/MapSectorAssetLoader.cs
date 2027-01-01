@@ -47,7 +47,7 @@ namespace TT.Map
         [SerializeField] bool forceExternal;
         // Bump with every map/player package so Safari cannot reuse an old
         // AssetBundle that lacks the current floor or terrain materials.
-        const string MapCacheRevision = "0115-08-map-ring";
+        const string MapCacheRevision = "0115-09-webgl-oom";
 
         readonly Dictionary<HexMapCoordinate, CatalogEntry> catalog = new();
         readonly Dictionary<HexMapCoordinate, Loaded> loaded = new();
@@ -71,18 +71,26 @@ namespace TT.Map
         public bool Enabled => forceExternal || Application.platform == RuntimePlatform.WebGLPlayer || Application.isMobilePlatform;
         public bool RequiresExternalBundles => Enabled || forceExternal;
         public bool HasLoadedSectors => loaded.Count > 0;
-        // Mobile WebGL keeps a single full-quality sector to stay inside the
-        // iOS/Android heap budget. Desktop WebGL uses a small visible ring so
-        // roads, slopes and facade edges remain continuous without restoring
-        // the old all-city data payload that caused Safari OOM.
-        bool IsMobileConstrainedRuntime => Application.isMobilePlatform || SystemInfo.deviceType == DeviceType.Handheld;
-        bool IsMemoryConstrainedRuntime => IsMobileConstrainedRuntime;
+        // The browser wrapper marks responsive Safari surfaces explicitly.
+        // Application.isMobilePlatform is false when iOS Safari requests the
+        // desktop site, so the URL flag is part of the safety profile.
+        bool HasBrowserFlag(string flag) =>
+            IsWebRuntime && !string.IsNullOrEmpty(Application.absoluteURL) &&
+            Application.absoluteURL.IndexOf(flag, StringComparison.OrdinalIgnoreCase) >= 0;
+        bool IsResponsiveMobileBrowser => HasBrowserFlag("tt_mobile=1");
+        bool IsSafariConstrainedBrowser => HasBrowserFlag("tt_safari=1");
+        // Mobile and Safari use one full-quality sector. Chromium desktop keeps
+        // a two-sector ring, enough for continuous roads while retaining heap
+        // headroom for terrain, colliders and facade reconstruction.
+        bool IsMobileConstrainedRuntime => Application.isMobilePlatform ||
+            SystemInfo.deviceType == DeviceType.Handheld || IsResponsiveMobileBrowser;
+        bool IsMemoryConstrainedRuntime => IsMobileConstrainedRuntime || IsSafariConstrainedBrowser;
         bool IsWebRuntime => Application.platform == RuntimePlatform.WebGLPlayer;
-        int EffectivePrefetchRadius => IsMobileConstrainedRuntime ? 0 :
+        int EffectivePrefetchRadius => IsMemoryConstrainedRuntime ? 0 :
             (IsWebRuntime ? 1 : prefetchRadius);
         int EffectiveMaxConcurrentDownloads => IsWebRuntime ? 1 : maxConcurrentDownloads;
-        int EffectiveMaxLoaded => IsMobileConstrainedRuntime ? 1 :
-            (IsWebRuntime ? Mathf.Max(3, maxLoadedMobile) : int.MaxValue);
+        int EffectiveMaxLoaded => IsMobileConstrainedRuntime || IsSafariConstrainedBrowser ? 1 :
+            (IsWebRuntime ? Mathf.Clamp(maxLoadedMobile, 2, 2) : int.MaxValue);
 
         // Friday enables this after Town.Attach has prepared the initial
         // sectors. Bundles arriving later then receive the same terrain
@@ -221,7 +229,9 @@ namespace TT.Map
             if (!hasOrigin || next != origin)
             {
                 SetBootstrapGroundVisible(true);
-                origin = next; hasOrigin = true; QueueDesired();
+                origin = next; hasOrigin = true;
+                ResetPendingForOrigin();
+                QueueDesired();
                 if (IsWebRuntime || IsMobileConstrainedRuntime) Evict();
             }
             Pump();
@@ -251,7 +261,9 @@ namespace TT.Map
             var next = HexMapCoordinate.FromWorld(target ? transform.InverseTransformPoint(target.position) : Vector3.zero, sectorRadius);
             if (force || !hasOrigin || next != origin)
             {
-                origin = next; hasOrigin = true; QueueDesired();
+                origin = next; hasOrigin = true;
+                ResetPendingForOrigin();
+                QueueDesired();
                 if (IsWebRuntime || IsMobileConstrainedRuntime) Evict();
             }
             Pump();
@@ -269,7 +281,7 @@ namespace TT.Map
                     // legitimately omit an offset at the edge of a map.
                     if (catalog.ContainsKey(coordinate) && !loaded.ContainsKey(coordinate)) return false;
                 }
-            return loaded.Count >= InitialVisibleCount();
+            return loaded.Count >= Mathf.Min(InitialVisibleCount(), EffectiveMaxLoaded);
         }
 
         int InitialVisibleCount()
@@ -284,7 +296,9 @@ namespace TT.Map
         {
             if (force || !hasOrigin || coordinate != origin)
             {
-                origin = coordinate; hasOrigin = true; QueueDesired();
+                origin = coordinate; hasOrigin = true;
+                ResetPendingForOrigin();
+                QueueDesired();
             }
             Pump();
         }
@@ -294,12 +308,29 @@ namespace TT.Map
             var list = new List<CatalogEntry>(catalog.Values);
             list.Sort((a, b) => origin.DistanceTo(new HexMapCoordinate(a.q, a.r))
                 .CompareTo(origin.DistanceTo(new HexMapCoordinate(b.q, b.r))));
+            int budget = IsWebRuntime ? EffectiveMaxLoaded : int.MaxValue;
+            int scheduled = loaded.Count + queued.Count;
             foreach (var entry in list)
             {
                 var coordinate = new HexMapCoordinate(entry.q, entry.r);
                 if (origin.DistanceTo(coordinate) > EffectivePrefetchRadius) continue;
+                bool current = coordinate == origin;
+                if (loaded.ContainsKey(coordinate) || queued.Contains(coordinate)) continue;
+                // Always request the new origin, even while the old sector is
+                // retained as a collision-safe transition fallback. Only the
+                // replacement may exceed the current budget.
+                if (!current && scheduled >= budget) continue;
                 Enqueue(coordinate);
+                scheduled++;
             }
+        }
+
+        void ResetPendingForOrigin()
+        {
+            // Pending requests for the previous origin waste bandwidth and can
+            // briefly exceed the WebAssembly budget after a fast walk.
+            pending.Clear();
+            queued.Clear();
         }
 
         void QueueInitialSectors()
@@ -457,7 +488,11 @@ namespace TT.Map
             while (loaded.Count > limit && victims.Count > 0 || victims.Count > 0 && origin.DistanceTo(victims[0].coordinate) > EffectivePrefetchRadius)
             {
                 var victim = victims[0]; victims.RemoveAt(0);
-                if (victim.instance) Destroy(victim.instance);
+                if (victim.instance)
+                {
+                    GetComponentInParent<TT.IbiFacades>()?.RemoveExternalSector(victim.instance.transform);
+                    Destroy(victim.instance);
+                }
                 loaded.Remove(victim.coordinate);
                 evicted = true;
             }
