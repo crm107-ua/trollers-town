@@ -38,6 +38,12 @@ namespace TT.Map
         [SerializeField] int prefetchRadius = 2;
         [SerializeField] int maxLoadedMobile = 7;
         [SerializeField] int maxConcurrentDownloads = 2;
+        // The title camera and the first player spawn sit just below the
+        // geometric origin. Their ground mesh is authored in the neighbouring
+        // hex even though the spawn rounds to (0,0). Keep this tiny, explicit
+        // bootstrap set loaded together with the origin. It prevents a void at
+        // startup without pulling the complete visible ring into Safari.
+        [SerializeField] Vector2Int[] initialSectorOffsets = { new Vector2Int(0, -1) };
         [SerializeField] bool forceExternal;
 
         readonly Dictionary<HexMapCoordinate, CatalogEntry> catalog = new();
@@ -53,19 +59,56 @@ namespace TT.Map
         bool loading;
         int inFlight;
         AssetBundle sharedBundle;
+        GameObject bootstrapGround;
+        Material bootstrapGroundMaterial;
 
         public bool Enabled => forceExternal || Application.platform == RuntimePlatform.WebGLPlayer || Application.isMobilePlatform;
         public bool RequiresExternalBundles => Enabled || forceExternal;
         bool IsMemoryConstrainedRuntime => Application.isMobilePlatform || SystemInfo.deviceType == DeviceType.Handheld
             || Application.platform == RuntimePlatform.WebGLPlayer && Mathf.Min(Screen.width, Screen.height) <= 1024;
-        int EffectivePrefetchRadius => IsMemoryConstrainedRuntime ? Mathf.Min(1, prefetchRadius) : prefetchRadius;
+        // A mobile WebGL heap cannot absorb a visible ring of large bundles.
+        // Keep one authoritative sector in memory and use the bootstrap floor
+        // while the next sector is being requested.
+        int EffectivePrefetchRadius => IsMemoryConstrainedRuntime ? 0 : prefetchRadius;
         int EffectiveMaxConcurrentDownloads => IsMemoryConstrainedRuntime ? 1 : maxConcurrentDownloads;
+        int EffectiveMaxLoaded => IsMemoryConstrainedRuntime ? 1 :
+            (Application.platform == RuntimePlatform.WebGLPlayer ? Mathf.Max(3, maxLoadedMobile) : int.MaxValue);
 
         public bool IsSectorReady(Vector3 worldPosition)
         {
             if (!RequiresExternalBundles) return true;
             var coordinate = HexMapCoordinate.FromWorld(transform.InverseTransformPoint(worldPosition), sectorRadius);
-            return loaded.TryGetValue(coordinate, out var item) && item.instance;
+            return bootstrapGround || loaded.TryGetValue(coordinate, out var item) && item.instance;
+        }
+
+        void Awake()
+        {
+            if (RequiresExternalBundles && IsMemoryConstrainedRuntime) EnsureBootstrapGround();
+        }
+
+        void EnsureBootstrapGround()
+        {
+            if (bootstrapGround) return;
+            bootstrapGround = GameObject.CreatePrimitive(PrimitiveType.Plane);
+            bootstrapGround.name = "Mapa · suelo de arranque móvil";
+            bootstrapGround.transform.SetParent(transform, false);
+            bootstrapGround.transform.localPosition = new Vector3(0f, -.06f, 0f);
+            bootstrapGround.transform.localRotation = Quaternion.identity;
+            bootstrapGround.transform.localScale = new Vector3(64f, 1f, 64f);
+            // Keep it outside the generated terrain layer so the facade
+            // reconstruction does not index this emergency mesh as city data.
+            bootstrapGround.layer = 0;
+            var renderer = bootstrapGround.GetComponent<MeshRenderer>();
+            var shader = Shader.Find("Universal Render Pipeline/Lit") ?? Shader.Find("Standard");
+            if (renderer && shader)
+            {
+                bootstrapGroundMaterial = new Material(shader) { name = "Mapa · suelo de arranque móvil" };
+                bootstrapGroundMaterial.color = new Color(.22f, .245f, .24f, 1f);
+                bootstrapGroundMaterial.SetFloat("_Smoothness", .12f);
+                renderer.sharedMaterial = bootstrapGroundMaterial;
+                renderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+                renderer.receiveShadows = false;
+            }
         }
 
         string BaseUrl
@@ -85,16 +128,22 @@ namespace TT.Map
         public IEnumerator PrepareInitial()
         {
             if (!RequiresExternalBundles) yield break;
+            if (IsMemoryConstrainedRuntime) EnsureBootstrapGround();
             if (!catalogReady) yield return LoadCatalog();
             if (!catalogReady) yield break;
             yield return LoadShared();
             var start = HexMapCoordinate.FromWorld(Vector3.zero, sectorRadius);
-            SetOrigin(start, true);
+            origin = start; hasOrigin = true;
+            // Request the ground tile first so the title never presents a
+            // frame without a surface below the opening camera.
+            QueueInitialSectors();
+            QueueDesired();
+            Pump();
             while (inFlight > 0 || pending.Count > 0)
             {
                 Pump();
                 yield return null;
-                if (loaded.ContainsKey(origin) && loaded.Count >= InitialCount()) break;
+                if (InitialSectorsReady()) break;
             }
         }
 
@@ -142,9 +191,23 @@ namespace TT.Map
             Pump();
         }
 
-        int InitialCount()
+        bool InitialSectorsReady()
         {
-            if (IsMemoryConstrainedRuntime) return 1;
+            if (!loaded.ContainsKey(origin)) return false;
+            if (initialSectorOffsets != null)
+                foreach (var offset in initialSectorOffsets)
+                {
+                    var coordinate = new HexMapCoordinate(origin.q + offset.x, origin.r + offset.y);
+                    // Catalogues generated before the bootstrap metadata may
+                    // legitimately omit an offset at the edge of a map.
+                    if (catalog.ContainsKey(coordinate) && !loaded.ContainsKey(coordinate)) return false;
+                }
+            if (IsMemoryConstrainedRuntime) return true;
+            return loaded.Count >= InitialVisibleCount();
+        }
+
+        int InitialVisibleCount()
+        {
             int count = 0;
             foreach (var e in catalog.Values)
                 if (origin.DistanceTo(new HexMapCoordinate(e.q, e.r)) <= visibleRadius) count++;
@@ -168,9 +231,26 @@ namespace TT.Map
             foreach (var entry in list)
             {
                 var coordinate = new HexMapCoordinate(entry.q, entry.r);
-                if (origin.DistanceTo(coordinate) > EffectivePrefetchRadius || loaded.ContainsKey(coordinate) || queued.Contains(coordinate)) continue;
-                pending.Enqueue(coordinate); queued.Add(coordinate);
+                if (origin.DistanceTo(coordinate) > EffectivePrefetchRadius) continue;
+                Enqueue(coordinate);
             }
+        }
+
+        void QueueInitialSectors()
+        {
+            if (initialSectorOffsets == null) return;
+            // These are enqueued before the normal desired set so a required
+            // ground sector is downloaded before optional desktop sectors.
+            foreach (var offset in initialSectorOffsets)
+                Enqueue(new HexMapCoordinate(origin.q + offset.x, origin.r + offset.y), true);
+        }
+
+        void Enqueue(HexMapCoordinate coordinate, bool required = false)
+        {
+            if (!catalog.ContainsKey(coordinate) || loaded.ContainsKey(coordinate) || queued.Contains(coordinate)) return;
+            if (required) pending.Enqueue(coordinate);
+            else pending.Enqueue(coordinate);
+            queued.Add(coordinate);
         }
 
         void Pump()
@@ -274,11 +354,15 @@ namespace TT.Map
         void Evict()
         {
             if (!RequiresExternalBundles) return;
-            int limit = Application.platform == RuntimePlatform.WebGLPlayer || Application.isMobilePlatform ? Mathf.Max(3, maxLoadedMobile) : int.MaxValue;
+            int limit = EffectiveMaxLoaded;
             var victims = new List<Loaded>();
             foreach (var item in loaded.Values)
             {
                 var distance = origin.DistanceTo(item.coordinate);
+                // Keep the neighbouring ground tile for the title and spawn
+                // while the player is still in the origin sector. It is the
+                // only deliberate two-sector exception in the mobile profile.
+                if (origin == new HexMapCoordinate(0, 0) && IsInitialSector(item.coordinate)) continue;
                 if (distance > EffectivePrefetchRadius || loaded.Count > limit && distance > visibleRadius) victims.Add(item);
             }
             victims.Sort((a, b) => a.lastUse.CompareTo(b.lastUse));
@@ -300,6 +384,20 @@ namespace TT.Map
                     bundles.Remove(pair.Key);
                 }
             if (evicted) StartCoroutine(ReleaseUnused());
+        }
+
+        bool IsInitialSector(HexMapCoordinate coordinate)
+        {
+            if (initialSectorOffsets == null) return false;
+            foreach (var offset in initialSectorOffsets)
+                if (coordinate == new HexMapCoordinate(offset.x, offset.y)) return true;
+            return false;
+        }
+
+        void OnDestroy()
+        {
+            if (bootstrapGround) Destroy(bootstrapGround);
+            if (bootstrapGroundMaterial) Destroy(bootstrapGroundMaterial);
         }
 
         IEnumerator ReleaseUnused()
