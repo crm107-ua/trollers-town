@@ -230,7 +230,9 @@ namespace TT
                 Physics.SyncTransforms();
                 Debug.Log("[TT] Ibi alineado en Play con el origen de la Palla.");
             }
-            town.Attach(city);radar=new RadarIbi(this);
+            town.Attach(city);
+            city.sectorLoader?.EnablePostProcessing();
+            radar=new RadarIbi(this);
             int signCount=town.InstallRoadSigns(city);
             IbiFacades.Install(city,cam);
             AmbienteUrbano.Install(city,cam);

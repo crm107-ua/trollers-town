@@ -61,6 +61,7 @@ namespace TT.Map
         bool catalogReady;
         bool titleWarmup;
         bool spawnWarmupActive;
+        bool postProcessReady;
         bool loading;
         int inFlight;
         AssetBundle sharedBundle;
@@ -82,6 +83,11 @@ namespace TT.Map
         int EffectiveMaxConcurrentDownloads => IsWebRuntime ? 1 : maxConcurrentDownloads;
         int EffectiveMaxLoaded => IsMobileConstrainedRuntime ? 1 :
             (IsWebRuntime ? Mathf.Max(3, maxLoadedMobile) : int.MaxValue);
+
+        // Friday enables this after Town.Attach has prepared the initial
+        // sectors. Bundles arriving later then receive the same terrain
+        // projection without running Attach twice over the opening ring.
+        public void EnablePostProcessing() => postProcessReady = true;
 
         public bool IsSectorReady(Vector3 worldPosition)
         {
@@ -383,6 +389,7 @@ namespace TT.Map
                     var instance = Instantiate(prefab, transform, false);
                     instance.name = entry.name;
                     loaded[key] = new Loaded { coordinate = key, instance = instance, lastUse = Time.unscaledTime };
+                    if (postProcessReady) Town.ApplyExternalSector(instance);
                     HideBootstrapGroundWhenSectorReady(key);
                     GetComponent<MapSectorStreamer>()?.HideBakedMapForExternalBundles();
                 }
