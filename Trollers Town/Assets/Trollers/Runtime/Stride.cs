@@ -29,6 +29,6 @@ namespace TT
             float walk=Lerp(1.13f,2.33f,InverseLerp(.6f,WalkSpeed,speed));
             return Lerp(walk,3.92f,InverseLerp(WalkSpeed,RunSpeed,speed));
         }
-        public static float StepTime(float speed)=>Clamp(.5f*Length(speed)/Max(.35f,speed),.23f,.67f);
+        public static float StepTime(float speed)=>Clamp(.5f*Figure.CycleLength(speed,out _,out _)/Max(.35f,speed),.23f,.67f);
     }
 }

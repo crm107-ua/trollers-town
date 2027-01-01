@@ -51,6 +51,13 @@ https://ibi.es/wp-content/uploads/2024/08/CATLG-11.pdf
 
 PERSONAJES Y MATERIAL DEL GRUPO
 
+Quaternius. Universal Base Characters y Universal Animation Library,
+ediciones Standard, CC0. Adaptación para el reparto jugable con calzado,
+equipaciones, animaciones ajustadas y esqueleto reducido.
+https://quaternius.com/packs/universalbasecharacters.html
+https://store.godotengine.org/asset/quaternius/universal-animation-library/
+https://creativecommons.org/publicdomain/zero/1.0/
+
 The Trollers. El usuario aportó los documentos de diseño, las referencias de
 personajes y las imágenes de Formación y del minijuego.
 https://www.trollers.es/formacion

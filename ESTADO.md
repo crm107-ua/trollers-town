@@ -163,7 +163,7 @@ Se repitió la ruta con **Carlos Robles** y el agarre de tercera persona en la v
 
 ## Fuentes de los personajes
 
-El proyecto lleva incorporadas las mallas y los materiales de los rostros en `Assets/Trollers/Resources/Rostros.asset`. La ropa, las manos, la mochila, los peinados y el esqueleto de 15 huesos se generan con código. Las fotos completas permanecen fuera de la aplicación.
+La revisión local usa dos cuerpos de Quaternius con 24 huesos y seis clips en `Assets/Trollers/Resources/Anatomia.bytes`. El banco fotográfico anterior queda en `Assets/Trollers/Editor/Rostros.asset`. Los 18 índices conservan sus habilidades y se distinguen en escena por el color de la equipación.
 
 Para reconstruir los materiales, mantén la carpeta original `PERSONAJES` junto a `Trollers Town` y abre **Trollers → Personajes → Preparar rostros**. El proceso utiliza las correspondencias almacenadas en `Editor/Caras.bytes`. Si cambias una foto o su encuadre, habrá que volver a ajustar esas coordenadas. El rostro de Rubén utiliza su referencia frontal del minijuego, con el vestuario de Formación. La máscara del arlequín se ajustó manualmente.
 

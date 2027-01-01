@@ -81,14 +81,15 @@ namespace TT
         }
         void PosePreview(){
             float height=Mathf.Max(720,1280/cam.aspect);
-            float visible=(fullLook?3.04f:candidate==12?.87f:candidate==2?.765f:.677f)*height/720;
+            float visible=(fullLook?3.04f:.76f)*height/720;
             float dist=fullLook?3.9f:1.55f;
             float x=-(924-640)*visible/height;
             cam.fieldOfView=2*Mathf.Atan2(visible*.5f,dist)*Mathf.Rad2Deg;
-            cam.transform.SetPositionAndRotation(booth.position+new Vector3(x,fullLook?.764f:candidate==12?1.57f:1.506f,-dist),Quaternion.identity);
+            float focus=fullLook?.80f:candidate==Cabinet.Maria?1.47f:1.55f;
+            cam.transform.SetPositionAndRotation(booth.position+new Vector3(x,focus,-dist),Quaternion.identity);
             model.root.localRotation=Quaternion.Euler(0,180+turn,0);
-            float speed=demonstration==1?1.5f:demonstration==2?5.8f:0;
-            model.Animate(Time.unscaledDeltaTime,speed,demonstration==3,false,Vector3.forward*speed);
+            float speed=demonstration==1?1.5f:demonstration==2?Stride.WalkSpeed:demonstration==3?Stride.RunSpeed:0;
+            model.Animate(Time.unscaledDeltaTime,speed,demonstration==4,false,Vector3.forward*speed,preview:true);
         }
         void UpdateRoster(){
             if(Down(Key.Escape)||Down(Key.P)){CloseRoster(false);return;}
@@ -141,9 +142,9 @@ namespace TT
             if(Button(38,659,528,37,"Cancelar     /     Esc",false,15)){CloseRoster(false);return;}
             if(Button(634,25,156,39,fullLook?"Primer plano":"Cuerpo entero",false,15))fullLook=!fullLook;
             Center(817,25,442,39,"Gira con el ratón o con A y D",15,Peach);
-            for(int i=0;i<4;i++){
-                string label=i==1?"Caminar":i==2?"Correr":i==3?"Carga":"Reposo";
-                if(Button(636+i*154,564,147,37,label,demonstration==i,15)){demonstration=i;fullLook=true;}
+            for(int i=0;i<5;i++){
+                string label=i==1?"Caminar":i==2?"Correr":i==3?"Esprint":i==4?"Carga":"Reposo";
+                if(Button(636+i*123,564,117,37,label,demonstration==i,15)){demonstration=i;fullLook=true;}
             }
             Box(636,613,609,81,Alpha(Ink,.96f));Box(636,613,4,81,Orange);
             Text(654,618,573,24,Roles[candidate].ToUpperInvariant(),14,Mint);

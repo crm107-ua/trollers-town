@@ -31,7 +31,7 @@ def validate(action):
         "ProjectSettings/ProjectVersion.txt", "Packages/manifest.json",
         "Packages/packages-lock.json", "Assets/Scenes/Viernes.unity",
         "Assets/Scenes/CascoAntiguo.unity", "Assets/Trollers/IbiUrbano.prefab",
-        "Assets/Trollers/IbiUrbano.asset", "Assets/Trollers/Resources/Rostros.asset",
+        "Assets/Trollers/IbiUrbano.asset", "Assets/Trollers/Resources/Anatomia.bytes",
         "Assets/Trollers/Editor/IbiCartografia.bytes", "Assets/Trollers/Editor/Caras.bytes",
         source,
     ]

@@ -692,13 +692,21 @@ namespace TT
             // A glancing collision can push the controller sideways past the edge.
             if(Termino.Margin(player.position)<.08f && Termino.Margin(prior)>=.08f)
                 motor.Move(prior-player.position);
-            if(floorSpeed< -20 || player.position.y< -410)Warp(safe+Vector3.up*.16f,yaw);
+            bool warped=floorSpeed< -20 || player.position.y< -410;
+            if(warped)Warp(safe+Vector3.up*.16f,yaw);
             float pace=new Vector2(motor.velocity.x,motor.velocity.z).magnitude;
             if(third){
-                var velocity=motor.velocity;velocity.y=0;
+                // Incluir la inercia de Stride y la corrección del borde,
+                // excluyendo el desplazamiento artificial de un rescate.
+                var velocity=dt>0 && !warped?(player.position-prior)/dt:Vector3.zero;
+                velocity.y=0;
+                // Al bajar un peldaño la cápsula puede perder suelo durante
+                // unos fotogramas. Mantener el paso sin alterar la gravedad.
+                bool stepDown=floorSpeed<=-2 && floorSpeed>=-4 && prior.y<=safe.y+.02f &&
+                              player.position.y>=safe.y-.28f;
                 avatar.loadPoint=encounter!=null?Grip():walk?null:inHand!=null?SupplyTarget:cargo.HeldPosition;
-                avatar.Animate(dt,Mathf.Min(velocity.magnitude,speed),encounter!=null || (!walk && (cargo.Loaded || inHand!=null)),service=="Banco" && busy,
-                    player.InverseTransformDirection(velocity),!motor.isGrounded&&Mathf.Abs(floorSpeed)>2.1f,pitch);
+                avatar.Animate(dt,Mathf.Min(velocity.magnitude,Stride.RunSpeed),encounter!=null || (!walk && (cargo.Loaded || inHand!=null)),service=="Banco" && busy,
+                    player.InverseTransformDirection(velocity),!motor.isGrounded&&!stepDown&&Mathf.Abs(floorSpeed)>2.1f,pitch);
                 if(!walk) SymptomPose();
             }
             if(pace>.08f && motor.isGrounded){

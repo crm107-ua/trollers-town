@@ -87,13 +87,33 @@ def project(files, light):
             for asset in ["Runtime/Friday.cs", "IbiUrbano.prefab"]:
                 guid = re.search(r"guid: (\w+)", read(TT / (asset + ".meta"))).group(1)
                 require(guid in text, f"Falta el enlace a {asset} en {name}")
-    for item in ["IbiUrbano.asset", "Resources/Rostros.asset"]:
+    for item in ["IbiUrbano.asset", "Editor/Rostros.asset"]:
         path = TT / item
         name = path.relative_to(ROOT).as_posix()
         actual = content(path, 1000000, light)
         blob = git("show", ":" + name)
         match = POINTER.fullmatch(blob)
         require(match and match.group(1).decode() == actual, f"Revisa el objeto LFS registrado de {name} y git add")
+    with (TT / "Resources/Anatomia.bytes").open("rb") as stream:
+        require(stream.read(4) == b"UAL3", "Formato inesperado de los personajes jugables")
+        base = stream.read(316)
+        # UAL3 almacena las dos bases consecutivas, cada una con seis clips.
+        stream.seek(14*int.from_bytes(base[:2], "little") + 6*int.from_bytes(base[2:4], "little"), 1)
+        for _ in range(6):
+            frames = int.from_bytes(stream.read(2), "little")
+            stream.seek(frames*(6+22*8), 1)
+        female = stream.read(316)
+        require(len(female) == 316, "Falta la base femenina de Anatomia")
+    for name in ("Limon", "Roberto", "Ramon", "Pepe", "Robles", "Oltra", "Ruben", "Manuel", "Martin", "Stivo", "Mico", "Alex", "Gisbert", "Maria", "Juan", "Ivan", "David", "Ezequiel"):
+        with (TT / f"Resources/{name}.bytes").open("rb") as stream:
+            require(stream.read(4) == b"LIM1", f"Formato inesperado de la skin de {name}")
+            header = stream.read(316)
+            require(header[4:] == (female if name == "Maria" else base)[4:], f"Los huesos de {name} no coinciden con la base")
+            stream.seek(14*int.from_bytes(header[:2], "little") + 6*int.from_bytes(header[2:4], "little"), 1)
+            colors = int.from_bytes(stream.read(1), "little")
+            stream.seek(3*colors, 1)
+            atlas = stream.read()
+            require(len(atlas) == 256*256 and max(atlas) < colors, f"Atlas incompleto de {name}")
     for item in ["Editor/IbiCartografia.bytes", "Editor/Caras.bytes", "IbiUrbano.prefab"]:
         content(TT / item, 1000, False)
     print(f"Unity {version} · {len(scenes)} escenas · {len(seen)} GUID · {len(deps)} paquetes directos")

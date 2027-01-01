@@ -9,7 +9,7 @@ namespace TT
     // references. Bake just visible facial triangles on a shared UV atlas in the Editor.
     public static class FaceBake
     {
-        const string PathAsset="Assets/Trollers/Resources/Rostros.asset";
+        const string PathAsset="Assets/Trollers/Editor/Rostros.asset";
         const int W=512;
         static Vector2 V(BinaryReader r)=>new Vector2(r.ReadSingle(),r.ReadSingle());
         static float Cross(Vector2 v,Vector2 u)=>v.x*u.y-v.y*u.x;

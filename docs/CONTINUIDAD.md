@@ -1,5 +1,257 @@
 # Relevo de desarrollo · 0.11.3
 
+## Integración de los 18 personajes sobre 4d6d4b2
+
+WebGL compilado en Windows y servidor Linux regenerado. Pasaron 1157 comprobaciones de reglas, go vet, go test y la validación de los cinco paquetes. En una copia aislada de Viernes, A19 terminó correctamente con 18 avatares, 18 dobles y 108 poses. El registro de Play incluye una excepción en UnityEditor.Search.SearchDatabase. Queda revisar el parecido y la presentación en el navegador.
+
+## Ezequiel Díaz · Transportes
+
+Primera versión del índice 17. El equipo confirmó la figura central con gafas de sol azul violáceo, bigote y barba corta en Formación. Se interpretaron la chaqueta marina, la camiseta clara, el pantalón y las zapatillas. Una malla, un material, 7.908 vértices, 15.442 triángulos y 269.365 bytes. Las lentes usan el mismo atlas de 256 × 256.
+
+Los 18 personajes tienen ya una primera skin. Quedan pendientes las revisiones de parecido, en especial la de Iván. Comparativa de Ezequiel con luz y cámara iguales en `Builds/Ezequiel.html` (Unity 6000.7.1f1, Windows D3D11). Revisar Frente, Perfil, Carrera y Carga.
+
+Pasaron `scripts/check.py` con PYTHONUTF8=1, 1.139 comprobaciones de reglas y A19 en Play (108 poses). El editor mantiene la excepción previa de SearchDatabase. WebGL compiló con cero errores. Verificado en Personajes → 18 → Reposo y Correr sin errores de consola. En primer plano quedan por suavizar la barba y la unión de la cremallera con el cuello. Sin publicar.
+
+## David Bernabeu · Economía
+
+Primera versión del índice 16 según la figura delantera a la derecha confirmada en Formación. Pelo oscuro peinado hacia atrás, bigote fino y mechón bajo el labio. La camisa azul muy oscura de cuello abierto, el pantalón y el calzado son interpretaciones. Una malla, un material, 7.674 vértices, 15.004 triángulos y 263.437 bytes.
+
+Comparativa local de Unity 6000.7.1f1 en Windows D3D11 con la misma luz y cámara en `Builds/David.html`. Revisar Frente, Perfil y Detalle para afinar la sonrisa, el nacimiento del pelo y el parecido.
+
+Pasaron `scripts/check.py` con PYTHONUTF8=1, 1.139 comprobaciones de reglas y A19 en Play (108 poses). Persiste la excepción previa de SearchDatabase en el editor. WebGL local compiló con cero errores. Verificado en Personajes → 17 → Reposo y Correr sin errores de consola. Sin publicar.
+
+## Iván Gabriel Micluti · Juventud e Infancia
+
+Primera versión del índice 15. El primer plano de Formación muestra tupé oscuro y barba completa. La sudadera negra y el resto de la ropa son interpretaciones. Una malla, un material, 7.556 vértices, 14.878 triángulos y 261.029 bytes.
+
+Unity 6000.7.1f1 en Windows D3D11. Comparativa local con la misma cámara e iluminación en `Builds/Ivan.html`. En Detalle y Perfil queda por suavizar la unión del tupé con las sienes y el borde de la barba. Pasaron `scripts/check.py` con PYTHONUTF8=1, 1.139 comprobaciones de reglas y A19 en Play (18 personajes y sus dobles, 108 poses). El editor sigue registrando la excepción de SearchDatabase que también apareció antes del cambio.
+
+WebGL local compiló sin errores. Se verificó Personajes → 16 → Reposo y Correr sin errores de consola. Sin publicar. El equipo considera insuficiente el parecido de Iván. Replantear el rostro en la siguiente revisión individual.
+
+## Juan Lozano · Inclusión y Migraciones
+
+Primera versión del índice 14 según la persona de la derecha confirmada en Formación. Sombrero de montaña, gafas deportivas con reflejos pintados, camiseta azul y tirantes integrados en la textura. El pantalón, las zapatillas y la espalda son interpretaciones. Una malla, un material, 7.602 vértices, 14.944 triángulos y 262.069 bytes.
+
+Unity 6000.7.1f1 en Windows D3D11. Comparativa local con luz y cámara iguales en `Builds/Juan.html`. Revisar Detalle, Carrera y Carga. Los tirantes ya no se separan de la camiseta. Quedan para pulido los bordes de las mangas y las cintas bajo los brazos. Pasaron `scripts/check.py`, 1.139 comprobaciones de reglas y A19 en Play (18 personajes y sus dobles, 108 poses). Persiste la incidencia de SearchDatabase del editor.
+
+WebGL local compiló sin errores. Se verificó Personajes → 15 → Reposo y Correr sin errores de consola. Sin publicar.
+
+## María García · Derechos Sociales y Agenda 2030
+
+Primera versión del índice 13 según la persona del centro confirmada en Formación. Camiseta de rayas sin mangas, media melena oscura y aros. El corte del pantalón caqui y las zapatillas se interpretaron a partir del encuadre parcial. Una malla, un material, 7.747 vértices, 15.270 triángulos y 266.031 bytes. El generador, el cargador y la comprobación de huesos distinguen la segunda base de Anatomia. Las trece skins anteriores se regeneraron con hashes idénticos.
+
+Unity 6000.7.1f1 en Windows D3D11. Comparativa local con luz y cámara iguales en `Builds/Maria.html`. Revisar Frente y Carga para pulir la sonrisa y las pequeñas ondulaciones en las rayas. Pasaron `scripts/check.py`, 1.139 comprobaciones de reglas y A19 en Play (18 personajes y sus dobles, 108 poses). Persiste la incidencia de SearchDatabase del editor. WebGL local compiló sin errores. Se verificó Personajes → 14 → Reposo y Correr sin errores de consola. Sin publicar.
+
+## Alejandro Gisbert · Agricultura
+
+Primera versión del índice 12 según Formación. Máscara blanca, nariz roja, gafas, gorro de dos puntas y traje de arlequín. La espalda, la pernera completa y los zapatos son interpretaciones. Una malla, un material, 7.607 vértices, 14.876 triángulos y 262.579 bytes. Las doce skins anteriores se regeneraron con hashes idénticos tras compartir el código de la montura y adaptar el patrón de manga corta.
+
+Unity 6000.7.1f1 en Windows D3D11. Comparativa local con luz y cámara iguales en `Builds/Gisbert.html`. Revisar Detalle, Cuerpo entero y Carrera. Quedan para pulido la unión del gorro y el dibujo de los rombos sobre la rodilla. Pasaron `scripts/check.py`, 1.139 comprobaciones de reglas y A19 en Play (18 personajes y sus dobles, 108 poses). Persiste la incidencia de SearchDatabase del editor.
+
+WebGL local compiló sin errores. Se verificó Personajes → 13 → Reposo y Correr sin errores de consola. En primer plano los controles superiores se superponen al gorro. Sin publicar.
+
+## Alex Moltó · Igualdad
+
+Primera versión del índice 11 según Formación. Melena rizada castaña con más longitud sobre el hombro derecho, pendiente y camisa negra abierta. La espalda, el pantalón y el calzado son interpretaciones. Se omite la copa para dejar libres las manos. Una malla, un material, 7.932 vértices, 15.460 triángulos y 269.785 bytes. El pelo comparte los huesos de cabeza y pecho, sin simulación adicional.
+
+Unity 6000.7.1f1 en Windows D3D11. Comparativa local con luz y cámara iguales en `Builds/Alex.html`. Revisar Frente, Carga y Carrera. Quedan para pulido el parecido facial y la transición de los mechones a los hombros. Se corrigió el orden de los pesos del pelo. Pasaron `scripts/check.py`, 1.139 comprobaciones de reglas y A19 en Play (18 personajes y sus dobles, 108 poses). Persiste la incidencia de SearchDatabase del editor.
+
+WebGL local compiló sin errores. Se verificó Personajes → 12 → Reposo y Correr sin errores de consola. Sin publicar.
+
+## Carlos Micó · Industria y Turismo
+
+Primera versión del índice 10 según Formación. Flequillo ladeado, barba corta, sudadera negra SCORPIUM y pantalón claro. El calzado es una interpretación. Se omiten las gafas de la mano para dejar libre el agarre. Una malla, un material, 7.677 vértices, 14.922 triángulos y 262.987 bytes. La capucha se comparte con Rubén. Las once skins se regeneraron con hashes idénticos.
+
+Unity 6000.7.1f1 en Windows D3D11. Comparativa local con luz y cámara iguales en `Builds/Mico.html`. Revisar Detalle y Carga para pulir la barba, la unión del flequillo y la abertura de la capucha. Pasaron `scripts/check.py`, 1.139 comprobaciones de reglas y A19 en Play (18 personajes y sus dobles, 108 poses). Persiste la incidencia de SearchDatabase del editor.
+
+WebGL local compiló sin errores. Se verificó Personajes → 11 → Reposo y Correr sin errores de consola. En primer plano los botones tapan parte del estampado. Usar Cuerpo entero para verlo. Sin publicar.
+
+## Stivo Martínez · Hacienda
+
+Primera versión del índice 9 según Formación. Pelo corto, barba oscura y sudadera gris sobre camiseta negra. Los vaqueros y las zapatillas son interpretaciones. Una malla, un material, 7.102 vértices, 14.074 triángulos y 249.849 bytes. Se conserva la locomoción. La prioridad es completar las primeras versiones del reparto antes de volver al parecido facial.
+
+Unity 6000.7.1f1 en Windows D3D11. Comparativa local con luz y cámara iguales en `Builds/Stivo.html`. Revisar Detalle y Perfil para pulir la unión de la barba con el labio y la línea del pelo. Pasaron `scripts/check.py`, 1.139 comprobaciones de reglas y A19 en Play (18 personajes y sus dobles, 108 poses). Persiste la incidencia de SearchDatabase del editor.
+
+WebGL local compiló sin errores. Se verificó Personajes → 10 → Reposo y Correr sin errores de consola. Sin publicar.
+
+## Martín Olivares · Educación y Deportes
+
+Primera versión del índice 8 según Formación. Tupé con laterales cortos, montura de aviador sin cristal, camiseta roja y tirantes integrados en la textura. El pantalón, las zapatillas y la espalda son interpretaciones. Una malla, un material, 7.378 vértices, 14.584 triángulos y 256.773 bytes. Sin cambios de animación.
+
+Unity 6000.7.1f1 en Windows D3D11. Comparativa local con luz y cámara iguales en `Builds/Martin.html`. Revisar Detalle, Perfil y Carrera. Quedan para pulido la transición del tupé a las sienes y los bordes de los tirantes. Pasaron `scripts/check.py`, 1.139 comprobaciones de reglas y A19 en Play (18 personajes y sus dobles, 108 poses). Persiste la incidencia de SearchDatabase del editor.
+
+WebGL local compiló sin errores. El puerto reutilizado 8833 mostró una pantalla negra y FormatException. En 8834 se verificó Personajes → 09 → Reposo y Correr sin errores de consola. Causa del primer fallo sin confirmar. Sin publicar.
+
+## Manuel Rocamora · Sanidad
+
+Primera versión del índice 7 según la persona de primer plano de Formación. Gorra clara con visera curva, barba corta y camiseta gris carbón. Los vaqueros y las zapatillas son una interpretación. Una malla, un material, 7.701 vértices, 15.148 triángulos y 264.655 bytes. Conserva los clips compartidos.
+
+Unity 6000.7.1f1 en Windows D3D11. Comparativa local con luz y cámara iguales en `Builds/Manuel.html`. Revisar Detalle y Carrera. Se corrigió el solapamiento en el borde de la visera. El cuello y la textura de la barba quedan para pulido. Pasaron `scripts/check.py`, 1.139 comprobaciones de reglas y A19 en Play (18 personajes y sus dobles, 108 poses). Persiste la incidencia de SearchDatabase del editor.
+
+Las ocho skins se regeneraron con hashes idénticos. WebGL local compiló sin errores. En Personajes, seleccionar 08 y alternar Reposo y Correr. Se revisaron ambas vistas sin errores de consola. Al mover los brazos se aprecia piel entre el ribete y la manga. Pendiente para pulido. Sin publicar.
+
+## Rubén Agulló · Presidencia y Justicia
+
+El índice 6 usa la sudadera verde grisácea, el flequillo y las gafas sobre la cabeza de Formación. La copa se omite para dejar las manos libres. La vista frontal y la parte inferior son interpretaciones. Se mantienen los clips del juego. Una malla, un material, 7.804 vértices, 15.074 triángulos y 265.677 bytes. La base del peinado se comparte con Oltra. Las seis skins anteriores se regeneran con idénticos hashes.
+
+Unity 6000.7.1f1 en Windows D3D11. Comparativa local con luz y cámara iguales en `Builds/Ruben.html`. Revisar Flequillo, Perfil y Carga. Pasaron 1.139 reglas y A19 en Play (18 personajes y sus dobles, 108 poses). Persiste la incidencia de SearchDatabase del editor. La caída de los mechones y el contorno del cuello quedan para la pasada de pulido.
+
+Pasó `scripts/check.py` en UTF-8. WebGL local compilado sin errores. En Personajes, seleccionar Rubén Agulló y alternar Reposo y Correr. Se revisaron ambas vistas sin errores de consola. En primer plano la capucha aún parece un aro rígido. Sin publicar.
+
+## Jose Alberto Oltra · Transición Ecológica y Secretaría General
+
+El índice 5 lleva el pelo corto, la camiseta blanca con una franja verde y la mascarilla de Formación. Los pliegues y elásticos siguen la cabeza. Las mangas, espalda, pantalón y calzado son interpretaciones. Quedan para otra pasada el contorno del cuello y la caída de los elásticos. Una malla, un material, 7.750 vértices, 15.194 triángulos y 265.617 bytes. El dobladillo de manga corta se comparte con Carlos. Las cinco skins anteriores se regeneran con idénticos hashes.
+
+Unity 6000.7.1f1 en Windows D3D11. Comparativa local con luz y cámara iguales en `Builds/Oltra.html`. Revisar Mascarilla, Perfil y Carrera. Pasaron 1.139 reglas, A19 en Play (18 personajes y sus dobles, 108 poses) y `scripts/check.py` en UTF-8. Persiste la incidencia de SearchDatabase del editor. Sin cambios en las animaciones.
+
+WebGL local compilado sin errores. En Personajes, seleccionar Jose Alberto Oltra y alternar Reposo y Correr. Se revisaron ambas vistas sin errores de consola. Sin publicar.
+
+## Carlos Robles · Guerra y Memoria Histórica
+
+El índice 4 usa la camisa de manga corta de Formación, gafas oscuras, barba corta y pelo con laterales rebajados. Las mangas tienen coordenadas propias para orientar las rayas y un dobladillo que sigue al brazo. La unión de las rayas se aprecia en la sisa. Pantalón, calzado y espalda estimados. 7.647 vértices, 14.576 triángulos, 260.491 bytes y un material. Al extraer el patrón de cuello abierto a `vestuario.py` se comprobó que las cuatro skins previas se regeneran con idénticos hashes.
+
+Unity 6000.7.1f1 en Windows D3D11. Comparativa local con luz y cámara iguales en `Builds/Robles.html`. Revisar Gafas, Carrera y Carga. Pasaron 1.139 reglas, A19 en Play (18 personajes y sus dobles, 108 poses) y `scripts/check.py` en UTF-8. Persiste la incidencia de SearchDatabase del editor. Sin cambios en las animaciones.
+
+WebGL local compilado sin errores. En Personajes, seleccionar Carlos Robles y alternar Reposo y Correr. Se revisaron ambas vistas sin errores de consola. Sin publicar.
+
+## Pepe Pastor · Exteriores
+
+El índice 3 lleva la americana oscura, la camisa rosa, la corbata estampada y los rizos claros de Formación. Perfil, espalda y parte inferior estimados. El pelo se integra en la malla, con seis rizos de geometría en el flequillo y el resto dibujado en el atlas. De cerca la masa superior sigue estilizada. Un material, 7.972 vértices, 15.346 triángulos y 269.661 bytes. Los patrones comunes de americana y nuca se extrajeron a `vestuario.py`. Al regenerar las tres skins anteriores se conservaron sus hashes.
+
+Unity 6000.7.1f1 en Windows D3D11. Comparativa local con la misma luz y cámara en `Builds/Pepe.html`, vistas Frente, Rizos y Carrera. Pasaron 1.139 reglas, A19 en Play (18 personajes y sus dobles, 108 poses) y `scripts/check.py` en UTF-8. Persiste la incidencia de SearchDatabase del editor. Sin cambios en las animaciones.
+
+WebGL local compilado sin errores. En Personajes, seleccionar Pepe Pastor y alternar Reposo y Correr. Se revisaron las dos vistas sin errores de consola. Sin publicar.
+
+## Ramón García · Cultura
+
+El índice 2 usa la ropa de invierno de Formación. El gorro de punto con pompón, la montura hueca, la bufanda y el abrigo acolchado comparten una malla y un material. Pantalón, calzado y espalda estimados. El pompón sigue la cabeza. No se modificaron las animaciones ni las otras skins.
+
+Unity 6000.7.1f1 en Windows D3D11, capturas locales antes y después en `Builds/Ramon.html` con igual luz y cámara. Revisar Frente, Gafas y Carrera. Pasaron 1.139 reglas, A19 en Play (18 personajes y sus dobles, 108 poses) y `scripts/check.py` con Python en UTF-8. Persiste la excepción del índice SearchDatabase del editor. La malla cuantizada tiene 7.827 vértices, 15.396 triángulos y ninguno degenerado.
+
+WebGL local compilado sin errores. En Personajes, seleccionar Ramón García y alternar Reposo y Correr. Se verificaron ambas vistas sin errores de consola. En primer plano la bufanda todavía se ve rígida. Sin publicar.
+
+## Roberto Bernabeu · revisión del cuello y la cara
+
+La nuca sigue al pecho, cuello y cabeza. Se suavizó el perfil de la garganta y se ajustó el corte de la barba. El cuello de camisa es continuo y sus puntas se apoyan en el pecho. Se revisaron cejas, párpados, mandíbula, gorro inclinado y borla con flecos fijos según Formación. 7.628 vértices, 14.802 triángulos, 261.581 bytes y un material. Sin cambios de animación.
+
+Unity 6000.7.1f1 en Windows D3D11, mismo encuadre y luz en Builds/Roberto.html frente a la primera versión de Roberto. Pasaron 1.139 reglas, A19 en Play y scripts/check.py. Persiste la incidencia de indexación de SearchDatabase. WebGL compilado sin errores. Revisados el primer plano y la carrera en Personajes sin errores de consola. En primer plano aún se aprecia el borde de la camisa y la textura de la barba. Sin publicar. Para revisar el perfil, abrir la vista Cuello en la comparativa.
+
+## Roberto Bernabeu · Defensa
+
+La plaza 02 y su doble usan la versión de Formación con gorro verde, borla roja fija, barba corta y camisa gris abierta. Pantalón, calzado, bolsillos y espalda estimados. El archivo LIM1 pesa 269.777 bytes, con 7.934 vértices, 15.454 triángulos y un atlas de 256 × 256. El generador de Limón comparte patrones con Roberto en vestuario.py y sigue produciendo el mismo archivo byte a byte. Cada malla conserva su propia paleta y ambas comparten los clips de la base masculina.
+
+Windows, Unity 6000.7.1f1 con D3D11. Comparar en Builds/Roberto.html las capturas antes y después con la misma luz y cámara. Pasaron scripts/check.py, 1.139 reglas y A19 en Play de Viernes con los 18 personajes y sus dobles. Sin triángulos degenerados en las dos skins. Persiste la incidencia de indexación de SearchDatabase. Revisar la textura de la barba en primer plano y la unión de las puntas de la camisa en la pose de carga.
+
+WebGL local compilado sin errores. Los cuatro archivos de Build suman 143.529 bytes más que en la compilación anterior. Se comprobó en Personajes el cambio de Limón a Roberto, la vuelta a Limón y la carrera de Roberto sin errores de consola. En primer plano la indicación de giro roza la parte superior del gorro. Sin publicar.
+
+## El Limón · primer plano del traje
+
+Se suavizó el contorno del cuello y se rehízo la camisa con banda continua y puntas a ambos lados del nudo. Solapas con doblez y muesca, rombos simplificados. LIM1 ocupa 268.925 bytes, con 7.964 vértices, 15.234 triángulos y un material. Comparar Solapas y Cuello en Builds/Limon.html, con ambos modelos capturados en Windows, Unity 6000.7.1f1 y D3D11 a igual cámara y luz. En el acercamiento lateral aún se distingue la unión de las puntas con la banda.
+
+Pasaron scripts/check.py, 1.139 reglas y A19 en Play. Persiste la incidencia de indexación de SearchDatabase. WebGL compilado sin errores. Se revisó la portada, el primer plano en reposo y la carrera de cuerpo entero en Personajes sin errores de consola. Sin publicar.
+
+## El Limón · cuello y pliegues
+
+Se estrechó la nuca, se bajaron los trapecios y se separó la oreja de la zona azul del atlas. Camisa abierta delante, nudo más alto y pliegues modelados en codos, cintura, rodillas y bajos. LIM1 ocupa 269.345 bytes, con 7.988 vértices y 15.248 triángulos. Los pliegues siguen el esqueleto, sin simulación adicional.
+
+Unity 6000.7.1f1 en Windows, D3D11. Comparar Perfil y Carga en Builds/Limon.html a igual cámara y luz. Pasaron 1.139 reglas, A19 en Play y scripts/check.py. Persiste el aviso de indexación de SearchDatabase. WebGL local compilado y revisado en portada y Personajes → El Limón → Correr sin errores de consola. En primer plano se aprecia el borde poligonal de la camisa. Sin publicar.
+
+## El Limón · corte del traje
+
+Sección más recta en mangas, espalda y pantalón liso. El bajo de la americana acompaña a cada muslo durante la zancada. Solo cambia LIM1, con 7.979 vértices, 15.240 triángulos y 269.171 bytes. Sin simulación de tela. Comparar en Builds/Limon.html a igual luz y cámara en Unity 6000.7.1f1, Windows D3D11. Pasaron 1.139 reglas y A19 en Play. El probador WebGL mostró un cruce en carrera, se ajustaron los pesos y se revisaron primeros planos de la zancada en Lab3D. Conviene revisar extremos de esprint y carga.
+
+## El Limón · primera versión
+
+Primera skin individual, basada en la foto de Formación de Eduardo Payá. Solo cambia el índice 0 y su doble. Americana azul a rayas, camisa blanca, corbata, barba cobriza, gafas y puro. Pantalón y zapatos estimados. La geometría está integrada en una submalla de 7.853 vértices y 15.040 triángulos. El atlas de 256 × 256 y la malla ocupan 266.207 bytes en LIM1. Se reutilizan las pistas de la base masculina. Sin fotos en el recurso, sin humo animado ni cambios de locomoción.
+
+Windows, Unity 6000.7.1f1 con Direct3D 11. En la copia Lab3D pasaron las 1.139 comprobaciones de reglas y A19 en Play de Viernes, incluidos los 18 avatares y sus dobles. Persiste la incidencia de indexación de SearchDatabase al iniciar el editor. Dos generaciones de limon.py dieron el mismo SHA-256. Pasaron go vet y go test con detector de carreras y enlace externo. Comparación local en Builds/Limon.html, con el mismo encuadre ortográfico y luz de arranque en el antes y después. Revisar la línea del cuello y la barba en tres cuartos antes de pasar a otro personaje.
+
+WebGL local compilado sin errores. Los cuatro archivos de Builds/Web/Build suman 147.548 bytes más que en la compilación local anterior. Se comprobó la portada y en Personajes → El Limón el primer plano en reposo y el cuerpo entero al correr y caminar, sin errores de consola. No se jugó una partida web ni se publicó.
+
+## Paso lateral, bordillos y escalones · pasada anterior
+
+Al desplazarse a izquierda o derecha se abre el pie exterior y se recoge el interior. El torso conserva la orientación de la carga. Al andar se anticipa la arista del peldaño y se puede acortar o alargar el paso antes de cargarlo. En bajadas cortas se mantiene la marcha aunque la cápsula pierda el suelo unos instantes. Se conservan colisiones, gravedad, mallas, materiales, huesos y skins. El cálculo añade consultas condicionales al terreno.
+
+Windows, Unity 6000.7.1f1, Play en Viernes. Pasaron 1.139 comprobaciones de reglas y A19 a 30, 60 y 120 Hz con ambas bases, incluidas la inversión lateral con carga y la escalera. Pasaron go vet y go test con detector de carreras y enlace externo. Persiste la incidencia de indexación de SearchDatabase. Tras perder el dispositivo Direct3D 12 en la lectura de capturas se repitieron ambas series con Direct3D 11. El ensayo adicional con CharacterController a 60 Hz cruzó un bordillo de 14 cm y tres peldaños de 15 cm de altura y 54 cm de fondo a 1,5 y 4,1 m/s, con hasta 2,8 mm de penetración de la malla.
+
+Comparación local en Builds/Escalones.html y Builds/Escalones.mp4, misma cámara ortográfica, luz de arranque y suelo por tramo. Simulación a 60 Hz y capturas a 30 imágenes/s. La raíz sigue la altura del terreno. Se mide el desplazamiento horizontal de la sección más baja entre diez en dos muestras consecutivas con la suela a menos de 1 cm del suelo local. La media pasó de 0,653 a 0,005 m/s al cambiar de sentido lateral con carga y frenar, de 0,116 a 0,019 en el tramo lateral tras la curva, de 0,038 a 0,010 en el bordillo y de 0,177 a 0,011 en la escalera. La penetración máxima pasó de 132,0 y 150,4 mm a 2,9 mm en ambos obstáculos. En la escalera aún hubo un 5 % de muestras de marcha con ambas suelas a más de 2 cm de la superficie, con un máximo de 4,3 cm para la más próxima.
+
+Mediana de ocho lotes alternados por versión tras calentar, 6.000 actualizaciones del 01 por lote en el editor sin dibujo, mientras se compilaba WebGL. De 7,67 a 8,78 µs en plano, de 7,79 a 8,80 µs en subida y de 10,77 a 13,46 µs en lateral con carga. Cero asignaciones gestionadas en los bucles. La compilación WebGL terminó sin errores y los ficheros comprimidos crecieron 2.010 bytes. El navegador integrado volvió a indicar que no admite WebGL antes de iniciar Unity. Pendiente repetir en otro navegador con aceleración gráfica y medir FPS móviles. Probar Paseo libre, N para Aceras y A/D sobre bordes diagonales. Sin publicación.
+
+## Frenadas, giros y pendientes · pasada anterior
+
+La figura conserva el punto de contacto del pie mientras carga peso, acompaña la inclinación del terreno y recoloca los pies por separado al frenar. La inversión acorta el paso de recuperación. Se reutilizan los dos rayos a la capa 8. Se conservan malla, materiales, huesos y skins.
+
+En Windows con Unity 6000.7.1f1 pasaron 1.139 comprobaciones de reglas y A19 en Play de Viernes. A19 añade suelo físico plano y rampas de ±12° con ambas bases a 30, 60 y 120 Hz. Persiste la excepción de indexación de SearchDatabase al iniciar el editor. Pasaron go vet y go test con detector de carreras y enlace externo.
+
+Comparación local en Builds/Apoyos.html o Builds/Apoyos.mp4. Misma luz de arranque y cámara ortográfica en ambas versiones, cuadrícula de 50 cm, simulación a 60 Hz y capturas a 30 imágenes/s. En cada pareja de muestras con la suela a menos de 1 cm del plano se mide la velocidad tangencial de la misma sección de la zapatilla, la más baja en promedio entre diez. Sobre ambas bases, la media pasó de 0,309 a 0,009 m/s al frenar, de 0,505 a 0,025 al girar 90° y de 1,178 a 0,017 al invertir. En el paso lateral queda arrastre, de 0,667 a 0,116 m/s. La penetración máxima de la malla en subida bajó de 42,2 a 2,9 mm y en bajada de 36,2 a 2,9 mm. Son tramos de ensayo en el editor.
+
+En el editor se alternaron ocho lotes por versión de 6.000 actualizaciones del 01 tras calentar, con terreno y sin dibujo. Con la compilación web en curso la mediana subió de 5,16 a 7,53 µs en plano y de 6,61 a 7,79 µs en subida, sin asignaciones gestionadas en los bucles. WebGL compiló con cero errores y los ficheros comprimidos crecieron 4.497 bytes. El navegador integrado perdió el contexto gráfico al arrancar y registró errores de shaders y de pila. Tras recargar se probó esprint, giro, retroceso y paso lateral en Paseo libre y Aceras 1/7 sin nuevos errores en el recorrido. Otra pestaña indicó que WebGL no estaba disponible. Sin publicación. Repetir el arranque en navegador de escritorio independiente y medir FPS móviles. Revisar giros en bordillos donde la punta y el talón pisan superficies distintas.
+
+## Apoyo y despegue · pasada anterior
+
+La marcha entra de talón, el trote reduce el tiempo de apoyo y el esprint carga el antepié. Ambas piernas usan el mismo patrón a medio ciclo de distancia. La conversión resuelve los tobillos y rodillas y conserva los 24 huesos, los dos pesos, la geometría y los materiales. El recurso UAL3 creció de 498.942 a 516.414 bytes por las claves intermedias de trote y esprint. En ejecución solo se corrige la altura de pelvis durante las mezclas de marcha, sin nuevos rayos. Se mantienen los ajustes de terreno previos. Sin cambios de skins.
+
+En Windows con Unity 6000.7.1f1 pasaron las 1.139 comprobaciones de reglas y A19 en Play de Viernes. A19 comprueba también tres marcas de cada suela a 30, 60 y 120 Hz. Sigue la excepción de indexación de SearchDatabase del editor. Pasaron go vet y go test con detector de carreras y enlace externo.
+
+Para repetir la comparación visual en este equipo, abrir Builds/PiesTobillos.html y elegir Marcha, Trote o Esprint con el encuadre Suelas a 0,25 ×. Cámara ortográfica lateral, misma luz de arranque, suelo plano de referencia con marcas cada 25 cm y las dos bases en Play. Capturas de malla deformada a 30 imágenes/s. Simulación a 60 Hz. Se sumó la distancia recorrida a la coordenada longitudinal de talón, antepié y punta. En pares de muestras con la suela a menos de 1 cm del suelo se midió el avance absoluto de la misma marca, la más baja en promedio. En los tramos estables el deslizamiento medio pasó de 0,386 a 0,030 m/s al andar, de 1,432 a 0,104 al trotar y de 2,021 a 0,054 en esprint. El hundimiento máximo del esprint pasó de 31,7 a 6,4 mm. En la bajada de esprint a marcha todavía se midieron 0,498 m/s de deslizamiento medio. El ensayo no mide giros ni pendientes.
+
+WebGL local compiló con cero errores. Los archivos comprimidos crecieron 15.080 bytes. En navegador de escritorio se comprobaron las dos bases en el selector y un tramo en tercera persona con W y Mayús + W en Paseo libre, sin errores de consola. En el editor, tras calentar se alternaron diez lotes por versión de 6.000 actualizaciones del 01 en reposo, marcha, trote, esprint y ritmo intermedio. La mediana pasó de 4,24 a 4,13 µs por actualización, con cero bytes gestionados asignados en ambos bucles. La compilación web estaba en curso. No se midieron dibujo, terreno ni FPS móviles. La segunda conversión reprodujo el mismo SHA-256 y pasó la comprobación de estructura. Siguiente ensayo propuesto, repetir la frenada en pendiente y en curva con marcas de suelo. Sin publicación.
+
+## Cuello y manos · pasada anterior
+
+Se reparte el giro de mirada entre cuello y cabeza. La mandíbula se deforma con el cráneo. Al soltar, las manos mantienen el último punto de agarre relativo al jugador mientras vuelven al costado. Los cuatro dedos largos de cada mano comparten un pivote de flexión. Los pulgares siguen en la palma. El formato UAL3 añade 52 bytes entre las dos bases y conserva 22 pistas, dos pesos por vértice, una malla y un material. Las skins se han dejado para otra pasada.
+
+En Windows con Unity 6000.7.1f1 pasaron las 1.139 comprobaciones de reglas y A19 en Play de Viernes. La prueba incluye cambios bruscos de mirada, cierre y apertura de ambas manos y límites de velocidad angular a 30, 60 y 120 Hz. El registro mantiene la excepción previa del índice SearchDatabase del editor. La conversión produjo dos veces el mismo SHA-256 y pasó la comprobación de estructura.
+
+La comparación local de Builds/CuelloManos.html usa cámara, iluminación de arranque y secuencia iguales en ambas versiones. A 60 Hz en 12 segundos por base, al pasar la mirada de 32° a −23°, el pico de giro de la cabeza respecto al personaje pasó de 1.854 a 173 °/s. Al soltar la carga, el máximo de ambas muñecas pasó de 985 a 528 °/s. Son cambios de consigna deliberadamente bruscos. Las capturas del visor se guardaron a 30 imágenes/s y muestran el gesto sin el objeto para poder ver las manos.
+
+En el editor se alternaron ocho lotes de 6.000 actualizaciones por versión tras calentar, con trote, esprint, reposo y mirada oscilante del 01. La mediana de CPU pasó de 2,59 a 3,92 µs por actualización, con cero bytes gestionados asignados en ambos bucles. La compilación WebGL estaba en curso. El ensayo excluye dibujo, terreno y agarre. No mide los FPS del navegador.
+
+WebGL local compiló sin errores. Los archivos comprimidos crecieron 1.876 bytes frente a la pasada anterior. En el selector del navegador se probó pasar de carrera a esprint y carga con el 01, y de caminar a carga y reposo con el 14. La consola no registró errores. Para revisar el movimiento, abrir Builds/CuelloManos.html y repetir Agarre, Soltar o Mirada arriba a 0,25 × con el encuadre correspondiente. Queda probar un pedido real en pendiente y medir FPS en móvil. Sin publicación.
+
+## Siluetas de Quaternius · pasada anterior
+
+Se suavizó el volumen de torso, hombros, brazos y pantorrillas en las dos bases. En reposo bajan los codos y se reduce la flexión de rodillas. Las manos se abren y el braceo en carrera se acerca al costado. La malla y la animación se ajustan durante la conversión. Se mantienen los 22 huesos, los recuentos de geometría, los 498.890 bytes del recurso y el uniforme provisional. Web.data.gz pasó de 56.115.562 a 56.118.623 bytes.
+
+Pasaron la revisión de estructura, las 1.139 comprobaciones de reglas y A19 con sus 108 poses en Play de Viernes en Unity 6000.7.1f1 para Windows. Persiste la excepción del índice SearchDatabase del editor. Se añadió una prueba de caída de brazos y una medida durante la conversión entre vértices de las manos y el cuerpo. No comprueba todas las intersecciones entre triángulos. Compiló WebGL con cero errores. En el navegador se revisaron portada, marcha del 01 y esprint del 14 en el probador sin errores de consola.
+
+Para comparar las dos pasadas en este equipo, abrir Builds/Siluetas.html, seleccionar el 01 y el 14 y alternar Proporciones y Movimiento. La comparación usa la misma cámara ortográfica y luz de arranque en la copia de prueba de Unity. Revisar la línea del cuello y la separación de las manos durante los cambios de marcha antes de vestir al reparto. Las skins individuales, la medición móvil y la publicación quedan pendientes.
+
+## Reparto jugable de Quaternius · primera versión
+
+Se ha sustituido la construcción del prototipo por dos cuerpos de Universal Base Characters y seis clips de Universal Animation Library. Ambos paquetes son de Quaternius, CC0. El [conversor](../Trollers%20Town/Tools/LEEME.md#dos-modelos-y-seis-clips-de-quaternius) prepara la malla, los 22 huesos y las pistas sin depender de las proporciones, fotos o curvas anteriores. Los 18 índices conservan sus habilidades y equipaciones por color. El 14 del menú usa la segunda base. Faltan rasgos individuales, ropa y mochila visible. Los vecinos y los rivales conservan Walker. Ver [personajes](PERSONAJES.md).
+
+El recurso ocupa 498.890 bytes. El banco anterior conserva su GUID en Editor. Entre las compilaciones de esta revisión, Web.data.gz pasó de 64.120.639 a 56.115.562 bytes al retirar el banco y ajustar el reposo. En Windows, un lote de 5.000 actualizaciones de trote tras calentar dio 2,13 µs por actualización y cero bytes gestionados. Se midió en el editor sin dibujar ni sondear el terreno. Queda medir los FPS en móvil.
+
+Pasaron la revisión estructural, 1.139 comprobaciones de reglas y A19 en Play de Viernes con Unity 6000.7.1f1. Se revisaron 108 poses, 18 relevos y sus dobles, ambas bases a 30, 60 y 120 Hz y una plataforma de 10 cm en la capa 8. Persiste la excepción previa del índice SearchDatabase del editor. Se guardaron vistas locales del 01 antes y después con la misma cámara ortográfica y luz de arranque, y una secuencia sincronizada de ambos modelos nuevos a 30 imágenes/s en Builds/Quaternius.html.
+
+WebGL local compiló con cero errores. En el navegador se revisaron la portada, el trote del 01, la marcha y el esprint del 14 y la carrera del 01 en Paseo libre en la plaza de la Palla, sin errores de consola. En primer plano se aprecia el escalonado de la franja del uniforme. En un área de 1.109 × 720 se recorta parte del lateral derecho del menú. El visor y la compilación local quedan fuera de Git. Producción sin actualizar.
+
+Para continuar, comparar el 01 y el 14 en Personajes con vista de perfil. Revisar la pisada en cambios de sentido y pendientes con carga en tercera persona. Los arranques y frenadas mezclan las pistas de locomoción, y la marcha atrás reproduce el ciclo al revés.
+
+## Esprint, maniobras y mallas corporales · revisión anterior
+
+El probador ofrece Reposo, Caminar, Correr, Esprint y Carga. Los 18 avatares usan los ciclos de marcha, carrera y esprint de CMU, con gestos de salida, frenada y giro ajustados al esqueleto común. Friday usa la velocidad horizontal tras las colisiones. Las piernas acortan el paso al invertir la marcha y al detenerse se conserva el último apoyo. Se mantienen los 15 huesos, dos influencias por vértice, una submalla corporal y la lógica de Stride. Walker, caras y servidor siguen sin cambios. Ver [personajes](PERSONAJES.md) para procedencia, método y recuentos.
+
+Sobre el prototipo local de dos ciclos se comparó el personaje 06 en el editor de Windows, con la misma luz de Viernes, cámara ortográfica, encuadre centrado y trayectoria en plano. La secuencia de ocho segundos incluye salidas, dos frenadas, cambios de ritmo y giros a ambos lados. Se renderizó a 30 imágenes/s con animación a 60 Hz. En los 18 cuerpos con mochila, sin cabeza ni pelo, bajaron los vértices un 12,7 % y los triángulos un 15,2 %. Ningún cuerpo aumentó en ambos recuentos.
+
+Unity 6000.7.1f1 superó 1.139 comprobaciones de reglas y A19 en Play de Viernes, con los 18 personajes y sus dobles, 108 poses y maniobras a 30, 60 y 120 Hz, incluida la inversión con carga. Sigue apareciendo la excepción del índice SearchDatabase del editor. La comparación visual cubre el 06 y la prueba automática de maniobras usa también ese personaje.
+
+Se cronometró la secuencia completa con un suelo plano en la capa 8 y las dos sondas activas. Se alternaron las dos versiones, se descartó la primera tanda de cada una y se tomó la mediana de siete tandas de 5.760 actualizaciones, incluido el desplazamiento de la raíz. El prototipo anterior tardó 9,81 µs por actualización y la revisión 8,80 µs. El contador de asignaciones gestionadas del hilo dio cero bytes en ambos bucles. Es una medición local de CPU en el editor, sin dibujar ni medir FPS del navegador.
+
+Pasaron la revisión estructural y la compilación WebGL local con cero errores. En el navegador se ensayó el probador con el 06 y Paseo libre con el 01 en la plaza de la Palla, con avance, esprint, giro, parada y retroceso junto a una fachada. Sin errores de consola durante la prueba. En una ventana vertical de 395 × 901 el encuadre de tercera persona deja parte del cuerpo en el borde izquierdo. La comprobación de cuerpo entero en la calle se hizo en horizontal a 1152 × 648. No se ha actualizado el paquete de producción.
+
+Para repetir la inspección, abrir Personajes, seleccionar el 06 y alternar Correr, Esprint y Reposo, primero de frente y después de perfil con A o D. En Paseo libre, avanzar en tercera persona, mantener Mayús, girar a ambos lados y soltar el avance. Revisar la pisada también en rampa. La naturalidad en terreno irregular y el tiempo de fotograma en móviles siguen pendientes de valoración.
+
+## Prototipo anterior de locomoción con captura
+
+Comparación contra 1c88b00. Figure interpola dos ciclos de CMU para las muñecas, la apertura de los codos, la altura de pelvis y la recuperación del tobillo. La recepción y el apoyo siguen sujetos al suelo y al alcance de las piernas. Se conserva el controlador de velocidad, la malla, los 15 huesos y la población Walker. Ver procedencia y adaptación en PERSONAJES.md.
+
+Unity 6000.7.1f1 en Windows superó 1.139 comprobaciones y A19 sin relajar los límites de rodilla, apoyo ni velocidad vertical a 30, 60 y 120 Hz. El registro mantiene la excepción previa del índice SearchDatabase del editor. Se comparó el personaje 06 en plano con la luz de arranque, de perfil y en giro. En la copia de prueba, tres lotes de 5.000 actualizaciones tras calentar, a 4,1 m/s con avance y sin sondas de terreno, dieron medianas de 8,77 y 8,97 µs por actualización, respectivamente, y cero bytes gestionados asignados en ambos bucles. Es una medición local de CPU del editor sin dibujar la escena.
+
+Pasaron la revisión estructural y la compilación WebGL. Se comprobaron Caminar y Correr en el selector del navegador con el personaje 06 sin errores de consola. Pendiente valorar el resultado en partida, medir el navegador con terreno y revisar las inversiones de dirección con carga. El esprint adapta la misma captura de carrera. No se ha sustituido la animación completa por clips ni se ha cambiado el servidor.
+
 ## Integración provisional de personajes sobre a1fdb0d
 
 Se conservan los cambios de provisiones, síntomas y residuos de main. Esta entrega mejora las mallas, la transferencia de peso y la estabilidad de la cabeza. La naturalidad del movimiento sigue pendiente de revisión artística. Para reproducir la comparación, abrir Personajes, alternar Caminar y Correr con el 01 y el 06 y girar a perfil. En Paseo libre quedan por medir los tiempos de fotograma y revisar arranques, frenadas y giros con carga en pendiente.

@@ -20,7 +20,7 @@ PERSONAJES/** -text
 Trollers_Docs/** -text
 "Trollers Town/Assets/Trollers/Editor/Documentacion/**" -text
 "Trollers Town/Assets/Trollers/IbiUrbano.asset" filter=lfs diff=lfs merge=lfs -text
-"Trollers Town/Assets/Trollers/Resources/Rostros.asset" filter=lfs diff=lfs merge=lfs -text
+"Trollers Town/Assets/Trollers/Editor/Rostros.asset" filter=lfs diff=lfs merge=lfs -text
 Builds/Paquetes/*.zip filter=lfs diff=lfs merge=lfs -text
 "Trollers Town/Assets/Trollers/IbiUrbano.prefab" linguist-generated=true
 "Trollers Town/Assets/Trollers/Runtime/AtlasRoads.cs" linguist-generated=true

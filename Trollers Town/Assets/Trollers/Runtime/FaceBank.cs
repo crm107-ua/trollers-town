@@ -9,6 +9,15 @@ namespace TT
     }
     public static class Visage
     {
+        // Solo queda para las herramientas del banco fotográfico histórico.
+        static FaceBank Archive()
+        {
+#if UNITY_EDITOR
+            return UnityEditor.AssetDatabase.LoadAssetAtPath<FaceBank>("Assets/Trollers/Editor/Rostros.asset");
+#else
+            return null;
+#endif
+        }
         public static string Skin(int who)=>who switch{
             0=>"CA9176",1=>"B37958",2=>"CE987E",3=>"C68871",4=>"BD8869",5=>"DAA489",6=>"DFAA95",
             7=>"D9A78C",8=>"AD7053",9=>"C38E75",10=>"C38365",11=>"E2AE90",12=>"BF8D70",
@@ -19,7 +28,7 @@ namespace TT
             // on the existing UVs. Never change the shared photo texture.
             var fallback=Studio.Hex(Skin(who));
             if(who==12)return fallback;
-            var bank=Resources.Load<FaceBank>("Rostros");
+            var bank=Archive();
             if(!bank||!bank.faces[who]||!(bank.faces[who].GetTexture("_BaseMap") is Texture2D map)||!map.isReadable)return fallback;
             var sum=Color.clear;
             float amount=0;
@@ -48,7 +57,7 @@ namespace TT
 
         public static void Fit(Transform head,int who,bool phantom)
         {
-            var bank=Resources.Load<FaceBank>("Rostros");
+            var bank=Archive();
             if(!bank||!bank.heads[who])throw new System.Exception("Falta preparar los rostros del gabinete.");
             var skull=Studio.Group(head,Cabinet.Names[who]).gameObject;
             skull.AddComponent<MeshFilter>().sharedMesh=bank.heads[who];

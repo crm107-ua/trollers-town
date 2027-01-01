@@ -30,204 +30,405 @@ namespace TT
             if(!ok) throw new InvalidOperationException("A19 · " +
                 (Cabinet.Valid(id)? Cabinet.Names[id]+" · ":"") + requirement);
         }
-        static void Look(Figure model,FaceBank bank,int index,bool phantom)
+        static SkinnedMeshRenderer Look(Figure model,int index)
         {
             Check(model!=null && model.head && model.root,"raíz y cabeza",index);
-            bool face=false;
-            foreach(var filter in model.head.GetComponentsInChildren<MeshFilter>(true))
-            {
-                if(filter.sharedMesh!=bank.heads[index] && filter.GetComponent<Expression>()?.source!=bank.heads[index]) continue;
-                var r=filter.GetComponent<MeshRenderer>();
-                face=r && r.sharedMaterial==(phantom?bank.echoes[index]:bank.faces[index]);
-                if(face) break;
-            }
-            Check(face,phantom?"el Suplente no usa el rostro de esta persona":"rostro o material incorrecto",index);
             var skin=model.root.GetComponent<SkinnedMeshRenderer>();
-            Check(skin && skin.sharedMesh && skin.sharedMesh.vertexCount>300 && skin.sharedMaterial &&
-                  skin.sharedMaterial.mainTexture && skin.sharedMaterial.mainTexture.width==512,
-                  "falta cuerpo o atlas de vestuario de 512 px",index);
+            Check(skin && skin.sharedMaterial && skin.sharedMaterial.GetTexture("_BaseMap") &&
+                model.root.GetComponentsInChildren<Renderer>(true).Length==1,"una única superficie vestida",index);
+            var mesh=skin.sharedMesh;
+            if(index==Cabinet.Eduardo)
+                Check(mesh && mesh.name.Contains("El Limón") &&
+                    skin.sharedMaterial.GetTexture("_BaseMap").width==256,"traje de Formación",index);
+            if(index==Cabinet.Roberto)
+                Check(mesh && mesh.name.Contains("Roberto Bernabeu") &&
+                    skin.sharedMaterial.GetTexture("_BaseMap").width==256,"camisa de Formación",index);
+            if(index==Cabinet.Ramon)
+                Check(mesh && mesh.name.Contains("Ramón García") &&
+                    skin.sharedMaterial.GetTexture("_BaseMap").width==256,"abrigo de Formación",index);
+            if(index==Cabinet.Pepe)
+                Check(mesh && mesh.name.Contains("Pepe Pastor") &&
+                    skin.sharedMaterial.GetTexture("_BaseMap").width==256,"americana de Formación",index);
+            if(index==Cabinet.Robles)
+                Check(mesh && mesh.name.Contains("Carlos Robles") &&
+                    skin.sharedMaterial.GetTexture("_BaseMap").width==256,"rayas de Formación",index);
+            if(index==Cabinet.Oltra)
+                Check(mesh && mesh.name.Contains("Jose Alberto Oltra") &&
+                    skin.sharedMaterial.GetTexture("_BaseMap").width==256,"mascarilla de Formación",index);
+            if(index==Cabinet.Ruben)
+                Check(mesh && mesh.name.Contains("Rubén Agulló") &&
+                    skin.sharedMaterial.GetTexture("_BaseMap").width==256,"sudadera de Formación",index);
+            if(index==Cabinet.Manuel)
+                Check(mesh && mesh.name.Contains("Manuel Rocamora") &&
+                    skin.sharedMaterial.GetTexture("_BaseMap").width==256,"gorra de Formación",index);
+            if(index==Cabinet.Martin)
+                Check(mesh && mesh.name.Contains("Martín Olivares") &&
+                    skin.sharedMaterial.GetTexture("_BaseMap").width==256,"gafas de aviador de Formación",index);
+            if(index==Cabinet.Stivo)
+                Check(mesh && mesh.name.Contains("Stivo Martínez") &&
+                    skin.sharedMaterial.GetTexture("_BaseMap").width==256,"sudadera gris de Formación",index);
+            if(index==Cabinet.Mico)
+                Check(mesh && mesh.name.Contains("Carlos Micó") &&
+                    skin.sharedMaterial.GetTexture("_BaseMap").width==256,"sudadera SCORPIUM de Formación",index);
+            if(index==Cabinet.Alex)
+                Check(mesh && mesh.name.Contains("Alex Moltó") &&
+                    skin.sharedMaterial.GetTexture("_BaseMap").width==256,"melena rizada de Formación",index);
+            if(index==Cabinet.Alejandro)
+                Check(mesh && mesh.name.Contains("Alejandro Gisbert") &&
+                    skin.sharedMaterial.GetTexture("_BaseMap").width==256,"traje de arlequín de Formación",index);
+            if(index==Cabinet.Ezequiel)
+                Check(mesh && mesh.name.Contains("Ezequiel Díaz") &&
+                    skin.sharedMaterial.GetTexture("_BaseMap").width==256,"gafas y barba de Formación",index);
+            if(index==Cabinet.David)
+                Check(mesh && mesh.name.Contains("David Bernabeu") &&
+                    skin.sharedMaterial.GetTexture("_BaseMap").width==256,"camisa y bigote de Formación",index);
+            if(index==Cabinet.Ivan)
+                Check(mesh && mesh.name.Contains("Iván Gabriel Micluti") &&
+                    skin.sharedMaterial.GetTexture("_BaseMap").width==256,"barba y tupé de Formación",index);
+            if(index==Cabinet.Juan)
+                Check(mesh && mesh.name.Contains("Juan Lozano") &&
+                    skin.sharedMaterial.GetTexture("_BaseMap").width==256,"conjunto de Formación",index);
+            if(index==Cabinet.Maria)
+                Check(mesh && mesh.name.Contains("María García") &&
+                    skin.sharedMaterial.GetTexture("_BaseMap").width==256,"conjunto femenino de Formación",index);
+            var bones=skin.bones;
+            Check(mesh && mesh.vertexCount<=8000 && mesh.subMeshCount==1 && mesh.GetIndexCount(0)<=46500 &&
+                skin.quality==SkinQuality.Bone2 && bones.Length==24 && mesh.bindposeCount==24 &&
+                bones[22].parent==bones[9] && bones[23].parent==bones[13] &&
+                model.head==bones[5] && model.body==bones[2],"presupuesto del avatar y esqueleto",index);
+            int left=0,right=0;
+            foreach(var w in mesh.boneWeights){
+                if(w.boneIndex0==22)left++;
+                if(w.boneIndex0==23)right++;
+                Check(w.boneIndex0>=0 && w.boneIndex0<bones.Length && w.boneIndex1>=0 && w.boneIndex1<bones.Length &&
+                    Mathf.Abs(w.weight0+w.weight1-1)<.0001f && w.weight0>=w.weight1 && w.weight1>=0,
+                    "pesos de piel",index);
+            }
+            Check(left>0 && right>0,"faltan dedos asociados a los nudillos",index);
+            foreach(int i in new[]{7,8,11,12,14,15,18,19}){
+                float length=bones[i+1].localPosition.magnitude;
+                Check(i<14?length>.20f&&length<.32f:length>.36f&&length<.5f,"longitud del segmento "+i,index);
+            }
+            return skin;
         }
 
         static void Poses(Figure model,int who,Vector3 grip,Mesh scratch,List<Vector3> samples)
         {
             var skin=model.root.GetComponent<SkinnedMeshRenderer>();
             var bones=skin.bones;
-            Check(bones.Length==15 && skin.sharedMesh.bindposes.Length==15,"esqueleto común",who);
-            var mesh=skin.sharedMesh;
-            Check(skin.quality==SkinQuality.Bone2 && mesh.subMeshCount==1,"coste del cuerpo",who);
-            Check(mesh.vertexCount<=9600 && mesh.GetIndexCount(0)<=45000,"presupuesto de malla corporal",who);
-            var weights=mesh.boneWeights;
-            Check(weights.Length==mesh.vertexCount,"pesos incompletos",who);
-            foreach(var w in weights)
-                Check(w.weight0>=w.weight1 && w.weight1>=0 && w.weight2==0 && w.weight3==0 &&
-                      Mathf.Abs(w.weight0+w.weight1-1)<.0001f,"pesos de articulación",who);
-            var root=model.root;
-            Vector3 Joint(int i)=>root.InverseTransformPoint(bones[i].position);
-            float HeadY()=>root.InverseTransformPoint(model.head.position).y;
-            void Observe(string pose)
-            {
-                for(int k=0;k<bones.Length;k++)
-                {
-                    if(!bones[k] || !Finite(Joint(k)) || !Finite(bones[k].forward) || Joint(k).sqrMagnitude>5)
-                        Check(false,"articulación fuera de rango en "+pose,who);
-                }
-                foreach(int k in new[]{3,9})
-                {
-                    float Scale(int joint)=>Vector3.Distance(Joint(joint),Joint(joint+1));
-                    Check(Mathf.Abs(Scale(k)-.421f)<.004f && Mathf.Abs(Scale(k+1)-.418f)<.004f &&
-                          Mathf.Abs(Scale(k+3)-.304f)<.004f && Mathf.Abs(Scale(k+4)-.267f)<.004f,
-                          "longitud de miembro inestable en "+pose,who);
-                }
+            Vector3 Local(int i)=>model.root.InverseTransformPoint(bones[i].position);
+            model.loadPoint=grip;
+            for(int state=0;state<6;state++){
+                float speed=state==1?1.5f:state==2?Stride.RunSpeed:0;
+                for(int f=0;f<36;f++)
+                    model.Animate(1f/60,speed,state==5,state==4,Vector3.forward*speed,state==3);
                 skin.BakeMesh(scratch);
                 scratch.GetVertices(samples);
-                Check(samples.Count==skin.sharedMesh.vertexCount,"faltan vértices en "+pose,who);
-                foreach(var v in samples)
-                    if(!Finite(v) || v.sqrMagnitude>5 || v.y<-.3f)
-                        Check(false,"deformación fuera de rango en "+pose,who);
-            }
-            const float dt=.04f;
-            for(int j=0;j<14;j++) model.Animate(dt,0);
-            float stand=HeadY();
-            Vector3 relaxedL=Joint(8),relaxedR=Joint(14);
-            Check(stand>1.56f && stand<1.73f,"altura de cabeza en reposo",who);
-            Observe("reposo");
-            float leftMin=1, leftMax=-1, rightMin=1,rightMax=-1;
-            for(int j=0;j<26;j++)
-            {
-                model.Animate(dt,3.34f,false,false,Vector3.forward*3.34f);
-                leftMin=Mathf.Min(leftMin,Joint(5).z);
-                leftMax=Mathf.Max(leftMax,Joint(5).z);
-                rightMin=Mathf.Min(rightMin,Joint(11).z);
-                rightMax=Mathf.Max(rightMax,Joint(11).z);
-            }
-            Check(leftMax-leftMin>.46f && rightMax-rightMin>.46f,"paso alterno",who);
-            Observe("marcha");
-            float heel=0;
-            for(int j=0;j<20;j++)
-            {
-                model.Animate(dt,6,false,false,new Vector3(1,0,5.91f),false,12);
-                heel=Mathf.Max(heel,Mathf.Max(Joint(5).y,Joint(11).y));
-            }
-            Check(heel>.23f,"elevación al correr",who);
-            Observe("carrera");
-            for(int j=0;j<9;j++) model.Animate(dt,3,false,false,Vector3.forward*3,true,-15);
-            Check(Joint(5).y>.145f && Joint(11).y>.145f,"despegue de ambos pies",who);
-            Observe("salto");
-            for(int j=0;j<20;j++) model.Animate(dt,0,false,true);
-            Check(stand-HeadY()>.24f && stand-HeadY()<.55f && Joint(5).z>.24f && Joint(11).z>.24f,
-                "flexión de caderas al sentarse",who);
-            Observe("banco");
-            model.loadPoint=grip;
-            for(int j=0;j<22;j++) model.Animate(dt,0,true);
-            Vector3 a=Joint(8),b=Joint(14);
-            var centre=root.InverseTransformPoint(grip);
-            Check(a.z>relaxedL.z+.14f && b.z>relaxedR.z+.14f && a.x<centre.x && b.x>centre.x &&
-                  Vector3.Distance(a,centre)<.43f && Vector3.Distance(b,centre)<.43f,"agarre con ambas manos",who);
-            Observe("portavasos");
-        }
-
-        // Mover una figura aislada para activar los anclajes sin desplazar
-        // al jugador. La capa del probador proporciona un suelo plano.
-        static void Locomotion()
-        {
-            const int who=5;
-            var model=new Figure(null,who);
-            var root=model.root;
-            try
-            {
-                root.gameObject.layer=10;
-                var b=root.GetComponent<SkinnedMeshRenderer>().bones;
-                foreach(int hz in new[]{30,60,120})
-                {
-                    float dt=1f/hz;
-                    var stride=new Stride();
-                    foreach(float speed in new[]{1.5f,2.44f,Stride.WalkSpeed,5.8f,Stride.RunSpeed,0f})
-                    {
-                        int contacts=0;
-                        int supports=0;
-                        float bendSum=0;
-                        float forward=0,back=0;
-                        float hipSway=0,chestSway=0,hipRoll=0;
-                        int loaded=0;
-                        float lag=0;
-                        float minHead=3,maxHead=0,minChest=3,maxChest=0;
-                        float minFlex=90,maxFlex=-90;
-                        for(int j=0;j<2*hz;j++)
-                        {
-                            var velocity=stride.Step(Vector3.forward*speed,dt,true,false);
-                            var previous=b[11].position;
-                            float hip=b[1].position.y;
-                            float hipYaw=Mathf.DeltaAngle(0,b[1].localEulerAngles.y);
-                            float chestYaw=Mathf.DeltaAngle(0,b[0].localEulerAngles.y);
-                            root.position+=velocity*dt;
-                            model.Animate(dt,velocity.magnitude,false,false,velocity);
-                            float rise=Mathf.Abs(b[1].position.y-hip)*hz;
-                            Check(rise<3 && b[1].position.y>.78f,"salto de pelvis al cambiar de ritmo",who);
-                            if(j<hz || speed==0)continue;
-                            Check(rise<(speed<3?.8f:1.8f),"tirón vertical en apoyo",who);
-                            var chest=(b[6].position+b[12].position)*.5f;
-                            float headY=model.head.position.y;
-                            minHead=Mathf.Min(minHead,headY);
-                            maxHead=Mathf.Max(maxHead,headY);
-                            minChest=Mathf.Min(minChest,chest.y);
-                            maxChest=Mathf.Max(maxChest,chest.y);
-                            float flex=Mathf.DeltaAngle(0,b[0].localEulerAngles.x);
-                            minFlex=Mathf.Min(minFlex,flex);
-                            maxFlex=Mathf.Max(maxFlex,flex);
-                            Check(Mathf.Abs(model.head.right.y)<.012f,"ladeo de cabeza en recta",who);
-                            // Área orientada del ciclo de giro. Es cero si el
-                            // pecho invierte el giro a la vez que la pelvis.
-                            lag+=chestYaw*Mathf.DeltaAngle(hipYaw,b[1].localEulerAngles.y)
-                                -hipYaw*Mathf.DeltaAngle(chestYaw,b[0].localEulerAngles.y);
-                            if(speed==1.5f){
-                                for(int i=0;i<2;i++){
-                                    var ankle=b[5+6*i].position;
-                                    if(ankle.y>.087f || Mathf.Abs(ankle.z-root.position.z)>.05f)continue;
-                                    float side=i==0?-1:1;
-                                    Check(side*b[1].localPosition.x>.03f && side*(chest.x-root.position.x)>.012f,
-                                        "peso fuera del lado de apoyo",who);
-                                    loaded|=1<<i;
-                                }
-                            }
-                            hipSway=Mathf.Max(hipSway,Mathf.Abs(b[1].position.x-root.position.x));
-                            chestSway=Mathf.Max(chestSway,Mathf.Abs(chest.x-root.position.x));
-                            hipRoll=Mathf.Max(hipRoll,Mathf.Abs(Mathf.DeltaAngle(0,b[1].localEulerAngles.z)));
-                            float swing=b[14].position.z-b[8].position.z;
-                            forward=Mathf.Max(forward,swing);
-                            back=Mathf.Min(back,swing);
-                            var foot=b[11].position;
-                            // Un ciclo suave también puede mantener las rodillas
-                            // encogidas. Medir cuando el peso pasa sobre el pie.
-                            if(foot.y<.087f && Mathf.Abs(foot.z-b[9].position.z)<.06f){
-                                bendSum+=Vector3.Angle(b[10].position-b[9].position,foot-b[10].position);
-                                supports++;
-                            }
-                            if(previous.y<.087f && foot.y<.087f){
-                                contacts++;
-                                Check(Mathf.Abs(foot.z-previous.z)<.004f,"deslizamiento en apoyo plano",who);
-                            }
-                        }
-                        if(speed==0)
-                            Check(b[5].position.y<.09f && b[11].position.y<.09f,"pies al detenerse",who);
-                        else {
-                            if(speed==1.5f)Check(loaded==3,"falta transferencia bilateral",who);
-                            Check(lag>35,"giro de hombros sin retardo",who);
-                            Check(maxFlex-minFlex>.45f,"tronco rígido durante la pisada",who);
-                            Check(maxHead-minHead>.005f && maxHead-minHead<maxChest-minChest,
-                                "cabeza fija o sin amortiguación",who);
-                            Check(forward>.18f && back<-.18f,"balanceo alterno de brazos",who);
-                            Check(hipRoll>2.7f && hipRoll<5.5f && hipSway>.018f && chestSway<hipSway*.7f,
-                                "pelvis inmóvil o tronco solidario con la pelvis",who);
-                            if(hz>=60)Check(contacts>0,"falta apoyo plano",who);
-                            if(hz>=60 && speed<=Stride.WalkSpeed){
-                                float limit=speed<3?20:38;
-                                Check(supports>0 && bendSum/supports<limit,"rodilla encogida durante el apoyo",who);
-                            }
-                        }
+                Check(samples.Count==skin.sharedMesh.vertexCount,"faltan vértices en pose "+state,who);
+                float low=10,high=-10;
+                foreach(var v in samples){
+                    Check(Finite(v)&&Mathf.Abs(v.x)<1.25f&&Mathf.Abs(v.z)<1.5f,"deformación en pose "+state,who);
+                    low=Mathf.Min(low,v.y);
+                    high=Mathf.Max(high,v.y);
+                }
+                Check(low>-.22f && high<2.15f,"límites verticales en pose "+state,who);
+                if(state==0){
+                    Check(high>1.61f && high<1.92f && Mathf.Abs(low)<.1f,"estatura y apoyo",who);
+                    foreach(int arm in new[]{7,11}){
+                        var elbow=Local(arm+1)-Local(arm);
+                        var wrist=Local(arm+2)-Local(arm);
+                        Check(elbow.y<-.205f && Mathf.Abs(elbow.z)<.09f &&
+                            wrist.y<-.43f && Mathf.Abs(wrist.x)<.16f,
+                            "caída natural del brazo en reposo",who);
                     }
                 }
+                if(state==3)Check(low>.02f,"salto",who);
+                if(state==4)Check(Local(0).y<.68f && Local(15).z>Local(14).z+.30f,"postura sentada",who);
+                if(state==5)foreach(int i in new[]{9,13})
+                    Check(Local(i).z>.16f && Vector3.Distance(bones[i].position,grip)<.49f,"alcance del portavasos",who);
             }
-            finally { Object.Destroy(root.gameObject); }
+        }
+
+        static void Transitions(Figure model,Transform[] bones,int hz,int who)
+        {
+            float dt=1f/hz;
+            for(int j=0;j<hz;j++)model.Animate(dt,0);
+            float Bend(int i)=>Quaternion.Angle(Quaternion.identity,bones[i].localRotation);
+            var held=model.root.TransformPoint(-.04f,1.35f,.577f);
+            for(int j=0;j<hz*2;j++){
+                var head=bones[5].rotation;
+                var neck=bones[4].rotation;
+                var left=bones[9].rotation;
+                var right=bones[13].rotation;
+                bool carrying=j<hz;
+                float gaze=j<hz/2?32:carrying?-23:0;
+                model.loadPoint=carrying?held:(Vector3?)null;
+                model.Animate(dt,0,carrying,false,default,false,gaze);
+                Check(Quaternion.Angle(head,bones[5].rotation)<dt*270 &&
+                      Quaternion.Angle(neck,bones[4].rotation)<dt*220,
+                      "cambio brusco de mirada a "+hz+" Hz",who);
+                Check(Quaternion.Angle(left,bones[9].rotation)<dt*800 &&
+                      Quaternion.Angle(right,bones[13].rotation)<dt*800,
+                      "giro brusco de muñeca al coger o soltar a "+hz+" Hz",who);
+                if(j==hz/2-1)Check(bones[5].forward.y<-.18f,"la mirada no baja",who);
+                if(j==hz-1){
+                    Check(bones[5].forward.y>.09f,"la mirada no sube",who);
+                    Check(Bend(22)>25 && Bend(23)>25 && Bend(9)<45 && Bend(13)<45,
+                          "cierre de dedos y alineación de muñecas",who);
+                }
+            }
+            Check(Bend(22)<1 && Bend(23)<1,"dedos aún cerrados tras soltar",who);
+        }
+
+        // Tres marcas de la suela ya deformada. Medir el mismo punto en
+        // ambos instantes aunque el contacto pase del talón a la puntera.
+        struct Support
+        {
+            Vector3 heel,ball,tip;
+            bool touching,landed,pushed;
+            float slip,time;
+
+            public void Sample(List<Vector3> v,int start,Matrix4x4 space,float dt,bool steady,int who,
+                               bool steps=false)
+            {
+                Vector3 Mark(int i){
+                    var point=space.MultiplyPoint3x4((v[start+i]+v[start+i+1])*.5f);
+                    if(steps)point.y-=Tread(point.z);
+                    return point;
+                }
+                var h=Mark(0);
+                var b=Mark(70);
+                var t=Mark(90);
+                float low=Mathf.Min(h.y,Mathf.Min(b.y,t.y));
+                Check(low>-.012f,"suela bajo el suelo",who);
+                bool down=low<.01f && steady;
+                if(down && touching){
+                    float dh=h.y+heel.y,db=b.y+ball.y,dtip=t.y+tip.y;
+                    var delta=dh<db && dh<dtip?h-heel:db<dtip?b-ball:t-tip;
+                    slip+=Mathf.Sqrt(delta.x*delta.x+delta.z*delta.z);
+                    time+=dt;
+                }
+                if(down){
+                    if(h.y<.01f && b.y>.025f)landed=true;
+                    if(h.y>.07f && Mathf.Min(b.y,t.y)<.01f)pushed=true;
+                }
+                touching=down;
+                heel=h;
+                ball=b;
+                tip=t;
+            }
+
+            public void CheckRamp(float grade,int hz,int who)
+            {
+                Check(time>.35f && slip<time*.28f,"apoyo en rampa de "+grade+"° a "+hz+
+                      " Hz, "+slip+" m en "+time+" s",who);
+            }
+
+            public void CheckSteps(bool lateral,int hz,int who)
+            {
+                Check(time>.35f && slip<time*.16f,(lateral?"lateral":"escalones")+" a "+hz+
+                      " Hz, "+slip+" m en "+time+" s",who);
+            }
+
+            public void Verify(float speed,int hz,int who)
+            {
+                string at=" a "+speed+" m/s y "+hz+" Hz";
+                Check(time>.1f && slip<time*.36f,"deslizamiento durante el apoyo"+at+
+                      ", "+slip+" m en "+time+" s",who);
+                Check(pushed && (speed>=Stride.WalkSpeed || landed),"talón y despegue"+at,who);
+            }
+        }
+
+        static float Tread(float z)
+        {
+            float height=0;
+            for(int i=0;i<3;i++)
+                if(z>=.65f+i*.54f && z<3.72f-i*.54f)height+=.15f;
+            return height;
+        }
+
+        // Mismo recorrido para ambas bases. La raíz sigue la altura de la
+        // huella y cada vértice se compara con el peldaño que tiene debajo.
+        static void Steps(Figure model,Mesh mesh,List<Vector3> vertices,int who,int hz,bool lateral)
+        {
+            var root=model.root;
+            var skin=root.GetComponent<SkinnedMeshRenderer>();
+            var track=new GameObject("A19 · acera"){layer=8};
+            var origin=new Vector3(0,200,0);
+            track.transform.position=origin;
+            var floor=track.AddComponent<BoxCollider>();
+            floor.center=Vector3.down*.25f;
+            floor.size=new Vector3(24,.5f,14);
+            if(!lateral)for(int i=0;i<3;i++){
+                var box=track.AddComponent<BoxCollider>();
+                box.center=new Vector3(0,(i+.5f)*.15f,2.185f);
+                box.size=new Vector3(4,.15f,3.07f-1.08f*i);
+            }
+            int layer=root.gameObject.layer;
+            var old=root.position;
+            try{
+                root.gameObject.layer=0;
+                Physics.SyncTransforms();
+                var motion=new Stride();
+                var left=new Support();
+                var right=new Support();
+                var position=origin;
+                float dt=1f/hz;
+                for(int j=0;j<hz*3;j++){
+                    float t=j*dt;
+                    var request=lateral?Vector3.right*(t<1.2f?4.1f:t<2.47f?-4.1f:0):Vector3.forward*1.5f;
+                    var v=motion.Step(request,dt,true,lateral);
+                    position+=v*dt;
+                    if(!lateral)position.y=origin.y+Tread(position.z);
+                    root.SetPositionAndRotation(position,Quaternion.identity);
+                    model.Animate(dt,v.magnitude,lateral,false,v);
+                    skin.BakeMesh(mesh);
+                    mesh.GetVertices(vertices);
+                    var space=track.transform.worldToLocalMatrix*root.localToWorldMatrix;
+                    if(!lateral){
+                        float low=float.MaxValue;
+                        for(int k=vertices.Count-200;k<vertices.Count;k++){
+                            var p=space.MultiplyPoint3x4(vertices[k]);
+                            low=Mathf.Min(low,p.y-Tread(p.z));
+                        }
+                        Check(low>-.012f,"zapatilla dentro del escalón a "+hz+" Hz en "+j+" ("+low+" m)",who);
+                        Check(low<.07f,"ambos pies en el aire al andar a "+hz+" Hz en "+j+" ("+low+" m)",who);
+                    }
+                    left.Sample(vertices,vertices.Count-200,space,dt,t>.2f,who,!lateral);
+                    right.Sample(vertices,vertices.Count-100,space,dt,t>.2f,who,!lateral);
+                }
+                left.CheckSteps(lateral,hz,who);
+                right.CheckSteps(lateral,hz,who);
+            }finally{
+                track.SetActive(false);
+                Object.Destroy(track);
+                root.gameObject.layer=layer;
+                root.position=old;
+            }
+        }
+
+        // Rampa aislada de las calles y de la partida. Se mide el movimiento
+        // tangencial de la malla, no el del hueso que pivota sobre la punta.
+        static void Ramp(Figure model,Mesh mesh,List<Vector3> vertices,int who,int hz,float grade)
+        {
+            var root=model.root;
+            var skin=root.GetComponent<SkinnedMeshRenderer>();
+            var plane=new GameObject("A19 · rampa"){layer=8};
+            var origin=new Vector3(0,200,0);
+            var tilt=Quaternion.Euler(-grade,0,0);
+            plane.transform.SetPositionAndRotation(origin,tilt);
+            var box=plane.AddComponent<BoxCollider>();
+            box.center=Vector3.down*.25f;
+            box.size=new Vector3(36,.5f,36);
+            var old=root.position;
+            int layer=root.gameObject.layer;
+            try{
+                root.gameObject.layer=0;
+                Physics.SyncTransforms();
+                var motion=new Stride();
+                var left=new Support();
+                var right=new Support();
+                var position=origin;
+                float dt=1f/hz;
+                for(int j=0;j<hz*3;j++){
+                    float t=j*dt;
+                    var turn=Quaternion.Euler(0,Mathf.SmoothStep(0,90,(t-1)*1.5f),0);
+                    float speed=grade==0?(t<.8f?7.6f:t<1.6f?1.5f:t<2.4f?-4.1f:0):
+                                         (t<.8f?1.5f:t<2?4.1f:0);
+                    var v=motion.Step(turn*Vector3.forward*speed,dt,true,false);
+                    position+=v*dt;
+                    position.y=origin.y+position.z*Mathf.Tan(grade*Mathf.Deg2Rad);
+                    root.SetPositionAndRotation(position,turn);
+                    model.Animate(dt,v.magnitude,false,false,Quaternion.Inverse(turn)*v);
+                    skin.BakeMesh(mesh);
+                    mesh.GetVertices(vertices);
+                    var space=plane.transform.worldToLocalMatrix*root.localToWorldMatrix;
+                    left.Sample(vertices,vertices.Count-200,space,dt,t>.2f,who);
+                    right.Sample(vertices,vertices.Count-100,space,dt,t>.2f,who);
+                }
+                left.CheckRamp(grade,hz,who);
+                right.CheckRamp(grade,hz,who);
+            }finally{
+                plane.SetActive(false);
+                Object.Destroy(plane);
+                root.gameObject.layer=layer;
+                root.SetPositionAndRotation(old,Quaternion.identity);
+            }
+        }
+
+        static void Locomotion()
+        {
+            foreach(int who in new[]{0,Cabinet.Maria}){
+                var model=new Figure(null,who);
+                var root=model.root;
+                root.gameObject.layer=10;
+                var skin=root.GetComponent<SkinnedMeshRenderer>();
+                var bones=skin.bones;
+                var mesh=new Mesh();
+                var vertices=new List<Vector3>(skin.sharedMesh.vertexCount);
+                Vector3 Local(int i)=>root.InverseTransformPoint(bones[i].position);
+                try{
+                    foreach(int hz in new[]{30,60,120}){
+                        Transitions(model,bones,hz,who);
+                        var motion=new Stride();
+                        float dt=1f/hz;
+                        Vector3 prior=Local(5);
+                        void Tick(Vector3 request,bool carry=false){
+                            var velocity=motion.Step(request,dt,true,carry);
+                            root.position+=velocity*dt;
+                            model.Animate(dt,velocity.magnitude,carry,false,root.InverseTransformDirection(velocity));
+                            Check(Finite(Local(5)) && (Local(5)-prior).magnitude<dt*9,"salto de cabeza a "+hz+" Hz",who);
+                            prior=Local(5);
+                        }
+                        foreach(float speed in new[]{1.5f,Stride.WalkSpeed,Stride.RunSpeed}){
+                            float left=1,right=1,arms=0,legs=0;
+                            var l=new Support();
+                            var r=new Support();
+                            for(int j=0;j<hz*3;j++){
+                                Tick(Vector3.forward*speed);
+                                skin.BakeMesh(mesh);
+                                mesh.GetVertices(vertices);
+                                var space=root.localToWorldMatrix;
+                                l.Sample(vertices,vertices.Count-200,space,dt,j>=hz,who);
+                                r.Sample(vertices,vertices.Count-100,space,dt,j>=hz,who);
+                                if(j<hz)continue;
+                                left=Mathf.Min(left,Local(17).y);
+                                right=Mathf.Min(right,Local(21).y);
+                                arms=Mathf.Max(arms,Local(9).z-Local(13).z);
+                                legs=Mathf.Max(legs,Local(20).z-Local(16).z);
+                            }
+                            l.Verify(speed,hz,who);
+                            r.Verify(speed,hz,who);
+                            Check(left<.075f && right<.075f && left>-.06f && right>-.06f,
+                                "apoyos bilaterales a "+speed+" m/s y "+hz+" Hz",who);
+                            Check(arms>.15f && legs>.36f,"amplitud de brazos y piernas a "+speed+" m/s",who);
+                        }
+                        for(int j=0;j<hz;j++){
+                            root.rotation=Quaternion.Euler(0,90f*(j+1)/hz,0);
+                            Tick(root.forward*Stride.WalkSpeed);
+                        }
+                        for(int j=0;j<hz;j++)Tick(Vector3.zero);
+                        Check(Mathf.Abs(Local(16).z-Local(20).z)<.18f,"frenada en reposo",who);
+                        for(int j=0;j<2*hz;j++){
+                            Tick(root.forward*(j<hz?4:-4),true);
+                            if(j>hz/2)Check(Local(9).z>.1f && Local(13).z>.1f,"manos al invertir la marcha",who);
+                        }
+                        for(int j=0;j<hz;j++)Tick(Vector3.zero);
+                        root.rotation=Quaternion.identity;
+                    }
+                    // Ensayar también la cadena de juego con suelo físico. Las
+                    // pruebas de pista de arriba usan el probador sin rayos.
+                    foreach(int hz in new[]{30,60,120}){
+                        Ramp(model,mesh,vertices,who,hz,0);
+                        Ramp(model,mesh,vertices,who,hz,12);
+                        Ramp(model,mesh,vertices,who,hz,-12);
+                    }
+                    foreach(int hz in new[]{30,60,120}){
+                        Steps(model,mesh,vertices,who,hz,true);
+                        Steps(model,mesh,vertices,who,hz,false);
+                    }
+                }finally{Object.Destroy(mesh);Object.Destroy(root.gameObject);}
+            }
         }
 
         [MenuItem("Trollers/Pruebas/A19 · Cambio de gabinete en Play")]
@@ -237,13 +438,6 @@ namespace TT
             Check(Application.isPlaying,"abre Viernes en Play Mode");
             var g=Object.FindAnyObjectByType<Friday>();
             Check(g && g.enabled,"falta la escena Viernes");
-            var bank=Resources.Load<FaceBank>("Rostros");
-            Check(bank && bank.heads!=null && bank.faces!=null && bank.echoes!=null &&
-                bank.heads.Length==18 && bank.faces.Length==18 && bank.echoes.Length==18,"banco de 18 rostros incompleto");
-            for(int i=0;i<18;i++)
-                Check(bank.heads[i] && bank.heads[i].vertexCount>30 && bank.faces[i] &&
-                    bank.faces[i].mainTexture && bank.echoes[i] && bank.echoes[i]!=bank.faces[i],
-                    "malla, textura facial o material del doble",i);
             int priorRole=Get<int>(g,"role");
             var scratch=new Mesh{name="Comprobación de poses"};
             var samples=new List<Vector3>(5000);
@@ -300,12 +494,14 @@ namespace TT
                     Figure model=Get<Figure>(g,"avatar"), echo=Get<Figure>(shadows,"other");
                     Check(Vector3.Distance(echo.root.position,doubleAt)<.001f &&
                           Quaternion.Angle(echo.root.rotation,doubleTurn)<.1f,"se ha desplazado el Suplente",i);
-                    Look(model,bank,i,false);
-                    Look(echo,bank,i,true);
+                    var asset=Look(model,i);
+                    var other=Look(echo,i);
+                    Check(asset.sharedMesh==other.sharedMesh && asset.sharedMaterial!=other.sharedMaterial,
+                        "el doble comparte geometría y distingue material",i);
                     Poses(model,i,grip,scratch,samples);
                 }
                 Locomotion();
-                return "OK A19 · 18 avatares y sus 18 dobles · 108 poses inspeccionadas · locomoción a 30, 60 y 120 Hz · misma partida, reloj, posición, cámara, mochila y portavasos · sin cobro.";
+                return "OK A19 · 18 avatares y sus 18 dobles · 108 poses inspeccionadas · locomoción, giros, frenada, reanudación, paso lateral y escalones a 30, 60 y 120 Hz · misma partida, reloj, posición, cámara, mochila y portavasos · sin cobro.";
             }
             finally
             {
