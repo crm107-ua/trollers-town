@@ -28,6 +28,7 @@ namespace TT.Map
         {
             public HexMapCoordinate coordinate;
             public GameObject instance;
+            public bool postProcessed;
             public float lastUse;
         }
 
@@ -71,6 +72,8 @@ namespace TT.Map
         public bool Enabled => forceExternal || Application.platform == RuntimePlatform.WebGLPlayer || Application.isMobilePlatform;
         public bool RequiresExternalBundles => Enabled || forceExternal;
         public bool HasLoadedSectors => loaded.Count > 0;
+        public bool HasReadyOrigin => hasOrigin && loaded.TryGetValue(origin, out var item) &&
+            item.instance && HasGroundCollider(item.instance);
         // The browser wrapper marks responsive Safari surfaces explicitly.
         // Application.isMobilePlatform is false when iOS Safari requests the
         // desktop site, so the URL flag is part of the safety profile.
@@ -86,28 +89,39 @@ namespace TT.Map
             SystemInfo.deviceType == DeviceType.Handheld || IsResponsiveMobileBrowser;
         bool IsMemoryConstrainedRuntime => IsMobileConstrainedRuntime || IsSafariConstrainedBrowser;
         bool IsWebRuntime => Application.platform == RuntimePlatform.WebGLPlayer;
-        int EffectivePrefetchRadius => IsMemoryConstrainedRuntime ? 0 :
+        int EffectivePrefetchRadius => IsMemoryConstrainedRuntime ? 1 :
             (IsWebRuntime ? 1 : prefetchRadius);
         int EffectiveMaxConcurrentDownloads => IsWebRuntime ? 1 : maxConcurrentDownloads;
-        int EffectiveMaxLoaded => IsMobileConstrainedRuntime || IsSafariConstrainedBrowser ? 1 :
-            (IsWebRuntime ? Mathf.Clamp(maxLoadedMobile, 2, 2) : int.MaxValue);
+        int EffectiveMaxLoaded => IsWebRuntime ? Mathf.Clamp(maxLoadedMobile, 2, 2) : int.MaxValue;
 
         // Friday enables this after Town.Attach has prepared the initial
-        // sectors. Bundles arriving later then receive the same terrain
-        // projection without running Attach twice over the opening ring.
-        public void EnablePostProcessing() => postProcessReady = true;
+        // sectors. Initial bundles arrive before that callback, so process
+        // them here as well as future bundles. This keeps the opening slopes,
+        // supports and colliders identical to the authored map.
+        public void EnablePostProcessing()
+        {
+            postProcessReady = true;
+            foreach (var item in loaded.Values)
+            {
+                if (item.postProcessed || !item.instance) continue;
+                Town.ApplyExternalSector(item.instance);
+                item.postProcessed = true;
+                GetComponentInParent<TT.IbiFacades>()?.AddExternalSector(item.instance.GetComponent<BakedTown>());
+            }
+            Physics.SyncTransforms();
+        }
 
         public bool IsSectorReady(Vector3 worldPosition)
         {
             if (!RequiresExternalBundles) return true;
             var coordinate = HexMapCoordinate.FromWorld(transform.InverseTransformPoint(worldPosition), sectorRadius);
-            if (loaded.TryGetValue(coordinate, out var item) && item.instance) return true;
+            if (loaded.TryGetValue(coordinate, out var item) && item.instance && HasGroundCollider(item.instance)) return true;
             // The authored spawn sits just across the axial rounding boundary.
-            // q0,r-1 is the real floor sector, while the controller position
-            // initially rounds to q0,r0. Treat the warmup sector as ready for
-            // this small spawn radius so movement is never blocked at startup.
-            if (spawnWarmupActive && hasOrigin && loaded.TryGetValue(origin, out var warmup) && warmup.instance &&
-                IsWithinSpawnWarmup(worldPosition)) return true;
+            // q0,r0 is the current plaza sector while q0,r-1 is its warmup
+            // neighbour. Treat the current sector as ready for this small
+            // spawn radius so movement is never blocked at startup.
+            if (spawnWarmupActive && hasOrigin && loaded.TryGetValue(origin, out var warmup) &&
+                warmup.instance && HasGroundCollider(warmup.instance) && IsWithinSpawnWarmup(worldPosition)) return true;
             return bootstrapGround && bootstrapGround.activeSelf;
         }
 
@@ -164,16 +178,22 @@ namespace TT.Map
             if (!catalogReady) yield break;
             yield return LoadShared();
             var start = HexMapCoordinate.FromWorld(Vector3.zero, sectorRadius);
-            // Mobile Safari renders the title from the single full-quality
-            // warmup sector q0,r-1. Desktop WebGL queues the complete visible
-            // ring before the walk starts, so roads, slopes and structures do
+            // Constrained browsers start with the origin q0,r0 and its
+            // neighbouring q0,r-1 warmup sector. Desktop WebGL queues the
+            // same bounded opening set, so roads, slopes and structures do
             // not appear as holes while the remaining catalog is streamed.
             if (IsMemoryConstrainedRuntime && catalog.ContainsKey(new HexMapCoordinate(0, -1)))
             {
-                origin = new HexMapCoordinate(0, -1);
+                // The title camera starts near the boundary, but the plaza,
+                // spawn and its slopes belong to q0,r0. Keep q0,r-1 as the
+                // neighbouring warmup sector and request both before hiding
+                // the baked fallback. Loading only q0,r-1 made the centre of
+                // the map look empty and left the controller without its real
+                // ground collider.
+                origin = start;
                 hasOrigin = true;
                 spawnWarmupActive = true;
-                Enqueue(origin);
+                QueueInitialSectors();
             }
             else
             {
@@ -240,6 +260,14 @@ namespace TT.Map
             if (Time.unscaledTime % 2f < Time.unscaledDeltaTime) Evict();
         }
 
+        static bool HasGroundCollider(GameObject sector)
+        {
+            if (!sector) return false;
+            foreach (var collider in sector.GetComponentsInChildren<MeshCollider>(true))
+                if (collider && collider.enabled && collider.sharedMesh && collider.gameObject.layer == 8) return true;
+            return false;
+        }
+
         bool IsWithinSpawnWarmup(Vector3 worldPosition)
         {
             var local = transform.InverseTransformPoint(worldPosition);
@@ -253,7 +281,7 @@ namespace TT.Map
 
         void HideBootstrapGroundWhenSectorReady(HexMapCoordinate coordinate)
         {
-            if (coordinate == origin && loaded.ContainsKey(coordinate)) SetBootstrapGroundVisible(false);
+            if (coordinate == origin && HasReadyOrigin) SetBootstrapGroundVisible(false);
         }
 
         void UpdateOrigin(bool force)
@@ -272,7 +300,6 @@ namespace TT.Map
         bool InitialSectorsReady()
         {
             if (!loaded.ContainsKey(origin)) return false;
-            if (IsMemoryConstrainedRuntime) return true;
             if (initialSectorOffsets != null)
                 foreach (var offset in initialSectorOffsets)
                 {
@@ -419,20 +446,23 @@ namespace TT.Map
                 {
                     var instance = Instantiate(prefab, transform, false);
                     instance.name = entry.name;
-                    loaded[key] = new Loaded { coordinate = key, instance = instance, lastUse = Time.unscaledTime };
+                    var item = new Loaded { coordinate = key, instance = instance, lastUse = Time.unscaledTime };
+                    loaded[key] = item;
                     if (postProcessReady)
                     {
                         Town.ApplyExternalSector(instance);
+                        item.postProcessed = true;
                         GetComponentInParent<TT.IbiFacades>()?.AddExternalSector(instance.GetComponent<BakedTown>());
                     }
                     HideBootstrapGroundWhenSectorReady(key);
-                    GetComponent<MapSectorStreamer>()?.HideBakedMapForExternalBundles();
+                    if (key == origin && HasReadyOrigin)
+                        GetComponent<MapSectorStreamer>()?.HideBakedMapForExternalBundles();
                 }
             }
             loadingBundles.Remove(entry.name);
             inFlight--;
-            // Release the previous mobile sector immediately after the new
-            // origin has a real floor and collider. Until this point Evict
+            // Release the previous sector immediately after the new origin
+            // has a real floor and collider. Until this point Evict
             // deliberately keeps the old sector as the transition fallback.
             Evict();
         }

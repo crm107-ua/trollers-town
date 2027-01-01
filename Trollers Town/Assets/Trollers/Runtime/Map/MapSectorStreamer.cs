@@ -107,7 +107,7 @@ namespace TT.Map
                 // The baked prefab remains a visual and collision fallback
                 // until a real current sector is present. Never leave the
                 // player over an empty scene after a failed mobile download.
-                if (externalLoader.HasLoadedSectors) HideBakedMapForExternalBundles();
+                if (externalLoader.HasReadyOrigin) HideBakedMapForExternalBundles();
             }
         }
 
