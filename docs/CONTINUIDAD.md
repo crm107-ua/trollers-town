@@ -1,10 +1,26 @@
 # Relevo de desarrollo · 0.11.3
 
+## Martín y Stivo · WebGL 0115-05-personajes
+
+Integrados sobre 659bda1. WebGL compilado en Windows y servidor Linux regenerado. Pasaron 1.160 comprobaciones de reglas, A19 en Play con 108 poses, go vet, go test y la validación de los cinco paquetes. El ZIP contiene los 444 sectores. Persiste la excepción del editor en SearchDatabase. Pendiente comprobar la versión pública y Safari iOS.
+
 ## Hito de mapa hexagonal · rama `feat/hex-map-streaming`
 
 La segunda fase externaliza la geometría del mapa para WebGL. `HexMapCoordinate` y `MapStreamingPolicy` siguen formando el núcleo independiente de Unity. `MapSectorAssetLoader` descarga AssetBundles regionales con catálogo y hash, limita la concurrencia a dos solicitudes, mantiene un anillo visible y otro de precarga y libera las regiones alejadas. El prefab de la copia WebGL queda como ancla ligera, mientras escritorio conserva el prefab completo.
 
 La cartografía actual genera 4.276 lotes repartidos en 444 sectores, agrupados en bundles regionales de dos coordenadas. `Builds/Web/Map` se empaqueta junto al player y el cargador reusa `map_shared` para materiales y texturas. Pasaron `scripts/unity.py rules` y la compilación WebGL con cero errores. La rama no se ha publicado en el VPS. Falta la prueba manual en Safari iOS y el despliegue mediante el flujo habitual.
+
+## Stivo Martínez · revisión del rostro
+
+Plaza 10, índice 9. En la segunda pasada se redondearon las cejas y se ajustaron iris, párpados, mejillas, sonrisa y transición de la barba al cuello. El pelo ondulado y los siete mechones frontales comparten atlas con la sudadera gris de Formación. 7.776 vértices, 15.298 triángulos, 267.001 bytes y un material con atlas de 256 × 256. Las fotos aportadas quedan fuera del proyecto.
+
+Comparativa entre la primera y la segunda pasada en `Builds/StivoDetalle/index.html`, ocho vistas con cámara y luz iguales en Unity 6000.7.1f1, Windows D3D11. Revisar Frente y Detalle para valorar el flequillo todavía algo anguloso. Pasaron `scripts/check.py`, 1.157 comprobaciones de reglas y A19 en Play (108 poses). Persiste la incidencia previa de SearchDatabase del editor. WebGL compiló con cero errores. En Personajes → 10 se verificaron Reposo y Correr sin errores de consola.
+
+## Martín Olivares · revisión del rostro
+
+Índice 8. Martín aparece sin gafas. El bigote sigue el labio superior y la perilla queda más cerca de la boca. Se bajó la cabeza 29 mm, se ajustaron los pesos del cuello y se redistribuyó el volumen de pecho, trapecios y cintura. Conserva vestuario y esqueleto. 7.560 vértices, 14.884 triángulos, 261.445 bytes y un material con atlas de 256 × 256. Las fotos quedan fuera del proyecto.
+
+Comparativa local en `Builds/MartinSinGafas/index.html`, ocho vistas con cámara y luz iguales en Unity 6000.7.1f1, Windows D3D11. Revisar Frente, Perfil y Carrera para valorar la unión de cuello y camiseta, todavía angular de perfil. Pasaron `scripts/check.py`, 1.157 comprobaciones de reglas y A19 en Play (108 poses). Persiste la incidencia previa de SearchDatabase del editor. WebGL compiló con cero errores. En Personajes → 09 se verificaron Reposo y Correr sin errores de consola.
 
 ## Carlos Robles · revisión del rostro
 

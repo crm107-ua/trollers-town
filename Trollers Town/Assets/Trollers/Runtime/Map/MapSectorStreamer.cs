@@ -38,11 +38,28 @@ namespace TT.Map
         void Awake()
         {
             if (!externalLoader) externalLoader = GetComponent<MapSectorAssetLoader>();
-            if (externalLoader && externalLoader.Enabled) return;
+            if (externalLoader && externalLoader.Enabled)
+            {
+                // The prefab still contains the baked editor map for desktop
+                // fallback. WebGL loads the current AssetBundle sector instead.
+                // Disable every baked batch before the first bundle arrives so
+                // an old scene cannot overlap the current sector visually or
+                // through its colliders.
+                HideBakedMapForExternalBundles();
+                return;
+            }
             if (!IsStreaming) return;
             enabled = true;
             Initialize();
             Apply(HexMapCoordinate.FromWorld(Vector3.zero, sectorRadius), true);
+        }
+
+        void HideBakedMapForExternalBundles()
+        {
+            foreach (var tag in GetComponentsInChildren<MapSectorTag>(true))
+            {
+                if (tag) tag.gameObject.SetActive(false);
+            }
         }
 
         public void Configure(Transform followTarget)
