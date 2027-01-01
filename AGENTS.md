@@ -67,6 +67,8 @@ No acoples eventos de AssetBundle al protocolo de sala. No hagas que un jugador 
 
 El navegador integrado de Codex puede carecer de WebGL 2. Una prueba HTTP correcta y una compilación sin errores no sustituyen la comprobación manual en Safari iOS.
 
+El artefacto del VPS siempre se compila para Linux amd64. Ejecuta el comando desde `server/` con `GOOS=linux GOARCH=amd64 CGO_ENABLED=0 go build -trimpath -o ../deploy/trollers-server-linux-amd64 .`, comprueba `file deploy/trollers-server-linux-amd64` y actualiza `deploy/production.sha256`. No uses el binario generado por defecto en macOS, porque es Mach-O y Ubuntu no puede ejecutarlo. El script de despliegue rechaza cualquier archivo que no sea ELF x86-64 antes de reiniciar PM2.
+
 ## Entrega
 
 Ejecuta `python3 scripts/check.py` con los archivos nuevos añadidos al índice. Para cambios de lógica ejecuta `python3 scripts/unity.py rules` o su opción del menú. Si cambia el juego, pasa el ensayo en Play más próximo al cambio. Para arte e interfaz muestra una captura de Unity. Distingue una comprobación estructural de una compilación y de una partida real en el equipo de destino.

@@ -31,3 +31,4 @@ El streaming es estrictamente local a cada jugador. En una sala multijugador, ca
 - Cambios de cartografía requieren regenerar WebGL, el ZIP, el binario y ambos ficheros de despliegue. Evita mezclar un catálogo con un player o un servidor de otra versión.
 - Comprueba en mobile el arranque, la precarga antes de cruzar una frontera, la liberación de regiones anteriores y una sala con jugadores en regiones distintas.
 - El navegador integrado puede no implementar WebGL 2. La verificación definitiva debe hacerse en Safari iOS con el paquete publicado.
+- El binario de producción se genera siempre desde `server/` con `GOOS=linux GOARCH=amd64 CGO_ENABLED=0 go build -trimpath -o ../deploy/trollers-server-linux-amd64 .`. Verifica que `file` indique `ELF 64-bit ... x86-64` antes de calcular `deploy/production.sha256`. El despliegue bloquea binarios Mach-O de macOS.

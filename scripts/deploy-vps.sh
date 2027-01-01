@@ -70,6 +70,10 @@ EXPECTED_WEB=$(awk '$2 == "Trollers-Town-Web.zip" {print $1}' "$TMP/production.s
 curl -fsSL "$RAW/deploy/trollers-server-linux-amd64" -o "$TMP/trollers-server"
 curl -fsSL "$RAW/Builds/Paquetes/Trollers-Town-Web.zip" -o "$TMP/web.zip"
 printf '%s  %s\n%s  %s\n' "$EXPECTED_SERVER" "$TMP/trollers-server" "$EXPECTED_WEB" "$TMP/web.zip" | sha256sum -c -
+LC_ALL=C file "$TMP/trollers-server" | grep -Eq 'ELF 64-bit.*x86-64' || {
+  echo "el binario del servidor no es Linux amd64" >&2
+  exit 1
+}
 curl -fsSL "$RAW/Trollers%20Town/Assets/Trollers/Resources/Armeros.json" -o "$TMP/Armeros.json"
 curl -fsSL "$RAW/server/paredes.bin" -o "$TMP/paredes.bin"
 test -s "$TMP/trollers-server" && test -s "$TMP/web.zip"
