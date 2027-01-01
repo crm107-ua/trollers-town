@@ -13,8 +13,16 @@ func TestWebGL(t *testing.T) {
 	if err := os.Mkdir(filepath.Join(public, "Build"), 0755); err != nil {
 		t.Fatal(err)
 	}
+	if err := os.Mkdir(filepath.Join(public, "Map"), 0755); err != nil {
+		t.Fatal(err)
+	}
 	for _, name := range []string{"index.html", "Build/Web.wasm.gz", "Build/Web.framework.js.gz", "Build/Web.data.gz", "not-public.txt"} {
 		if err := os.WriteFile(filepath.Join(public, name), []byte("test"), 0600); err != nil {
+			t.Fatal(err)
+		}
+	}
+	for _, name := range []string{"catalog.json", "map_shared", "map_region_0_0"} {
+		if err := os.WriteFile(filepath.Join(public, "Map", name), []byte("test"), 0600); err != nil {
 			t.Fatal(err)
 		}
 	}
@@ -28,6 +36,10 @@ func TestWebGL(t *testing.T) {
 		{"/Build/Web.framework.js.gz", "application/javascript", "gzip", 200},
 		{"/Build/Web.wasm.gz", "application/wasm", "gzip", 200},
 		{"/Build/Web.data.gz", "application/gzip", "gzip", 200},
+		{"/Map/catalog.json", "application/json", "", 200},
+		{"/Map/map_shared", "application/octet-stream", "", 200},
+		{"/Map/map_region_0_0", "application/octet-stream", "", 200},
+		{"/Map/private/file", "", "", 404},
 		{"/not-public.txt", "", "", 404},
 	} {
 		req := httptest.NewRequest(http.MethodGet, sample.path, nil)

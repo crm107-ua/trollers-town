@@ -495,6 +495,18 @@ func (h *hub) handler(public string) http.Handler {
 	mux.HandleFunc("/", func(w http.ResponseWriter, r *http.Request) {
 		path := r.URL.Path
 		typ, ok := mimeOf[path]
+		if !ok && strings.HasPrefix(path, "/Map/") {
+			name := strings.TrimPrefix(path, "/Map/")
+			// Map bundles have no extension. Keep the public surface limited to
+			// the generated catalog and bundle names, without exposing arbitrary
+			// files below the web root.
+			if name == "catalog.json" || name == "map_shared" || (strings.HasPrefix(name, "map_region_") && !strings.Contains(name, "/")) {
+				typ, ok = "application/octet-stream", true
+				if name == "catalog.json" {
+					typ = "application/json"
+				}
+			}
+		}
 		if !ok || r.Method != "GET" && r.Method != "HEAD" {
 			http.NotFound(w, r)
 			return
