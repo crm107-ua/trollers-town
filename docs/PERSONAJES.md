@@ -24,7 +24,7 @@ El horneado suaviza la diferencia de anchura entre tórax y cintura, ajusta la c
 | Roberto Bernabeu · Formación | 7.628 | 14.802 | 24 | Hasta 2 |
 | Ramón García · Formación | 7.827 | 15.396 | 24 | Hasta 2 |
 | Pepe Pastor · Formación | 7.972 | 15.346 | 24 | Hasta 2 |
-| Carlos Robles · Formación | 7.647 | 14.576 | 24 | Hasta 2 |
+| Carlos Robles · Formación | 7.880 | 14.992 | 24 | Hasta 2 |
 | Jose Alberto Oltra · Formación | 7.750 | 15.194 | 24 | Hasta 2 |
 | Rubén Agulló · Formación | 7.804 | 15.074 | 24 | Hasta 2 |
 | Manuel Rocamora · Formación | 7.701 | 15.148 | 24 | Hasta 2 |
@@ -67,7 +67,7 @@ Rubén Agulló (`Cabinet.Ruben`, índice 6) lleva sudadera verde grisácea con c
 
 Jose Alberto Oltra (`Cabinet.Oltra`, índice 5) lleva camiseta blanca con una franja verde, pelo corto y mascarilla blanca plisada según la [foto de Formación](../PERSONAJES/Jose_Alberto_Oltra/Ficha.md). La mascarilla y los elásticos siguen la cabeza. Las mangas, la espalda, el pantalón y el calzado son interpretaciones.
 
-Carlos Robles (`Cabinet.Robles`, índice 4) lleva camisa de manga corta con rayas blancas, azul marino y verde agua, gafas de sol oscuras, pelo corto y barba de varios días según la [foto de Formación](../PERSONAJES/Carlos_Robles/Ficha.md). La espalda, el pantalón y los zapatos son interpretaciones. Las lentes son opacas y se omite la geometría ocular cubierta.
+Carlos Robles (`Cabinet.Robles`, índice 4) conserva la camisa de rayas, las gafas de sol y el resto del conjunto de [Formación](../PERSONAJES/Carlos_Robles/Ficha.md). Las referencias adicionales se usaron para ajustar la mandíbula, las mejillas, la nariz, la sonrisa, las cejas, la barba y el corte de pelo. La textura reserva más resolución a la boca y al bigote. Las lentes siguen siendo opacas y se omite la geometría ocular cubierta. Las fotografías quedan fuera del juego.
 
 Pepe Pastor (`Cabinet.Pepe`, índice 3) lleva americana oscura, cuello rosa de lunares, corbata estampada y rizos claros con los laterales cortos según su [foto de Formación](../PERSONAJES/Pepe_Pastor/Ficha.md). El volumen del pelo y el flequillo forman parte de la malla. La nuca, la espalda, el pantalón y el calzado son interpretaciones.
 

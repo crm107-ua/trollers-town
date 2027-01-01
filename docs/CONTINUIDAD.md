@@ -1,5 +1,11 @@
 # Relevo de desarrollo · 0.11.3
 
+## Carlos Robles · revisión del rostro
+
+Índice 4. Se ajustaron mentón, mandíbula, mejillas, nariz, comisuras, cejas, barba y pelo a partir de varias referencias aportadas por el equipo. Se conservan las gafas de sol y la camisa de rayas de Formación. 7.880 vértices, 14.992 triángulos, 266.525 bytes, un material y atlas de 256 × 256. Las fotos quedan fuera del proyecto.
+
+Comparativa local de ocho vistas en `Builds/Carlos.html` con cámara y luz iguales en Unity 6000.7.1f1, Windows D3D11. Revisar Frente, Detalle y Perfil para valorar el parecido y la línea del pelo. Pasaron `scripts/check.py`, 1.157 comprobaciones de reglas y A19 en Play (18 avatares y sus dobles, 108 poses). Persiste la incidencia previa de SearchDatabase en el editor. WebGL local compiló con cero errores. Verificado en Personajes → 05 → Reposo y Correr sin errores de consola. WebGL y servidor Linux regenerados sobre aa89b48.
+
 ## Integración de los 18 personajes sobre 4d6d4b2
 
 WebGL compilado en Windows y servidor Linux regenerado. Pasaron 1157 comprobaciones de reglas, go vet, go test y la validación de los cinco paquetes. En una copia aislada de Viernes, A19 terminó correctamente con 18 avatares, 18 dobles y 108 poses. El registro de Play incluye una excepción en UnityEditor.Search.SearchDatabase. Queda revisar el parecido y la presentación en el navegador.

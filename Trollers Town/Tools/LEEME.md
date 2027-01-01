@@ -77,7 +77,7 @@ Desde la raíz, ejecuta `py -3 -B "Trollers Town/Tools/Personajes/oltra.py"` con
 
 ### Carlos Robles · Guerra y Memoria Histórica
 
-Desde la raíz, ejecuta `py -3 -B "Trollers Town/Tools/Personajes/robles.py"` con NumPy y Anatomia.bytes. En el probador revisa las patillas de las gafas, las rayas del cuerpo y el bajo de la manga corta en reposo y carrera. Comparte con Roberto el patrón del cuello abierto.
+Desde la raíz, ejecuta `py -3 -B "Trollers Town/Tools/Personajes/robles.py"` con NumPy y Anatomia.bytes. La barba usa una semilla fija. El generador no necesita las fotos. En el probador revisa la sonrisa de frente, la transición entre barba y patillas de perfil y las cejas sobre la montura. Conserva el patrón de cuello abierto compartido con Roberto.
 
 ### Pepe Pastor · Exteriores
 
