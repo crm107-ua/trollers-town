@@ -45,6 +45,9 @@ namespace TT.Map
         // startup without pulling the complete visible ring into Safari.
         [SerializeField] Vector2Int[] initialSectorOffsets = { new Vector2Int(0, -1) };
         [SerializeField] bool forceExternal;
+        // Bump with every map/player package so Safari cannot reuse an old
+        // AssetBundle that lacks the current floor or terrain materials.
+        const string MapCacheRevision = "0115-07-map-floor";
 
         readonly Dictionary<HexMapCoordinate, CatalogEntry> catalog = new();
         readonly Dictionary<HexMapCoordinate, Loaded> loaded = new();
@@ -66,6 +69,7 @@ namespace TT.Map
 
         public bool Enabled => forceExternal || Application.platform == RuntimePlatform.WebGLPlayer || Application.isMobilePlatform;
         public bool RequiresExternalBundles => Enabled || forceExternal;
+        public bool HasLoadedSectors => loaded.Count > 0;
         // Safari on macOS has the same contiguous WebAssembly heap limit as
         // iOS. Use the single-sector profile for every WebGL player instead
         // of deriving it from the reported CSS viewport, which can be a
@@ -84,7 +88,14 @@ namespace TT.Map
         {
             if (!RequiresExternalBundles) return true;
             var coordinate = HexMapCoordinate.FromWorld(transform.InverseTransformPoint(worldPosition), sectorRadius);
-            return bootstrapGround && bootstrapGround.activeSelf || loaded.TryGetValue(coordinate, out var item) && item.instance;
+            if (loaded.TryGetValue(coordinate, out var item) && item.instance) return true;
+            // The authored spawn sits just across the axial rounding boundary.
+            // q0,r-1 is the real floor sector, while the controller position
+            // initially rounds to q0,r0. Treat the warmup sector as ready for
+            // this small spawn radius so movement is never blocked at startup.
+            if (spawnWarmupActive && hasOrigin && loaded.TryGetValue(origin, out var warmup) && warmup.instance &&
+                IsWithinSpawnWarmup(worldPosition)) return true;
+            return bootstrapGround && bootstrapGround.activeSelf;
         }
 
         void Awake()
@@ -323,7 +334,7 @@ namespace TT.Map
         IEnumerator LoadCatalog()
         {
             loading = true;
-            var request = UnityWebRequest.Get(BaseUrl + catalogName);
+            var request = UnityWebRequest.Get(BaseUrl + catalogName + "?v=" + MapCacheRevision);
             yield return request.SendWebRequest();
             if (request.result == UnityWebRequest.Result.Success)
             {
@@ -373,6 +384,7 @@ namespace TT.Map
                     instance.name = entry.name;
                     loaded[key] = new Loaded { coordinate = key, instance = instance, lastUse = Time.unscaledTime };
                     HideBootstrapGroundWhenSectorReady(key);
+                    GetComponent<MapSectorStreamer>()?.HideBakedMapForExternalBundles();
                 }
             }
             loadingBundles.Remove(entry.name);
@@ -381,7 +393,7 @@ namespace TT.Map
 
         IEnumerator LoadBundle(string name, Action<AssetBundle> result, string hash = null)
         {
-            var uri = BaseUrl + name;
+            var uri = BaseUrl + name + "?v=" + MapCacheRevision;
             Hash128 parsed = default;
             bool hasHash = !string.IsNullOrEmpty(hash);
             if (hasHash) try { parsed = Hash128.Parse(hash); } catch { hasHash = false; }

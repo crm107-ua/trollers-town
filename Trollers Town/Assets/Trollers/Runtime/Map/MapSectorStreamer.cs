@@ -19,6 +19,7 @@ namespace TT.Map
         [SerializeField] float updateDistance = 18f;
 
         readonly Dictionary<HexMapCoordinate, List<MapSectorTag>> sectors = new();
+        readonly List<MapSectorTag> bakedTags = new();
         MapStreamingPolicy policy;
         Transform target;
         Vector3 lastTargetPosition;
@@ -40,12 +41,16 @@ namespace TT.Map
             if (!externalLoader) externalLoader = GetComponent<MapSectorAssetLoader>();
             if (externalLoader && externalLoader.Enabled)
             {
-                // The prefab still contains the baked editor map for desktop
-                // fallback. WebGL loads the current AssetBundle sector instead.
-                // Disable every baked batch before the first bundle arrives so
-                // an old scene cannot overlap the current sector visually or
-                // through its colliders.
-                HideBakedMapForExternalBundles();
+                // Keep the baked batches visible until the first current
+                // AssetBundle has instantiated successfully. This gives a
+                // reliable terrain fallback when a mobile connection is slow
+                // or a bundle request fails. PrepareInitialMap hides them
+                // immediately after the real sector is ready. Capture only
+                // the prefab tags now so a later hide cannot disable the
+                // freshly instantiated AssetBundle sector, which carries its
+                // own metadata components.
+                bakedTags.Clear();
+                bakedTags.AddRange(GetComponentsInChildren<MapSectorTag>(true));
                 return;
             }
             if (!IsStreaming) return;
@@ -54,12 +59,16 @@ namespace TT.Map
             Apply(HexMapCoordinate.FromWorld(Vector3.zero, sectorRadius), true);
         }
 
-        void HideBakedMapForExternalBundles()
+        bool bakedMapHidden;
+
+        public void HideBakedMapForExternalBundles()
         {
-            foreach (var tag in GetComponentsInChildren<MapSectorTag>(true))
+            if (bakedMapHidden) return;
+            foreach (var tag in bakedTags)
             {
                 if (tag) tag.gameObject.SetActive(false);
             }
+            bakedMapHidden = true;
         }
 
         public void Configure(Transform followTarget)
@@ -93,7 +102,13 @@ namespace TT.Map
         public System.Collections.IEnumerator PrepareInitialMap()
         {
             if (externalLoader && externalLoader.Enabled)
+            {
                 yield return externalLoader.PrepareInitial();
+                // The baked prefab remains a visual and collision fallback
+                // until a real current sector is present. Never leave the
+                // player over an empty scene after a failed mobile download.
+                if (externalLoader.HasLoadedSectors) HideBakedMapForExternalBundles();
+            }
         }
 
         void LateUpdate()
