@@ -90,9 +90,13 @@ done
 for file in Web.data.gz Web.framework.js.gz Web.loader.js Web.wasm.gz; do
   install -m644 "$TMP/web/Build/$file" "$WEB/Build/$file"
 done
-install -d -m755 "$WEB/Map"
-find "$WEB/Map" -maxdepth 1 -type f -delete
-find "$TMP/web/Map" -maxdepth 1 -type f -exec install -m644 {} "$WEB/Map/" \;
+if [ -d "$TMP/web/Map" ]; then
+  install -d -m755 "$WEB/Map"
+  find "$WEB/Map" -maxdepth 1 -type f -delete
+  find "$TMP/web/Map" -maxdepth 1 -type f -exec install -m644 {} "$WEB/Map/" \;
+else
+  rm -rf "$WEB/Map"
+fi
 
 if pm2 describe trollers-town >/dev/null 2>&1; then
   pm2 restart trollers-town >/dev/null

@@ -294,12 +294,6 @@ namespace TT
                 ownedMeshes.Add(mesh);
                 var g=new GameObject(mesh.name);
                 g.transform.SetParent(scene,false);
-                var sector = g.AddComponent<TT.Map.MapSectorTag>();
-                // Mesh vertices carry the world metre frame while the batch
-                // GameObject itself stays at the scene origin. Sector tags use
-                // the mesh bounds center so adjacent lots land in their real
-                // hex instead of all collapsing into (0,0).
-                sector.Set(TT.Map.HexMapCoordinate.FromWorld(mesh.bounds.center, 192f), key.y == 4 || terrain);
                 if(key.y==5) g.layer=9;
                 if(terrain || key.y==4){
                     if(terrain)g.layer=8;
@@ -337,34 +331,6 @@ namespace TT
             foreach(var m in paving.Values){save(m.GetTexture("_BaseMap"));save(m);}
             foreach(var m in ownedMeshes)save(m);
         }
-        // AssetBundle sectors loaded after Friday.Attach do not pass through
-        // the opening Town.Attach call. Apply the deterministic terrain and
-        // support projection to those isolated roots as soon as they arrive.
-        // Their arrays are intentionally empty because the late sector carries
-        // meshes and colliders, while the scene root owns the gameplay lists.
-        public static void ApplyExternalSector(GameObject sector)
-        {
-            if (!sector || !Resources.Load<TextAsset>("CotasIbi")) return;
-            var art = sector.GetComponent<BakedTown>() ?? sector.AddComponent<BakedTown>();
-            art.benches = System.Array.Empty<Vector3>();
-            art.fountains = System.Array.Empty<Vector3>();
-            art.toilets = System.Array.Empty<Vector3>();
-            art.lamps = System.Array.Empty<Vector3>();
-            art.trees = System.Array.Empty<Vector3>();
-            art.decorative = System.Array.Empty<Vector3>();
-            art.faces = System.Array.Empty<Vector3>();
-            art.roads = System.Array.Empty<StreetInfo>();
-            art.pool = System.Array.Empty<Light>();
-            art.signs = System.Array.Empty<TextMesh>();
-            var ownedMeshes = new List<Mesh>();
-            var mdt = Resources.Load<TextAsset>("CotasIbi");
-            Physics.SyncTransforms();
-            var casco = new CotaCasco(mdt, 0);
-            casco.Aplicar(art, ownedMeshes);
-            for (int monte = 1; monte < 3; monte++)
-                new CotaCasco(mdt, monte, casco).Aplicar(art, ownedMeshes);
-        }
-
         public void Attach(BakedTown art)
         {
             AjustarCotas(art);

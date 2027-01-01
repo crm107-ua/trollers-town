@@ -16,7 +16,7 @@ namespace TT
         readonly IbiGrade grade=new IbiGrade();
         internal RegistroIbi Registro=>grade.registro;
 
-        internal sealed class Sector
+        sealed class Sector
         {
             internal MeshFilter solid,lit;
             internal Mesh source,windows,shell,panes;
@@ -41,7 +41,6 @@ namespace TT
         sealed class Tile
         {
             public readonly List<Opening> openings=new List<Opening>();
-            public readonly HashSet<Sector> owners=new HashSet<Sector>();
             public GameObject instance;
             public Mesh mesh;
             public Vector2 mid;
@@ -51,7 +50,6 @@ namespace TT
         {
             internal Vector3 centre, axis;
             internal float width,height,cornice,foot,clearance;
-            internal Sector owner;
             internal int id;
             internal bool adjoining,leftHinge;
         }
@@ -65,79 +63,6 @@ namespace TT
             if(!shader || !shader.isSupported) return;
             city.gameObject.AddComponent<IbiFacades>().Prepare(cam,shader);
         }
-        // AssetBundle sectors arrive after the initial Collect call. Register
-        // their openings in the same grade so late buildings receive the
-        // identical facade alignment and generated carpentry.
-        internal void AddExternalSector(BakedTown city)
-        {
-            if (!city || !details || !atlas) return;
-            int first = sectors.Count;
-            Collect(city, grade, sectors);
-            for (int i = first; i < sectors.Count; i++)
-            {
-                var sector = sectors[i];
-                if (!sector.solid) continue;
-                var renderer = sector.solid.GetComponent<MeshRenderer>();
-                if (renderer) renderer.sharedMaterial = atlas;
-                if (sector.lit && !lit)
-                    lit = sector.lit.GetComponent<MeshRenderer>().sharedMaterial;
-            }
-            if (!eye) return;
-            var here = new Vector2(eye.transform.position.x, eye.transform.position.z);
-            Refresh(here);
-            for (int i = 0; i < 3 && pending.Count > 0; i++) Construct();
-        }
-
-        // Release all CPU and generated facade references before a streamed
-        // sector is destroyed. Safari keeps the old WebAssembly heap alive
-        // until every mesh, tile and source filter is unreachable.
-        internal void RemoveExternalSector(Transform root)
-        {
-            if (!root) return;
-            var removed = new HashSet<Sector>();
-            for (int i = sectors.Count - 1; i >= 0; i--)
-            {
-                var sector = sectors[i];
-                if (!sector.solid || !sector.solid.transform.IsChildOf(root)) continue;
-                sector.Release();
-                sector.solid = null;
-                sector.lit = null;
-                sector.source = null;
-                sector.windows = null;
-                removed.Add(sector);
-                sectors.RemoveAt(i);
-            }
-            if (removed.Count == 0) return;
-
-            var discard = new List<Vector2Int>();
-            foreach (var pair in tiles)
-            {
-                var tile = pair.Value;
-                tile.owners.ExceptWith(removed);
-                bool changed = tile.openings.RemoveAll(opening => removed.Contains(opening.owner)) > 0;
-                if (changed)
-                {
-                    // A shared 18 m cell can straddle two sectors. Its old
-                    // generated mesh still contains the evicted openings, so
-                    // invalidate it even when another owner remains.
-                    if (tile.mesh) Destroy(tile.mesh);
-                    if (tile.instance) Destroy(tile.instance);
-                    active.Remove(tile);
-                }
-                if (tile.owners.Count == 0 || tile.openings.Count == 0)
-                    discard.Add(pair.Key);
-            }
-            foreach (var key in discard) tiles.Remove(key);
-            pending.Clear();
-
-            // Rebuild only the surviving nearby tiles. This also drops stale
-            // pending entries after a rapid mobile sector transition.
-            if (!eye) return;
-            var here = new Vector2(eye.transform.position.x, eye.transform.position.z);
-            Refresh(here);
-            for (int i = 0; i < 3 && pending.Count > 0; i++) Construct();
-        }
-
         static void LoadFinishes(Material material)
         {
             void Surface(string key,string resource)
@@ -239,11 +164,11 @@ namespace TT
                 sector.lit.sharedMesh=sector.panes;
             }
             if(sector.scanned)return;
-            Index(sector,grade.uv,grade.day);
-            if(sector.windows){sector.windows.GetUVs(0,uv);Index(sector,uv,grade.night);}
+            Index(grade.uv,grade.day);
+            if(sector.windows){sector.windows.GetUVs(0,uv);Index(uv,grade.night);}
             sector.scanned=true;
         }
-        void Index(Sector owner,List<Vector2> uv,List<Vector3> pos)
+        void Index(List<Vector2> uv,List<Vector3> pos)
         {
             Vector3 shopEdge=Vector3.positiveInfinity;
             int lastBrand=-1;
@@ -268,7 +193,6 @@ namespace TT
                 var key=new Vector2Int(Mathf.FloorToInt(c.x/Cell),Mathf.FloorToInt(c.z/Cell));
                 if(!tiles.TryGetValue(key,out Tile tile))
                     tiles.Add(key,tile=new Tile{mid=new Vector2(key.x+.5f,key.y+.5f)*Cell});
-                tile.owners.Add(owner);
                 bool adjoining=false,leftHinge=false;
                 // The original stream emits external leaves in left/right
                 // pairs, also when the pane is in the luminous mesh.
@@ -285,7 +209,7 @@ namespace TT
                     clearance=ground.roof-p.y;
                 }
                 tile.openings.Add(new Opening{centre=c,axis=v/w,width=w,height=h,cornice=cornice,
-                    foot=foot,clearance=clearance,owner=owner,id=id,adjoining=adjoining,leftHinge=leftHinge});
+                    foot=foot,clearance=clearance,id=id,adjoining=adjoining,leftHinge=leftHinge});
                 i+=3;
             }
         }

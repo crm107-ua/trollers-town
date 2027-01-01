@@ -70,13 +70,13 @@ def prepare():
 
 
 def map_files():
+    # The current production profile uses the complete authored prefab. Keep
+    # this helper optional so old full-map releases remain packable while a
+    # future sector build can still include its Map/ files.
     if not MAP.is_dir():
-        raise ValueError(f'Falta el directorio de sectores {MAP}')
-    files = sorted(path.relative_to(OUT).as_posix() for path in MAP.iterdir()
-                   if path.is_file() and not path.name.endswith('.manifest'))
-    if 'Map/catalog.json' not in files:
-        raise ValueError(f'Falta el catálogo de sectores en {MAP}')
-    return files
+        return []
+    return sorted(path.relative_to(OUT).as_posix() for path in MAP.iterdir()
+                  if path.is_file() and not path.name.endswith('.manifest'))
 
 
 def pack():

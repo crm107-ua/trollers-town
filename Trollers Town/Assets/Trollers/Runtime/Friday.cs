@@ -1,5 +1,4 @@
 using System;
-using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.InputSystem;
@@ -199,10 +198,8 @@ namespace TT
         bool Bonus => !walk && cargo.Bonus;
         bool Down(Key k) => (Keyboard.current!=null && Keyboard.current[k].wasPressedThisFrame) || MobileDown(k);
         bool Held(Key k) => (Keyboard.current!=null && Keyboard.current[k].isPressed) || MobileHeld(k);
-        IEnumerator Start()
+        void Awake()
         {
-            if (city && city.sectorStreamer && city.sectorStreamer.RequiresExternalBundles)
-                yield return city.sectorStreamer.PrepareInitialMap();
             Application.targetFrameRate=60;Application.runInBackground=true;
             profile=Profile.Load();
             ReadOptions();
@@ -219,7 +216,7 @@ namespace TT
             cam.layerCullDistances=cull;
             cam.farClipPlane=4700;cam.nearClipPlane=.045f;cam.clearFlags=CameraClearFlags.Skybox;
             town=new Town();
-            if(!city || city.roads==null || city.roads.Length==0){Debug.LogError("La escena requiere el prefab geográfico de Ibi.");enabled=false;yield break;}
+            if(!city || city.roads==null || city.roads.Length==0){Debug.LogError("La escena requiere el prefab geográfico de Ibi.");enabled=false;return;}
             // The navigation network, mission anchors and terrain use the same metre frame.
             // Reset the runtime instance only. Preserve unsaved placement experiments in the editor.
             var map=city.transform;
@@ -230,9 +227,7 @@ namespace TT
                 Physics.SyncTransforms();
                 Debug.Log("[TT] Ibi alineado en Play con el origen de la Palla.");
             }
-            town.Attach(city);
-            city.sectorLoader?.EnablePostProcessing();
-            radar=new RadarIbi(this);
+            town.Attach(city);radar=new RadarIbi(this);
             int signCount=town.InstallRoadSigns(city);
             IbiFacades.Install(city,cam);
             AmbienteUrbano.Install(city,cam);
@@ -335,7 +330,6 @@ namespace TT
             n=new Night(seed,role);n.message=Say;
             n.announce=i=>{readDecree=i;Sound("radio");SetMode(ScreenMode.Decree);};
             player=Group(run,"Jugador");player.gameObject.layer=2;
-            city.sectorStreamer?.Configure(player);
             motor=player.gameObject.AddComponent<CharacterController>();motor.height=1.79f;motor.radius=.316f;
             motor.center=Vector3.up*.90f;motor.stepOffset=.355f;motor.skinWidth=.033f;motor.slopeLimit=50;motor.minMoveDistance=0;
             avatar=new Figure(player,role,profile.green,profile.badge);
@@ -675,15 +669,6 @@ namespace TT
             // cabin or leaf is moving. Avoid feeding a disabled controller a
             // second Move call on the same frame.
             if (solerLiftMoving || solerDoorBusy) { stride = default; return; }
-            // Hold the player at the last safe position while its local map
-            // sector is downloading. This prevents a mobile client from
-            // falling through the gap between sector bundles.
-            if (city && city.sectorStreamer && city.sectorStreamer.RequiresExternalBundles &&
-                !city.sectorStreamer.IsReadyAt(player.position))
-            {
-                stride = default; floorSpeed = 0;
-                return;
-            }
             var axes=Vector3.zero;
             if(!phone && !chatOpen)
             {
@@ -707,9 +692,7 @@ namespace TT
             // A glancing collision can push the controller sideways past the edge.
             if(Termino.Margin(player.position)<.08f && Termino.Margin(prior)>=.08f)
                 motor.Move(prior-player.position);
-            bool streamedVoid=city && city.sectorStreamer && city.sectorStreamer.RequiresExternalBundles &&
-                              !motor.isGrounded && player.position.y < safe.y-.75f;
-            bool warped=streamedVoid || floorSpeed< -20 || player.position.y< -410;
+            bool warped=floorSpeed< -20 || player.position.y< -410;
             if(warped)Warp(safe+Vector3.up*.16f,yaw);
             float pace=new Vector2(motor.velocity.x,motor.velocity.z).magnitude;
             if(third){
