@@ -176,8 +176,15 @@ namespace TT
         /// </summary>
         static void BuildMapBundles(BuildTarget target,string output)
         {
-            Directory.CreateDirectory(MapBundleAssets);
-            Directory.CreateDirectory(MapSharedAssets);
+            // AssetDatabase paths are project-relative while Directory APIs
+            // use the process working directory. The isolated WebEditor is
+            // launched from the repository root, so create the generated
+            // folders beside Application.dataPath explicitly before creating
+            // the first shared material.
+            var mapBundlesDisk=Path.Combine(Application.dataPath,"Trollers/MapBundles");
+            Directory.CreateDirectory(mapBundlesDisk);
+            Directory.CreateDirectory(Path.Combine(mapBundlesDisk,"Shared"));
+            AssetDatabase.Refresh(ImportAssetOptions.ForceSynchronousImport);
             var root=PrefabUtility.LoadPrefabContents(Model);
             var entries=new List<(int q,int r,string bundle,string asset)>();
             try
@@ -263,7 +270,14 @@ namespace TT
         {
             if(!source)return null;
             if(materials.TryGetValue(source,out var ready))return ready;
-            var path=MapSharedAssets+"/"+SafeName(fileName);
+            // AssetDatabase.CreateAsset requires a native material extension.
+            // Fresh WebEditor copies do not contain generated MapBundles, so
+            // this path is exercised on every clean WebGL build. Keep the
+            // explicit extension supplied by MapWindows.mat and add it for
+            // the generated material names used by sector renderers.
+            var materialFile=SafeName(fileName);
+            if(!materialFile.EndsWith(".mat",StringComparison.OrdinalIgnoreCase))materialFile += ".mat";
+            var path=MapSharedAssets+"/"+materialFile;
             var material=AssetDatabase.LoadAssetAtPath<Material>(path);
             if(!material)
             {

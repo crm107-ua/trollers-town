@@ -47,7 +47,7 @@ namespace TT.Map
         [SerializeField] bool forceExternal;
         // Bump with every map/player package so Safari cannot reuse an old
         // AssetBundle that lacks the current floor or terrain materials.
-        const string MapCacheRevision = "0115-07-map-floor";
+        const string MapCacheRevision = "0115-08-map-ring";
 
         readonly Dictionary<HexMapCoordinate, CatalogEntry> catalog = new();
         readonly Dictionary<HexMapCoordinate, Loaded> loaded = new();
@@ -70,19 +70,18 @@ namespace TT.Map
         public bool Enabled => forceExternal || Application.platform == RuntimePlatform.WebGLPlayer || Application.isMobilePlatform;
         public bool RequiresExternalBundles => Enabled || forceExternal;
         public bool HasLoadedSectors => loaded.Count > 0;
-        // Safari on macOS has the same contiguous WebAssembly heap limit as
-        // iOS. Use the single-sector profile for every WebGL player instead
-        // of deriving it from the reported CSS viewport, which can be a
-        // desktop-sized 1920x1080 surface even when Safari is under pressure.
-        bool IsMemoryConstrainedRuntime => Application.platform == RuntimePlatform.WebGLPlayer
-            || Application.isMobilePlatform || SystemInfo.deviceType == DeviceType.Handheld;
-        // A WebGL heap cannot absorb a visible ring of large bundles safely.
-        // Keep one authoritative sector in memory and use the bootstrap floor
-        // while the next sector is being requested.
-        int EffectivePrefetchRadius => IsMemoryConstrainedRuntime ? 0 : prefetchRadius;
-        int EffectiveMaxConcurrentDownloads => IsMemoryConstrainedRuntime ? 1 : maxConcurrentDownloads;
-        int EffectiveMaxLoaded => IsMemoryConstrainedRuntime ? 1 :
-            (Application.platform == RuntimePlatform.WebGLPlayer ? Mathf.Max(3, maxLoadedMobile) : int.MaxValue);
+        // Mobile WebGL keeps a single full-quality sector to stay inside the
+        // iOS/Android heap budget. Desktop WebGL uses a small visible ring so
+        // roads, slopes and facade edges remain continuous without restoring
+        // the old all-city data payload that caused Safari OOM.
+        bool IsMobileConstrainedRuntime => Application.isMobilePlatform || SystemInfo.deviceType == DeviceType.Handheld;
+        bool IsMemoryConstrainedRuntime => IsMobileConstrainedRuntime;
+        bool IsWebRuntime => Application.platform == RuntimePlatform.WebGLPlayer;
+        int EffectivePrefetchRadius => IsMobileConstrainedRuntime ? 0 :
+            (IsWebRuntime ? 1 : prefetchRadius);
+        int EffectiveMaxConcurrentDownloads => IsWebRuntime ? 1 : maxConcurrentDownloads;
+        int EffectiveMaxLoaded => IsMobileConstrainedRuntime ? 1 :
+            (IsWebRuntime ? Mathf.Max(3, maxLoadedMobile) : int.MaxValue);
 
         public bool IsSectorReady(Vector3 worldPosition)
         {
@@ -151,9 +150,10 @@ namespace TT.Map
             if (!catalogReady) yield break;
             yield return LoadShared();
             var start = HexMapCoordinate.FromWorld(Vector3.zero, sectorRadius);
-            // Safari must render the title from one map sector only. The
-            // opening camera and first spawn are covered by q0,r-1. The
-            // origin sector is requested later when the player approaches it.
+            // Mobile Safari renders the title from the single full-quality
+            // warmup sector q0,r-1. Desktop WebGL queues the complete visible
+            // ring before the walk starts, so roads, slopes and structures do
+            // not appear as holes while the remaining catalog is streamed.
             if (IsMemoryConstrainedRuntime && catalog.ContainsKey(new HexMapCoordinate(0, -1)))
             {
                 origin = new HexMapCoordinate(0, -1);
@@ -216,7 +216,7 @@ namespace TT.Map
             {
                 SetBootstrapGroundVisible(true);
                 origin = next; hasOrigin = true; QueueDesired();
-                if (IsMemoryConstrainedRuntime) Evict();
+                if (IsWebRuntime || IsMobileConstrainedRuntime) Evict();
             }
             Pump();
             foreach (var item in loaded.Values)
@@ -246,7 +246,7 @@ namespace TT.Map
             if (force || !hasOrigin || next != origin)
             {
                 origin = next; hasOrigin = true; QueueDesired();
-                if (IsMemoryConstrainedRuntime) Evict();
+                if (IsWebRuntime || IsMobileConstrainedRuntime) Evict();
             }
             Pump();
         }
@@ -389,6 +389,10 @@ namespace TT.Map
             }
             loadingBundles.Remove(entry.name);
             inFlight--;
+            // Release the previous mobile sector immediately after the new
+            // origin has a real floor and collider. Until this point Evict
+            // deliberately keeps the old sector as the transition fallback.
+            Evict();
         }
 
         IEnumerator LoadBundle(string name, Action<AssetBundle> result, string hash = null)
@@ -416,18 +420,28 @@ namespace TT.Map
         void Evict()
         {
             if (!RequiresExternalBundles) return;
+            // Keep the current sector visible until its replacement has
+            // instantiated. This avoids a blank mobile transition and keeps
+            // the previous floor and collision mesh under the player while a
+            // slow bundle request is in flight. The next eviction releases
+            // the old sector once the new origin is ready.
+            if (!loaded.ContainsKey(origin)) return;
             int limit = EffectiveMaxLoaded;
             var victims = new List<Loaded>();
             foreach (var item in loaded.Values)
             {
                 var distance = origin.DistanceTo(item.coordinate);
                 // Keep the title warmup only until the player is configured.
-                // After that point mobile never retains a second sector while
-                // the next region is being downloaded.
+                // The previous sector is retained only until the current
+                // origin has instantiated its replacement.
                 if (titleWarmup && IsInitialSector(item.coordinate)) continue;
-                if (distance > EffectivePrefetchRadius || loaded.Count > limit && distance > visibleRadius) victims.Add(item);
+                if (distance > EffectivePrefetchRadius || loaded.Count > limit && distance > 0) victims.Add(item);
             }
-            victims.Sort((a, b) => a.lastUse.CompareTo(b.lastUse));
+            victims.Sort((a, b) =>
+            {
+                var distanceOrder = origin.DistanceTo(b.coordinate).CompareTo(origin.DistanceTo(a.coordinate));
+                return distanceOrder != 0 ? distanceOrder : a.lastUse.CompareTo(b.lastUse);
+            });
             bool evicted = false;
             while (loaded.Count > limit && victims.Count > 0 || victims.Count > 0 && origin.DistanceTo(victims[0].coordinate) > EffectivePrefetchRadius)
             {

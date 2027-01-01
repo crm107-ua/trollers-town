@@ -27,9 +27,9 @@ El catálogo contiene 444 sectores en la cartografía actual. La agrupación evi
 
 ## Carga y memoria
 
-En WebGL y móvil el cargador mantiene un anillo visible de un hexágono y un anillo de precarga de dos hexágonos. Descarga como máximo dos bundles a la vez, ordena la cola por distancia y evita solicitar dos veces una misma región. Cuando una región queda fuera del anillo de precarga se destruye su instancia, se descarga el AssetBundle y se ejecuta `Resources.UnloadUnusedAssets` en un punto controlado. Safari nunca necesita reservar el mapa completo para iniciar.
+En WebGL móvil el cargador mantiene un único sector completo, con `q0,r-1` como warmup del título y del spawn. Esto mantiene el suelo y las colisiones dentro del presupuesto de memoria de Safari. En WebGL de escritorio precarga el anillo visible de radio 1, con hasta siete sectores residentes, antes de permitir el paseo. Después conserva ese anillo y solicita la siguiente zona de forma secuencial. Solo hay una descarga simultánea en WebGL, la cola se ordena por distancia y las regiones alejadas se destruyen junto con su AssetBundle después de que la nueva región tenga suelo y colisiones listas. Durante la transición se conserva el sector anterior para que el jugador nunca vea un hueco. Safari nunca necesita reservar el mapa completo para iniciar.
 
-En escritorio el prefab de la escena conserva el recorrido completo. La versión WebGL usa la copia externalizada y el mismo protocolo de sala.
+En escritorio el prefab de la escena conserva el recorrido completo. La versión WebGL usa la copia externalizada y el mismo protocolo de sala. Cada cliente calcula y mantiene su propio anillo a partir del `Transform` del jugador local, por lo que un jugador puede estar cargando una región mientras otro permanece en otra zona.
 
 ## Verificación
 
