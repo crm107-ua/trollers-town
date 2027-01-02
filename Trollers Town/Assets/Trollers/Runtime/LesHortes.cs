@@ -131,6 +131,10 @@ namespace TT
                 pieza.gameObject.AddComponent<BoxCollider>().size=new Vector3(.26f,2.38f+Abs(a.y-b.y),eje.magnitude);
             }
             foreach(var pieza in Equipamiento()){
+                // VehicleWorld owns the complete interactive car body and
+                // collider. Do not leave a second static BoxCollider at the
+                // authored parking coordinate.
+                if(pieza.tipo==Uso.Coche)continue;
                 var cuerpo=Studio.Group(raiz,pieza.tipo.ToString());
                 cuerpo.SetPositionAndRotation(pieza.pie+Vector3.up*(pieza.talla.y*.5f),pieza.giro);
                 cuerpo.gameObject.AddComponent<BoxCollider>().size=pieza.talla;

@@ -95,6 +95,7 @@ type Command struct {
 	Op                                         string
 	Room, Actor, Life, Site, Gun, Mode, Target int
 	X, Y, Z, Yaw, Pitch, DX, DY, DZ            float64
+	Vehicle                                      bool
 }
 type Weapon struct {
 	Clip, Damage           int
@@ -109,6 +110,7 @@ type State struct {
 	Nick                                                                                                          string
 	Id, Actor, HP, Score, Deaths, Life, Gun, Shots, Hit, Bag, Ammo, Reserve, Magazine, Last, Revives, Saves, Kits int
 	X, Y, Z, Yaw, Pitch, Reload, Dead, Shield, Energy, DX, DY, DZ                                                 float64
+	Vehicle                                                                                                        bool
 }
 type Player struct {
 	State
@@ -247,6 +249,7 @@ func (p *Player) beginLife(now float64, hp int) {
 	p.energyAt = now
 	p.regenAt = now
 	p.trail = trail{}
+	p.Vehicle = false
 	p.trail.record(p.position())
 	p.Dead = 0
 	p.Shield = 3
@@ -330,7 +333,8 @@ func (r *Room) apply(p *Player, c Command, now float64) {
 		if !inTown(v, 0) || math.Abs(v.Y) > 900 || math.Abs(c.Yaw) > 1e7 || math.Abs(c.Pitch) > 89 {
 			return
 		}
-		r.move(p, v, now)
+		r.move(p, v, now, c.Vehicle)
+		p.Vehicle = c.Vehicle
 		p.Yaw = c.Yaw
 		p.Pitch = c.Pitch
 	case "revive":
@@ -467,17 +471,25 @@ func (p *Player) recoverEnergy(now float64) {
 		p.exhausted = false
 	}
 }
-func (r *Room) move(p *Player, v Point, now float64) {
+func (r *Room) move(p *Player, v Point, now float64, vehicle bool) {
 	p.recoverEnergy(now)
 	dt := max(0, now-p.moveTime)
 	p.moveTime = now
-	p.budget = min(4.5, p.budget+dt*9.4)
-	p.walkBudget = min(1.85, p.walkBudget+dt*4.25)
+	budgetRate := 9.4
+	walkRate := 4.25
+	budgetMax := 4.5
+	walkMax := 1.85
+	if vehicle { budgetRate, walkRate, budgetMax, walkMax = 28, 24, 8, 8 }
+	p.budget = min(budgetMax, p.budget+dt*budgetRate)
+	p.walkBudget = min(walkMax, p.walkBudget+dt*walkRate)
 	speed := 7.92
+	if vehicle { speed = 24 }
 	if p.exhausted {
 		speed = 4.25
 	}
-	p.sprintBudget = min(3.95, p.sprintBudget+dt*speed)
+	sprintMax := 3.95
+	if vehicle { sprintMax = 8 }
+	p.sprintBudget = min(sprintMax, p.sprintBudget+dt*speed)
 	a := p.position()
 	d := distance(v, a)
 	horizontal := math.Hypot(v.X-a.X, v.Z-a.Z)
@@ -486,7 +498,7 @@ func (r *Room) move(p *Player, v Point, now float64) {
 	}
 	p.budget -= d
 	p.sprintBudget -= horizontal
-	if excess := horizontal - p.walkBudget; excess > 0 && !p.exhausted {
+	if excess := horizontal - p.walkBudget; excess > 0 && !p.exhausted && !vehicle {
 		p.Energy = max(0, p.Energy-excess*2.35)
 		p.regenAt = now + .56
 		if p.Energy <= 0 {

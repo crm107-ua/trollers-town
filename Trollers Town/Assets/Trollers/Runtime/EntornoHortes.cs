@@ -236,7 +236,10 @@ namespace TT
                 o=pieza.pie;r=pieza.giro*Vector3.right;f=Vector3.Cross(U,r);
                 int color=pieza.color;
                 switch(pieza.tipo){
-                    case Uso.Coche: TurismoHortes(color);break;
+                    // Cars are runtime entities now. Keeping their baked mesh
+                    // here would duplicate every vehicle and leave an
+                    // un-drivable collider underneath the new fleet.
+                    case Uso.Coche: break;
                     case Uso.Rampa: RampaHortes(pieza.talla.z);break;
                     case Uso.Tobogan: DragonSarga();break;
                     case Uso.Muelle:

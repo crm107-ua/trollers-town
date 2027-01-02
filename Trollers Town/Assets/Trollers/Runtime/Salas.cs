@@ -14,6 +14,7 @@ namespace TT
             public string Op,Nick;
             public int Room,Actor,Life,Site,Gun,Mode,Target,Difficulty,Seed;
             public float X,Y,Z,Yaw,Pitch,DX,DY,DZ;
+            public bool Vehicle;
         }
 #pragma warning disable 0649 // Filled by JsonUtility from the room service.
         [Serializable] sealed class RoomEvent
@@ -42,6 +43,7 @@ namespace TT
             public string Nick;
             public int Id,Actor,HP,Score,Deaths,Life,Gun,Shots,Hit,Bag,Ammo,Reserve,Magazine,Last,Revives,Saves,Kits;
             public float X,Y,Z,Yaw,Pitch,Reload,Dead,Shield,Energy,DX,DY,DZ;
+            public bool Vehicle;
             public Vector3 Position=>new Vector3(X,Y,Z);
         }
 #pragma warning restore 0649
@@ -51,6 +53,7 @@ namespace TT
             public Transform pivot;
             public WeaponView gun;
             public Figure figure;
+            public VehicleController vehicle;
             public float recoil;
         }
         readonly Dictionary<int,Opponent> opponents=new Dictionary<int,Opponent>();
@@ -195,7 +198,7 @@ namespace TT
                 avatar.root.gameObject.SetActive(third);
                 e.weapon.root.gameObject.SetActive(true);e.recoil=e.delay=0;nearby=null;
             }else{
-                if((me.Position-player.position).sqrMagnitude>2.56f&&mode!=ScreenMode.Roster)Warp(me.Position,yaw);
+                if((me.Position-player.position).sqrMagnitude>2.56f&&mode!=ScreenMode.Roster&&!IsDriving)Warp(me.Position,yaw);
                 if(me.Hit>myState.Hit){e.marker=.21f;Sound("hit");}
                 if(me.Score>myState.Score)Say(coOp?"Infectado abatido   +1":"Baja confirmada   +1");
                 if(me.HP<myState.HP){invTimer=.52f;Sound("hit");}
@@ -227,6 +230,9 @@ namespace TT
                     if(o.figure!=null)Retire(o.figure);
                     o.figure=new Figure(o.pivot,actor.Actor);
                 }
+                if(actor.Vehicle && o.vehicle==null)
+                    o.vehicle=VehicleController.Create(run,actor.Position,Quaternion.Euler(0,actor.Yaw,0),actor.Actor,actor.Id+100);
+                if(!actor.Vehicle && o.vehicle!=null){Destroy(o.vehicle.gameObject);o.vehicle=null;}
                 if(o.state==null||actor.Life!=o.state.Life)o.pivot.SetPositionAndRotation(actor.Position,Quaternion.Euler(0,actor.Yaw,0));
                 if(o.state!=null&&actor.Shots>o.state.Shots){
                     o.recoil=1;
@@ -234,12 +240,20 @@ namespace TT
                 }
                 o.state=actor;
             }
-            foreach(int id in gone){Destroy(opponents[id].pivot.gameObject);opponents.Remove(id);}
+            foreach(int id in gone){if(opponents[id].vehicle!=null)Destroy(opponents[id].vehicle.gameObject);Destroy(opponents[id].pivot.gameObject);opponents.Remove(id);}
         }
         void PoseOpponent(Opponent o,float dt)
         {
             var a=o.state;
             var t=o.pivot;
+            if(a.Vehicle){
+                if(o.vehicle==null)o.vehicle=VehicleController.Create(run,a.Position,Quaternion.Euler(0,a.Yaw,0),a.Actor,a.Id+100);
+                o.vehicle.RemotePose(a.Position,a.Yaw);
+                if(o.figure!=null)o.figure.root.gameObject.SetActive(false);
+                t.gameObject.SetActive(false);
+                return;
+            }
+            if(o.vehicle!=null){Destroy(o.vehicle.gameObject);o.vehicle=null;}
             bool show=a.HP>0&&(a.Position-player.position).sqrMagnitude<185*185;
             if(t.gameObject.activeSelf!=show)t.gameObject.SetActive(show);
             if(!show){t.position=a.Position;return;}
@@ -257,7 +271,7 @@ namespace TT
         void SendPosition()
         {
             var pos=player.position;
-            socket.Send(JsonUtility.ToJson(new RoomCommand{Op="move",Actor=role,Life=myState.Life,X=pos.x,Y=pos.y,Z=pos.z,Yaw=yaw%360,Pitch=pitch}));
+            socket.Send(JsonUtility.ToJson(new RoomCommand{Op="move",Actor=role,Life=myState.Life,X=pos.x,Y=pos.y,Z=pos.z,Yaw=yaw%360,Pitch=pitch,Vehicle=IsDriving}));
             nextSend=Time.realtimeSinceStartup+.055f;
         }
         void SendOrder(string action,int gun=0,int site=0,Vector3 direction=default)

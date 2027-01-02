@@ -377,8 +377,8 @@ namespace TT
                 (inHand!=null || cargo.Loaded ? "SOLTAR" : "COGER") : "FUEGO", mobileFire, Red);
             MobileCircleButton(new Vector2(1017, 615), 48, "MIRA", mobileAim, Mint);
             MobileCircleButton(new Vector2(965, 514), 44, "SALTA", false, Peach);
-            MobileCircleButton(new Vector2(1115, 470), 42, SupplyButtons?"COMER":"REC", mobileEat, Orange);
-            MobileCircleButton(new Vector2(1196, 470), 42, SupplyButtons?"BEBER":"ARMA", mobileDrink, Mist);
+            MobileCircleButton(new Vector2(1115, 470), 42, IsDriving?"RADIO":SupplyButtons?"COMER":"REC", mobileEat, Orange);
+            MobileCircleButton(new Vector2(1196, 470), 42, IsDriving?"BAJAR":SupplyButtons?"BEBER":"ARMA", mobileDrink, Mist);
             MobileCircleButton(new Vector2(860, 586), 43, "USA", mobileActionHeld, Mint);
             if(!walk && encounter==null && n.CanVomit) MobileCircleButton(new Vector2(753,440),39,"VOMITAR",touchRetch,Orange);
             if (!walk && encounter == null) MobileCircleButton(reliefButton, 39, "MEAR", Relief.Active, Peach);

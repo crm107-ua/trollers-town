@@ -90,3 +90,10 @@ El mapa dibuja las vías de `BakedTown`. La guía calcula recorridos sobre una s
 La geometría WebGL conserva el `IbiUrbano.prefab` completo dentro de `Build/Web.data.gz`, igual que el escritorio. [MAP-STREAMING.md](MAP-STREAMING.md) documenta esta decisión. No se usan `MapSectorTag`, `MapSectorStreamer`, `MapSectorAssetLoader` ni bundles regionales. `Workshop` compila el prefab completo con el mismo origen métrico de La Palla.
 
 **Trabaja sobre una copia al regenerar la ciudad.** [Workshop.Install](../Trollers%20Town/Assets/Trollers/Editor/Workshop.cs) reutiliza el prefab si ya existe y reescribe ambas escenas y la lista de compilación. La [guía de generadores](../Trollers%20Town/Tools/LEEME.md) explica cómo preparar salidas nuevas y mantener sincronizadas geometría y rutas.
+
+## Vehículos conducibles
+
+La capa dinámica de vehículos está documentada en [VEHICULOS.md](VEHICULOS.md).
+`VehicleWorld` comparte el registro de coches de Les Hortes con el bake,
+mantiene la conducción local y publica el indicador de ocupación en el estado
+de sala sin duplicar la simulación del mapa.

@@ -266,3 +266,9 @@ El perfil se llama `viernes.json` y tiene una copia `.bak`. Se guarda en la carp
 En Unity Hub, abre **Trollers Town** con **6000.7.1f1**. Elige **Trollers → Abrir el viernes** o **Trollers → Abrir paseo por Ibi** y pulsa **Play**. Los menús **Trollers → Pruebas** y **Trollers → Compilar** permiten ejecutar ensayos y generar las aplicaciones. El archivo `ESTADO.md` describe las escenas, los recursos y las pruebas.
 
 La ciudad combina calles, plantas de edificios y relieve de fuentes públicas con decorados artísticos y ubicaciones de juego provisionales. El plano sirve para orientarte dentro del juego. La documentación original del grupo, en `Trollers_Docs` y `Assets/Trollers/Editor/Documentacion`, incluye material de la zona de miembros. Los personajes incorporan imágenes del grupo. Consulta `CREDITOS.txt` para conocer las fuentes y las condiciones de uso del material personal.
+
+## Vehículos
+
+La conducción, los asientos, la radio PCM original y la sincronización de sala
+están descritos en [docs/VEHICULOS.md](docs/VEHICULOS.md). Los comandos son
+`W/S`, `A/D`, `Espacio`, `G` y `R`. La build de servidor continúa siendo Linux.

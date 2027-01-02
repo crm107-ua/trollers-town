@@ -286,6 +286,7 @@ namespace TT
         }
         void OnDestroy()
         {
+            vehicles?.Dispose(); vehicles=null;
             models?.Dispose();
             if(weaponWheelDisc)Destroy(weaponWheelDisc);
             if(canBounce)Destroy(canBounce);
@@ -296,6 +297,7 @@ namespace TT
         }
         void ResetRun()
         {
+            vehicles?.Dispose(); vehicles=null;
             ResetSymptoms();
             if(StoryTouch)ClearStoryTouches();
             EndStreet();StowSupply(); bottles.Clear(); distant.Clear(); pointed=null; useFire=false; selectedSupply=0; shop=false;
@@ -347,6 +349,7 @@ namespace TT
             spawn.y=Town.Ground(spawn)+.09f;
             Warp(spawn,walk?157:-76);
             Physics.SyncTransforms();
+            BuildVehicles();
             gente=new Pedestrians(this,run,seed);
             Resume();
             Say(walk?"Paseo libre   ·   J  Recorrer Ibi   /   N  Aceras   /   K  Mirador   /   Tab  Mapa":"Viernes, 20:00. El reloj arranca al salir de la plaza. Tab abre tu móvil.");
@@ -442,6 +445,8 @@ namespace TT
         {
             UpdateMobileControls();
             environment?.SetActive(live);
+            vehicles?.SetAudioEnabled(live);
+            if(vehicles!=null&&player!=null)vehicles.Cull(player.position);
             environment?.SetAudioGain(AmbienceGain);
             audioKit.SetEffects(audioMuted?0:effects.Gain,audioMuted?0:notices.Gain);
             RoomPump();
@@ -503,6 +508,15 @@ namespace TT
             toastTime-=dt; invTimer-=dt;glitch-=dt;
             bool moving=(walk || !n.Incapacitated) && !phone && (TouchMoving || Held(Key.A)||Held(Key.D)||Held(Key.W)||Held(Key.S));
             running=moving && !exhausted && (Held(Key.LeftShift)||Held(Key.RightShift)) && (walk || n.CanRun(cargo.Heavy));
+            if(vehicles!=null&&!phone&&Down(Key.G))vehicles.Toggle();
+            if(vehicles!=null&&vehicles.IsDriving){
+                if(Down(Key.R))vehicles.NextStation();
+                float throttle=TouchMoving?MobileMove.y:(Held(Key.W)?1:Held(Key.S)?-1:0);
+                float steer=TouchMoving?MobileMove.x:(Held(Key.D)?1:Held(Key.A)?-1:0);
+                vehicles.Tick(dt,throttle,steer,Held(Key.Space));
+                moving=Mathf.Abs(vehicles.Speed)>.1f;
+                running=Mathf.Abs(vehicles.Speed)>Stride.RunSpeed;
+            }
             if(!phone && Down(Key.L)){lamp.enabled=!lamp.enabled;Sound("switch");}
             CameraInput(dt);
             Look(dt);
@@ -613,12 +627,13 @@ namespace TT
                 Warp(view,angle);pitch=tilt;
                 Say(place+(puntoCentro<0?"   /   J   Iglesia":"   /   J   Siguiente   ·   Mayús J   Anterior"));
             }
-            Move(dt);
+            if(!IsDriving)Move(dt);
             gente?.Tick(dt);
             TrackCamera();
             if(encounter!=null){CombatTick(dt);Sky(n.minutes);RefreshRadar(dt);return;}
             if(!walk) ScanSupplies(dt);
-            if(!phone && (walk || !n.Incapacitated)){
+            if(IsDriving){serviceTime=0;busy=false;service="";}
+            else if(!phone && (walk || !n.Incapacitated)){
                 if(!walk && Down(Key.M))StowSupply();
                 bool handling = !walk && (TryRelief(dt,moving) || SupplyInput(dt,moving));
                 if(!handling)Care(dt,moving);
@@ -647,9 +662,15 @@ namespace TT
             DebugControls();
 #endif
         }
-        void FixedUpdate(){ if(live && !walk){cargo.FixedTick(Time.fixedDeltaTime);CheckThrows();} }
+        void FixedUpdate(){ if(live && !walk && !IsDriving){cargo.FixedTick(Time.fixedDeltaTime);CheckThrows();} }
         void Look(float dt)
         {
+            if(IsDriving){
+                player.rotation=Quaternion.Euler(0,yaw,0);
+                TrackCamera();
+                skipLook=false;
+                return;
+            }
             var delta=Mouse.current!=null?Mouse.current.delta.ReadValue():Vector2.zero;
             if(StoryTouch && storyTouchFrame)
                 delta=MobileLook*(touchSensitivity/Mathf.Max(.03f,sensitivity));
