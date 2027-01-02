@@ -207,14 +207,15 @@
       // Width is included because embedded Safari shells can report a fine
       // pointer while still running the narrow mobile WebGL surface. It also
       // keeps the lightweight profile deterministic in responsive testing.
-      const mobileWebGL = source.searchParams.get("tt_mobile") === "1"
-        || source.searchParams.get("tt_safari") === "1"
-        || navigator.userAgentData?.mobile === true
+      const mobileDevice = navigator.userAgentData?.mobile === true
         || (/Macintosh/i.test(navigator.userAgent) && navigator.maxTouchPoints > 1)
         || matchMedia("(pointer: coarse)").matches
         || /Android|iPhone|iPad|iPod/i.test(navigator.userAgent)
         || Math.min(window.innerWidth, window.innerHeight) <= 600;
-      if (mobileWebGL) {
+      const mobileWebGL = source.searchParams.get("tt_mobile") === "1"
+        || source.searchParams.get("tt_safari") === "1"
+        || mobileDevice;
+      if (mobileDevice) {
         canvas.hidden = true;
         $("meter").hidden = true;
         $("mobile-disabled").hidden = false;

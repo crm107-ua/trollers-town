@@ -64,7 +64,7 @@ El mapa completo permanece en el artefacto WebGL para evitar huecos de suelo y p
 
 ### Regla vigente de web mobile
 
-`scripts/web/index.html` bloquea antes de crear `UnityLoader` cuando detecta Android, iPhone, iPad, iPod, iPadOS en modo escritorio, `navigator.userAgentData.mobile`, puntero táctil, `tt_mobile=1`, `tt_safari=1` o una superficie estrecha. El bloqueo es deliberado para todos los dispositivos móviles y solo permite continuar desde macOS, Windows o Linux de escritorio. No se debe reactivar la carga móvil sin una decisión explícita y una nueva validación de memoria.
+`scripts/web/index.html` bloquea antes de crear `UnityLoader` cuando detecta Android, iPhone, iPad, iPod, iPadOS en modo escritorio, `navigator.userAgentData.mobile`, puntero táctil o una superficie estrecha. Los parámetros `tt_mobile` y `tt_safari` solo conservan el perfil histórico y no bloquean Safari de escritorio. El bloqueo es deliberado para todos los dispositivos móviles y solo permite continuar desde macOS, Windows o Linux de escritorio. No se debe reactivar la carga móvil sin una decisión explícita y una nueva validación de memoria.
 
 El navegador integrado de Codex puede carecer de WebGL 2. Una prueba HTTP correcta y una compilación sin errores no sustituyen la comprobación manual en Safari macOS e iOS.
 

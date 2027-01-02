@@ -25,7 +25,7 @@ El mapa WebGL usa el `IbiUrbano.prefab` completo dentro de `Build/Web.data.gz`. 
 
 `Workshop.Web` compila las escenas desde una copia aislada y conserva el prefab monolítico. `BakedTown` y `Town.Attach` preparan la ciudad antes de que `Friday` cree la partida. Cada cliente de escritorio mantiene su escena local y recibe las posiciones remotas por `/v1`, sin depender de una cola de sectores.
 
-`scripts/web/index.html` detecta Android, iPhone, iPad, iPod, iPadOS en modo escritorio, `navigator.userAgentData.mobile`, puntero táctil, `tt_mobile=1`, `tt_safari=1` y superficies estrechas. En esos casos muestra el aviso de juego web móvil desactivado y termina antes de insertar `Build/Web.loader.js`. El bloqueo cubre todos los dispositivos móviles. Solo se permite cargar Unity desde macOS, Windows o Linux de escritorio.
+`scripts/web/index.html` detecta Android, iPhone, iPad, iPod, iPadOS en modo escritorio, `navigator.userAgentData.mobile`, puntero táctil y superficies estrechas. En esos casos muestra el aviso de juego web móvil desactivado y termina antes de insertar `Build/Web.loader.js`. `tt_mobile` y `tt_safari` se mantienen como parámetros de perfil y no bloquean Safari de escritorio. El bloqueo cubre todos los dispositivos móviles. Solo se permite cargar Unity desde macOS, Windows o Linux de escritorio.
 
 ### Reglas para cambios futuros
 
