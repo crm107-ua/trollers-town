@@ -55,6 +55,10 @@ Con **Y** pasas por automático, sol, nubes, lluvia y aguacero. Con **U** eliges
 
 En el navegador de escritorio, abre el juego con `python3 scripts/web.py --open` desde el repositorio. Usa las teclas **Y** y **U**. El navegador puede reservar F5 para recargar. Haz clic dentro del juego para activar el sonido y capturar el ratón. Consulta la [guía web](https://github.com/crm107-ua/trollers-town/blob/main/docs/WEB.md).
 
+### Acceso web móvil
+
+El juego web móvil está desactivado para todos los teléfonos, tabletas y navegadores táctiles. La portada muestra un aviso y no descarga Unity ni el mapa. Para jugar en web usa un ordenador con macOS, Windows o Linux. Las aplicaciones nativas de escritorio siguen disponibles.
+
 ## Salas en línea
 
 **Todos contra todos** y **Zombis** comparten **3 salas de hasta 5 jugadores cada una**. Para jugar juntos, elegid el mismo modo en la portada y el mismo número de sala.

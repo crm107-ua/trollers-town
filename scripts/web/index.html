@@ -6,8 +6,8 @@
   <meta name="theme-color" content="#080e13">
   <meta name="color-scheme" content="dark">
   <title>Trollers Town · One More Friday</title>
-  <link rel="icon" type="image/svg+xml" href="favicon.svg?v=0115-12-full-map">
-  <link rel="alternate icon" href="favicon.svg?v=0115-12-full-map">
+  <link rel="icon" type="image/svg+xml" href="favicon.svg?v=0115-12-full-map-mobile-disabled">
+  <link rel="alternate icon" href="favicon.svg?v=0115-12-full-map-mobile-disabled">
   <style>
     *{box-sizing:border-box}
     :root{--ink:#080e13;--ivory:#fff8e9;--copper:#f3cc8f;--bar:48px;color:var(--ivory);background:var(--ink);font:15px/1.45 system-ui,sans-serif}
@@ -34,6 +34,9 @@
     #fill{height:100%;background:var(--copper);transform:scaleX(0);transform-origin:left;transition:transform .24s}
     #problem{max-width:37em}
     #reason{margin:8px 0 18px;font-size:clamp(12px,1.2vw,17px)}
+    #mobile-disabled{max-width:37em}
+    #mobile-disabled strong{display:block;font-size:clamp(18px,2.4vw,30px);margin-bottom:.55em}
+    #mobile-disabled p{max-width:34em;font-size:clamp(13px,1.35vw,18px);color:#e6dcd0}
     button{color:var(--ivory);font:inherit;background:none;border:0;cursor:pointer;padding:7px;display:inline-flex;align-items:center;gap:8px}
     #retry{border:1px solid var(--copper);padding:7px 16px}
     button:focus-visible{outline:2px solid var(--copper);outline-offset:1px}
@@ -150,6 +153,10 @@
             <p id="reason"></p>
             <button type="button" id="retry">Volver a intentar</button>
           </div>
+          <div id="mobile-disabled" role="status" aria-live="polite" hidden>
+            <strong>Juego web móvil desactivado</strong>
+            <p>Esta versión del juego está disponible desde un ordenador. Abre Trollers Town en macOS, Windows o Linux para continuar.</p>
+          </div>
           <noscript>Activa JavaScript para abrir el juego.</noscript>
         </div>
         <p class="area">IBI &nbsp; / &nbsp; ALICANTE</p>
@@ -195,15 +202,24 @@
       let player, failed = false, previous = -1;
       // Bump this whenever WebGL memory or AssetBundle startup changes. Safari
       // keeps Unity's data cache by URL and must receive a new asset identity.
-      const revision = "0115-12-full-map";
+      const revision = "0115-12-full-map-mobile-disabled";
       const source = new URL(location.href);
       // Width is included because embedded Safari shells can report a fine
       // pointer while still running the narrow mobile WebGL surface. It also
       // keeps the lightweight profile deterministic in responsive testing.
       const mobileWebGL = source.searchParams.get("tt_mobile") === "1"
+        || source.searchParams.get("tt_safari") === "1"
+        || navigator.userAgentData?.mobile === true
+        || (/Macintosh/i.test(navigator.userAgent) && navigator.maxTouchPoints > 1)
         || matchMedia("(pointer: coarse)").matches
         || /Android|iPhone|iPad|iPod/i.test(navigator.userAgent)
         || Math.min(window.innerWidth, window.innerHeight) <= 600;
+      if (mobileWebGL) {
+        canvas.hidden = true;
+        $("meter").hidden = true;
+        $("mobile-disabled").hidden = false;
+        return;
+      }
       // Safari can expose a desktop pointer while imposing the same tight
       // WebAssembly heap limit as iOS. Tell Unity which profile it must use
       // before createUnityInstance reads Application.absoluteURL.

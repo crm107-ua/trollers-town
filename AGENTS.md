@@ -42,25 +42,29 @@ Conserva las tres salas como límite global y un único proceso del servidor. Co
 
 Lee [el inventario](docs/IBI-POIS.md), [los avances de Major](docs/IBI-MAJOR.md) y el estado del tramo en [ibi_progress.json](docs/ibi_progress.json). Distingue la ficha de OSM de la posición del portal. Comprueba nombre y uso, fecha de la foto, soporte, rótulo y vanos. Cuando falte evidencia, registra la duda y conserva el hueco sin atribuir un negocio. Para edificios singulares documenta el volumen y la entrada de forma independiente. Regenera los JSON con los scripts de Cartografia y recorre el resultado en el navegador siguiendo [PRUEBAS](docs/PRUEBAS.md). Mantén en revisión los tramos con medidas pendientes.
 
-## Mapa completo y multijugador mobile
+## Mapa completo y bloqueo web mobile
 
-La versión WebGL conserva el `IbiUrbano.prefab` completo dentro de `Build/Web.data.gz`. El mapa usa la misma geometría, suelos, desniveles, carreteras y colisiones en escritorio y navegador. No se deben crear `MapSector*`, catálogos ni AssetBundles para esta entrega. `Workshop.Web` compila las dos escenas con el prefab monolítico desde la copia aislada `Builds/WebEditor`.
+La versión WebGL conserva el `IbiUrbano.prefab` completo dentro de `Build/Web.data.gz`. El mapa usa la misma geometría, suelos, desniveles, carreteras y colisiones en escritorio. El juego web móvil queda desactivado para cualquier dispositivo móvil. No se deben crear `MapSector*`, catálogos ni AssetBundles para esta entrega. `Workshop.Web` compila las dos escenas con el prefab monolítico desde la copia aislada `Builds/WebEditor`.
 
 - `BakedTown` contiene la geometría, las carreteras, los puntos de interés y las colisiones del mapa.
 - `Town.Attach` aplica las rasantes y los detalles antes de iniciar la partida.
-- `Friday` mantiene el mismo mapa local para cada cliente de una sala.
-- La carga de una sala, la posición de jugadores y el protocolo `/v1` son independientes de la geometría local. Cada cliente puede recibir jugadores remotos mientras su escena termina de cargar.
+- `Friday` mantiene el mismo mapa local para cada cliente de una sala de escritorio.
+- La carga de una sala, la posición de jugadores y el protocolo `/v1` son independientes de la geometría local.
 
 El mapa completo permanece en el artefacto WebGL para evitar huecos de suelo y pérdida de relieve. Safari y Chrome conservan las protecciones de JSPI, DPR, alertas y recuperación de memoria de `scripts/web/index.html`. Estas protecciones no dividen la ciudad ni sustituyen el prefab.
 
-### Checklist mobile y producción
+### Checklist de bloqueo móvil y producción
 
 1. Ejecuta `python3 scripts/unity.py web` y `python3 scripts/web.py --pack`.
 2. Comprueba que `Builds/Web/Build/Web.data.gz` contiene el mapa completo y que el ZIP no tiene un directorio `Map/`.
 3. Antes de publicar, verifica `python3 scripts/check.py --ci`, `go vet -mod=readonly ./...` y `go test -mod=readonly ./...`.
 4. Publica el ZIP, el binario Linux, `deploy/BUILD_COMMIT` y `deploy/production.sha256` con el flujo habitual del VPS.
 5. Desde un navegador externo comprueba HTTP 200 para `index.html`, `Build/Web.loader.js`, `Build/Web.data.gz` y `Build/Web.wasm.gz`. Comprueba también el handshake WebSocket de `/v1`.
-6. En Safari macOS e iOS prueba el arranque, una sala con dos clientes y un recorrido por las cuestas y carreteras. Revisa que el jugador remoto siga apareciendo y que no haya recargas automáticas.
+6. En Safari macOS prueba el arranque, una sala con dos clientes y un recorrido por las cuestas y carreteras. En iOS, Android y tabletas táctiles comprueba que aparece el aviso de juego web móvil desactivado y que no se solicita `Build/Web.loader.js` ni `Build/Web.data.gz`.
+
+### Regla vigente de web mobile
+
+`scripts/web/index.html` bloquea antes de crear `UnityLoader` cuando detecta Android, iPhone, iPad, iPod, iPadOS en modo escritorio, `navigator.userAgentData.mobile`, puntero táctil, `tt_mobile=1`, `tt_safari=1` o una superficie estrecha. El bloqueo es deliberado para todos los dispositivos móviles y solo permite continuar desde macOS, Windows o Linux de escritorio. No se debe reactivar la carga móvil sin una decisión explícita y una nueva validación de memoria.
 
 El navegador integrado de Codex puede carecer de WebGL 2. Una prueba HTTP correcta y una compilación sin errores no sustituyen la comprobación manual en Safari macOS e iOS.
 

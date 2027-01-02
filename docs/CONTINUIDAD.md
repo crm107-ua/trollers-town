@@ -1,4 +1,14 @@
-# Relevo de desarrollo · 0.11.3
+# Relevo de desarrollo · bloqueo web mobile
+
+## Estado vigente · vuelta a `alfa-1.0`
+
+La producción vuelve al commit estable `5e2a77b` mediante el tag `alfa-1.0`. Se conserva el mapa WebGL monolítico completo y se dejan fuera los cambios de fragmentación y streaming móvil.
+
+El juego web móvil está desactivado para todos los dispositivos. `scripts/web/index.html` detecta teléfonos, tabletas, iPadOS en modo escritorio, navegadores táctiles, superficies estrechas y los parámetros `tt_mobile` y `tt_safari`. Muestra un aviso y termina antes de insertar `Build/Web.loader.js`, por lo que no descarga ni inicializa Unity en móvil. El acceso web queda reservado a macOS, Windows y Linux de escritorio.
+
+La revisión de caché es `0115-12-full-map-mobile-disabled`. Cualquier cambio futuro que reactive WebGL móvil necesita una decisión explícita, una revisión de memoria y una actualización de esta sección, `AGENTS.md`, `CLAUDE.md`, `LEEME.md` y `docs/WEB.md`.
+
+## Registro histórico
 
 ## Martín y Stivo · WebGL 0115-05-personajes
 

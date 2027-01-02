@@ -2,6 +2,10 @@
 
 Juego en desarrollo con modos individuales, competitivos y cooperativos para macOS universal, Windows x64, Windows ARM64, Ubuntu x64 y navegador de escritorio con WebGL 2. Proyecto en Unity 6000.7.1f1 con URP y el nuevo Input System. Las dos escenas comparten la ciudad y permiten recorrerla a pie.
 
+## Estado de seguridad actual
+
+La producción vuelve al punto estable `alfa-1.0`, con mapa WebGL monolítico completo. El juego web móvil está desactivado para todos los dispositivos. `scripts/web/index.html` bloquea Android, iPhone, iPad, iPod, iPadOS en modo escritorio, navegadores táctiles y superficies estrechas antes de solicitar el cargador o los datos de Unity. El juego web queda disponible desde macOS, Windows y Linux de escritorio.
+
 ## Cambios de la versión 0.11.5
 
 WebGL publica un favicon SVG de calavera con la misma identidad cobre y azul noche del menú. El selector radial de inventario se abre con la rueda del ratón y reúne armas, botiquines y consumibles en una única interacción. La rueda usa iconos vectoriales, estados de disponibilidad y selección instantánea con cursor, rueda, teclas 1–5 o cruceta. En Zombis, recoger un botiquín y gastarlo para reanimar muestran una barra y un pulso de asistencia sin bloquear el movimiento del jugador.

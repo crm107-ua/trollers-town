@@ -19,17 +19,19 @@ python3 scripts/check.py --packages
 
 No hagas el commit hasta que todos esos pasos pasen. El commit debe incluir el código, el ZIP WebGL, `deploy/trollers-server-linux-amd64`, `deploy/BUILD_COMMIT` y `deploy/production.sha256`. El cron valida hashes y bloquea una publicación si el código requiere artefactos que no se han regenerado.
 
-## Mapa completo y salas mobile
+## Mapa completo y bloqueo web mobile
 
-El mapa WebGL usa el `IbiUrbano.prefab` completo dentro de `Build/Web.data.gz`. La geometría, los suelos, las cuestas, las carreteras y las colisiones son las mismas que en escritorio. No se deben reintroducir `MapSector*`, catálogos ni AssetBundles para esta línea de producción.
+El mapa WebGL usa el `IbiUrbano.prefab` completo dentro de `Build/Web.data.gz`. La geometría, los suelos, las cuestas, las carreteras y las colisiones son las mismas que en escritorio. El juego web móvil está desactivado para cualquier dispositivo móvil. No se deben reintroducir `MapSector*`, catálogos ni AssetBundles para esta línea de producción.
 
-`Workshop.Web` compila las escenas desde una copia aislada y conserva el prefab monolítico. `BakedTown` y `Town.Attach` preparan la ciudad antes de que `Friday` cree la partida. Cada cliente multijugador mantiene su escena local y recibe las posiciones remotas por `/v1`, sin depender de una cola de sectores.
+`Workshop.Web` compila las escenas desde una copia aislada y conserva el prefab monolítico. `BakedTown` y `Town.Attach` preparan la ciudad antes de que `Friday` cree la partida. Cada cliente de escritorio mantiene su escena local y recibe las posiciones remotas por `/v1`, sin depender de una cola de sectores.
+
+`scripts/web/index.html` detecta Android, iPhone, iPad, iPod, iPadOS en modo escritorio, `navigator.userAgentData.mobile`, puntero táctil, `tt_mobile=1`, `tt_safari=1` y superficies estrechas. En esos casos muestra el aviso de juego web móvil desactivado y termina antes de insertar `Build/Web.loader.js`. El bloqueo cubre todos los dispositivos móviles. Solo se permite cargar Unity desde macOS, Windows o Linux de escritorio.
 
 ### Reglas para cambios futuros
 
 - Conserva el mapa completo en el WebGL y verifica que el ZIP no contiene `Map/`.
 - Mantén las protecciones JSPI, DPR, alertas y recuperación de memoria de `scripts/web/index.html`.
 - Cambios de cartografía requieren regenerar WebGL, el ZIP, el binario y ambos ficheros de despliegue.
-- Comprueba en mobile el arranque, el recorrido de cuestas y carreteras y una sala con jugadores en posiciones distintas.
+- Comprueba en Safari macOS el arranque, el recorrido de cuestas y carreteras y una sala con jugadores en posiciones distintas.
 - El binario de producción se genera desde `server/` con `GOOS=linux GOARCH=amd64 CGO_ENABLED=0 go build -trimpath -o ../deploy/trollers-server-linux-amd64 .`. Verifica `file` antes de calcular `deploy/production.sha256`.
-- La verificación definitiva debe hacerse en Safari macOS e iOS con el paquete publicado.
+- En iOS, Android y tabletas táctiles comprueba el aviso de bloqueo y que no se descargan los artefactos WebGL.
