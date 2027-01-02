@@ -39,7 +39,7 @@ namespace TT
         Material sky;
         EnvironmentManager environment;
         bool phone,started,third,walk,back,settled,endingBonus,skipLook;
-        float pitch,yaw,floorSpeed,gait,stepDelay,invTimer,toastTime,serviceTime,totalTime,glitch;
+        float pitch,yaw,floorSpeed,gait,stepDelay,invTimer,toastTime,serviceTime,totalTime,glitch,groundGuardTimer;
         int puntoCentro=-1;
         int puntoAcera=-1;
         // Recorrido oeste independiente para mantener las paradas J y N.
@@ -309,7 +309,7 @@ namespace TT
             ClearField();gente=null;encounter=null;stride=default;
             shadows=null; cargo=null;n=null;avatar=null;lamp.enabled=false;
             phone=started=third=back=running=busy=settled=endingBonus=false;
-            service=toast=prompt="";toastTime=stepDelay=totalTime=serviceTime=floorSpeed=gait=invTimer=glitch=0;
+            service=toast=prompt="";toastTime=stepDelay=totalTime=serviceTime=floorSpeed=gait=invTimer=glitch=groundGuardTimer=0;
             puntoEres=puntoRavalet=puntoConstitucio=puntoBanus=puntoHortes=puntoVicent=puntoEmpedrat=puntoOeste=puntoAcera=puntoCentro=-1;walkStep=credits=0;mapTab=0;
         }
         public void Title()
@@ -343,7 +343,9 @@ namespace TT
                 cargo.Build(this,Group(run,"Encargos"));
                 shadows=new Shadows(this,Group(run,"Entidades"));
             }
-            Warp(walk?new Vector3(-1,.091f,-8):new Vector3(0,.09f,-4.1f),walk?157:-76);
+            var spawn=walk?new Vector3(-1,0,-8):new Vector3(0,0,-4.1f);
+            spawn.y=Town.Ground(spawn)+.09f;
+            Warp(spawn,walk?157:-76);
             Physics.SyncTransforms();
             gente=new Pedestrians(this,run,seed);
             Resume();
@@ -354,7 +356,10 @@ namespace TT
         {
             StowSupply();
             if(Relief.Active)StopRelief();
-            stride=default;motor.enabled=false; player.position=safe=position; motor.enabled=true;
+            if(float.IsNaN(position.y)||float.IsInfinity(position.y)) position.y=0;
+            var floor=Town.Ground(new Vector3(position.x,0,position.z));
+            if(floor>position.y-8f && floor<position.y+32f) position.y=floor+.09f;
+            stride=default;motor.enabled=false;player.position=safe=position;motor.enabled=true;
             this.yaw=yaw;pitch=third?9:4;floorSpeed=0;Look(0);
         }
         void SetMode(ScreenMode next)
@@ -689,11 +694,24 @@ namespace TT
             travel=Termino.Slide(player.position,travel,dt);
             var prior=player.position;
             motor.Move((travel+Vector3.up*floorSpeed)*dt);
+            groundGuardTimer-=dt;
+            if(groundGuardTimer<=0){
+                groundGuardTimer=.12f;
+                var authoredFloor=Town.Ground(new Vector3(player.position.x,0,player.position.z));
+                if(authoredFloor>-410 && player.position.y<authoredFloor-.65f)
+                    Warp(new Vector3(player.position.x,authoredFloor+.12f,player.position.z),yaw);
+            }
             // A glancing collision can push the controller sideways past the edge.
             if(Termino.Margin(player.position)<.08f && Termino.Margin(prior)>=.08f)
                 motor.Move(prior-player.position);
-            bool warped=floorSpeed< -20 || player.position.y< -410;
-            if(warped)Warp(safe+Vector3.up*.16f,yaw);
+            bool falling=!motor.isGrounded && (player.position.y<safe.y-.72f || floorSpeed< -20);
+            bool warped=falling || player.position.y< -410;
+            if(warped){
+                var restore=safe+Vector3.up*.16f;
+                var floor=Town.Ground(new Vector3(player.position.x,0,player.position.z));
+                if(floor>-410 && floor<safe.y+32f)restore.y=floor+.12f;
+                Warp(restore,yaw);
+            }
             float pace=new Vector2(motor.velocity.x,motor.velocity.z).magnitude;
             if(third){
                 // Incluir la inercia de Stride y la corrección del borde,
