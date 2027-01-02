@@ -46,8 +46,11 @@ namespace TT
             int count=r.ReadInt32();
             for(int i=0;i<count;i++){
                 int material=r.ReadByte();var points=PointsFrom(r);
-                Frame(points[0],Vector3.forward,10+material);int indices=r.ReadInt32();
-                for(int j=0;j<indices;j+=3)Surface(material,points[r.ReadInt32()],points[r.ReadInt32()],points[r.ReadInt32()]);
+                int indices=r.ReadInt32();
+                if(buildTerrain && (!buildArea.HasValue || Touches(buildArea.Value,points))) {
+                    Frame(points[0],Vector3.forward,10+material);
+                    for(int j=0;j<indices;j+=3)Surface(material,points[r.ReadInt32()],points[r.ReadInt32()],points[r.ReadInt32()]);
+                }else r.BaseStream.Seek(indices*4L,SeekOrigin.Current);
             }
             Flush(); Physics.SyncTransforms();
             int houses=r.ReadInt32();
@@ -58,6 +61,7 @@ namespace TT
                 System.Array.Copy(roof,outline,perimeter);
                 int[] ids=new int[r.ReadInt32()];for(int j=0;j<ids.Length;j++)ids[j]=r.ReadInt32();
                 if(type==5)continue;
+                if(!buildBuildings || buildArea.HasValue && !Touches(buildArea.Value,outline))continue;
                 Building(outline,height,type==6?1:type,edges);
                 Frame(outline[0],Vector3.forward);
                 int m=type==1?18:(Roll(3)==0?11:12);
@@ -80,6 +84,8 @@ namespace TT
             for(int i=0;i<props;i++){
                 int k=r.ReadInt32();var p=Point(r);var f=P(r.ReadSingle(),r.ReadSingle());
                 string name=ReadName(r);
+                if(buildArea.HasValue && !buildArea.Value.Contains(new Vector3(p.x,buildArea.Value.center.y,p.z)))continue;
+                if(!buildBuildings && k!=5)continue;
                 if((k==0 || k==1) && Away(p,125) && (p.x>520 || p.x< -1140 || p.z>980 || p.z< -330) && i%4!=0)continue;
                 // Leave the church entrance clear and sample the ground at the new tap.
                 if(k==3 && Mathf.Abs(p.x-92.6f)<.15f && Mathf.Abs(p.z+203f)<.15f){
@@ -105,12 +111,18 @@ namespace TT
             int mountains=r.ReadInt32();
             for(int j=0;j<mountains;j++){
                 var a=Point(r);var b=Point(r);var c=Point(r);var d=Point(r);Frame(a,Vector3.forward,5);
-                Quad(a.y>200?55:a.y>80?37:35,a,b,c,d);
+                if(buildTerrain && (!buildArea.HasValue || Touches(buildArea.Value,new[]{a,b,c,d})))
+                    Quad(a.y>200?55:a.y>80?37:35,a,b,c,d);
             }
             if(r.BaseStream.Position!=r.BaseStream.Length)throw new InvalidDataException("Geometría de Ibi incompleta.");
-            Church(new Vector3(93.76f,Sites[4].y,-202.94f));
-            Park(Sites[3]);
+            bool landmarkHere=buildLandmarks && (!buildBuildings || !buildArea.HasValue || buildArea.Value.Contains(new Vector3(93.76f,buildArea.Value.center.y,-202.94f)));
+            if(landmarkHere)
+                Church(new Vector3(93.76f,Sites[4].y,-202.94f));
+            if(buildLandmarks && (!buildBuildings || !buildArea.HasValue || buildArea.Value.Contains(new Vector3(Sites[3].x,buildArea.Value.center.y,Sites[3].z))))
+                Park(Sites[3]);
             // Façade and the two towers occupy the actual church axis.
+            if(!buildLandmarks)return;
+            if(buildBuildings && buildArea.HasValue && !buildArea.Value.Contains(new Vector3(93.76f,buildArea.Value.center.y,-202.94f)))return;
             Frame(new Vector3(93.76f,Sites[4].y,-202.94f),P(.972f,.235f));
             Box(1,0,5.25f,33,24,14.4f,29,true);
             Box(12,0,12.55f,33,24.5f,.32f,30);
@@ -127,6 +139,12 @@ namespace TT
             Box(28,0,1.21f,0,.089f,2.42f,.09f);
             Box(25,0,2.42f,0,3.85f,.63f,.12f);
             Write("PLAÇA DE LA PALLA",0,2.42f,-.08f,.30f,41);
+        }
+        static bool Touches(Bounds area,Vector3[] points)
+        {
+            if(points==null||points.Length==0)return false;
+            var b=new Bounds(points[0],Vector3.zero);for(int i=1;i<points.Length;i++)b.Encapsulate(points[i]);
+            return area.Intersects(b);
         }
         void Nameplate(Vector3 p,Vector3 f,string title)
         {

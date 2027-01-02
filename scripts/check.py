@@ -84,9 +84,16 @@ def project(files, light):
         if i < 2:
             text = read(PROJECT / name)
             require(f"oldTown: {i}" in text, f"Modo de juego incorrecto en {name}")
-            for asset in ["Runtime/Friday.cs", "IbiUrbano.prefab"]:
-                guid = re.search(r"guid: (\w+)", read(TT / (asset + ".meta"))).group(1)
-                require(guid in text, f"Falta el enlace a {asset} en {name}")
+            guid = re.search(r"guid: (\w+)", read(TT / "Runtime/Friday.cs.meta")).group(1)
+            require(guid in text, f"Falta el enlace a Runtime/Friday.cs en {name}")
+            if "runtimeWorld: 1" in text:
+                # Web scenes intentionally omit the baked prefab. The compact
+                # cartography is loaded from Resources at runtime.
+                source_guid = re.search(r"guid: (\w+)", read(TT / "Resources/IbiCartografia.bytes.meta")).group(1)
+                require(source_guid not in text, f"La escena runtime no debe serializar IbiCartografia en {name}")
+            else:
+                prefab_guid = re.search(r"guid: (\w+)", read(TT / "IbiUrbano.prefab.meta")).group(1)
+                require(prefab_guid in text, f"Falta el enlace a IbiUrbano.prefab en {name}")
     for item in ["IbiUrbano.asset", "Editor/Rostros.asset"]:
         path = TT / item
         name = path.relative_to(ROOT).as_posix()

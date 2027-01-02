@@ -16,6 +16,10 @@ namespace TT
         public Light sun;
         public Shader[] shaders;
         public bool oldTown;
+        // When enabled the scene does not reference the 193 MB baked prefab.
+        // The same authored cartography is rebuilt from the compact source at
+        // runtime, which keeps the WebGL data peak below mobile heap limits.
+        public bool runtimeWorld;
         public BakedTown city;
         Material letters;
         [NonSerialized] public Transform player;
@@ -25,6 +29,12 @@ namespace TT
         [NonSerialized] public Town town;
         [NonSerialized] public Shadows shadows;
         [NonSerialized] public bool running,busy;
+        MobileMapSectorLoader sectorLoader;
+        // The runtime sector loader remains available for the next validated
+        // rollout. It is deliberately disabled in production until a complete
+        // terrain hand-off has passed mobile soak tests without changing the
+        // ground datum under the player.
+        const bool experimentalSectorStreaming=false;
         public enum ScreenMode { Title, Play, Pause, Cards, Decree, Close, QuitRun, Results, Settings, Album, Instructions, Roster, Lobby }
         ScreenMode mode,previous;
         CharacterController motor;
@@ -39,7 +49,7 @@ namespace TT
         Material sky;
         EnvironmentManager environment;
         bool phone,started,third,walk,back,settled,endingBonus,skipLook;
-        float pitch,yaw,floorSpeed,gait,stepDelay,invTimer,toastTime,serviceTime,totalTime,glitch;
+        float pitch,yaw,floorSpeed,gait,stepDelay,invTimer,toastTime,serviceTime,totalTime,glitch,groundGuardTimer;
         int puntoCentro=-1;
         int puntoAcera=-1;
         // Recorrido oeste independiente para mantener las paradas J y N.
@@ -216,6 +226,34 @@ namespace TT
             cam.layerCullDistances=cull;
             cam.farClipPlane=4700;cam.nearClipPlane=.045f;cam.clearFlags=CameraClearFlags.Skybox;
             town=new Town();
+            if(!city && runtimeWorld){
+                var mapSource=Resources.Load<TextAsset>("IbiCartografia");
+                if(!mapSource){Debug.LogError("Falta Resources/IbiCartografia.bytes para el mapa runtime.");enabled=false;return;}
+                var block=new GameObject("Ibi · Mundo runtime");
+                block.transform.SetParent(transform,false);
+                city=block.AddComponent<BakedTown>();
+                Debug.Log("[TT] runtime map: begin build");
+                if(IsConstrainedWebGL()){
+                    var startArea=new Bounds(new Vector3(0,0,-4),new Vector3(384,2600,384));
+                    // Keep the entire authored terrain and road relief in the
+                    // physics world. Buildings and heavy props remain the
+                    // adaptive part of this first pass. Leaving the plaza can
+                    // never expose a missing floor.
+                    town.Build(block.transform,mapSource,null,true,false,true);
+                    // Sector expansion is enabled after the first stable frame by
+                    // the explicit profile flag. This keeps the bootstrap scene
+                    // free of synchronous facade spikes on constrained browsers.
+                    if(experimentalSectorStreaming && (Application.absoluteURL??string.Empty).IndexOf("tt_sectors=1",StringComparison.OrdinalIgnoreCase)>=0){
+                        sectorLoader=block.AddComponent<MobileMapSectorLoader>();
+                        sectorLoader.Configure(mapSource,block.transform,startArea);
+                    }
+                }else town.Build(block.transform,mapSource);
+                Debug.Log("[TT] runtime map: build complete");
+                // Export only populates the metadata arrays and material
+                // references. No editor asset is created in the player.
+                town.Export(city,_=>{});
+                Debug.Log("[TT] runtime map: export complete");
+            }
             if(!city || city.roads==null || city.roads.Length==0){Debug.LogError("La escena requiere el prefab geográfico de Ibi.");enabled=false;return;}
             // The navigation network, mission anchors and terrain use the same metre frame.
             // Reset the runtime instance only. Preserve unsaved placement experiments in the editor.
@@ -227,7 +265,10 @@ namespace TT
                 Physics.SyncTransforms();
                 Debug.Log("[TT] Ibi alineado en Play con el origen de la Palla.");
             }
-            town.Attach(city);radar=new RadarIbi(this);
+            Debug.Log("[TT] runtime map: attach begin");
+            town.Attach(city);
+            Debug.Log("[TT] runtime map: attach complete");
+            radar=new RadarIbi(this);
             int signCount=town.InstallRoadSigns(city);
             IbiFacades.Install(city,cam);
             AmbienteUrbano.Install(city,cam);
@@ -264,6 +305,17 @@ namespace TT
             BuildNetwork();
             if(oldTown)StartRun(2712,role,true,true);
             else {Title();ReadInvite();}
+        }
+        static bool IsConstrainedWebGL()
+        {
+#if UNITY_WEBGL && !UNITY_EDITOR
+            if(Application.isMobilePlatform)return true;
+            var url=Application.absoluteURL??string.Empty;
+            return url.IndexOf("tt_mobile=1",StringComparison.OrdinalIgnoreCase)>=0 ||
+                   url.IndexOf("tt_safari=1",StringComparison.OrdinalIgnoreCase)>=0;
+#else
+            return false;
+#endif
         }
         void ReadOptions()
         {
@@ -309,7 +361,7 @@ namespace TT
             ClearField();gente=null;encounter=null;stride=default;
             shadows=null; cargo=null;n=null;avatar=null;lamp.enabled=false;
             phone=started=third=back=running=busy=settled=endingBonus=false;
-            service=toast=prompt="";toastTime=stepDelay=totalTime=serviceTime=floorSpeed=gait=invTimer=glitch=0;
+            service=toast=prompt="";toastTime=stepDelay=totalTime=serviceTime=floorSpeed=gait=invTimer=glitch=groundGuardTimer=0;
             puntoEres=puntoRavalet=puntoConstitucio=puntoBanus=puntoHortes=puntoVicent=puntoEmpedrat=puntoOeste=puntoAcera=puntoCentro=-1;walkStep=credits=0;mapTab=0;
         }
         public void Title()
@@ -343,17 +395,33 @@ namespace TT
                 cargo.Build(this,Group(run,"Encargos"));
                 shadows=new Shadows(this,Group(run,"Entidades"));
             }
-            Warp(walk?new Vector3(-1,.091f,-8):new Vector3(0,.09f,-4.1f),walk?157:-76);
+            var spawn=walk?new Vector3(-1,0,-8):new Vector3(0,0,-4.1f);
+            spawn.y=Town.Ground(spawn)+.09f;
+            Warp(spawn,walk?157:-76);
+            if(sectorLoader)StartCoroutine(BeginSectorFollow());
             Physics.SyncTransforms();
             gente=new Pedestrians(this,run,seed);
             Resume();
             Say(walk?"Paseo libre   ·   J  Recorrer Ibi   /   N  Aceras   /   K  Mirador   /   Tab  Mapa":"Viernes, 20:00. El reloj arranca al salir de la plaza. Tab abre tu móvil.");
             UpdateRoute(); Sky(0);
         }
+        System.Collections.IEnumerator BeginSectorFollow()
+        {
+            // Let the authored bootstrap floor settle for a few frames before
+            // the first sector query. This avoids changing the physics island
+            // during CharacterController activation on Safari.
+            yield return new WaitForSeconds(4f);
+            if(sectorLoader && player)sectorLoader.Prime(player);
+        }
         public void Warp(Vector3 position,float yaw=0)
         {
             StowSupply();
             if(Relief.Active)StopRelief();
+            // Resolve the floor before enabling the CharacterController. This
+            // also makes a sector hand-off deterministic on touch devices.
+            if(float.IsNaN(position.y)||float.IsInfinity(position.y)) position.y=0;
+            var floor=Town.Ground(new Vector3(position.x,0,position.z));
+            if(floor>position.y-8f && floor<position.y+32f) position.y=floor+.09f;
             stride=default;motor.enabled=false; player.position=safe=position; motor.enabled=true;
             this.yaw=yaw;pitch=third?9:4;floorSpeed=0;Look(0);
         }
@@ -689,6 +757,17 @@ namespace TT
             travel=Termino.Slide(player.position,travel,dt);
             var prior=player.position;
             motor.Move((travel+Vector3.up*floorSpeed)*dt);
+            // A WebGL physics island can briefly lose contact while meshes
+            // are uploaded. Recover against the authored terrain before the
+            // capsule can visibly sink or fall through a street.
+            groundGuardTimer-=dt;
+            if(groundGuardTimer<=0){
+                groundGuardTimer=.12f;
+                var authoredFloor=Town.Ground(new Vector3(player.position.x,0,player.position.z));
+                if(authoredFloor>-410 && player.position.y<authoredFloor-.65f){
+                    Warp(new Vector3(player.position.x,authoredFloor+.12f,player.position.z),yaw);
+                }
+            }
             // A glancing collision can push the controller sideways past the edge.
             if(Termino.Margin(player.position)<.08f && Termino.Margin(prior)>=.08f)
                 motor.Move(prior-player.position);

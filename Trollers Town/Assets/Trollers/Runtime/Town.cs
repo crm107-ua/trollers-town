@@ -54,6 +54,8 @@ namespace TT
         readonly Dictionary<int,Material> paving = new Dictionary<int,Material>();
         Texture2D atlas;
         Transform scene, walls;
+        Bounds? buildArea;
+        bool buildTerrain=true, buildBuildings=true, buildLandmarks=true;
         Font font;
         float nextUpdate;
         bool lastState;
@@ -355,6 +357,11 @@ namespace TT
         }
         public void Build(Transform parent,TextAsset map)
         {
+            Build(parent,map,null,true,true,true);
+        }
+        public void Build(Transform parent,TextAsset map,Bounds? area,bool terrain,bool buildings,bool landmarks)
+        {
+            buildArea=area;buildTerrain=terrain;buildBuildings=buildings;buildLandmarks=landmarks;
             scene = new GameObject("Ibi · Viernes").transform;
             scene.SetParent(parent,false);
             walls=new GameObject("Colisiones").transform; walls.SetParent(scene,false);

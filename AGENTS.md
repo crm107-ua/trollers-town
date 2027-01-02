@@ -42,33 +42,31 @@ Conserva las tres salas como límite global y un único proceso del servidor. Co
 
 Lee [el inventario](docs/IBI-POIS.md), [los avances de Major](docs/IBI-MAJOR.md) y el estado del tramo en [ibi_progress.json](docs/ibi_progress.json). Distingue la ficha de OSM de la posición del portal. Comprueba nombre y uso, fecha de la foto, soporte, rótulo y vanos. Cuando falte evidencia, registra la duda y conserva el hueco sin atribuir un negocio. Para edificios singulares documenta el volumen y la entrada de forma independiente. Regenera los JSON con los scripts de Cartografia y recorre el resultado en el navegador siguiendo [PRUEBAS](docs/PRUEBAS.md). Mantén en revisión los tramos con medidas pendientes.
 
-## Mapa completo y multijugador mobile
+## Mapa runtime y multijugador mobile
 
-La versión WebGL conserva el `IbiUrbano.prefab` completo dentro de `Build/Web.data.gz`. El mapa usa la misma geometría, suelos, desniveles, carreteras y colisiones en escritorio y navegador. No se deben crear `MapSector*`, catálogos ni AssetBundles para esta entrega. `Workshop.Web` compila las dos escenas con el prefab monolítico desde la copia aislada `Builds/WebEditor`.
+La versión WebGL ya no serializa el prefab monolítico de 193 MB dentro del jugador. `Workshop.Web` genera las escenas con `runtimeWorld` y `Friday` reconstruye el mapa desde `Resources/IbiCartografia.bytes`. Esa cartografía compacta conserva carreteras, suelos, desniveles, puntos de interés y colisiones, y evita duplicar el mapa en el `.data` inicial.
 
-- `BakedTown` contiene la geometría, las carreteras, los puntos de interés y las colisiones del mapa.
-- `Town.Attach` aplica las rasantes y los detalles antes de iniciar la partida.
-- `Friday` mantiene el mismo mapa local para cada cliente de una sala.
-- La carga de una sala, la posición de jugadores y el protocolo `/v1` son independientes de la geometría local. Cada cliente puede recibir jugadores remotos mientras su escena termina de cargar.
+En escritorio se construye el mapa completo antes de iniciar la partida. En WebGL móvil se usa un arranque continuo de 384 metros alrededor de la plaza. Este arranque contiene el terreno físico, las pendientes y los hitos necesarios para que el personaje tenga suelo desde el primer frame. `Town.Ground` se consulta antes de habilitar el `CharacterController`, de modo que el spawn no empieza en el vacío.
 
-El mapa completo permanece en el artefacto WebGL para evitar huecos de suelo y pérdida de relieve. Safari y Chrome conservan las protecciones de JSPI, DPR, alertas y recuperación de memoria de `scripts/web/index.html`. Estas protecciones no dividen la ciudad ni sustituyen el prefab.
+`MobileMapSectorLoader`, `MapSectorCatalog` y `MapSectorExporter` son la base de la siguiente fase. El cargador dinámico permanece desactivado en producción porque la prueba de estrés móvil mostró que su sustitución de terreno podía dejar una superficie incompleta. No se debe activar `tt_sectors=1` ni cambiar `experimentalSectorStreaming` sin una validación de suelo continua en Safari iOS y Chrome Android. El exportador no se ejecuta como parte de la compilación normal.
+
+El cliente móvil y el de escritorio comparten salas. El servidor aplica interés por celdas de 24 metros. Los jugadores cercanos reciben estado completo y los lejanos un marcador ligero. El cliente evita crear avatares detallados fuera del radio cercano, mientras que la sala y el protocolo `/v1` siguen siendo comunes para todas las plataformas.
 
 ### Checklist mobile y producción
 
 1. Ejecuta `python3 scripts/unity.py web` y `python3 scripts/web.py --pack`.
-2. Comprueba que `Builds/Web/Build/Web.data.gz` contiene el mapa completo y que el ZIP no tiene un directorio `Map/`.
+2. Comprueba que el paquete contiene `Resources/IbiCartografia.bytes` dentro del player y que no depende de un `Map/` dinámico para el perfil estable.
 3. Antes de publicar, verifica `python3 scripts/check.py --ci`, `go vet -mod=readonly ./...` y `go test -mod=readonly ./...`.
 4. Publica el ZIP, el binario Linux, `deploy/BUILD_COMMIT` y `deploy/production.sha256` con el flujo habitual del VPS.
 5. Desde un navegador externo comprueba HTTP 200 para `index.html`, `Build/Web.loader.js`, `Build/Web.data.gz` y `Build/Web.wasm.gz`. Comprueba también el handshake WebSocket de `/v1`.
-6. En Safari macOS e iOS prueba el arranque, una sala con dos clientes y un recorrido por las cuestas y carreteras. Revisa que el jugador remoto siga apareciendo y que no haya recargas automáticas.
+6. Prueba en Safari iOS y Chrome Android el arranque limpio, Paseo libre, una pendiente, una carretera y una sala con dos clientes. Usa una URL nueva o la revisión nueva de `scripts/web/index.html` para evitar cachés antiguas.
+7. No consideres suficiente una prueba HTTP o el navegador integrado de Codex. El dispositivo móvil debe confirmar que no aparece OOM, que el suelo permanece bajo el jugador y que el joystick conserva el eje de avance.
 
-El navegador integrado de Codex puede carecer de WebGL 2. Una prueba HTTP correcta y una compilación sin errores no sustituyen la comprobación manual en Safari macOS e iOS.
+El artefacto del VPS siempre se compila para Linux amd64. Ejecuta el comando desde `server/` con `GOOS=linux GOARCH=amd64 CGO_ENABLED=0 go build -trimpath -o ../deploy/trollers-server-linux-amd64 .`, comprueba `file deploy/trollers-server-linux-amd64` y actualiza `deploy/production.sha256`. No uses un binario Mach-O generado en macOS.
 
-El artefacto del VPS siempre se compila para Linux amd64. Ejecuta el comando desde `server/` con `GOOS=linux GOARCH=amd64 CGO_ENABLED=0 go build -trimpath -o ../deploy/trollers-server-linux-amd64 .`, comprueba `file deploy/trollers-server-linux-amd64` y actualiza `deploy/production.sha256`. No uses el binario generado por defecto en macOS, porque es Mach-O y Ubuntu no puede ejecutarlo. El script de despliegue rechaza cualquier archivo que no sea ELF x86-64 antes de reiniciar PM2.
+`scripts/web/index.html` elimina `WebAssembly.promising` y `WebAssembly.Suspending`, marca las superficies estrechas con `tt_mobile=1` o `tt_safari=1`, reduce el DPR, intercepta el alert de Emscripten y permite una sola recarga de emergencia después de un OOM. Cada cambio del build debe incrementar la revisión de caché.
 
-Safari requiere varias protecciones adicionales. `scripts/web/index.html` elimina `WebAssembly.promising` y `WebAssembly.Suspending` antes de cargar Unity 6, marca las superficies estrechas con `tt_mobile=1` o `tt_safari=1`, reduce el DPR, intercepta el `alert` de Emscripten y permite una sola recarga de emergencia después de un OOM. El joystick móvil conserva el eje de avance correcto. El mapa completo sigue siendo el mismo para cada jugador del multijugador.
-
-Unity 6000.7.1f1 puede serializar un heap inicial de 256 MB aunque el proyecto solicite menos. Mantén las protecciones de memoria y prueba Safari macOS e iOS después de cualquier cambio de escenas o del tamaño del mapa.
+El tag `alfa-1.0` conserva el punto de rollback anterior a esta migración. Los cambios delicados deben crear otro tag antes de modificar escenas, cartografía o el perfil móvil.
 
 ## Entrega
 

@@ -1,3 +1,22 @@
+# Estado actual · mobile WebGL runtime
+
+La rama `feat/mobile-web-world-streaming` reconstruye el mapa desde `Resources/IbiCartografia.bytes`. WebGL escritorio construye la ciudad completa y el perfil estrecho usa el terreno y el relieve de toda la cartografía con edificios adaptativos. `Friday` resuelve el spawn sobre `Town.Ground` y aplica un guardián de rasante cada 120 ms para recuperar la cápsula si pierde contacto. El heap inicial es de 128 MB y el máximo de 1536 MB, con una revisión de caché nueva en cada build.
+
+`MobileMapSectorLoader`, `MapSectorCatalog` y `MapSectorExporter` están preparados para la siguiente fase, pero `experimentalSectorStreaming` permanece en `false`. La prueba con sectores dinámicos dejó una superficie incompleta después de varios segundos, por lo que no se publica hasta garantizar la continuidad del suelo.
+
+El servidor usa interés por celdas de 24 m. Cerca se envía el estado completo y lejos un `RemoteMarker`. Escritorio y móvil comparten salas. El tag `alfa-1.0` es el punto de rollback anterior a esta etapa.
+
+Ensayos de esta etapa
+
+- `python3 scripts/check.py --ci` y `--packages` superados.
+- `python3 scripts/unity.py rules` superado con 1157 comprobaciones.
+- WebGL local compilado sin errores con `0115-22-ground-guard`.
+- Navegador local con `tt_mobile=1` entra en Paseo libre, se mueve y conserva el suelo durante el recorrido.
+- Navegador local con `tt_mobile=0` carga la portada con la ciudad completa.
+- No se ha hecho todavía una prueba física en iPhone o Android.
+
+Las entradas históricas que siguen describen ramas anteriores y no sustituyen este estado actual.
+
 # Relevo de desarrollo · 0.11.3
 
 ## Martín y Stivo · WebGL 0115-05-personajes

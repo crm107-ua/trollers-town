@@ -31,7 +31,7 @@ namespace TT
             drops.Clear();cases.Clear();nearby=null;scan=0;
             weaponWheelOpen=false;weaponWheelSlot=-1;weaponWheelLife=0;
             ResetMedkitAnimation();
-            opponents.Clear();myState=null;roomNumber=0;coOp=exhausted=false;ResetHorde();
+            opponents.Clear();remoteMarkers.Clear();myState=null;roomNumber=0;coOp=exhausted=false;ResetHorde();
         }
         void Scatter()
         {
@@ -147,6 +147,11 @@ namespace TT
                         }
                         else if(coOp)radar.Mark(o.state.Position,6);
                     }
+                    // Competitive peers outside the detailed interest radius
+                    // are represented by a cheap radar marker only. No Unity
+                    // hierarchy or animation state is created for them.
+                    if(!coOp)foreach(var marker in remoteMarkers.Values)
+                        radar.Mark(marker.Position,marker.HP>0?2:6);
                     if(coOp)foreach(var z in swarm.Values)if(!z.falling&&z.last!=null&&z.last.Spawn>.999f)radar.Mark(z.body.root.position,2);
                 }else foreach(var a in encounter.group)if(a.hp>0)radar.Mark(a.model.root.position,2);
             }

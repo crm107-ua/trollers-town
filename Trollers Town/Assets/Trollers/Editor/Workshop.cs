@@ -56,18 +56,19 @@ namespace TT
             var view=SceneView.lastActiveSceneView;
             if(view!=null)view.LookAt(new Vector3(0,1.4f,1),Quaternion.Euler(12,21,0),12,false,true);
             var obj=Object.FindAnyObjectByType<Friday>();
-            if(!obj || !obj.city || obj.city.roads.Length<1000)throw new Exception("Error al enlazar la escena.");
-            int missing=0;var filters=obj.city.GetComponentsInChildren<MeshFilter>(true);
-            foreach(var m in filters)if(!m.sharedMesh)missing++;
-            return "Viernes + CascoAntiguo. Mallas "+filters.Length+" · ausentes "+missing+" · bancos "+obj.city.benches.Length;
+            if(!obj || !obj.runtimeWorld)throw new Exception("Error al configurar el mapa runtime.");
+            return "Viernes + CascoAntiguo. Cartografía runtime compacta habilitada.";
         }
         static void Setup(string path,bool walk)
         {
             var scene=EditorSceneManager.NewScene(NewSceneSetup.EmptyScene,NewSceneMode.Single);
             var root=new GameObject(walk?"Casco antiguo":"One More Friday");
             var loop=root.AddComponent<Friday>();loop.oldTown=walk;
-            var model=(GameObject)PrefabUtility.InstantiatePrefab(AssetDatabase.LoadAssetAtPath<GameObject>(Model),root.transform);
-            loop.city=model.GetComponent<BakedTown>();
+            // Do not serialize the baked town prefab in the player scene. It
+            // is 193 MB and forces WebGL to reserve the complete map before
+            // the first frame. Friday rebuilds the same geometry from
+            // Resources/IbiCartografia.bytes at runtime.
+            loop.runtimeWorld=true;
             loop.shaders=new[]{Shader.Find("Universal Render Pipeline/Lit"),Shader.Find("Universal Render Pipeline/Unlit"),Shader.Find("Universal Render Pipeline/Simple Lit")};
             var camera=new GameObject("Cámara principal");camera.tag="MainCamera";
             camera.transform.SetParent(root.transform);
@@ -101,8 +102,14 @@ namespace TT
             Directory.CreateDirectory(folder);
             PlayerSettings.WebGL.compressionFormat=WebGLCompressionFormat.Gzip;
             PlayerSettings.WebGL.dataCaching=true;
-            PlayerSettings.WebGL.initialMemorySize=384;
-            PlayerSettings.WebGL.maximumMemorySize=2048;
+            // Keep the first reservation bounded while leaving enough room
+            // for Unity's runtime allocator and the first terrain meshes.
+            // The map itself is generated from compact cartography.
+            // Safari and iOS WebKit can reject a large contiguous reservation
+            // before Unity renders its first frame. Let the heap grow in
+            // bounded steps instead of reserving 384 MB up front.
+            PlayerSettings.WebGL.initialMemorySize=128;
+            PlayerSettings.WebGL.maximumMemorySize=1536;
             var report=BuildPipeline.BuildPlayer(new BuildPlayerOptions{
                 scenes=new[]{Game,Tour},locationPathName=folder,target=BuildTarget.WebGL,options=BuildOptions.None});
             Debug.Log("[TT] WebGL / "+report.summary.result+" / "+report.summary.totalErrors+" errores / "+report.summary.totalSize+" bytes");

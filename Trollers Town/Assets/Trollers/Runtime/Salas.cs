@@ -35,6 +35,7 @@ namespace TT
             public RoomEvent[] Events;
             public ZombieState[] Zombies;
             public NetState[] Players;
+            public RemoteMarker[] Markers;
             public Drop[] Loot;
         }
         [Serializable] sealed class NetState
@@ -42,6 +43,12 @@ namespace TT
             public string Nick;
             public int Id,Actor,HP,Score,Deaths,Life,Gun,Shots,Hit,Bag,Ammo,Reserve,Magazine,Last,Revives,Saves,Kits;
             public float X,Y,Z,Yaw,Pitch,Reload,Dead,Shield,Energy,DX,DY,DZ;
+            public Vector3 Position=>new Vector3(X,Y,Z);
+        }
+        [Serializable] sealed class RemoteMarker
+        {
+            public int Id,Actor,HP;
+            public float X,Y,Z;
             public Vector3 Position=>new Vector3(X,Y,Z);
         }
 #pragma warning restore 0649
@@ -54,6 +61,9 @@ namespace TT
             public float recoil;
         }
         readonly Dictionary<int,Opponent> opponents=new Dictionary<int,Opponent>();
+        // Distant competitive players stay as data-only radar markers. They
+        // never allocate a Figure, Animator or weapon model on mobile.
+        readonly Dictionary<int,RemoteMarker> remoteMarkers=new Dictionary<int,RemoteMarker>();
         readonly List<int> gone=new List<int>();
         RoomLink socket;
         NetState myState;
@@ -213,6 +223,10 @@ namespace TT
             roomHost=p.Host;
             TrackMatch(p);myState=me;
             if(coOp)IngestHorde(p);
+            remoteMarkers.Clear();
+            if(p.Markers!=null)
+                foreach(var marker in p.Markers)
+                    if(marker!=null&&marker.Id!=me.Id)remoteMarkers[marker.Id]=marker;
             gone.Clear();
             foreach(var key in opponents.Keys)gone.Add(key);
             foreach(var actor in p.Players){

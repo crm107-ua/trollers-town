@@ -2,6 +2,14 @@
 
 Consulta [AGENTS.md](AGENTS.md) y [el relevo](docs/CONTINUIDAD.md) antes de trabajar.
 
+## Estado de mapa y salas
+
+El WebGL estable usa `runtimeWorld`. `Workshop.Web` deja la escena sin el prefab monolítico y `Friday` reconstruye la ciudad desde `Resources/IbiCartografia.bytes`. Escritorio crea el mapa completo. El perfil móvil crea primero un anillo continuo de terreno, carreteras, pendientes y puntos de interés alrededor de la plaza, con una altura de spawn resuelta por `Town.Ground` antes de activar el `CharacterController`.
+
+`MobileMapSectorLoader`, `MapSectorCatalog` y `MapSectorExporter` son herramientas de la segunda fase. El cargador sectorizado está desactivado por defecto y el parámetro `tt_sectors=1` no debe usarse en producción. La prueba real en móvil detectó una transferencia de terreno incompleta después de varios segundos. Reactivarlo exige una solución que conserve el mismo suelo físico durante toda la transición y una prueba de permanencia en Safari iOS y Chrome Android.
+
+La calidad móvil es adaptativa. El mundo, las carreteras, el relieve, las colisiones y las salas son los mismos. El servidor comparte las salas entre escritorio y móvil. La gestión de interés usa celdas de 24 m, estados completos cerca del jugador y marcadores ligeros a distancia. El cliente no crea avatares detallados fuera del radio cercano.
+
 ## Regla de entrega obligatoria
 
 Antes de confirmar cualquier cambio que afecte a Unity, `Trollers Town/`, `server/` o `ProjectSettings/`, compila y empaqueta la entrega completa. El VPS no tiene Unity y no puede reparar un WebGL antiguo por sí mismo.
@@ -19,17 +27,12 @@ python3 scripts/check.py --packages
 
 No hagas el commit hasta que todos esos pasos pasen. El commit debe incluir el código, el ZIP WebGL, `deploy/trollers-server-linux-amd64`, `deploy/BUILD_COMMIT` y `deploy/production.sha256`. El cron valida hashes y bloquea una publicación si el código requiere artefactos que no se han regenerado.
 
-## Mapa completo y salas mobile
+## Reglas para cambios futuros
 
-El mapa WebGL usa el `IbiUrbano.prefab` completo dentro de `Build/Web.data.gz`. La geometría, los suelos, las cuestas, las carreteras y las colisiones son las mismas que en escritorio. No se deben reintroducir `MapSector*`, catálogos ni AssetBundles para esta línea de producción.
-
-`Workshop.Web` compila las escenas desde una copia aislada y conserva el prefab monolítico. `BakedTown` y `Town.Attach` preparan la ciudad antes de que `Friday` cree la partida. Cada cliente multijugador mantiene su escena local y recibe las posiciones remotas por `/v1`, sin depender de una cola de sectores.
-
-### Reglas para cambios futuros
-
-- Conserva el mapa completo en el WebGL y verifica que el ZIP no contiene `Map/`.
-- Mantén las protecciones JSPI, DPR, alertas y recuperación de memoria de `scripts/web/index.html`.
-- Cambios de cartografía requieren regenerar WebGL, el ZIP, el binario y ambos ficheros de despliegue.
-- Comprueba en mobile el arranque, el recorrido de cuestas y carreteras y una sala con jugadores en posiciones distintas.
-- El binario de producción se genera desde `server/` con `GOOS=linux GOARCH=amd64 CGO_ENABLED=0 go build -trimpath -o ../deploy/trollers-server-linux-amd64 .`. Verifica `file` antes de calcular `deploy/production.sha256`.
-- La verificación definitiva debe hacerse en Safari macOS e iOS con el paquete publicado.
+- Conserva `IbiCartografia.bytes` y su `.meta` cuando cambies la cartografía.
+- Regenera WebGL y sube la revisión de caché después de cada cambio de runtime.
+- No mezcles un `.data`, un binario de servidor y un commit de código de revisiones distintas.
+- Antes de publicar, prueba un arranque móvil limpio, Paseo libre, una pendiente, una carretera y dos clientes en la misma sala.
+- Comprueba que el personaje conserva el suelo al cargar y al moverse.
+- El binario de producción se genera con `GOOS=linux GOARCH=amd64 CGO_ENABLED=0` y debe ser ELF x86-64.
+- `alfa-1.0` es el punto de rollback creado antes de esta etapa.

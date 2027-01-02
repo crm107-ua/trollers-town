@@ -30,11 +30,33 @@ type packet struct {
 	Over                      bool
 	Break                     float64
 	Zombies                   []ZombieState
-	Events                    []RoomEvent `json:",omitempty"`
-	Players                   []State     `json:",omitempty"`
-	Loot                      []Drop      `json:",omitempty"`
-	Error                     string      `json:",omitempty"`
+	Events                    []RoomEvent    `json:",omitempty"`
+	Players                   []State        `json:",omitempty"`
+	Markers                   []RemoteMarker `json:",omitempty"`
+	Loot                      []Drop         `json:",omitempty"`
+	Error                     string         `json:",omitempty"`
 }
+
+// RemoteMarker is the lightweight representation used for competitive
+// players outside the detailed interest radius. It deliberately omits weapon,
+// animation and score data so a distant player costs only its position and
+// health on the wire. Cooperative rooms keep the full player list because the
+// horde simulation consumes every teammate state.
+type RemoteMarker struct {
+	Id, Actor, HP int
+	X, Y, Z       float64
+}
+
+const (
+	// Scene cells are 24 m wide. The client already hides detailed rivals at
+	// roughly 185 m, so eight cells preserve that visual boundary while making
+	// the server's interest decision deterministic and cheap.
+	detailInterestCells = 8
+	// Keep a coarse radar marker for players within 28 cells (672 m). The room
+	// capacity is five, so this remains a tiny bounded payload even on a large
+	// map and avoids retaining remote avatar objects on mobile.
+	markerInterestCells = 28
+)
 
 const releaseVersion = "0.11.5"
 
@@ -304,6 +326,49 @@ func (h *hub) snapshot(r *Room, t float64) packet {
 	return s
 }
 
+func withinInterestCells(a, b Point, radius int) bool {
+	dx := cell(a.X) - cell(b.X)
+	dz := cell(a.Z) - cell(b.Z)
+	return dx*dx+dz*dz <= radius*radius
+}
+
+// snapshotForPeer applies per-player interest management without changing the
+// authoritative room snapshot. Keeping the full snapshot as the source means
+// hit detection, score updates and room events remain identical for desktop
+// and mobile clients while only the wire representation is reduced. The base
+// snapshot is built once per room tick and then filtered per peer.
+func snapshotForPeer(base packet, r *Room, p *peer) packet {
+	s := base
+	if p == nil || p.player == nil || r.Mode == 1 || len(s.Players) == 0 {
+		return s
+	}
+	center := p.player.position()
+	players := make([]State, 0, len(s.Players))
+	markers := make([]RemoteMarker, 0, len(s.Players))
+	for _, actor := range s.Players {
+		if actor.Id == p.player.Id {
+			players = append(players, actor)
+			continue
+		}
+		point := Point{X: actor.X, Y: actor.Y, Z: actor.Z}
+		if withinInterestCells(point, center, detailInterestCells) {
+			players = append(players, actor)
+			continue
+		}
+		if withinInterestCells(point, center, markerInterestCells) {
+			markers = append(markers, RemoteMarker{
+				Id: actor.Id, Actor: actor.Actor, HP: actor.HP,
+				X: actor.X, Y: actor.Y, Z: actor.Z,
+			})
+		}
+	}
+	s.Players = players
+	if len(markers) > 0 {
+		s.Markers = markers
+	}
+	return s
+}
+
 // Ended cooperative rooms show the final score briefly, then release all
 // character reservations together. The WebSocket stays open in the lobby.
 const resultGrace = 50
@@ -362,6 +427,12 @@ func (h *hub) broadcast(now time.Time, lobbyDue bool) {
 			continue
 		}
 		b := snapshots[r.Code-1]
+		if r.Mode == 0 {
+			// Competitive rooms use a per-peer interest view. Cooperative rooms
+			// intentionally retain the full player list for horde scoring and
+			// revive state.
+			b = snapshotForPeer(b, r, p)
+		}
 		b.Id = p.player.Id
 		// Send the result immediately. Keep the end screen alive at one
 		// update per second, without streaming combat or supplies.
