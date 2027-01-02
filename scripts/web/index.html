@@ -207,7 +207,14 @@
       // Width is included because embedded Safari shells can report a fine
       // pointer while still running the narrow mobile WebGL surface. It also
       // keeps the lightweight profile deterministic in responsive testing.
-      const mobileDevice = navigator.userAgentData?.mobile === true
+      const desktopSafari = /Macintosh/i.test(navigator.userAgent)
+        && /Safari/i.test(navigator.userAgent)
+        && !/Chrome|Chromium|CriOS|FxiOS|Edg\//i.test(navigator.userAgent)
+        && navigator.maxTouchPoints <= 1;
+      const forcedMobileProfile = (source.searchParams.get("tt_mobile") === "1"
+        || source.searchParams.get("tt_safari") === "1") && !desktopSafari;
+      const mobileDevice = forcedMobileProfile
+        || navigator.userAgentData?.mobile === true
         || (/Macintosh/i.test(navigator.userAgent) && navigator.maxTouchPoints > 1)
         || matchMedia("(pointer: coarse)").matches
         || /Android|iPhone|iPad|iPod/i.test(navigator.userAgent)
