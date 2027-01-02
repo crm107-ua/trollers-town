@@ -66,11 +66,11 @@ El mapa completo permanece en el artefacto WebGL para evitar huecos de suelo y p
 
 `scripts/web/index.html` bloquea antes de crear `UnityLoader` cuando detecta Android, iPhone, iPad, iPod, iPadOS en modo escritorio, `navigator.userAgentData.mobile`, puntero táctil o una superficie estrecha. Los parámetros `tt_mobile` y `tt_safari` solo conservan el perfil histórico y no bloquean Safari de escritorio. El bloqueo es deliberado para todos los dispositivos móviles y solo permite continuar desde macOS, Windows o Linux de escritorio. No se debe reactivar la carga móvil sin una decisión explícita y una nueva validación de memoria.
 
-El navegador integrado de Codex puede carecer de WebGL 2. Una prueba HTTP correcta y una compilación sin errores no sustituyen la comprobación manual en Safari macOS e iOS.
+El navegador integrado de Codex puede carecer de WebGL 2. Una prueba HTTP correcta y una compilación sin errores no sustituyen la comprobación manual en Safari macOS. En iOS se comprueba el aviso de bloqueo y que no se descargue Unity.
 
 El artefacto del VPS siempre se compila para Linux amd64. Ejecuta el comando desde `server/` con `GOOS=linux GOARCH=amd64 CGO_ENABLED=0 go build -trimpath -o ../deploy/trollers-server-linux-amd64 .`, comprueba `file deploy/trollers-server-linux-amd64` y actualiza `deploy/production.sha256`. No uses el binario generado por defecto en macOS, porque es Mach-O y Ubuntu no puede ejecutarlo. El script de despliegue rechaza cualquier archivo que no sea ELF x86-64 antes de reiniciar PM2.
 
-Safari requiere varias protecciones adicionales. `scripts/web/index.html` elimina `WebAssembly.promising` y `WebAssembly.Suspending` antes de cargar Unity 6, marca las superficies estrechas con `tt_mobile=1` o `tt_safari=1`, reduce el DPR, intercepta el `alert` de Emscripten y permite una sola recarga de emergencia después de un OOM. El joystick móvil conserva el eje de avance correcto. El mapa completo sigue siendo el mismo para cada jugador del multijugador.
+Safari de escritorio conserva las protecciones de JSPI, DPR, alertas y recuperación de memoria de `scripts/web/index.html`. En superficies móviles el wrapper termina antes de cargar Unity. El mapa completo sigue siendo el mismo para cada jugador del multijugador de escritorio.
 
 Unity 6000.7.1f1 puede serializar un heap inicial de 256 MB aunque el proyecto solicite menos. Mantén las protecciones de memoria y prueba Safari macOS e iOS después de cualquier cambio de escenas o del tamaño del mapa.
 

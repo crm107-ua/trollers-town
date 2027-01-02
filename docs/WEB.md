@@ -29,9 +29,9 @@ En el viernes, el paseo y los combates, **V** recorre tres vistas en este orden.
 
 Si el visor limita el ratón al lienzo, mantén **←** o **→** para girar sin parar. Con **↑** y **↓** miras arriba y abajo. El giro se vuelve más lento al ampliar la imagen. **L** enciende y apaga la linterna. En **Paseo libre** y **El viernes**, pulsa **Tab** para consultar el móvil.
 
-## Controles táctiles en móvil
+## Controles táctiles históricos · web móvil desactivada
 
-En una pantalla táctil los controles aparecen automáticamente al entrar en una partida. El dedo izquierdo usa el joystick virtual y el derecho gira la cámara. Los botones no dependen de eventos de teclado sintéticos, por lo que funcionan también en WebGL móvil.
+La tabla siguiente conserva la referencia de controles de una entrega anterior. La producción actual muestra el aviso de web móvil desactivada y no entra en una partida desde una pantalla táctil.
 
 | Zona | Acción |
 |---|---|
